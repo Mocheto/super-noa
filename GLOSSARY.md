@@ -208,7 +208,7 @@ Animal amigo, de una pantalla que Noa ya ha completado, que llama a la puerta de
 _Avoid_: Visita (es la vista de la pestaña Amigos), invitado, mascota
 
 **Ampliación**:
-Trozo añadido a la izquierda de una estancia, al que se llega deslizando la vista y que sigue siendo parte de ella. La de la habitación tiene la pecera y la jaula de hámsters, y los gatitos andan por parte de ella; la del jardín tiene la madriguera.
+Trozo añadido a un lado de una estancia, al que se llega deslizando la vista y que sigue siendo parte de ella. La de la habitación, a la izquierda, tiene la pecera y la jaula de hámsters, y los gatitos andan por parte de ella; el jardín tiene la madriguera a la izquierda y el portillo del bosque a la derecha.
 _Avoid_: Ala, habitación nueva, estancia
 
 **Madriguera**:
@@ -222,6 +222,30 @@ _Avoid_: Copito (es el gatito de Navidad), visitantes, amigos
 **Buscar a los conejos**:
 Juego que empieza Noa tocando el agujero: los dos conejos se meten, cada uno se esconde en un sitio de las cuevas con las orejas asomando y Noa los toca para encontrarlos.
 _Avoid_: Escondite (es el del mueble de la pecera)
+
+**Bosque**:
+Tercera estancia de la casa, a la que se pasa por el portillo de la ampliación derecha del jardín (abierto al completar el mundo 3). Tiene dos vistas: el claro, donde viven los lobitos y los zorritos, y las copas, a las que se sube con la flecha del roble. Los gatitos no entran.
+_Avoid_: Mundo del bosque (es el mundo 3 de la campaña), ampliación
+
+**Portillo**:
+La puerta de madera de la valla, en la ampliación derecha del jardín, por la que se entra al bosque. Cerrado con hiedra hasta completar el mundo 3; a veces asoma un lobo entre sus pinos.
+_Avoid_: Puerta (es la del corazón, entre la habitación y el jardín), verja
+
+**Copas**:
+La vista de arriba del bosque, sobre el roble del claro: el nido de Ulu, la rama de Avellana y los pajaritos. Se sube y se baja con una flecha, como la bajada a la madriguera.
+_Avoid_: Zona de pájaros, árbol, cielo
+
+**Animal del bosque**:
+Lobito, zorrito o búho que vive en el bosque de la casa y que Noa cuida como a un gatito (comer, mimos y jugar, con corazones), sin baño y sin cogerlo: Nube y Carbón (lobitos), Chispa y Mandarina (zorritos) y Ulu (autillo).
+_Avoid_: Gatito de la casa, amigo (son los animales de los mundos), visitante, mascota
+
+**Cesta**:
+Lo que lleva la bandeja del bosque con las bellotas, setas y piñas que Noa recoge, cinco de cada como mucho; es la comida de los animales del bosque y se gasta al comer con hambre.
+_Avoid_: Despensa, inventario
+
+**Avellana**:
+La ardilla traviesa de las copas: a veces se lleva algo de la cesta; si Noa la toca, lo devuelve con «¡PILLADA!», y si no, lo deja en la rama. No se cuida.
+_Avoid_: Animal del bosque
 
 **Pecera**:
 Pecera grande sobre un mueble, al fondo de la ampliación, con cuatro peces (naranja, azul, payaso y globo). Noa toca el agua para llamarlos, el bote para darles de comer, un pez para ver su gracia y el interruptor para apagar la luz y que duerman. De noche se apaga sola. Un gatito sentado delante la mira y los peces se juntan a mirarlo.

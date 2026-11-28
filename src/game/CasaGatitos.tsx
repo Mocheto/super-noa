@@ -1128,12 +1128,12 @@ export function CasaGatitos({ casa: guardada, levelStats, reduceMotion, muted, e
     const pintar = () => {
       if (!vivo) return;
       g.setTransform(1, 0, 0, 1, -ESCENA_CASA.ancho, 0);
-      pintarPortillo(g, { abierto: portilloAbierto, noche, asoma });
+      pintarPortillo(g, { abierto: portilloAbierto, asoma });
     };
     pintar();
     void cargarArteBosque().then(pintar);
     return () => { vivo = false; };
-  }, [enJardin, portilloAbierto, noche, asoma, enBosque]);
+  }, [enJardin, portilloAbierto, asoma, enBosque]);
 
   // El clima: en la ventana de la habitación o sobre el jardín, pintado en su lienzo. Lluvia y nieve se mueven en cada
   // cuadro (salvo con «movimiento tranquilo»); el arcoíris se pinta una vez.

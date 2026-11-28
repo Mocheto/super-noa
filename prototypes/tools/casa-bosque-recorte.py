@@ -5,9 +5,9 @@ lobito-1, lobito-2, zorrito-1, zorrito-2, ulu, ardilla-pajaritos, nido-lecho, ni
 Salida (public/assets, WebP): worlds/casa-bosque-{claro,copas,portillo}-v1 y sprites/casa-bosque-*-v1. Las medidas de
 cada hoja están repetidas en `src/game/casaBosqueArte.ts`.
 
-- Portillo (360 × 540, dos celdas: abierto y cerrado): las bandas de la lámina se llevan a las del jardín (cielo,
-  pared desde la fila 265 y hierba desde la 428) y el cielo se pinta con los dos tonos del jardín, sin nubes, para que
-  no se corte ninguna en la junta.
+- Portillo (360 × 540, dos celdas: abierto y cerrado): el fondo es el propio jardín seguido a la derecha (cielo,
+  arbusto, pared, valla y hierba), y de las láminas solo se ponen encima los pinos, la puerta (o su hiedra), el camino y
+  el bosque de detrás, rematado en copas redondas.
 - Claro (1280 × 540): a lo ancho, con la guarida, el roble y el tronco en su x; a lo alto, algo menos, y sin el sol
   (el sol y la luna los pone el juego).
 - Copas (1280 × 540): escala pareja, con la rama en la fila 430.
@@ -133,44 +133,126 @@ def recolorear(img, tono_desde, tono_hasta, sat_min, gira, apaga):
     return Image.fromarray(a, "RGBA")
 
 
-def portillo(img, cielo_alto, cielo_bajo, pared):
+def a_las_bandas_del_jardin(img):
+    """La lámina del portillo en 360 × 540, con sus bandas (cielo, pared, hierba) en las filas de las del jardín."""
     ancho, alto = img.size
-    # Filas de la lámina (medidas sobre 842 × 1264) y adonde van en el jardín.
-    desde = [0, 328, 592, 962, 1264]
+    desde = [0, 328, 592, 962, 1264]  # medidas sobre 842 × 1264
     hasta = [0, 140, 265, 428, 540]
     out = Image.new("RGB", (360, 540))
     for i in range(4):
         y0, y1 = (round(v * alto / 1264) for v in desde[i:i + 2])
         out.paste(img.crop((0, y0, ancho, y1)).resize((360, hasta[i + 1] - hasta[i]), Image.LANCZOS), (0, hasta[i]))
-    # El cielo, con los tonos del jardín: se conserva lo verde (pinos y bosque) con su contorno.
-    a = np.array(out)
-    hue, sat, val = hsv(out)
+    return np.array(out)
+
+
+def continuar_jardin(jardin):
+    """
+    El jardín seguido 360 px a la derecha con sus propias piezas, para que la junta no se note: el arbusto en espejo, el
+    cielo y la pared lisos, la valla con su mismo paso (49,8 px) y la hierba.
+    """
+    j = np.array(jardin).astype(int)
+    out = np.zeros((540, 360, 3), int)
+    for x in range(360):
+        columna_valla = int(1202 + ((1280 + x - 1202) % 49.8))
+        out[:200, x] = j[:200, 1250]
+        out[200:265, x] = j[200:265, 1150]
+        out[265:425, x] = j[265:425, columna_valla]
+        out[425:, x] = j[425:, 440 + x]
+    # La jardinera de las macetas termina con el mismo remate que tiene a la izquierda, en espejo.
+    remate = j[420:500, 996 + np.arange(40)[::-1]]
+    es_jardinera = np.abs(remate - np.array([151, 175, 117])).sum(axis=2) > 60
+    es_jardinera &= np.abs(remate - j[300, 1279]).sum(axis=2) > 12
+    out[420:500, :40] = np.where(es_jardinera[..., None], remate, out[420:500, :40])
+    # El arbusto que el jardín corta en su borde sigue en espejo.
+    espejo = j[195:265, 1279 - np.arange(130)]
+    arbusto = np.abs(espejo - j[195:265, 1150][:, None, :]).sum(axis=2) > 40
+    out[195:265, :130] = np.where(arbusto[..., None], espejo, out[195:265, :130])
+    # La valla sola (para ponerla delante de los pinos): lo que no es pared, con los huecos de cada poste rellenos.
+    pared = j[300, 1279]
+    valla = np.zeros((540, 360), bool)
+    valla[308:428] = np.abs(out[308:428] - pared).sum(axis=2) > 14
+    valla = ndimage.binary_fill_holes(ndimage.binary_closing(valla, iterations=2))
+    return out, valla
+
+
+def capas_del_portillo(abierto, cerrado):
+    """Máscaras sobre la lámina: pinos, puerta (abierta o con su hiedra) y camino."""
+    hue, sat, val = hsv(Image.fromarray(abierto))
     verde = (hue >= 75) & (hue <= 175) & (sat > 0.3)
-    cerca = ndimage.binary_dilation(verde, iterations=3)
-    madera = (hue >= 10) & (hue <= 45) & (sat > 0.45)
-    delante = verde | madera | (cerca & (val < 0.45))
-    for y in range(0, 262):
-        a[y, ~delante[y]] = cielo_alto if y < 140 else cielo_bajo
-    # La pared, lisa como la del jardín (sin ladrillos ni la raya de arriba), hasta donde empiezan los postes de la valla
-    # y sin tocar la puerta (las columnas del medio).
-    fuera = np.ones(360, bool)
-    fuera[104:256] = False
-    postes = np.zeros(360, bool)
-    for desde, hasta in ((7, 33), (53, 80), (283, 311), (329, 356)):
-        postes[desde:hasta] = True
-    for y in range(262, 376):
-        # De las puntas de los postes (fila 340) hacia abajo, los postes se quedan como están.
-        a[y, ~delante[y] & fuera & ~(postes & (y >= 340))] = cielo_bajo if y < 265 else pared
-    return Image.fromarray(a, "RGB")
+    madera = (hue >= 8) & (hue <= 45) & (sat > 0.45) & (val < 0.96)
+    columnas, filas = np.meshgrid(np.arange(360), np.arange(540))
+
+    lados = ((columnas < 118) | (columnas > 242)) & (filas > 50) & (filas < 392)
+    pino = verde & lados
+    pino |= (val < 0.3) & ndimage.binary_dilation(pino, iterations=3) & lados
+    # Los postes blancos de la lámina tapaban el pie de los pinos: esos huecos se rellenan con el pino de al lado.
+    entero = ndimage.binary_fill_holes(ndimage.binary_closing(pino, structure=np.ones((1, 27)))) & lados
+    entero |= pino
+    # Junto a la puerta no se rellena: solo lo que el pino tiene de verdad.
+    entero &= pino | (columnas < 100) | (columnas > 260)
+    cerca = ndimage.distance_transform_edt(~pino, return_distances=False, return_indices=True)
+    color_pino = np.where((entero & ~pino)[..., None], abierto[cerca[0], cerca[1]], abierto)
+
+    puerta_zona = (columnas >= 106) & (columnas <= 256) & (filas > 296) & (filas < 456)
+    puerta = madera & puerta_zona
+    puerta |= (val < 0.35) & ndimage.binary_dilation(puerta, iterations=3) & puerta_zona
+    puerta = ndimage.binary_fill_holes(ndimage.binary_closing(ndimage.binary_opening(puerta), iterations=3))
+
+    distinto = np.abs(cerrado.astype(int) - abierto.astype(int)).sum(axis=2) > 60
+    zona_hiedra = (columnas >= 100) & (columnas <= 262) & (filas > 285) & (filas < 452)
+    hiedra = ndimage.binary_opening(distinto & zona_hiedra, iterations=1) | puerta
+    hiedra = ndimage.binary_fill_holes(ndimage.binary_closing(hiedra, iterations=3))
+
+    tierra = (hue >= 15) & (hue <= 45) & (sat > 0.18) & (sat < 0.6) & (val > 0.55) & (filas > 430) & (columnas > 50) & (columnas < 310)
+    tierra = ndimage.binary_opening(tierra)
+    trozos, _ = ndimage.label(tierra)
+    camino = trozos == np.bincount(trozos.ravel())[1:].argmax() + 1
+    camino = ndimage.binary_fill_holes(ndimage.binary_closing(camino, iterations=3))
+    return color_pino, entero, puerta, hiedra, camino
+
+
+def bosque_del_fondo(copa):
+    """El bosque de detrás de la puerta, con las hojas del roble del claro y rematado en copas redondas."""
+    color = np.zeros((540, 360, 3), int)
+    alto, ancho = copa.shape[:2]
+    for y0 in range(200, 450, alto):
+        for x0 in range(96, 264, ancho):
+            h, w = min(alto, 450 - y0), min(ancho, 264 - x0)
+            color[y0:y0 + h, x0:x0 + w] = copa[:h, :w]
+    columnas, filas = np.meshgrid(np.arange(360), np.arange(540))
+    forma = (columnas >= 104) & (columnas <= 256) & (filas >= 288) & (filas < 428)
+    for cx, cy, r in ((112, 292, 26), (140, 262, 30), (180, 244, 34), (220, 262, 30), (248, 292, 26), (160, 288, 34), (200, 288, 34)):
+        forma |= (columnas - cx) ** 2 + (filas - cy) ** 2 <= r * r
+    borde = ndimage.binary_dilation(forma, iterations=3) & ~forma & (filas < 380)
+    return color, forma, borde
+
+
+def portillos(jardin, abierto, cerrado, copa):
+    """Las dos celdas del portillo: abierto y cerrado con hiedra, sobre el jardín continuado."""
+    fondo, valla = continuar_jardin(jardin)
+    color_pino, pino, puerta, hiedra, camino = capas_del_portillo(abierto, cerrado)
+    color_bosque, bosque, borde = bosque_del_fondo(copa)
+    columnas = np.meshgrid(np.arange(360), np.arange(540))[0]
+    valla = valla & ((columnas < 108) | (columnas > 252))
+    dos = Image.new("RGB", (720, 540))
+    for i, (lamina, puesta) in enumerate(((abierto, puerta), (cerrado, hiedra))):
+        out = fondo.copy()
+        out[bosque] = color_bosque[bosque]
+        out[borde] = (0x2F, 0x1D, 0x33)
+        out[pino] = color_pino[pino]
+        out[valla] = fondo[valla]
+        out[camino] = abierto[camino]
+        out[puesta] = lamina[puesta]
+        dos.paste(Image.fromarray(out.astype(np.uint8)), (i * 360, 0))
+    return dos
 
 
 def main(folder):
     jardin = Image.open(WORLDS / "casa-jardin-v1.webp").convert("RGB")
-    cielo_alto, cielo_bajo, pared = jardin.getpixel((1270, 20)), jardin.getpixel((1270, 190)), jardin.getpixel((1270, 290))
-    dos = Image.new("RGB", (720, 540))
-    for i, nombre in enumerate(("portillo-abierto", "portillo-cerrado")):
-        dos.paste(portillo(load(folder, nombre), cielo_alto, cielo_bajo, pared), (i * 360, 0))
-    guardar(dos, WORLDS / "casa-bosque-portillo-v1.webp", False)
+    abierto, cerrado = (a_las_bandas_del_jardin(load(folder, nombre)) for nombre in ("portillo-abierto", "portillo-cerrado"))
+    # Un trozo de follaje del roble del claro, ya a la escala de la escena.
+    copa = np.array(load(folder, "claro").resize((1280, 653), Image.LANCZOS).crop((590, 55, 700, 125))).astype(int)
+    guardar(portillos(jardin, abierto, cerrado, copa), WORLDS / "casa-bosque-portillo-v1.webp", False)
 
     claro = load(folder, "claro").resize((1280, 653), Image.LANCZOS)
     a = np.array(claro.crop((0, 70, 1280, 610)))

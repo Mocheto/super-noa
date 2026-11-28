@@ -6,7 +6,7 @@ Dossier del arte del bosque de la casa. Ticket: [Prompts del arte del bosque](ht
 
 - **Montado** en [Montar el arte del bosque](https://github.com/Mocheto/super-noa/issues/537). Las originales están en `../super-noa-arte-original/casa-bosque-v1/`.
 - `prototypes/tools/casa-bosque-recorte.py` las recorta en `worlds/casa-bosque-{claro,copas,portillo}-v1.webp` y `sprites/casa-bosque-*-v1.webp`; las medidas de cada hoja se repiten en `src/game/casaBosqueArte.ts`.
-- Retoques del recorte: el portillo usa el cielo y la pared lisa del jardín para casar en la junta; al claro se le quita el sol (el sol y la luna los pone el juego); el cuarto paso de los cachorros repite el segundo; Carbón y Mandarina son Nube y Chispa con otra paleta; las alas de Ulu se separan por tramos.
+- Retoques del recorte: el fondo del portillo es el propio jardín seguido a la derecha (de las láminas solo van los pinos, la puerta o su hiedra, el camino y el bosque de detrás, con hojas del roble del claro), y la noche y el clima del jardín caen igual sobre él; al claro se le quita el sol (el sol y la luna los pone el juego); el cuarto paso de los cachorros repite el segundo; Carbón y Mandarina son Nube y Chispa con otra paleta; las alas de Ulu se separan por tramos.
 - La noche, la lluvia, la nieve, las luciérnagas, la luna, las zetas y el revuelo de hojas van por código.
 
 ## Cómo trabajar

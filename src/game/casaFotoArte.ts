@@ -119,7 +119,7 @@ export async function dibujarFoto(lienzo: HTMLCanvasElement, foto: FotoCasa): Pr
       await cargarArteBosque();
       contexto.save();
       contexto.setTransform(escala, 0, 0, escala, -foto.vista.x * escala, 0);
-      pintarPortillo(contexto, { abierto: true, noche: foto.noche, asoma: 0 });
+      pintarPortillo(contexto, { abierto: true, asoma: 0 });
       contexto.restore();
       contexto.imageSmoothingEnabled = false;
     }

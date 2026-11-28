@@ -299,8 +299,11 @@ export function pintarCopas(g: Lienzo, e: EscenaCopas) {
 
 // --- El portillo del jardín -----------------------------------------------------------------------------------------
 
-/** La ampliación derecha del jardín: el portillo abierto o cerrado con hiedra y, a veces, el lobo asomando. */
-export function pintarPortillo(g: Lienzo, e: { abierto: boolean; noche: boolean; asoma: number }) {
+/**
+ * La ampliación derecha del jardín: el portillo abierto o cerrado con hiedra y, a veces, el lobo asomando. Siempre de
+ * día: la noche y el clima del jardín caen encima, los mismos para todo el jardín.
+ */
+export function pintarPortillo(g: Lienzo, e: { abierto: boolean; asoma: number }) {
   const x0 = 1280;
   g.clearRect(x0, 0, AMPLIACION_PORTILLO, 540);
   celda(g, ARTE_BOSQUE.portillo, e.abierto ? 0 : 1, 360, 540, x0, 0);
@@ -312,5 +315,4 @@ export function pintarPortillo(g: Lienzo, e: { abierto: boolean; noche: boolean;
     pintarAnimalBosque(g, { id: "carbon", x: PORTILLO.x + 22, y: 424, pose: "sentado", mira: -1 }, 0);
     g.restore();
   }
-  if (e.noche) { g.fillStyle = "#14123a99"; g.fillRect(x0, 0, AMPLIACION_PORTILLO, 540); }
 }

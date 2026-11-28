@@ -86,7 +86,7 @@ export const pintarCosa = (g: Lienzo, comida: ComidaBosque, x: number, y: number
 
 // --- Animales ---------------------------------------------------------------------------------------------------------
 
-export type AnimalDibujo = { id: IdAnimalBosque; x: number; y: number; pose: PoseBosque; mira: 1 | -1; /** Ulu: cabeza girada (-1 a 1). */ giro?: number; /** Ulu: ojos abiertos. */ despierto?: boolean; /** Ulu: esponjado por el mal tiempo. */ esponjado?: boolean; /** Lleva el palo en la boca. */ palo?: boolean; /** Con hojas encima. */ hojas?: boolean };
+export type AnimalDibujo = { id: IdAnimalBosque; x: number; y: number; pose: PoseBosque; mira: 1 | -1; /** Ulu: cabeza girada (-1 a 1). */ giro?: number; /** Ulu: ojos abiertos. */ despierto?: boolean; /** Ulu: esponjado por el mal tiempo. */ esponjado?: boolean; /** Lleva el palo en la boca. */ palo?: boolean; /** Con hojas encima. */ hojas?: boolean; /** Lo que está comiendo. */ comida?: ComidaBosque };
 
 /** Celdas de 200 × 160 de lobitos y zorritos, con los pies en la fila 152. Miran a la izquierda. */
 function cuadroDeCachorro(pose: PoseBosque, t: number): number {
@@ -96,12 +96,13 @@ function cuadroDeCachorro(pose: PoseBosque, t: number): number {
 
 function pintarCachorro(g: Lienzo, a: AnimalDibujo, t: number) {
   const salto = a.pose === "jugar" ? -Math.abs(Math.sin(t * 9)) * 34 : a.pose === "feliz" ? -Math.abs(Math.sin(t * 7)) * 12 : 0;
-  const bocado = a.pose === "comer" ? Math.abs(Math.sin(t * 12)) * 3 : 0;
+  const bocado = a.pose === "comer" ? Math.abs(Math.sin(t * 11)) * 8 : 0;
   g.save();
   g.translate(a.x, a.y + salto);
   g.scale(a.mira > 0 ? -1 : 1, 1);
   celda(g, ARTE_BOSQUE.animales[a.id], cuadroDeCachorro(a.pose, t), 200, 160, -100, -152 + bocado);
   if (a.palo) pintarObjeto(g, "palo", -52, -46, 76);
+  if (a.comida) { pintarCosa(g, a.comida, -62, -16, 1.1); migas(g, -62, -12, t); }
   if (a.hojas) for (const [dx, dy, color] of [[-38, -104, "#e0a23a"], [2, -74, "#c9602a"], [34, -60, "#d98f2e"]] as const) {
     elipse(g, dx, dy, 11, 7, TINTA);
     elipse(g, dx, dy, 8, 5, color);
@@ -109,18 +110,30 @@ function pintarCachorro(g: Lienzo, a: AnimalDibujo, t: number) {
   g.restore();
 }
 
+/** Migas que caen mientras mastica. */
+function migas(g: Lienzo, x: number, y: number, t: number) {
+  for (let i = 0; i < 6; i++) {
+    const cae = (t * 1.6 + i * 0.37) % 1;
+    const px = x + (i - 2.5) * 11 + Math.sin(i * 2.1) * 4;
+    elipse(g, px, y + cae * 44, 4.5, 4.5, TINTA);
+    elipse(g, px, y + cae * 44, 3, 3, i % 2 ? "#d99a4e" : "#a9774f");
+  }
+}
+
 /** Celdas de 160 × 160 de Ulu: dormido, despierto, con la cabeza girada, feliz, comiendo y aleteando. */
 function pintarBuho(g: Lienzo, a: AnimalDibujo, t: number) {
   const giro = a.giro ?? 0;
   const cuadro = a.pose === "comer" ? 4 : a.pose === "feliz" ? 3 : a.pose === "jugar" ? (Math.floor(t * 8) % 2 ? 5 : 3)
     : !a.despierto ? 0 : Math.abs(giro) > 0.35 ? 2 : 1;
-  const bota = a.pose === "jugar" || a.pose === "feliz" ? Math.abs(Math.sin(t * 8)) * -8 : Math.sin(t * 1.4) * 1.5;
+  // Al comer, picotea: la cabeza baja y sube.
+  const bota = a.pose === "comer" ? Math.abs(Math.sin(t * 11)) * 11 : a.pose === "jugar" || a.pose === "feliz" ? Math.abs(Math.sin(t * 8)) * -8 : Math.sin(t * 1.4) * 1.5;
   const ancho = a.esponjado ? 1.12 : 1;
   g.save();
   g.translate(a.x, a.y + bota);
   // La cabeza girada del dibujo mira a la derecha; hacia la izquierda se voltea.
   g.scale(cuadro === 2 && giro < 0 ? -ancho : ancho, 1);
   celda(g, ARTE_BOSQUE.animales.ulu, cuadro, 160, 160, -80, -148);
+  if (a.comida) migas(g, 0, -56, t);
   g.restore();
 }
 

@@ -60,6 +60,7 @@ Variante **A, «Portillo y claro»**:
   - **Zorritos, el montón de hojas:** se toca el montón de hojas secas; el zorrito salta de cabeza dentro y sale con hojas encima.
   - **Ulu, la pluma:** se arrastra delante de él y la sigue girando la cabeza. Una vuelta entera hace que gire la cabeza del todo, ulule y aletee.
   - En los tres juegos hacen falta varias veces para que cuente, como los lanzamientos de la pelota.
+- **Al comer** mastica unos 2 s con la comida delante, migas y «¡ÑAM!» si es su favorita, y después se pone contento con su corazón. Soltar comida (o acercar la pluma) a Ulu dormido lo despierta.
 - **Ulu de día** duerme con zetas. Al tocarlo abre los ojos y se despereza, y se queda despierto unos 30 s para que se le cuide. Luego se vuelve a dormir.
 
 ## Recoger y la cesta

@@ -706,3 +706,19 @@
 .casa-tablero-ficha.is-visita .texto-noa { white-space: nowrap; }
 @media (max-width: 599px) { .casa-tablero-ficha.is-visita > :first-child { zoom: .6; } }
 @media (prefers-reduced-motion: reduce) { .casa-puntito, .casa-tablero-ficha.is-visita { animation: none; } .casa-tablero-ficha.is-visita { box-shadow: 0 0 0 4px #ffd76a; } }
+
+/* La llegada enseña a todos los que dice el texto: si son muchos, más pequeños (issue 492). */
+.casa-llegada-dibujo.is-muchos { gap: 8px; }
+.casa-llegada-dibujo.is-muchos img { height: 72px; }
+@media (max-width: 520px), (max-height: 460px) { .casa-llegada-dibujo.is-muchos { gap: 4px; } .casa-llegada-dibujo.is-muchos img { height: 48px; } }
+
+/* El abanico de comidas con la bandeja debajo (issue 491): sale desde el borde izquierdo del cuenco para no salirse, con
+   cuencos de unos 2 cm en la tableta. */
+.casa-gatitos.is-vertical .casa-abanico:not(.is-plato) { left: 0; transform: none; }
+.casa-gatitos.is-vertical .casa-abanico-comida { min-width: 60px; min-height: 60px; }
+.casa-gatitos.is-vertical .casa-abanico-comida .casa-comida, .casa-gatitos.is-vertical .casa-abanico-comida .casa-comida-amigo { width: 56px; }
+@media (min-width: 600px) {
+  .casa-gatitos.is-vertical .casa-abanico { gap: 10px; padding: 8px; }
+  .casa-gatitos.is-vertical .casa-abanico-comida { min-width: 100px; min-height: 100px; }
+  .casa-gatitos.is-vertical .casa-abanico-comida .casa-comida, .casa-gatitos.is-vertical .casa-abanico-comida .casa-comida-amigo { width: 96px; }
+}

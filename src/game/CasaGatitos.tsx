@@ -2116,7 +2116,7 @@ export function CasaGatitos({ casa: guardada, levelStats, reduceMotion, muted, e
     </TarjetaRegalo>}
     {fase === "hola" && <Ventana id="casa-llegada" titulo="casa.llegada.titulo.rotulo" celebracion onClose={seguir}
       botones={<Boton tipo="seguir" clave="casa.llegada.sigue.rotulo" data-gamepad-default onClick={seguir} />}>
-      <div className="ventana-dibujo casa-llegada-dibujo">{llegan.slice(0, MAX_EN_CASA).map((mundo) => <img key={mundo} src={worldCatalog.find((world) => world.id === mundo)?.catAsset} alt="" />)}</div>
+      <div className={`ventana-dibujo casa-llegada-dibujo${llegan.length > MAX_EN_CASA ? " is-muchos" : ""}`}>{llegan.map((mundo) => <img key={mundo} src={worldCatalog.find((world) => world.id === mundo)?.catAsset} alt="" />)}</div>
       <p className="juntos">{llegan.length === 1 ? t("casa.llegada.uno.juntos", { nombre: nombreDe(llegan[0]) })
         : llegan.length > MAX_EN_CASA ? t("casa.llegada.muchos.juntos", { cuantos: llegan.length })
           : t("casa.llegada.varios.juntos", { nombres: nombresJuntos(llegan) })}</p>

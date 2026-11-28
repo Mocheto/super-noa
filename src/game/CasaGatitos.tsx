@@ -111,7 +111,6 @@ const UMBRAL_DESLIZAR = 6;
 const ACENTO_CASA = { "--acento": "#e0a452", "--acento-oscuro": "#a8693a", "--acento-claro": "#f6d08f" };
 /** Espacio de pantalla que no es habitación: botón de salir arriba, márgenes y marco. */
 const MARGEN_ARRIBA = 64;
-const MARGEN_LADOS = 32;
 const MARCO_MOVIL = 16;
 /** En el móvil vertical la bandeja va debajo de la habitación. */
 const ALTO_BANDEJA_VERTICAL = 130;
@@ -428,7 +427,10 @@ export function CasaGatitos({ casa: guardada, levelStats, reduceMotion, muted, e
     const medir = () => {
       // La bandeja va debajo de la habitación, en fila, salvo en pantallas bajas (móvil apaisado): ahí, al lado.
       const vertical = window.innerHeight >= ALTO_PARA_BANDEJA_DEBAJO || window.matchMedia("(orientation: portrait)").matches;
-      const ancho = seccion.clientWidth - MARGEN_LADOS - MARCO_MOVIL - (vertical ? 0 : ANCHO_BANDEJA_LADO);
+      // El margen real de la sección: en pantallas bajas deja sitio al botón de volver (más ancho a la izquierda).
+      const estilo = getComputedStyle(seccion);
+      const margen = parseFloat(estilo.paddingLeft) + parseFloat(estilo.paddingRight);
+      const ancho = seccion.clientWidth - margen - MARCO_MOVIL - (vertical ? 0 : ANCHO_BANDEJA_LADO);
       // La sección crece con su contenido: el alto disponible es el de la ventana desde donde empieza.
       // En vertical, el tablero de los gatitos va encima de la habitación.
       const retrato = window.matchMedia("(orientation: portrait)").matches;

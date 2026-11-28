@@ -206,6 +206,13 @@ export const casa = {
       sigue: { rotulo: "{pictograma:jugar} SIGUE" },
     },
   },
+  modos: {
+    decorar: { rotulo: "DECORA" },
+    foto: { rotulo: "FOTO" },
+    dormir: { rotulo: "A DORMIR" },
+    hamsters: { rotulo: "HAMSTERS" },
+    conejos: { rotulo: "CONEJOS" },
+  },
   tablero: {
     oculto: "Los gatitos en casa",
     ficha: {

@@ -117,8 +117,9 @@ const MARCO_MOVIL = 16;
 const ALTO_BANDEJA_VERTICAL = 130;
 /** Con la ventana más baja que esto (móvil apaisado), la bandeja va al lado de la habitación, sin taparla. */
 const ALTO_PARA_BANDEJA_DEBAJO = 500;
-/** En vertical (la tableta de Noa), lo que ocupa el tablero de los gatitos encima de la habitación. */
-const ALTO_TABLERO = 380;
+/** En vertical, lo que ocupan la fila de modos y el tablero encima de la habitación (móvil, fichas pequeñas). */
+const ALTO_TABLERO = 430;
+const ALTO_TABLERO_MOVIL = 280;
 /** Lo que dura el saltito del gatito al tocar su ficha. */
 const SALUDO_MS = 900;
 /** Ancho que ocupa la bandeja al lado de la habitación (dos columnas de botones y su margen). */
@@ -429,7 +430,7 @@ export function CasaGatitos({ casa: guardada, levelStats, reduceMotion, muted, e
       // La sección crece con su contenido: el alto disponible es el de la ventana desde donde empieza.
       // En vertical, el tablero de los gatitos va encima de la habitación.
       const retrato = window.matchMedia("(orientation: portrait)").matches;
-      const alto = window.innerHeight - Math.max(0, seccion.getBoundingClientRect().top) - MARGEN_ARRIBA - MARCO_MOVIL - (vertical ? ALTO_BANDEJA_VERTICAL : 0) - (retrato ? ALTO_TABLERO : 0);
+      const alto = window.innerHeight - Math.max(0, seccion.getBoundingClientRect().top) - MARGEN_ARRIBA - MARCO_MOVIL - (vertical ? ALTO_BANDEJA_VERTICAL : 0) - (retrato ? (window.innerWidth < 600 ? ALTO_TABLERO_MOVIL : ALTO_TABLERO) : 0);
       const escala = escalaCasa(ancho, alto, retrato);
       setMedidas({ escala, anchoVisor: Math.min(ancho, ESCENA_CASA.ancho * escala), vertical, retrato, medido: true });
     };
@@ -1674,6 +1675,7 @@ export function CasaGatitos({ casa: guardada, levelStats, reduceMotion, muted, e
     // Solo cuando el gatito ya está en la estancia a la que se ha cruzado.
   }, [irConGatito, gatitos]); // eslint-disable-line react-hooks/exhaustive-deps
   const mostrarTablero = medidas.retrato && fase === "casa";
+  const elegirQuien = () => setEligiendo({ orden: [...enCasaDe(casaRef.current), ...dePaseoDe(casaRef.current)], antes: enCasaDe(casaRef.current) });
 
   // La caja espera en la habitación mientras no se decora ni se acuesta a nadie.
   const hayCaja = fase === "casa" && !enJardin && !decorando && !acostando && regaloEsperando(regalos);
@@ -1710,6 +1712,18 @@ export function CasaGatitos({ casa: guardada, levelStats, reduceMotion, muted, e
     sonidoRef.current?.clic();
     setFlash((veces) => veces + 1);
   };
+
+  // Los botones de modo: en vertical van en su fila, encima del tablero, con rótulo; en apaisado, en la bandeja.
+  const modos = [
+    ...(horaDeDormir ? [{ id: "dormir", etiqueta: "casa.dormir.empezar.oculto" as const, rotulo: "casa.modos.dormir.rotulo" as const, dibujo: <Pictograma nombre="estrella" />, usar: empezarADormir }] : []),
+    // Decorar, solo en la habitación.
+    ...(!enJardin ? [{ id: "decorar", etiqueta: "casa.decorar.boton.oculto" as const, rotulo: "casa.modos.decorar.rotulo" as const, dibujo: <Pictograma nombre="flor" />, usar: cambiarDecorar }] : []),
+    { id: "foto", etiqueta: "casa.foto.boton.oculto" as const, rotulo: "casa.modos.foto.rotulo" as const, dibujo: <Pictograma nombre="marco" />, usar: hacerFoto },
+    !enJardin
+      ? { id: "hamsters", etiqueta: "casa.hamsters.ver.oculto" as const, rotulo: "casa.modos.hamsters.rotulo" as const, dibujo: <CaraHamster />, usar: () => setVista(centrarEn(CENTRO_JAULA, anchoVisible, vistaMin)) }
+      : { id: "conejos", etiqueta: "casa.madriguera.ver.oculto" as const, rotulo: "casa.modos.conejos.rotulo" as const, dibujo: <CaraConejo />, usar: () => setVista(-AMPLIACION_JARDIN) },
+  ];
+  const bandejaDeCuidar = fase === "casa" && bano === null && !decorando && !acostando && !mirandoJaula && !mirandoMadriguera;
 
   const estiloMarco = { ...ACENTO_CASA, "--corazon": cssAssetUrl("./assets/sprites/ui-heart-v1.webp"), "--zanahoria": cssAssetUrl(HOJA_ZANAHORIA), "--objetos": cssAssetUrl("./assets/sprites/casa-objetos-v1.webp"), "--pelota": cssAssetUrl("./assets/sprites/casa-pelota-v1.webp"), "--comidas": cssAssetUrl(HOJA_COMIDAS), "--regadera": cssAssetUrl(REGADERA), "--pluma": cssAssetUrl(HOJA_PLUMA), "--comidas-amigos": cssAssetUrl(HOJA_COMIDAS_AMIGOS), "--hoja-mantita": cssAssetUrl(HOJA_MANTITA), "--objeto": `${Math.max(56, ajustes.objeto * medidas.escala)}px` } as CSSProperties;
   const estiloEscena = { "--objeto-escena": `${ajustes.objeto}px`, "--maceteros": cssAssetUrl(HOJA_MACETEROS), "--regadera": cssAssetUrl(REGADERA), "--comidas-amigos": cssAssetUrl(HOJA_COMIDAS_AMIGOS), "--mariposa": cssAssetUrl("./assets/sprites/casa-mariposa-v1.webp"), "--lampara": `${HABITACION.lampara.x + HABITACION.ampliacion}px ${HABITACION.lampara.y}px`, width: HABITACION.ancho, height: HABITACION.alto, transform: `translate(${-camara.x * medidas.escala}px, ${-camara.y * medidas.escala}px) scale(${medidas.escala})` } as CSSProperties;
@@ -1748,6 +1762,12 @@ export function CasaGatitos({ casa: guardada, levelStats, reduceMotion, muted, e
 
   return <section ref={seccionRef} onPointerDownCapture={() => { sonidoRef.current?.despertar(); nanaRef.current?.empezar(); }} className={`casa-gatitos${reduceMotion ? " is-quieta" : ""}${arrastre ? " is-arrastrando" : ""}${medidas.vertical ? " is-vertical" : " is-lado"}`} aria-label={t("casa.titulo.oculto")}>
     <BotonControl className="casa-salir" pictograma="mapa" etiqueta="casa.salir.oculto" onClick={salir} disabled={fase === "hola"} />
+    {/* La fila guarda su sitio aunque esté vacía (decorando, a la hora de dormir…), para que la casa no salte. */}
+    {mostrarTablero && <div className="casa-modos" style={{ "--objetos": cssAssetUrl("./assets/sprites/casa-objetos-v1.webp") } as CSSProperties}>
+      {bandejaDeCuidar && modos.map((modo) => <button key={modo.id} type="button" className={`casa-modo${modo.id === "dormir" ? " casa-dormir" : ""}`} aria-label={t(modo.etiqueta)} onClick={modo.usar}>
+        {modo.dibujo}<span className="texto-noa pequeno" aria-hidden="true"><Texto clave={modo.rotulo} /></span>
+      </button>)}
+    </div>}
     {/* En vertical, el tablero de los gatitos en casa (de las dos estancias) llena el hueco de encima de la habitación. */}
     {mostrarTablero && <nav className="casa-tablero" aria-label={t("casa.tablero.oculto")}
       style={{ "--corazon": cssAssetUrl("./assets/sprites/ui-heart-v1.webp"), "--objetos": cssAssetUrl("./assets/sprites/casa-objetos-v1.webp"), "--comidas": cssAssetUrl(HOJA_COMIDAS) } as CSSProperties}>
@@ -1780,7 +1800,7 @@ export function CasaGatitos({ casa: guardada, levelStats, reduceMotion, muted, e
         </button>;
       })}
       <button type="button" className="casa-tablero-ficha is-en-casa" aria-label={t("casa.enCasa.boton.oculto")}
-        onClick={() => setEligiendo({ orden: [...enCasaDe(casaRef.current), ...dePaseoDe(casaRef.current)], antes: enCasaDe(casaRef.current) })}>
+        onClick={elegirQuien}>
         <i className="casa-objeto is-huella" aria-hidden="true" /><b className="casa-tablero-mas" aria-hidden="true" />
       </button>
     </nav>}
@@ -1983,16 +2003,11 @@ export function CasaGatitos({ casa: guardada, levelStats, reduceMotion, muted, e
           <i className="casa-objeto is-zanahoria" />
         </button>}
       </div>}
-      {fase === "casa" && bano === null && !decorando && !acostando && !mirandoJaula && !mirandoMadriguera && <div className={`casa-bandeja${brilla ? " is-brilla" : ""}`} aria-label={t("casa.bandeja.oculto")} role="toolbar">
-        <span className="casa-bandeja-modos">
-          {horaDeDormir && <BotonControl className="casa-bandeja-modo casa-dormir" pictograma="estrella" etiqueta="casa.dormir.empezar.oculto" onClick={empezarADormir} />}
-          {/* Decorar, solo en la habitación. */}
-          {!enJardin && <BotonControl className="casa-bandeja-modo" pictograma="flor" etiqueta="casa.decorar.boton.oculto" onClick={cambiarDecorar} />}
-          <BotonControl className="casa-bandeja-modo" pictograma="marco" etiqueta="casa.foto.boton.oculto" onClick={hacerFoto} />
-          {!enJardin && <button type="button" className="boton-control casa-bandeja-modo" aria-label={t("casa.hamsters.ver.oculto")} onClick={() => setVista(centrarEn(CENTRO_JAULA, anchoVisible, vistaMin))}><CaraHamster /></button>}
-          {enJardin && <button type="button" className="boton-control casa-bandeja-modo" aria-label={t("casa.madriguera.ver.oculto")} onClick={() => setVista(-AMPLIACION_JARDIN)}><CaraConejo /></button>}
-          {!mostrarTablero && <BotonControl className="casa-bandeja-modo" pictograma="gato" etiqueta="casa.enCasa.boton.oculto" onClick={() => setEligiendo({ orden: [...enCasaDe(casaRef.current), ...dePaseoDe(casaRef.current)], antes: enCasaDe(casaRef.current) })} />}
-        </span>
+      {bandejaDeCuidar && <div className={`casa-bandeja${brilla ? " is-brilla" : ""}`} aria-label={t("casa.bandeja.oculto")} role="toolbar">
+        {!mostrarTablero && <span className="casa-bandeja-modos">
+          {modos.map((modo) => <button key={modo.id} type="button" className={`boton-control casa-bandeja-modo${modo.id === "dormir" ? " casa-dormir" : ""}`} aria-label={t(modo.etiqueta)} onClick={modo.usar}>{modo.dibujo}</button>)}
+          <BotonControl className="casa-bandeja-modo" pictograma="gato" etiqueta="casa.enCasa.boton.oculto" onClick={elegirQuien} />
+        </span>}
         {HERRAMIENTAS.filter((herramienta) => !enJardin || (herramienta !== "escoba" && !(herramienta === "pelota" && visita?.fase === "dentro"))).map((herramienta) => herramienta === "cuenco"
           // El cuenco: al tocarlo se abre encima el abanico de las cuatro comidas, y se arrastra la elegida.
           ? <span key={herramienta} className="casa-cuenco-sitio">

@@ -44,7 +44,7 @@ import { MenuGatito } from "./MenuGatito";
 import { COMIDAS, darDeComer, favoritaDescubierta, HOJA_COMIDAS, type Comida } from "./casaComida";
 import { DESCANSO_MS, HUECO_PERSEGUIR, moverPluma, nuevaPluma, perseguir, plumaSoltada, puntaDeCana, quienAtrapa, quiereLaPluma, type Pluma } from "./casaPluma";
 import { CapaPluma, HOJA_PLUMA, IconoCanaPluma, pintarPluma } from "./casaPlumaArte";
-import { climaDelDia, climaDePrueba, climaQueSeVe, miranPorLaVentana } from "./casaClima";
+import { climaDeAhora, climaDePrueba, climaQueSeVe, miranPorLaVentana } from "./casaClima";
 import { pintarClima, ZONA_HABITACION, ZONA_JARDIN } from "./casaClimaArte";
 import { useEfimero, useRespuestas, useTemporizadores } from "./useTemporizadores";
 import { funciones } from "./funciones";
@@ -238,8 +238,9 @@ export function CasaGatitos({ casa: guardada, levelStats, reduceMotion, muted, e
   const [flash, setFlash] = useState(0);
   const noche = nocheReloj || acostando;
   const [fechaCasa, setFechaCasa] = useState(() => relojCasa(ajustes));
-  // El clima del día (mapa «Idea: clima en la ventana»): el mismo todo el día; de noche, sin arcoíris.
-  const clima = climaQueSeVe(climaForzado ?? climaDelDia(fechaCasa), noche);
+  // El clima (mapa «Idea: clima en la ventana»): cambia cada pocos minutos con la hora (el reloj de la casa lo vuelve a
+  // mirar cada minuto); de noche, sin arcoíris.
+  const clima = climaQueSeVe(climaForzado ?? climaDeAhora(fechaCasa), noche);
   const arropados = noche ? arropadosDe(casa, fechaCasa) : [];
   // Pose «arropado» de cada gatito, con su paleta y la mantita del color de su collar.
   const [poseArropado, setPoseArropado] = useState<Record<string, string>>({});
@@ -396,7 +397,7 @@ export function CasaGatitos({ casa: guardada, levelStats, reduceMotion, muted, e
   useEffect(() => { nanaRef.current?.ajustar({ silencio: muted, volumen: (musicVolume / 100) * (bano !== null ? 0.5 : 1) * (buenasNoches !== "no" ? 0.4 : 1), noche, lluvia: clima === "lluvia" }); }, [muted, musicVolume, noche, bano, buenasNoches, clima]);
 
   // Las mariposas revolotean por el jardín de día; de noche, las luciérnagas.
-  const mariposasVisibles = enJardin && !noche && fase === "casa";
+  const mariposasVisibles = enJardin && !noche && fase === "casa" && clima !== "lluvia" && clima !== "nieve";
   // Solo los gatitos en casa (cinco como mucho) que están en esta estancia; los de paseo no están.
   // El escondido en el mueble no está a la vista: ni se toca, ni anda, ni sale en las fotos.
   const presentes = [...new Set([...enCasaDe(casa).filter((mundo) => !esperando.includes(mundo) && mundo !== escondite.gatito && estanciaDe(casa, mundo) === estancia), ...(enJardin ? [] : saliendo)])].sort((a, b) => a - b).join(",");
@@ -1885,7 +1886,7 @@ export function CasaGatitos({ casa: guardada, levelStats, reduceMotion, muted, e
           {!enJardin && <><img className={`casa-armario${cogido ? " is-brilla" : ""}`} src={HABITACION.armario.imagen} alt="" draggable={false}
             style={{ left: HABITACION.armario.left, top: HABITACION.armario.top, width: HABITACION.armario.width, height: HABITACION.armario.height }} />
           <img className="casa-ventana-noche" src={VENTANA.imagen} alt="" draggable={false} style={{ left: VENTANA.left, top: VENTANA.top, width: VENTANA.width, height: VENTANA.height }} /></>}
-          <canvas ref={climaLienzoRef} className="casa-clima" width={ESCENA_CASA.ancho + (enJardin ? AMPLIACION_JARDIN : 0)} height={ESCENA_CASA.alto} aria-hidden="true" />
+          <canvas key={clima} ref={climaLienzoRef} className="casa-clima" width={ESCENA_CASA.ancho + (enJardin ? AMPLIACION_JARDIN : 0)} height={ESCENA_CASA.alto} aria-hidden="true" />
           {/* La puerta del corazón lleva a la otra estancia; con el dedo se toca en la escena, aquí para el teclado. */}
           {fase === "casa" && !acostando && !bajoTierra && <button type="button" className={`casa-puerta${cogido || (llamando && !enJardin) ? " is-brilla" : ""}${llamando && !enJardin ? " is-llama" : ""}`} aria-label={tClave(enJardin ? "casa.puerta.casa.oculto" : "casa.puerta.jardin.oculto")}
             style={{ left: zonaPuertaDe(estancia).izquierda, top: zonaPuertaDe(estancia).arriba, width: zonaPuertaDe(estancia).derecha - zonaPuertaDe(estancia).izquierda, height: zonaPuertaDe(estancia).abajo - zonaPuertaDe(estancia).arriba }}

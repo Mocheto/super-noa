@@ -14,6 +14,8 @@ export type ZonaClima = {
   caida: Caja;
   /** Recortes de la caída y del arcoíris (los cristales de la ventana); sin ellos, toda la caída. */
   cristales?: readonly Caja[];
+  /** Trozos de cielo que se ponen grises con lluvia o nieve (el jardín). */
+  nublado?: readonly Caja[];
   /** Velo gris sobre los cristales con lluvia. */
   velo: boolean;
   arcoiris: Arco;
@@ -47,6 +49,7 @@ export const ZONA_JARDIN: ZonaClima = {
   velo: false,
   arcoiris: { cx: 590, cy: 265, radio: 140 },
   cielo: { x: 437, y: 0, ancho: 843, alto: 265 },
+  nublado: [{ x: 437, y: 0, ancho: 843, alto: 265 }, { x: -AMPLIACION_JARDIN, y: 0, ancho: AMPLIACION_JARDIN, alto: 265 }],
   gotas: 96,
   copos: 69,
 };
@@ -98,7 +101,12 @@ export function pintarClima(contexto: CanvasRenderingContext2D, clima: Clima, zo
       contexto.arc(zona.arcoiris.cx, zona.arcoiris.cy, zona.arcoiris.radio - banda * ANCHO_BANDA, Math.PI, Math.PI * 2);
       contexto.stroke();
     });
-  } else if (clima === "lluvia") {
+  } else if (zona.nublado) {
+    // Cielo gris sobre el jardín, debajo de las gotas o los copos.
+    contexto.fillStyle = "rgba(112, 122, 142, 0.55)";
+    for (const caja of zona.nublado) contexto.fillRect(caja.x, caja.y, caja.ancho, caja.alto);
+  }
+  if (clima === "lluvia") {
     if (zona.velo) {
       contexto.fillStyle = "rgba(84, 96, 120, 0.3)";
       contexto.fillRect(zona.caida.x, zona.caida.y, zona.caida.ancho, zona.caida.alto);

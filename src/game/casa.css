@@ -48,7 +48,7 @@
 @keyframes casa-luz-puerta { from { opacity: 0; } 30% { opacity: 1; } to { opacity: 0; } }
 
 /* Noche (21–8 h): tono azul, lámpara encendida y ventana con luna. */
-.casa-luz-noche { left: -1140px; top: 0; width: 2420px; height: 540px; z-index: 1000; pointer-events: none; opacity: 0; transition: opacity 1s; background: radial-gradient(circle at var(--lampara, 1215px 175px), #ffe7a077 0 110px, transparent 260px), #1e2a6e59; }
+.casa-luz-noche { left: -1140px; top: 0; width: 2420px; height: 540px; z-index: 1000; pointer-events: none; opacity: 0; transition: opacity 1s; background: radial-gradient(circle at var(--lampara, 1215px 175px), #ffd9701f 0 90px, #0b124599 300px); }
 .casa-escena.is-noche .casa-luz-noche { opacity: 1; }
 
 /* Gatito: cuadro de 160 × 160 de la hoja pintada con su paleta. El componente lo coloca con los pies (fila 152) en su
@@ -332,7 +332,7 @@
 .casa-riego { position: absolute; left: 20%; top: -10%; width: 60%; height: 50%; background: radial-gradient(circle, #6ec3ff 0 3px, transparent 4px) 0 0 / 14px 16px; opacity: 0; animation: casa-riego 1.2s ease-in forwards; }
 @keyframes casa-riego { 10% { opacity: 1; } 80% { opacity: 1; transform: translateY(40%); } to { opacity: 0; transform: translateY(60%); } }
 @media (prefers-reduced-motion: reduce) { .casa-macetero.is-brilla, .casa-riego { animation: none; } }
-.casa-escena.is-jardin .casa-luz-noche { background: radial-gradient(ellipse at 50% 100%, #2a3c7a40, transparent 70%), #141d5aa6; }
+.casa-escena.is-jardin .casa-luz-noche { background: radial-gradient(ellipse at 50% 100%, #2a3c7a40, transparent 70%), #0b1245c4; }
 .casa-luciernaga { position: absolute; z-index: 1001; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; background: #fff6a8; box-shadow: 0 0 8px 4px #ffe96acc, 0 0 22px 10px #ffe96a55; pointer-events: none; transition: left 100ms linear, top 100ms linear; animation: casa-luciernaga 2.4s ease-in-out infinite; }
 @keyframes casa-luciernaga { 0%, 100% { opacity: .25; transform: scale(.7); } 50% { opacity: 1; transform: scale(1); } }
 @media (prefers-reduced-motion: reduce) { .casa-luciernaga { animation: none; transition: none; } }
@@ -375,7 +375,7 @@
 .casa-puerta.is-brilla { box-shadow: 0 0 0 4px #ffd76a, 0 0 26px 10px #ffe7a0aa; }
 .casa-lampara { position: absolute; z-index: 1001; padding: 0; border: 0; border-radius: 40px; background: transparent; cursor: pointer; }
 .casa-lampara:focus-visible { outline: 4px solid #ffd76a; }
-.casa-escena.is-noche.is-apagada .casa-luz-noche { background: #0d1440a8; }
+.casa-escena.is-noche.is-apagada .casa-luz-noche { background: #050826cc; }
 .casa-dormir { box-shadow: 0 0 0 3px #ffd76a; }
 .casa-objeto.is-lampara { position: relative; display: block; width: var(--objeto, 56px); aspect-ratio: 1; }
 .casa-objeto.is-lampara::before { content: ""; position: absolute; left: 26%; top: 8%; width: 48%; height: 34%; border: 3px solid #2f1d33; border-radius: 40% 40% 6px 6px; background: #fff3c2; box-shadow: 0 0 14px 6px #ffe7a0aa; }
@@ -383,8 +383,8 @@
 .casa-objeto.is-lampara.is-apagada::before { background: #8b8fa8; box-shadow: none; }
 
 /* Foto: destello blanco sobre la vista y una miniatura que vuela hacia la bandeja. */
-.casa-flash { position: absolute; inset: 0; z-index: 30; pointer-events: none; background: #fff; animation: casa-flash .45s ease-out forwards; }
-@keyframes casa-flash { from { opacity: .9; } to { opacity: 0; background: transparent; } }
+.casa-flash { position: absolute; inset: 0; z-index: 30; pointer-events: none; background: #fff; animation: casa-flash 1s ease-out forwards; }
+@keyframes casa-flash { 0%, 25% { opacity: 1; } 55% { opacity: .65; } 100% { opacity: 0; } }
 .casa-foto-vuela { position: absolute; left: 25%; top: 25%; width: 50%; height: 50%; border: 6px solid #fff; border-radius: 4px; box-shadow: 0 4px 12px #2f1d3388; animation: casa-foto-vuela .8s ease-in forwards; }
 @keyframes casa-foto-vuela { to { transform: translate(60%, 70%) scale(.1) rotate(-12deg); opacity: 0; } }
 .casa-gatitos.is-vertical .casa-foto-vuela { animation-name: casa-foto-vuela-abajo; }
@@ -771,3 +771,8 @@
 .casa-regalo-que { text-align: center; margin: 0; }
 /* «¡LISTO!» del vestidor, con aire por abajo (issue 514). */
 @media (orientation: portrait) { .casa-vestidor { padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px)); } }
+
+/* El clima entra con un fundido cuando cambia (issue 517). */
+.casa-clima { animation: casa-clima-entra 3s ease-in; }
+@keyframes casa-clima-entra { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .casa-clima { animation: none; } }

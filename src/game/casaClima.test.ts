@@ -1,31 +1,41 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { asegurarGatitos, casaVacia } from "./casa.ts";
-import { azarDelDia, climaDePrueba, climaDelDia, climaQueSeVe, miranPorLaVentana, temporadaDeNieve, type Clima } from "./casaClima.ts";
+import { azarDelDia, climaDeAhora, climaDePrueba, climaQueSeVe, climaSiguiente, miranPorLaVentana, temporadaDeNieve, TRAMO_MAX, TRAMO_MIN } from "./casaClima.ts";
 import { decidir, nuevoAndante } from "./casaDeambular.ts";
 import { HABITACION_CASA } from "./casaHabitacion.ts";
 import { normalizeFotos } from "./casaFoto.ts";
 
 const dias = (desde: Date, cuantos: number) => Array.from({ length: cuantos }, (_, i) => new Date(desde.getFullYear(), desde.getMonth(), desde.getDate() + i, 12));
 
-test("el clima es el mismo todo el día y cambia de un día a otro", () => {
-  const manana = new Date(2026, 4, 10, 8), noche = new Date(2026, 4, 10, 23, 30);
-  assert.equal(climaDelDia(manana), climaDelDia(noche));
+const minutos = (dia: Date, cada = 1) => Array.from({ length: Math.floor(1440 / cada) }, (_, i) => new Date(dia.getFullYear(), dia.getMonth(), dia.getDate(), 0, i * cada));
+
+test("el clima cambia en tramos de 5 a 10 minutos y es el mismo para la misma hora", () => {
+  const dia = new Date(2026, 4, 10);
+  const climas = minutos(dia).map(climaDeAhora);
+  assert.equal(climaDeAhora(new Date(2026, 4, 10, 8, 3)), climaDeAhora(new Date(2026, 4, 10, 8, 3, 59)));
+  const cambios = climas.flatMap((clima, i) => i && clima !== climas[i - 1] ? [i] : []);
+  const duraciones = cambios.slice(1).map((minuto, i) => minuto - cambios[i]);
+  assert.ok(duraciones.every((d) => d >= TRAMO_MIN && d <= TRAMO_MAX), `cada tramo dura de 5 a 10 minutos: ${Math.min(...duraciones)}-${Math.max(...duraciones)}`);
   assert.ok(azarDelDia("2026-05-10") >= 0 && azarDelDia("2026-05-10") < 1);
-  assert.ok(new Set(dias(new Date(2026, 3, 1), 30).map(climaDelDia)).size >= 3, "en un mes hay variedad");
 });
 
-test("reparto: sol 6 de cada 10, lluvia 1 de cada 4 y arcoíris el resto; nieve solo en Navidad", () => {
-  const cuenta: Record<Clima, number> = { sol: 0, lluvia: 0, nieve: 0, arcoiris: 0 };
-  const anio = dias(new Date(2027, 0, 7), 3 * 365).filter((d) => !temporadaDeNieve(d));
-  for (const dia of anio) cuenta[climaDelDia(dia)] += 1;
-  assert.equal(cuenta.nieve, 0, "fuera de Navidad no nieva");
-  assert.ok(Math.abs(cuenta.sol / anio.length - 0.6) < 0.05, `sol ${cuenta.sol / anio.length}`);
-  assert.ok(Math.abs(cuenta.lluvia / anio.length - 0.25) < 0.05, `lluvia ${cuenta.lluvia / anio.length}`);
-  const navidad = dias(new Date(2026, 11, 1), 37);
-  assert.ok(navidad.every(temporadaDeNieve) && !temporadaDeNieve(new Date(2027, 0, 7)));
-  assert.ok(navidad.every((d) => climaDelDia(d) !== "lluvia"), "en Navidad la lluvia es nieve");
-  assert.ok(navidad.some((d) => climaDelDia(d) === "nieve"), "y alguna vez nieva");
+test("tras la lluvia, arcoíris o sol; tras la nieve, sol; nunca dos tramos iguales seguidos", () => {
+  assert.equal(climaSiguiente("lluvia", 0.1, "lluvia"), "arcoiris");
+  assert.equal(climaSiguiente("lluvia", 0.9, "lluvia"), "sol");
+  assert.equal(climaSiguiente("nieve", 0.1, "nieve"), "sol");
+  for (const antes of ["sol", "lluvia", "nieve", "arcoiris"] as const) {
+    for (const tirada of [0, 0.3, 0.6, 0.99]) assert.notEqual(climaSiguiente(antes, tirada, "lluvia"), antes);
+  }
+});
+
+test("nieva solo del 22 de diciembre al 31 de enero, y entonces también llueve", () => {
+  assert.ok(temporadaDeNieve(new Date(2026, 11, 22)) && temporadaDeNieve(new Date(2027, 0, 31)));
+  assert.ok(!temporadaDeNieve(new Date(2026, 11, 21)) && !temporadaDeNieve(new Date(2027, 1, 1)));
+  const deEpoca = (desde: Date) => dias(desde, 5).flatMap((dia) => minutos(dia, 5).map(climaDeAhora));
+  const invierno = deEpoca(new Date(2026, 11, 22)), primavera = deEpoca(new Date(2026, 4, 1));
+  assert.ok(invierno.includes("nieve") && invierno.includes("lluvia"));
+  assert.ok(!primavera.includes("nieve") && primavera.includes("lluvia") && primavera.includes("arcoiris"));
 });
 
 test("de noche el arcoíris no se ve; lluvia y nieve siguen", () => {

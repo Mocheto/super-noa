@@ -215,7 +215,7 @@ export async function dibujarFoto(lienzo: HTMLCanvasElement, foto: FotoCasa): Pr
 
   // De noche en el jardín: su capa oscura y las luciérnagas donde estaban al hacerla.
   if (foto.noche && enJardin) {
-    contexto.fillStyle = "rgba(20, 29, 90, 0.65)";
+    contexto.fillStyle = "rgba(11, 18, 69, 0.77)";
     contexto.fillRect(0, 0, ancho, lienzo.height);
     const momento = Date.parse(foto.hecha);
     for (const { x, y } of luciernagasDelJardin(() => momento)) {
@@ -232,16 +232,13 @@ export async function dibujarFoto(lienzo: HTMLCanvasElement, foto: FotoCasa): Pr
   // Capa de noche: azul con el halo de la lámpara, o más oscura con la lámpara apagada.
   if (foto.noche) {
     if (foto.apagada) {
-      contexto.fillStyle = "rgba(13, 20, 64, 0.66)";
+      contexto.fillStyle = "rgba(5, 8, 38, 0.8)";
       contexto.fillRect(0, 0, ancho, lienzo.height);
     } else {
-      contexto.fillStyle = "rgba(30, 42, 110, 0.35)";
-      contexto.fillRect(0, 0, ancho, lienzo.height);
       const centro = { x: (HABITACION.lampara.x - foto.vista.x) * escala, y: HABITACION.lampara.y * escala };
-      const halo = contexto.createRadialGradient(centro.x, centro.y, 0, centro.x, centro.y, 260 * escala);
-      halo.addColorStop(0, "rgba(255, 231, 160, 0.47)");
-      halo.addColorStop(110 / 260, "rgba(255, 231, 160, 0.47)");
-      halo.addColorStop(1, "rgba(255, 231, 160, 0)");
+      const halo = contexto.createRadialGradient(centro.x, centro.y, 90 * escala, centro.x, centro.y, 300 * escala);
+      halo.addColorStop(0, "rgba(255, 217, 112, 0.12)");
+      halo.addColorStop(1, "rgba(11, 18, 69, 0.6)");
       contexto.fillStyle = halo;
       contexto.fillRect(0, 0, ancho, lienzo.height);
     }

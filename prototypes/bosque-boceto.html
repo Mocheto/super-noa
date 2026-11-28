@@ -1,0 +1,369 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<base href="/">
+<title>Boceto del bosque</title>
+<!--
+  BOCETO DESECHABLE de la issue 521 («Boceto del bosque: el sendero del jardín, el bosque y las copas», mapa «El bosque
+  de la casa», 519). Tres disposiciones distintas, con ?variante=A|B|C (flechas del teclado o la barra de abajo).
+  Se abre con el servidor `dev` de .claude/launch.json: http://localhost:5199/prototypes/bosque-boceto.html
+  Dibujos provisionales hechos por código y emojis. No es código del juego.
+-->
+<style>
+  :root { --ciruela: #2f1d33; --crema: #fff8e9; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #f3c9a8; font: 14px/1.35 system-ui, sans-serif; color: var(--ciruela); }
+  body { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 8px 8px 64px; }
+  #marco { border: 8px solid #e8a35b; border-radius: 18px; background: #000; line-height: 0; box-shadow: 0 0 0 3px var(--ciruela); }
+  canvas { display: block; touch-action: none; }
+  #bandeja { display: flex; gap: 8px; padding: 6px; border: 3px solid var(--ciruela); border-radius: 18px; background: var(--crema); min-height: 70px; align-items: center; }
+  #bandeja button { position: relative; width: 52px; height: 52px; font-size: 30px; border: 0; border-radius: 14px; background: transparent; cursor: pointer; }
+  #bandeja button.activo { box-shadow: 0 0 0 4px #ffd76a; background: #fbead2; }
+  #bandeja button small { position: absolute; right: 0; bottom: 0; font: bold 13px system-ui; background: var(--ciruela); color: var(--crema); border-radius: 9px; padding: 0 5px; }
+  #estado { margin: 0; max-width: 760px; text-align: center; font-size: 12px; }
+  nav { position: fixed; bottom: 8px; left: 50%; transform: translateX(-50%); display: flex; gap: 8px; align-items: center; background: var(--ciruela); color: var(--crema); padding: 6px 10px; border-radius: 999px; white-space: nowrap; z-index: 5; }
+  nav button { font: inherit; border: 2px solid var(--crema); background: transparent; color: var(--crema); border-radius: 999px; min-width: 36px; min-height: 36px; cursor: pointer; }
+  @media (orientation: landscape) and (max-height: 500px) {
+    body { flex-direction: row; padding: 4px 4px 54px; }
+    #bandeja { flex-direction: column; }
+    #estado { display: none; }
+    nav { bottom: 3px; }
+  }
+</style>
+</head>
+<body>
+<div id="marco"><canvas id="lienzo"></canvas></div>
+<div id="bandeja"></div>
+<p id="estado"></p>
+<nav><button id="antes" aria-label="Variante anterior">◀</button><b id="nombre"></b><button id="despues" aria-label="Variante siguiente">▶</button></nav>
+
+<script type="module">
+const carga = (src) => new Promise((ok) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = src; });
+const fondoJardin = await carga("./assets/worlds/casa-jardin-v1.webp");
+const colchoneta = await carga("./assets/sprites/casa-colchoneta-v1.webp");
+
+// Jardín: 1280 × 540 más la ampliación a la derecha (x > 1280). Bosque: su propia escena, de 0 a `ancho`; las copas son
+// y negativas (de -540 a 0), un corte de 720 px centrado en `copasX` que cabe en la tableta vertical sin deslizar.
+const VARIANTES = {
+  A: {
+    nombre: "A · Portillo y claro",
+    explica: "Portillo en la valla; el bosque es un claro de 1280 que se desliza como el jardín: guarida de piedra a la izquierda, tronco hueco a la derecha y el roble del búho en medio.",
+    ampliacion: 360, entrada: { tipo: "portillo", x: 1460, y: 440 }, asoma: { x: 1500, y: 360 },
+    ancho: 1280, vuelta: { x: 70, y: 440 },
+    arboles: [{ x: 240, t: "pino", s: 1.1 }, { x: 1060, t: "pino", s: 1.2 }, { x: 1200, t: "roble", s: 0.8 }, { x: 140, t: "roble", s: 0.7 }],
+    arbolBuho: { x: 640, t: "roble", s: 1.5 },
+    guaridas: { lobos: { tipo: "cueva", x: 300, y: 470 }, zorros: { tipo: "tronco", x: 990, y: 490 } },
+    recoger: [["🌰", 560, 505], ["🌰", 730, 515], ["🍄", 180, 515], ["🍄", 860, 520], ["🌲", 1110, 510]],
+    copasX: 640, nido: { tipo: "horquilla", x: 640, y: -260 }, rama: { desde: 400, hasta: 900, y: -150 },
+    luna: { x: 1120, y: 70 }, previsto: null,
+  },
+  B: {
+    nombre: "B · Sendero largo",
+    explica: "Sendero bajo un arco de árboles ya en el jardín; el bosque es más largo (1920): los lobitos a un lado, los zorritos al otro y el gran pino del búho al fondo, en medio.",
+    ampliacion: 600, entrada: { tipo: "arco", x: 1640, y: 440 }, asoma: { x: 1760, y: 370 },
+    ancho: 1920, vuelta: { x: 70, y: 440 },
+    arboles: [{ x: 230, t: "roble", s: 1 }, { x: 520, t: "pino", s: 1.1 }, { x: 1400, t: "pino", s: 1.15 }, { x: 1700, t: "roble", s: 1.1 }, { x: 1850, t: "pino", s: 0.8 }],
+    arbolBuho: { x: 960, t: "pino", s: 1.6 },
+    guaridas: { lobos: { tipo: "cueva", x: 380, y: 470 }, zorros: { tipo: "raices", x: 1560, y: 490 } },
+    recoger: [["🌰", 250, 515], ["🍄", 700, 510], ["🌲", 900, 520], ["🌲", 1060, 505], ["🍄", 1250, 520], ["🌰", 1750, 515]],
+    copasX: 960, nido: { tipo: "horquilla", x: 960, y: -280 }, rama: { desde: 700, hasta: 1230, y: -170 },
+    luna: { x: 1500, y: 70 }, previsto: null,
+  },
+  C: {
+    nombre: "C · Arroyo y árbol hueco",
+    explica: "Puertecita en la pared del fondo; bosque de 1280 con lobitos y zorritos juntos alrededor de una roca grande, y el búho vive en el hueco de un árbol viejo. Junto al arroyo queda sitio para el futuro estanque.",
+    ampliacion: 240, entrada: { tipo: "puerta", x: 1400, y: 430 }, asoma: { x: 1420, y: 300 },
+    ancho: 1280, vuelta: { x: 70, y: 440 },
+    arboles: [{ x: 180, t: "pino", s: 1 }, { x: 420, t: "roble", s: 0.9 }, { x: 1220, t: "pino", s: 1.1 }],
+    arbolBuho: { x: 1000, t: "viejo", s: 1.5 },
+    guaridas: { lobos: { tipo: "roca", x: 560, y: 480 }, zorros: { tipo: "raices", x: 760, y: 500 } },
+    recoger: [["🌰", 330, 515], ["🍄", 880, 520], ["🌲", 230, 505], ["🍄", 1150, 515]],
+    copasX: 1000, nido: { tipo: "hueco", x: 1000, y: -250 }, rama: { desde: 760, hasta: 1260, y: -130 },
+    luna: { x: 300, y: 70 }, previsto: { x: 220, y: 490, texto: "ESTANQUE (futuro)" },
+  },
+};
+
+const lienzo = document.getElementById("lienzo");
+const g = lienzo.getContext("2d");
+let letra = new URLSearchParams(location.search).get("variante");
+if (!VARIANTES[letra]) letra = "A";
+let v, estancia, vistaX, vistaY, subiendo, animales, buho, ardilla, cosas, cesta, herramienta, noche = false, escala = 1, anchoVisible = 720;
+let aviso, asomaHasta = 0, proximoAsoma = 0, ruido = null, coroHasta = 0, fundido = 0, nidoVersion = 0;
+
+const NIDOS = [["🪵", "ramitas"], ["🪶", "plumas"], ["🌼", "flores"]];
+
+function elegir(nueva) {
+  letra = nueva; v = VARIANTES[letra];
+  history.replaceState(null, "", `/prototypes/bosque-boceto.html?variante=${letra}`);
+  document.getElementById("nombre").textContent = v.nombre;
+  const { lobos, zorros } = v.guaridas;
+  animales = [
+    { nombre: "lobito 1", tipo: "lobo", color: "#9aa3b5", x: lobos.x - 70, y: 520, casa: lobos },
+    { nombre: "lobito 2", tipo: "lobo", color: "#6f7787", x: lobos.x + 110, y: 528, casa: lobos },
+    { nombre: "zorrito 1", tipo: "zorro", color: "#e98a3c", x: zorros.x - 110, y: 522, casa: zorros },
+    { nombre: "zorrito 2", tipo: "zorro", color: "#d4692a", x: zorros.x + 80, y: 530, casa: zorros },
+  ].map((a) => ({ ...a, destino: a.x, come: 0, amor: 0, juega: 0 }));
+  buho = { x: v.nido.x, y: v.nido.y - 10, come: 0, amor: 0, juega: 0, gira: 0 };
+  ardilla = { x: v.rama.desde, sentido: 1, lleva: false, pillada: 0, proxima: 4000 };
+  cosas = v.recoger.map(([icono, x, y]) => ({ icono, x, y, vuelve: 0 }));
+  cesta = { "🌰": 0, "🍄": 0, "🌲": 0 };
+  herramienta = null; estancia = "jardin"; subiendo = false; vistaY = 0; vistaX = 1280 + v.ampliacion; nidoVersion = 0;
+  aviso = "Jardín: desliza a la derecha. A veces asoma un lobo y se oyen aullidos o el búho. Toca la entrada para ir al bosque.";
+  ajustar(); bandeja();
+}
+
+function ajustar() {
+  const apaisadoBajo = innerHeight <= 500 && innerWidth > innerHeight;
+  const ancho = innerWidth - (apaisadoBajo ? 110 : 32), alto = innerHeight - (apaisadoBajo ? 78 : 220);
+  const vertical = innerHeight > innerWidth;
+  escala = vertical ? Math.min(alto / 540, ancho / 720) : Math.min(alto / 540, Math.max(ancho / 1280, 0.5));
+  anchoVisible = Math.min(1280, ancho / escala);
+  const dpr = devicePixelRatio || 1;
+  lienzo.style.width = `${anchoVisible * escala}px`; lienzo.style.height = `${540 * escala}px`;
+  lienzo.width = Math.round(anchoVisible * escala * dpr); lienzo.height = Math.round(540 * escala * dpr);
+  limitar();
+}
+const anchoEstancia = () => (estancia === "jardin" ? 1280 + v.ampliacion : v.ancho);
+const limitar = () => { vistaX = Math.max(0, Math.min(anchoEstancia() - anchoVisible, vistaX)); };
+// En las copas la vista se centra en el corte de 720 px sobre el árbol del búho.
+const camaraX = () => { const t = -vistaY / 540; return vistaX * (1 - t) + Math.max(0, Math.min(v.ancho - anchoVisible, v.copasX - anchoVisible / 2)) * t; };
+
+// ---- Dibujos provisionales ----
+const elipse = (x, y, rx, ry, color, borde, grosor = 6) => { g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2); g.fillStyle = color; g.fill(); if (borde) { g.lineWidth = grosor; g.strokeStyle = borde; g.stroke(); } };
+const texto = (t, x, y, tam = 30, color = "#2f1d33") => { g.font = `bold ${tam}px system-ui`; g.textAlign = "center"; g.fillStyle = color; g.fillText(t, x, y); };
+function flecha(x, y, arriba, ms) {
+  y += Math.sin(ms / 250) * 8;
+  elipse(x, y, 42, 42, "#ffd76a", "#2f1d33");
+  g.save(); g.translate(x, y); if (arriba) g.rotate(Math.PI);
+  g.fillStyle = "#2f1d33"; g.beginPath(); g.moveTo(-12, -24); g.lineTo(12, -24); g.lineTo(12, 0); g.lineTo(26, 0); g.lineTo(0, 26); g.lineTo(-26, 0); g.lineTo(-12, 0); g.closePath(); g.fill(); g.restore();
+}
+function arbol({ x, t, s }, suelo = 470, alto = 0) {
+  g.save(); g.translate(x, suelo); g.scale(s, s);
+  const tronco = t === "viejo" ? 70 : 34, h = 260 + alto;
+  g.fillStyle = "#7a4c2e"; g.strokeStyle = "#2f1d33"; g.lineWidth = 5;
+  g.fillRect(-tronco / 2, -h, tronco, h); g.strokeRect(-tronco / 2, -h, tronco, h);
+  if (t === "pino") for (let i = 0; i < 4; i++) { g.fillStyle = i % 2 ? "#3f7a4a" : "#4f8f55"; g.beginPath(); g.moveTo(-110 + i * 18, -60 - i * 70); g.lineTo(110 - i * 18, -60 - i * 70); g.lineTo(0, -170 - i * 70); g.closePath(); g.fill(); g.stroke(); }
+  else { elipse(0, -h - 30, 120, 95, "#5d9a52", "#2f1d33", 5); elipse(-60, -h, 70, 55, "#6aa85c"); elipse(55, -h - 70, 60, 45, "#6aa85c"); }
+  g.restore();
+}
+function animal(a, ms) {
+  const salto = a.juega > ms ? -Math.abs(Math.sin((a.juega - ms) / 120)) * 50 : 0;
+  const dormido = noche && coroHasta < ms;
+  g.save(); g.translate(a.x, a.y + salto); g.scale(a.x < a.destino ? -1 : 1, 1);
+  const b = "#2f1d33", c = a.color, claro = a.tipo === "zorro" ? "#fff3e3" : "#d9dde6";
+  if (a.tipo === "zorro") { elipse(48, -22, 30, 14, c, b, 4); elipse(70, -24, 10, 9, "#fff3e3"); } else elipse(46, -28, 22, 12, c, b, 4);
+  elipse(0, -24, 36, 24, c, b, 4); elipse(-6, -14, 20, 12, claro);
+  const cabezaY = dormido ? -26 : coroHasta > ms && a.tipo === "lobo" ? -66 : -50;
+  elipse(-34, cabezaY, 24, 21, c, b, 4);
+  for (const ox of [-46, -24]) { g.fillStyle = c; g.beginPath(); g.moveTo(ox - 9, cabezaY - 12); g.lineTo(ox + 9, cabezaY - 12); g.lineTo(ox, cabezaY - 36); g.closePath(); g.fill(); g.lineWidth = 4; g.strokeStyle = b; g.stroke(); }
+  elipse(-56, cabezaY + 6, 11, 8, claro); elipse(-64, cabezaY + 4, 4, 4, b);
+  if (dormido) { g.strokeStyle = b; g.lineWidth = 3; g.beginPath(); g.moveTo(-42, cabezaY - 3); g.lineTo(-32, cabezaY - 3); g.stroke(); } else elipse(-38, cabezaY - 4, 3.5, 3.5, b);
+  g.restore();
+  if (dormido) texto("z", a.x + 10, a.y - 70, 26, "#fff8e9");
+  if (coroHasta > ms && a.tipo === "lobo") texto("AUUU", a.x - 30, a.y - 110, 24, "#fff8e9");
+  if (a.come > ms) texto("¡ÑAM!", a.x, a.y - 100);
+  if (a.amor > ms) texto("💗", a.x, a.y - 100, 40);
+}
+function guarida(gu) {
+  const { x, y } = gu;
+  if (gu.tipo === "cueva") { elipse(x, y, 170, 110, "#9a9488", "#2f1d33"); elipse(x, y + 25, 70, 60, "#2b2420"); elipse(x - 90, y - 60, 40, 24, "#b6b0a4"); }
+  if (gu.tipo === "roca") { elipse(x + 100, y - 30, 190, 120, "#9a9488", "#2f1d33"); elipse(x + 30, y + 10, 50, 46, "#2b2420"); elipse(x + 180, y + 15, 46, 42, "#3b2418"); }
+  if (gu.tipo === "tronco") { g.fillStyle = "#8a5a3b"; g.fillRect(x - 160, y - 70, 320, 80); g.strokeStyle = "#2f1d33"; g.lineWidth = 6; g.strokeRect(x - 160, y - 70, 320, 80); elipse(x + 160, y - 30, 22, 40, "#d9a56e", "#2f1d33"); elipse(x - 160, y - 30, 30, 40, "#3b2418", "#2f1d33"); }
+  if (gu.tipo === "raices") { elipse(x, y - 20, 110, 60, "#7fa35f", "#2f1d33"); g.strokeStyle = "#7a4c2e"; g.lineWidth = 12; for (const d of [-70, -20, 40, 80]) { g.beginPath(); g.moveTo(x + d, y - 70); g.quadraticCurveTo(x + d * 1.3, y - 20, x + d * 1.5, y); g.stroke(); } elipse(x, y - 15, 40, 28, "#3b2418"); }
+}
+
+function dibujarJardin(ms) {
+  const x0 = 1280, w = v.ampliacion;
+  g.fillStyle = "#84d8ff"; g.fillRect(x0, 0, w, 265);
+  g.fillStyle = "#f8e6cb"; g.fillRect(x0, 265, w, 163);
+  g.fillStyle = "#8fb072"; g.fillRect(x0, 428, w, 112);
+  if (fondoJardin) g.drawImage(fondoJardin, 0, 0, 1280, 540);
+  if (colchoneta) g.drawImage(colchoneta, 500, 440, 200, 96);
+  const e = v.entrada;
+  if (e.tipo === "portillo") {
+    for (let x = x0; x < x0 + w; x += 46) if (Math.abs(x - e.x) > 80) { g.fillStyle = "#fdf4e4"; g.fillRect(x, 320, 22, 110); }
+    g.fillStyle = "#3f7a4a"; g.fillRect(e.x - 80, 170, 160, 260); arbol({ x: e.x - 100, t: "pino", s: 0.7 }, 300); arbol({ x: e.x + 110, t: "pino", s: 0.75 }, 300);
+    g.fillStyle = "#b5865a"; g.fillRect(e.x - 70, 300, 18, 130); g.fillRect(e.x + 52, 300, 18, 130);
+    g.fillStyle = "#d9b48a"; g.beginPath(); g.moveTo(e.x - 60, 540); g.lineTo(e.x + 60, 540); g.lineTo(e.x + 30, 430); g.lineTo(e.x - 30, 430); g.fill();
+  }
+  if (e.tipo === "arco") {
+    g.fillStyle = "#3f7a4a"; g.fillRect(x0 + 120, 150, w - 120, 290);
+    for (let x = x0 + 160; x < x0 + w; x += 120) arbol({ x, t: x % 240 ? "pino" : "roble", s: 0.75 + (x % 3) * 0.05 }, 440);
+    g.fillStyle = "#24402a"; elipse(e.x, 400, 110, 120, "#24402a");
+    g.fillStyle = "#d9b48a"; g.beginPath(); g.moveTo(e.x - 160, 540); g.lineTo(e.x + 160, 540); g.lineTo(e.x + 50, 440); g.lineTo(e.x - 50, 440); g.fill();
+  }
+  if (e.tipo === "puerta") {
+    arbol({ x: e.x - 60, t: "pino", s: 0.8 }, 270); arbol({ x: e.x + 90, t: "roble", s: 0.6 }, 270);
+    g.fillStyle = "#8a5a3b"; g.strokeStyle = "#2f1d33"; g.lineWidth = 6; g.beginPath(); g.moveTo(e.x - 55, 432); g.lineTo(e.x - 55, 330); g.arc(e.x, 330, 55, Math.PI, 0); g.lineTo(e.x + 55, 432); g.closePath(); g.fill(); g.stroke();
+    texto("🍄", e.x - 70, 430, 30); texto("🍄", e.x + 72, 430, 26);
+  }
+  // Lobo que asoma de vez en cuando entre los árboles de la entrada; aullidos y ululares sin verse.
+  if (asomaHasta > ms) { const t = Math.min(1, (asomaHasta - ms) / 400, (ms - (asomaHasta - 3000)) / 400); g.save(); g.globalAlpha = Math.max(0, t); animal({ x: v.asoma.x, y: v.asoma.y + 60, tipo: "lobo", color: "#8a93a6", destino: 0, juega: 0, come: 0, amor: 0 }, ms); g.restore(); }
+  if (ruido && ruido.hasta > ms) texto(ruido.t, v.asoma.x + (ruido.t[0] === "U" ? -160 : 40), 150, 28, "#2f1d33");
+  if (noche) { g.fillStyle = "#14123a99"; g.fillRect(0, 0, x0 + w, 540); }
+  // Brillo de la entrada.
+  g.strokeStyle = `rgba(255,215,106,${0.5 + Math.sin(ms / 300) * 0.4})`; g.lineWidth = 6; g.strokeRect(e.x - 90, 250, 180, 290);
+}
+
+function dibujarBosque(ms) {
+  const W = v.ancho;
+  // Cielo del bosque (también las copas, y de -540 a 0).
+  const cielo = g.createLinearGradient(0, -540, 0, 300); cielo.addColorStop(0, noche ? "#141a3d" : "#7ccbf0"); cielo.addColorStop(1, noche ? "#29305e" : "#c7ecf7");
+  g.fillStyle = cielo; g.fillRect(0, -540, W, 840);
+  if (noche) { elipse(v.luna.x, v.luna.y, 40, 40, "#fff4c2", "#ffd76a"); for (let i = 0; i < 30; i++) elipse((i * 263) % W, -520 + ((i * 131) % 600), 3, 3, "#fff8e9"); }
+  else elipse(v.luna.x, v.luna.y, 44, 44, "#ffe27a");
+  g.fillStyle = noche ? "#1f3b2c" : "#5c8f5a"; for (let x = -40; x < W; x += 110) elipse(x, 330, 90, 80, g.fillStyle);
+  g.fillStyle = noche ? "#2a4a2f" : "#7aa865"; g.fillRect(0, 430, W, 110);
+  for (const a of v.arboles) arbol(a);
+  if (v.previsto) { const p = v.previsto; g.setLineDash([12, 10]); g.strokeStyle = "#fff8e9"; g.lineWidth = 5; g.beginPath(); g.ellipse(p.x, p.y, 120, 34, 0, 0, Math.PI * 2); g.stroke(); g.setLineDash([]); texto(p.texto, p.x, p.y + 8, 16, "#fff8e9"); g.fillStyle = "#7cc3e6"; g.fillRect(0, 528, W, 12); }
+  // Árbol del búho: el tronco sube hasta las copas.
+  const ab = v.arbolBuho; g.save(); g.translate(ab.x, 470);
+  const grueso = ab.t === "viejo" ? 110 : 64;
+  g.fillStyle = "#7a4c2e"; g.strokeStyle = "#2f1d33"; g.lineWidth = 6; g.fillRect(-grueso / 2, -1000, grueso, 1000); g.strokeRect(-grueso / 2, -1000, grueso, 1000);
+  g.restore();
+  // Copas: ramas, follaje, nido, pajaritos y ardilla.
+  g.fillStyle = noche ? "#1f3b2c" : "#4f8f55";
+  for (const [dx, dy, r] of [[-260, -420, 120], [250, -440, 130], [-330, -220, 110], [320, -230, 120], [0, -500, 150], [-150, -60, 90], [170, -60, 90]]) elipse(v.copasX + dx, dy, r, r * 0.75, g.fillStyle, "#2f1d33", 4);
+  g.strokeStyle = "#7a4c2e"; g.lineWidth = 22; g.lineCap = "round";
+  g.beginPath(); g.moveTo(v.rama.desde, v.rama.y); g.lineTo(v.rama.hasta, v.rama.y + 10); g.stroke();
+  g.beginPath(); g.moveTo(v.copasX - 30, -230); g.lineTo(v.copasX - 220, -330); g.moveTo(v.copasX + 30, -230); g.lineTo(v.copasX + 210, -340); g.stroke();
+  const n = v.nido;
+  if (n.tipo === "hueco") { elipse(n.x, n.y, 60, 78, "#3b2418", "#d9a56e", 10); }
+  else { elipse(n.x, n.y + 30, 90, 34, "#a9774f", "#2f1d33"); }
+  texto(NIDOS[nidoVersion][0].repeat(3), n.x, n.y + 48, 22);
+  dibujarBuho(ms);
+  for (let i = 0; i < 3; i++) { const t = ms / 900 + i * 2.1; const px = v.copasX + Math.sin(t) * 300, py = -380 + Math.cos(t * 1.3) * 60; if (!noche) texto("🐦", px, py, 26); }
+  // Ardilla traviesa por la rama.
+  const ar = ardilla; texto(ar.pillada > ms ? "¡PILLADA!" : "", ar.x, v.rama.y - 70, 22, "#fff8e9");
+  texto("🐿️", ar.x, v.rama.y - 14, 44); if (ar.lleva) texto("🌰", ar.x + 22 * ar.sentido, v.rama.y - 30, 22);
+  // Guaridas, cosas para recoger y animales.
+  guarida(v.guaridas.lobos); guarida(v.guaridas.zorros);
+  for (const c of cosas) if (c.vuelve < ms) texto(c.icono, c.x, c.y, 34);
+  for (const a of [...animales].sort((p, q) => p.y - q.y)) animal(a, ms);
+  if (noche) { g.fillStyle = "#14123a55"; g.fillRect(0, 0, W, 540); for (let i = 0; i < 7; i++) { const t = ms / 1300 + i; elipse((i * 197 + Math.sin(t) * 40) % W, 300 + Math.cos(t * 1.4) * 70, 5, 5, "#f6ff8a"); } }
+  // Flechas: arriba a las copas, abajo al bosque, y vuelta al jardín.
+  flecha(v.arbolBuho.x + 100, 330, true, ms);
+  flecha(v.copasX, -60, false, ms);
+  texto("⬅️🏡", v.vuelta.x, v.vuelta.y, 40);
+}
+function dibujarBuho(ms) {
+  const b = buho, despierto = noche || b.come > ms || b.amor > ms || b.juega > ms;
+  const salto = b.juega > ms ? Math.sin((b.juega - ms) / 90) * 14 : 0;
+  g.save(); g.translate(b.x + salto, b.y);
+  elipse(0, 0, 38, 48, "#a07a55", "#2f1d33", 5); elipse(0, 12, 24, 30, "#e7d2b0");
+  const giro = b.gira > ms ? Math.sin((b.gira - ms) / 160) * 22 : 0;
+  g.translate(giro, 0);
+  elipse(0, -42, 34, 28, "#a07a55", "#2f1d33", 5);
+  for (const ox of [-14, 14]) { elipse(ox, -44, 12, 12, "#fff8e9", "#2f1d33", 3); if (despierto) elipse(ox, -44, 5, 5, "#2f1d33"); else { g.strokeStyle = "#2f1d33"; g.lineWidth = 3; g.beginPath(); g.moveTo(ox - 8, -44); g.lineTo(ox + 8, -44); g.stroke(); } }
+  g.fillStyle = "#f1b34c"; g.beginPath(); g.moveTo(-5, -34); g.lineTo(5, -34); g.lineTo(0, -24); g.fill();
+  g.restore();
+  if (!despierto) texto("z z", b.x + 50, b.y - 70, 22, "#fff8e9");
+  if (b.gira > ms) texto("UH-UH", b.x, b.y - 100, 24, "#fff8e9");
+  if (b.come > ms) texto("¡ÑAM!", b.x, b.y - 100);
+  if (b.amor > ms) texto("💗", b.x, b.y - 100, 40);
+}
+
+let antes = 0;
+function paso(ms) {
+  const dt = Math.min(50, ms - antes) / 1000; antes = ms;
+  vistaY += ((subiendo ? -540 : 0) - vistaY) * Math.min(1, dt * 6); if (Math.abs((subiendo ? -540 : 0) - vistaY) < 0.5) vistaY = subiendo ? -540 : 0;
+  // Anuncios del jardín.
+  if (estancia === "jardin" && ms > proximoAsoma) {
+    proximoAsoma = ms + 5000 + Math.random() * 4000;
+    const r = Math.random(); if (r < 0.45) asomaHasta = ms + 3000; else ruido = { t: r < 0.75 ? "AUUU…" : "UH-UH…", hasta: ms + 2200 };
+  }
+  // Animales del bosque: pasean despacio cerca de su guarida.
+  for (const a of animales) {
+    if (noche && coroHasta < ms) continue;
+    if (Math.abs(a.destino - a.x) < 4) { if (Math.random() < dt * 0.4) a.destino = Math.max(60, Math.min(v.ancho - 60, a.casa.x + (Math.random() - 0.5) * 420)); }
+    else a.x += Math.sign(a.destino - a.x) * 60 * dt;
+  }
+  // Ardilla: cada pocos segundos cruza la rama; a veces se lleva una bellota de la cesta.
+  if (ms > ardilla.proxima) {
+    ardilla.x += ardilla.sentido * 150 * dt;
+    if (ardilla.x > v.rama.hasta || ardilla.x < v.rama.desde) { ardilla.sentido *= -1; ardilla.x = Math.max(v.rama.desde, Math.min(v.rama.hasta, ardilla.x)); ardilla.proxima = ms + 3000 + Math.random() * 3000; if (!ardilla.lleva && cesta["🌰"] > 0 && Math.random() < 0.5) { cesta["🌰"]--; ardilla.lleva = true; aviso = "¡La ardilla se ha llevado una bellota! Tócala en la rama para pillarla."; bandeja(); } }
+  }
+  const k = lienzo.height / 540;
+  g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, lienzo.width, lienzo.height);
+  g.setTransform(k, 0, 0, k, -camaraX() * k, -vistaY * k);
+  if (estancia === "jardin") dibujarJardin(ms); else dibujarBosque(ms);
+  if (fundido > 0) { fundido = Math.max(0, fundido - dt * 2); g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = `rgba(20,18,58,${fundido})`; g.fillRect(0, 0, lienzo.width, lienzo.height); }
+  const lugar = estancia === "jardin" ? `jardín con ampliación de ${v.ampliacion} px` : `${subiendo ? "copas (720 px)" : `bosque de ${v.ancho} px`}`;
+  document.getElementById("estado").textContent = `${v.explica} — ${aviso} · ${lugar} · cesta 🌰${cesta["🌰"]} 🍄${cesta["🍄"]} 🌲${cesta["🌲"]} · nido de ${NIDOS[nidoVersion][1]}`;
+  requestAnimationFrame(paso);
+}
+
+function bandeja() {
+  const caja = document.getElementById("bandeja");
+  const noch = [noche ? "☀️" : "🌙", "Probar noche", () => { noche = !noche; bandeja(); }];
+  const conCesta = (icono, nombre) => [icono, nombre, () => { herramienta = herramienta === icono ? null : icono; bandeja(); }, herramienta === icono, cesta[icono]];
+  let lista;
+  if (estancia === "jardin") lista = [["🌲", "Ir a la entrada del bosque", () => { vistaX = vistaX > 600 ? 0 : 99999; limitar(); }], noch];
+  else if (subiendo) lista = [conCesta("🌰", "Bellota para el búho"), ["🪶", "Jugar con el búho", () => { herramienta = herramienta === "🪶" ? null : "🪶"; bandeja(); }, herramienta === "🪶"], ["⬇️", "Bajar al bosque", () => subir(false)], noch];
+  else lista = [conCesta("🌰", "Bellota"), conCesta("🍄", "Seta"), conCesta("🌲", "Piña"), ["🎾", "Jugar", () => { herramienta = herramienta === "🎾" ? null : "🎾"; bandeja(); }, herramienta === "🎾"], ["🦉", "Subir a las copas", () => subir(true)], ["🏡", "Volver al jardín", () => ir("jardin")], noch];
+  caja.replaceChildren(...lista.map(([icono, nombre, accion, activo, n]) => {
+    const b = document.createElement("button"); b.textContent = icono; b.title = nombre; b.setAttribute("aria-label", nombre); if (activo) b.className = "activo"; b.onclick = accion;
+    if (n !== undefined) { const s = document.createElement("small"); s.textContent = n; b.append(s); }
+    return b;
+  }));
+}
+function ir(donde) {
+  estancia = donde; subiendo = false; vistaY = 0; herramienta = null; fundido = 1;
+  vistaX = donde === "bosque" ? 0 : 1280 + v.ampliacion;
+  aviso = donde === "bosque" ? "Bosque: recoge bellotas, setas y piñas; elige una en la bandeja y toca un animal. Tócalo sin nada para acariciarlo. De noche, toca la luna." : "Jardín.";
+  limitar(); bandeja();
+}
+function subir(si) { subiendo = si; herramienta = null; aviso = si ? "Copas: el búho duerme de día (tócalo y abre los ojos) y está despierto de noche. Toca el nido para cambiarlo y la ardilla para pillarla." : "Bosque."; bandeja(); }
+
+let toque = null;
+const punto = (e) => { const r = lienzo.getBoundingClientRect(); return { x: ((e.clientX - r.left) / r.width) * anchoVisible + camaraX(), y: ((e.clientY - r.top) / r.height) * 540 + vistaY }; };
+lienzo.onpointerdown = (e) => { toque = { x: e.clientX, vista: vistaX, movido: false }; lienzo.setPointerCapture(e.pointerId); };
+lienzo.onpointermove = (e) => {
+  if (!toque || subiendo) return;
+  const dx = e.clientX - toque.x; if (Math.abs(dx) > 10) toque.movido = true;
+  if (toque.movido) { vistaX = toque.vista - dx / escala; limitar(); }
+};
+lienzo.onpointerup = (e) => {
+  const t = toque; toque = null; if (!t || t.movido) return;
+  const p = punto(e), ms = performance.now();
+  const cerca = (a, r) => Math.hypot(p.x - a.x, p.y - a.y) < r;
+  if (estancia === "jardin") { if (Math.abs(p.x - v.entrada.x) < 100 && p.y > 250) ir("bosque"); return; }
+  if (!subiendo) {
+    if (cerca({ x: v.arbolBuho.x + 100, y: 330 }, 70) || (Math.abs(p.x - v.arbolBuho.x) < 50 && p.y < 300)) return subir(true);
+    if (cerca(v.vuelta, 70)) return ir("jardin");
+    if (noche && cerca(v.luna, 70)) { coroHasta = ms + 2500; aviso = "¡Coro de aullidos a la luna!"; return; }
+    const cosa = cosas.find((c) => c.vuelve < ms && cerca({ x: c.x, y: c.y - 12 }, 45));
+    if (cosa) { cesta[cosa.icono]++; cosa.vuelve = ms + 8000; aviso = `Recogida: ${cosa.icono}. Vuelve a salir al rato.`; return bandeja(); }
+    const a = animales.find((a) => cerca({ x: a.x - 10, y: a.y - 35 }, 70));
+    if (!a) return;
+    if (herramienta === "🎾") { a.juega = ms + 1400; }
+    else if (herramienta && cesta[herramienta] > 0) { cesta[herramienta]--; a.come = ms + 1600; aviso = `${a.nombre} come ${herramienta}.`; herramienta = null; bandeja(); }
+    else if (herramienta) aviso = `No queda ${herramienta} en la cesta: recoge más por el bosque.`;
+    else a.amor = ms + 1200;
+  } else {
+    if (cerca({ x: v.copasX, y: -60 }, 70)) return subir(false);
+    if (cerca({ x: ardilla.x, y: v.rama.y - 20 }, 60)) { ardilla.pillada = ms + 1500; if (ardilla.lleva) { ardilla.lleva = false; cesta["🌰"]++; bandeja(); } return; }
+    if (cerca({ x: buho.x, y: buho.y - 20 }, 70)) {
+      if (herramienta === "🪶") buho.juega = ms + 1500;
+      else if (herramienta === "🌰" && cesta["🌰"] > 0) { cesta["🌰"]--; buho.come = ms + 1600; herramienta = null; bandeja(); }
+      else if (noche) buho.gira = ms + 1600; else buho.amor = ms + 1200;
+      return;
+    }
+    if (cerca({ x: v.nido.x, y: v.nido.y + 40 }, 90)) nidoVersion = (nidoVersion + 1) % NIDOS.length;
+  }
+};
+
+const letras = Object.keys(VARIANTES);
+const rotar = (paso) => elegir(letras[(letras.indexOf(letra) + paso + letras.length) % letras.length]);
+document.getElementById("antes").onclick = () => rotar(-1);
+document.getElementById("despues").onclick = () => rotar(1);
+addEventListener("keydown", (e) => { if (e.key === "ArrowLeft") rotar(-1); if (e.key === "ArrowRight") rotar(1); });
+addEventListener("resize", ajustar);
+window.boceto = { ir, subir, elegir, noche: (s) => { noche = s; bandeja(); } };
+elegir(letra);
+requestAnimationFrame(paso);
+</script>
+</body>
+</html>

@@ -60,6 +60,8 @@ export type CasaProgress = {
   visitante?: VisitanteProgress;
   /** La jaula de los hámsters (`casaHamsters.ts`); si falta, comedero y bebedero llenos. */
   hamsters?: HamstersProgress;
+  /** El bosque: sus animales, la cesta y el nido de Ulu (`casaBosque.ts`). */
+  bosque?: BosqueProgress;
 };
 
 const porMundo = (a: number, b: number) => a - b;
@@ -377,6 +379,71 @@ export function normalizeHamsters(raw: unknown): HamstersProgress | undefined {
   return hamsters.comida === RACIONES && hamsters.agua === RACIONES ? undefined : hamsters;
 }
 
+// --- El bosque (mapa «El bosque de la casa»; `casaBosque.ts`) -------------------------------------------------------
+
+export const ANIMALES_BOSQUE = ["nube", "carbon", "chispa", "mandarina", "ulu"] as const;
+export type IdAnimalBosque = (typeof ANIMALES_BOSQUE)[number];
+export const COMIDAS_BOSQUE = ["bellota", "seta", "pina"] as const;
+export type ComidaBosque = (typeof COMIDAS_BOSQUE)[number];
+export type NecesidadBosque = "comer" | "mimos" | "jugar";
+export const NECESIDADES_BOSQUE: readonly NecesidadBosque[] = ["comer", "mimos", "jugar"];
+/** Como mucho, estas de cada cosa en la cesta. */
+export const MAX_CESTA = 5;
+export const PARTES_NIDO = ["lecho", "adorno"] as const;
+export type ParteNido = (typeof PARTES_NIDO)[number];
+
+export type AnimalBosque = {
+  necesidades: Record<NecesidadBosque, number>;
+  corazones: number;
+  corazonesHoy: number;
+  dia: string;
+  /** Juegos hechos mientras quiere jugar; con tres, se le pasan las ganas. */
+  lanzamientos: number;
+  favoritaDescubierta: boolean;
+};
+export type Cesta = Record<ComidaBosque, number>;
+export type Nido = Record<ParteNido, 0 | 1 | 2 | 3 | 4>;
+/** Los animales con entrada son los que ya han llegado (se apuntan al ver su llegada). */
+export type BosqueProgress = { animales?: Partial<Record<IdAnimalBosque, AnimalBosque>>; cesta?: Cesta; nido?: Nido };
+
+export const CESTA_VACIA: Readonly<Cesta> = { bellota: 0, seta: 0, pina: 0 };
+export const NIDO_DE_SIEMPRE: Readonly<Nido> = { lecho: 0, adorno: 0 };
+
+export function normalizeNido(raw: unknown): Nido {
+  const datos = esRegistro(raw) ? raw : {};
+  const version = (valor: unknown) => ([0, 1, 2, 3, 4].includes(valor as number) ? (valor as Nido["lecho"]) : 0);
+  return { lecho: version(datos.lecho), adorno: version(datos.adorno) };
+}
+
+/** Lectura tolerante del bosque; sin nada que guardar, `undefined`. */
+export function normalizeBosque(raw: unknown, hoy: string): BosqueProgress | undefined {
+  if (!esRegistro(raw)) return undefined;
+  const animales: Partial<Record<IdAnimalBosque, AnimalBosque>> = {};
+  const leidos = esRegistro(raw.animales) ? raw.animales : {};
+  for (const id of ANIMALES_BOSQUE) {
+    const valor = leidos[id];
+    if (!esRegistro(valor)) continue;
+    const necesidades = esRegistro(valor.necesidades) ? valor.necesidades : {};
+    animales[id] = {
+      necesidades: Object.fromEntries(NECESIDADES_BOSQUE.map((n) => [n, fraccion(necesidades[n])])) as Record<NecesidadBosque, number>,
+      corazones: entero(valor.corazones, 0, CORAZONES_MEJOR_AMIGO),
+      corazonesHoy: entero(valor.corazonesHoy, 0, CORAZONES_AL_DIA),
+      dia: esDia(valor.dia) ? valor.dia : hoy,
+      lanzamientos: entero(valor.lanzamientos, 0, LANZAMIENTOS_PARA_JUGAR - 1),
+      favoritaDescubierta: valor.favoritaDescubierta === true,
+    };
+  }
+  const leida = esRegistro(raw.cesta) ? raw.cesta : {};
+  const cesta = Object.fromEntries(COMIDAS_BOSQUE.map((c) => [c, entero(leida[c], 0, MAX_CESTA)])) as Cesta;
+  const nido = normalizeNido(raw.nido);
+  const bosque: BosqueProgress = {
+    ...(Object.keys(animales).length ? { animales } : {}),
+    ...(COMIDAS_BOSQUE.some((c) => cesta[c]) ? { cesta } : {}),
+    ...(nido.lecho || nido.adorno ? { nido } : {}),
+  };
+  return Object.keys(bosque).length ? bosque : undefined;
+}
+
 // --- La casa entera --------------------------------------------------------------------------------------------------
 
 /** Lectura tolerante del campo opcional `casa` del progreso. Lo que no se entiende se descarta; si no hay casa, `undefined`. */
@@ -416,6 +483,7 @@ export function normalizeCasa(raw: unknown): CasaProgress | undefined {
   const jardin = normalizeJardin(raw.jardin);
   const visitante = normalizeVisitante(raw.visitante);
   const hamsters = normalizeHamsters(raw.hamsters);
+  const bosque = normalizeBosque(raw.bosque, fecha.slice(0, 10));
   return {
     gatitos, huellas, calculadoEn: fecha, presentados,
     ...(decoracion && !esDeSiempre(decoracion) ? { decoracion } : {}), ...(enCasa ? { enCasa } : {}), ...(dormir ? { dormir } : {}),
@@ -423,5 +491,6 @@ export function normalizeCasa(raw: unknown): CasaProgress | undefined {
     ...(ropa ? { ropa } : {}), ...(favoritas ? { favoritas } : {}), ...(enJardin ? { enJardin } : {}), ...(jardin ? { jardin } : {}),
     ...(visitante ? { visitante } : {}),
     ...(hamsters ? { hamsters } : {}),
+    ...(bosque ? { bosque } : {}),
   };
 }

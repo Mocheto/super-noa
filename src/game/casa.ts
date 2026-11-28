@@ -10,6 +10,7 @@
 import {
   ANCHO_CASA, asegurarGatitos, casaVacia, CORAZONES_AL_DIA, CORAZONES_MEJOR_AMIGO, DECORACION_DE_SIEMPRE, enCasaDe, fechaLocal,
   gatitoNuevo, LANZAMIENTOS_PARA_JUGAR, llegadasPendientes, MAX_EN_CASA, MAX_HUELLAS, NECESIDADES, normalizeCasa,
+  NECESIDADES_BOSQUE, type BosqueProgress,
   type CasaProgress, type Decoracion, type GatitoCasa, type HuellaDeBarro, type NecesidadId,
 } from "./casaProgreso.ts";
 import { gatitosRescatados } from "./casaRescate.ts";
@@ -107,7 +108,18 @@ export function avanzar(casa: CasaProgress, ahora: Date): CasaProgress {
   }]));
   // Si el reloj va hacia atrás, el cálculo se queda donde estaba para no regalar horas al volver a la hora buena.
   const calculadoEn = Number.isFinite(antes) && ahora.getTime() < antes ? casa.calculadoEn : ahora.toISOString();
-  return { ...casa, gatitos, calculadoEn };
+  return { ...casa, gatitos, calculadoEn, ...(casa.bosque ? { bosque: avanzarBosque(casa.bosque, horas, hoy) } : {}) };
+}
+
+/** Lo mismo para los animales del bosque: las tres necesidades suben con las horas despierto. */
+export function avanzarBosque(bosque: BosqueProgress, horas: number, hoy: string): BosqueProgress {
+  if (!bosque.animales) return bosque;
+  const animales = Object.fromEntries(Object.entries(bosque.animales).map(([id, animal]) => [id, {
+    ...animal,
+    necesidades: Object.fromEntries(NECESIDADES_BOSQUE.map((n) => [n, Math.min(1, animal.necesidades[n] + horas / HORAS_HASTA_PIDE[n])])),
+    ...(animal.dia === hoy ? {} : { dia: hoy, corazonesHoy: 0 }),
+  }])) as BosqueProgress["animales"];
+  return { ...bosque, animales };
 }
 
 /** Recién llegados que no cupieron en casa y se han quedado de paseo: tras su «¡HOLA!», Noa elige quién está en casa. */

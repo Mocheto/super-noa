@@ -73,7 +73,7 @@ Variante **A, «Portillo y claro»**:
 
 - Se tocan y saltan en arco a la cesta de la bandeja, con un sonidito.
 - Cada sitio vuelve a tener su cosa 3 minutos después de recogerla, con el reloj real, y crece con una pequeña animación. Al entrar está listo todo lo que ya tocaba. Los sitios no se guardan.
-- La cesta tiene tres contadores, con 5 de cada cosa como mucho. Si está llena de una cosa, al tocar esa cosa se menea y se queda en su sitio. La cesta se guarda.
+- La cesta tiene tres contadores, con 5 de cada cosa como mucho. Con 5 de una cosa, esa cosa deja de salir en el claro y en las copas hasta que se gasta alguna. La cesta se guarda.
 - Si de una cosa no queda nada, sale apagada con un 0. Al tocarla brillan los sitios donde la hay y, si ninguno está listo, el más cercano a volver a salir enseña un brotecito.
 - De noche se puede recoger igual, y las cosas brillan un poco.
 

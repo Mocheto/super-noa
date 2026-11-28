@@ -4,7 +4,7 @@ import { estadoDe, type CasaProgress } from "./casa";
 import {
   acariciarBosque, ANIMALES, animalesDe, ARDILLA_ESCAPA_MS, bocadilloBosque, cambiarNido, cestaDe, COMIDAS_BOSQUE, darDeComerBosque, DEL_CLARO, DESPIERTO_MS,
   devolver, ESCENA_BOSQUE, esMejorAmigoBosque, estaListo, GUARIDAS, jugarBosque, listosDe, llegadasBosque, MAX_CESTA, meterAnimales, nidoDe, nuevoAndarin,
-  pasear, pistaDeComida, presentesEnBosque, RECARGA_MS, recoger, robar, SITIOS_BOSQUE, uluDespierto,
+  pasear, pistaDeComida, presentesEnBosque, RECARGA_MS, recoger, robar, SITIOS_BOSQUE, sitiosALaVista, uluDespierto,
   type Andarin, type BosqueProgress, type ComidaBosque, type IdAnimalBosque, type NecesidadBosque, type Nido, type ParteNido, type Recogidos, type ResultadoBosque, type SitioBosque, type Vista,
 } from "./casaBosque.ts";
 import { DEJADO_EN, pintarClaro, pintarCopas, type AnimalDibujo, type CosaEnEscena, type PoseBosque } from "./casaBosqueArte.ts";
@@ -145,7 +145,6 @@ export function BosqueCasa({ casa, onCambiar, levelStats, noche, acostando, pued
   const [recogidos, setRecogidos] = useState<Recogidos>(recogidosDeLaSesion);
   /** Lo que salta a la cesta. */
   const [vuelo, setVuelo] = useState<{ comida: ComidaBosque; x: number; y: number; id: number } | null>(null);
-  const [meneoSitio, setMeneoSitio] = useState<string | null>(null);
   const [pista, setPista] = useState<{ comida: ComidaBosque; hasta: number } | null>(null);
   const [coroHasta, setCoroHasta] = useState(0);
   const [uluHasta, setUluHasta] = useState(0);
@@ -233,15 +232,18 @@ export function BosqueCasa({ casa, onCambiar, levelStats, noche, acostando, pued
 
   const cosasDe = (en: Vista): CosaEnEscena[] => {
     const brilla = pista && pista.hasta > ahora ? pistaDeComida(recogidos, pista.comida, reloj) : null;
-    return SITIOS_BOSQUE.filter((sitio) => sitio.vista === en).flatMap((sitio): CosaEnEscena[] => {
+    // Con la cesta llena de algo, eso no sale.
+    return SITIOS_BOSQUE.filter((sitio) => sitio.vista === en && cesta[sitio.comida] < MAX_CESTA).flatMap((sitio): CosaEnEscena[] => {
       const listo = estaListo(recogidos, sitio, reloj);
       if (!listo) return brilla?.brote === sitio.id ? [{ comida: sitio.comida, x: sitio.x, y: sitio.y, brote: true }] : [];
       // Recién salido, crece un momento.
       const hace = reloj - ((recogidos[sitio.id] ?? -Infinity) + RECARGA_MS);
       const creciendo = hace < 600 ? 0.4 + (hace / 600) * 0.6 : 1;
-      return [{ comida: sitio.comida, x: sitio.x + (meneoSitio === sitio.id ? Math.sin(ahora / 40) * 6 : 0), y: sitio.y, brilla: brilla?.brillan.includes(sitio.id), creciendo }];
+      return [{ comida: sitio.comida, x: sitio.x, y: sitio.y, brilla: brilla?.brillan.includes(sitio.id), creciendo }];
     });
   };
+
+  const dejadoALaVista = dejado && cesta[dejado] < MAX_CESTA ? dejado : null;
 
   // --- El lienzo -------------------------------------------------------------------------------------------------------
   const lienzoRef = useRef<HTMLCanvasElement>(null);
@@ -257,7 +259,7 @@ export function BosqueCasa({ casa, onCambiar, levelStats, noche, acostando, pued
     if (vista === "claro") {
       pintarClaro(g, { ...comun, animales: dibujos, cosas: cosasDe("claro"), palo: palo?.fase === "va" ? palo.a : null, revuelo: juegoHojas?.fase === "salta" });
     } else {
-      pintarCopas(g, { ...comun, ulu, nido, cosas: cosasDe("copas"), ardilla: ardilla ? { x: ardilla.x, mira: 1, lleva: ardilla.lleva } : null, dejado, pajaritos });
+      pintarCopas(g, { ...comun, ulu, nido, cosas: cosasDe("copas"), ardilla: ardilla ? { x: ardilla.x, mira: 1, lleva: ardilla.lleva } : null, dejado: dejadoALaVista, pajaritos });
     }
   });
 
@@ -338,12 +340,7 @@ export function BosqueCasa({ casa, onCambiar, levelStats, noche, acostando, pued
   const recogerSitio = (sitio: SitioBosque) => {
     if (!estaListo(recogidos, sitio, reloj)) return;
     const { bosque: nuevo, cabe } = recoger(bosqueRef.current, sitio.comida);
-    if (!cabe) {
-      setMeneoSitio(sitio.id);
-      temporizadores.despues(500, () => setMeneoSitio(null));
-      sonar("nada");
-      return;
-    }
+    if (!cabe) return;
     cambiar(nuevo);
     setRecogidos(apuntarRecogido(sitio.id, reloj));
     sonar("pop");
@@ -691,9 +688,9 @@ export function BosqueCasa({ casa, onCambiar, levelStats, noche, acostando, pued
             {ulu && <Zona etiqueta={t("casa.bosque.animal.oculto", { nombre: nombreDe("ulu") })} x={ulu.x} y={ulu.y - 70} ancho={130} alto={130} onUsar={() => tocarAnimal("ulu")} />}
             {!noche && pajaritos.map((p) => <Zona key={p.i} etiqueta={t("casa.bosque.pajarito.oculto")} x={p.x} y={p.y} ancho={70} alto={60} onUsar={() => tocarPajarito(p.i)} />)}
             {ardilla && <Zona etiqueta={t("casa.bosque.ardilla.oculto")} x={ardilla.x} y={ESCENA_BOSQUE.rama.y - 40} ancho={110} alto={100} onUsar={tocarArdilla} />}
-            {dejado && <Zona etiqueta={t("casa.bosque.dejado.oculto")} x={DEJADO_EN.x} y={DEJADO_EN.y} ancho={80} alto={80} onUsar={recogerDejado} clase="bosque-brilla" />}
+            {dejadoALaVista && <Zona etiqueta={t("casa.bosque.dejado.oculto")} x={DEJADO_EN.x} y={DEJADO_EN.y} ancho={80} alto={80} onUsar={recogerDejado} clase="bosque-brilla" />}
           </>}
-          {SITIOS_BOSQUE.filter((s) => s.vista === vista && estaListo(recogidos, s, reloj)).map((s) =>
+          {sitiosALaVista(recogidos, bosque, vista, reloj).map((s) =>
             <Zona key={s.id} etiqueta={t("casa.bosque.recoger.oculto", { comida: tClave(`casa.bosque.comida.${s.comida}.oculto`) })} x={s.x} y={s.y} ancho={74} alto={66} onUsar={() => recogerSitio(s)} />)}
           {/* Bocadillos, respuestas y rótulos, sobre cada uno. */}
           {(vista === "claro" ? dibujos : ulu ? [ulu] : []).map((d) => {

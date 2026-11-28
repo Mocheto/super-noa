@@ -153,6 +153,10 @@ export const estaListo = (recogidos: Recogidos, sitio: SitioBosque, ahora: numbe
 export const listosDe = (recogidos: Recogidos, comida: ComidaBosque, ahora: number) =>
   SITIOS_BOSQUE.filter((sitio) => sitio.comida === comida && estaListo(recogidos, sitio, ahora));
 
+/** Lo que se ve para recoger en una vista: lo que ya ha vuelto a salir y, además, cabe en la cesta (con cinco, no sale). */
+export const sitiosALaVista = (recogidos: Recogidos, bosque: BosqueProgress | undefined, vista: Vista, ahora: number): SitioBosque[] =>
+  SITIOS_BOSQUE.filter((sitio) => sitio.vista === vista && estaListo(recogidos, sitio, ahora) && cestaDe(bosque)[sitio.comida] < MAX_CESTA);
+
 /** Sin comida de esa clase: dónde brillar y, si ninguno está listo, dónde enseñar el brotecito (el que antes vuelve). */
 export function pistaDeComida(recogidos: Recogidos, comida: ComidaBosque, ahora: number): { brillan: string[]; brote: string | null } {
   const listos = listosDe(recogidos, comida, ahora);
@@ -161,7 +165,7 @@ export function pistaDeComida(recogidos: Recogidos, comida: ComidaBosque, ahora:
   return { brillan: [], brote: antes?.id ?? null };
 }
 
-/** Mete una en la cesta. Llena de esa cosa, no cabe. */
+/** Mete una en la cesta. Llena de esa cosa, no cabe (por eso no se ve para recoger: `sitiosALaVista`). */
 export function recoger(bosque: BosqueProgress, comida: ComidaBosque): { bosque: BosqueProgress; cabe: boolean } {
   const cesta = cestaDe(bosque);
   if (cesta[comida] >= MAX_CESTA) return { bosque, cabe: false };

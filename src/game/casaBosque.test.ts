@@ -4,7 +4,7 @@ import { avanzar } from "./casa.ts";
 import {
   ANIMALES, ANUNCIO_MAX_MS, ANUNCIO_MIN_MS, acariciarBosque, anunciar, bocadilloBosque, bosqueAbierto, cambiarNido, cestaDe, darDeComerBosque,
   devolver, estaListo, jugarBosque, llegadasBosque, meterAnimales, pasear, nuevoAndarin, PASEO_CON_MAL_TIEMPO, pistaDeComida, RECARGA_MS,
-  recoger, robar, SITIOS_BOSQUE, uluDespierto, GUARIDAS, type BosqueProgress,
+  recoger, robar, SITIOS_BOSQUE, sitiosALaVista, uluDespierto, GUARIDAS, type BosqueProgress,
 } from "./casaBosque.ts";
 import { conMundosCompletos } from "./casaRescate.ts";
 import { casaVacia, MAX_CESTA, normalizeBosque, normalizeCasa } from "./casaProgreso.ts";
@@ -76,6 +76,16 @@ test("la cesta tiene cinco de cada cosa y los sitios vuelven a los tres minutos"
   assert.equal(estaListo({ [sitio.id]: 1000 }, sitio, 1000 + RECARGA_MS), true);
   assert.deepEqual(pistaDeComida({}, "pina", 0), { brillan: ["pina-1", "pina-2"], brote: null });
   assert.deepEqual(pistaDeComida({ "pina-1": 100, "pina-2": 50 }, "pina", 200), { brillan: [], brote: "pina-2" });
+});
+
+test("con cinco de una cosa, esa cosa deja de salir hasta que se gasta alguna", () => {
+  const ids = (bosque: BosqueProgress) => sitiosALaVista({}, bosque, "claro", 0).map((sitio) => sitio.comida);
+  assert.equal(ids({}).filter((c) => c === "seta").length, 2);
+  const llena: BosqueProgress = { cesta: { bellota: 0, seta: MAX_CESTA, pina: 0 } };
+  assert.equal(ids(llena).includes("seta"), false);
+  assert.equal(ids(llena).includes("bellota"), true);
+  assert.equal(ids({ cesta: { bellota: 0, seta: MAX_CESTA - 1, pina: 0 } }).includes("seta"), true);
+  assert.deepEqual(sitiosALaVista({}, { cesta: { bellota: MAX_CESTA, seta: 0, pina: 0 } }, "copas", 0), []);
 });
 
 test("Avellana roba una cosa de la cesta y se puede devolver; con la cesta vacía, nada", () => {

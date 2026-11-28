@@ -1636,6 +1636,11 @@ export function CasaGatitos({ casa: guardada, levelStats, reduceMotion, muted, e
   // La pista del hámster escondido: sobre su escondite o, si no se ve, en el borde.
   const pistaX = pistaHamster && !enJardin ? ESCONDITES[pistaHamster].x : null;
   const pistaLado = pistaX === null ? null : pistaX < vistaX + 40 ? "izquierda" : pistaX > vistaX + anchoVisible - 40 ? "derecha" : null;
+  /** La flecha del borde: la vista pasa a lo siguiente, deslizándose. */
+  const deslizar = (hacia: -1 | 1) => {
+    ponerPaso({ visto: true }, PASO_MADRIGUERA_MS);
+    setVista(limitarVista(vistaX + hacia * anchoVisible * 0.6, anchoVisible, vistaMin));
+  };
   const quedaIzquierda = !bajoTierra && vistaX > vistaMin + 1;
   const quedaDerecha = !bajoTierra && vistaX < ESCENA_CASA.ancho - anchoVisible - 1;
   // Mirando la madriguera, la bandeja ofrece lo suyo. Bajo tierra la cámara se centra en el corte.
@@ -1925,7 +1930,7 @@ export function CasaGatitos({ casa: guardada, levelStats, reduceMotion, muted, e
               : deJuego ? { backgroundImage: `url("${hojaJuego}")`, backgroundSize: `${COLUMNAS_GATO * CUADRO_GATO}px ${FILAS_PELOTA.length * CUADRO_GATO}px`, backgroundPosition: `${-deJuego.cuadro * CUADRO_GATO}px ${-FILAS_PELOTA.indexOf(deJuego.hoja) * CUADRO_GATO}px` }
               : { backgroundImage: hoja ? `url("${hoja}")` : undefined, backgroundSize: `${COLUMNAS_GATO * CUADRO_GATO}px ${FILAS_GATO * CUADRO_GATO}px`, backgroundPosition: `${-cuadro * CUADRO_GATO}px ${-fila * CUADRO_GATO}px` };
             return <div key={mundo} role="img" aria-label={t("casa.gatito.oculto", { nombre: nombreDe(mundo) })}
-              className={`casa-gatito${enBrazos ? " is-cogido" : ""}${llegando ? " is-llegando" : ""}${respuesta && !jugando ? ` is-${respuesta.tipo}` : ""}${jugando === "salta" ? " is-salta-pelota" : ""}${respuesta?.favorita ? " is-favorita" : ""}${dormido ? " is-dormido" : ""}${botando.includes(mundo) ? " is-botando" : ""}${animacion === "andar" ? " is-andando" : ""}${ropaDe(casa, mundo).alas ? " con-alas" : ""}${delEscondite?.mundo === mundo ? " is-del-escondite" : ""}${saludo?.mundo === mundo && !dormido ? " is-saluda" : ""}`}
+              className={`casa-gatito${enBrazos ? " is-cogido" : ""}${llegando ? " is-llegando" : ""}${respuesta && !jugando ? ` is-${respuesta.tipo}` : ""}${jugando === "salta" ? " is-salta-pelota" : ""}${respuesta?.favorita ? " is-favorita" : ""}${dormido ? " is-dormido" : ""}${botando.includes(mundo) ? " is-botando" : ""}${animacion === "andar" ? " is-andando" : ""}${ropaDe(casa, mundo).alas ? " con-alas" : ""}${delEscondite?.mundo === mundo ? " is-del-escondite" : ""}${conMenu?.mundo === mundo ? " is-con-menu" : ""}${saludo?.mundo === mundo && !dormido ? " is-saluda" : ""}`}
               style={{ left: andante.x, top: andante.y - PIES_GATITO, zIndex: enBrazos ? 1500 : Math.round(andante.y), "--escala": escala, "--bote": `${BOTAR_MS / BOTES}ms`,
                 ...(delEscondite?.mundo === mundo ? { "--dx": `${HUECO_ESCONDITE.x - andante.x}px`, "--dy": `${HUECO_ESCONDITE.y - andante.y}px` } : {}) } as CSSProperties}>
               <span className="casa-gatito-dibujo" style={{ transform: mira < 0 ? "scaleX(-1)" : undefined }}>
@@ -1960,8 +1965,8 @@ export function CasaGatitos({ casa: guardada, levelStats, reduceMotion, muted, e
         {paso && reduceMotion && <span key={String(bajoTierra)} className="casa-fundido" aria-hidden="true" />}
         {conMenu && !bajoTierra && <MenuGatito nombre={nombreDe(conMenu.mundo)} x={(conMenu.andante.x - vistaX) * medidas.escala} y={conMenu.andante.y * medidas.escala}
           alto={PIES_GATITO * conMenu.escala * medidas.escala} anchoVisor={medidas.anchoVisor} onAcariciar={() => acariciar(conMenu.indice)} />}
-        {quedaIzquierda && <span className="casa-borde is-izquierda" aria-hidden="true" />}
-        {quedaDerecha && <span className="casa-borde is-derecha" aria-hidden="true" />}
+        {quedaIzquierda && <span className="casa-borde is-izquierda" aria-hidden="true"><button type="button" tabIndex={-1} className="casa-flecha" onClick={() => deslizar(-1)} /></span>}
+        {quedaDerecha && <span className="casa-borde is-derecha" aria-hidden="true"><button type="button" tabIndex={-1} className="casa-flecha" onClick={() => deslizar(1)} /></span>}
         {llamando && !mostrarTablero && !bajoTierra && visita && (enJardin ? VISITANTE_ASOMA.x > vistaX + anchoVisible - 40 : !cabeElToc) &&
           <button type="button" key={`visita-${visita.llamadas}`} className={`casa-aviso casa-aviso-visita is-${enJardin || xToc > vistaX + anchoVisible / 2 ? "derecha" : "izquierda"}`}
             aria-label={t("casa.visitante.llama.oculto", { nombre: nombreDeAmigo(visita.animal) })}

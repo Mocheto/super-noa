@@ -84,7 +84,22 @@ def puertas(folder):
     capa.paste(hoja.crop((max(0, -izquierda), 0, ancho, alto)), (max(0, izquierda), arriba))
     espejo = ImageOps.mirror(hoja)
     capa.paste(espejo.crop((0, 0, min(ancho, ANCHO - DERECHA), alto)), (DERECHA, arriba))
-    guardar(capa, "casa-escondite-puertas-v1.webp")
+    guardar(al_tono_del_mueble(capa), "casa-escondite-puertas-v1.webp")
+
+
+def al_tono_del_mueble(capa):
+    """Cada color de las puertas abiertas pasa al más parecido de la madera del mueble cerrado, para que no se note otro
+    tono (y se recoloren igual al decorar)."""
+    mueble = np.array(Image.open(casa.SPRITES / "casa-pecera-fondo-v2.webp").convert("RGBA"))[ARRIBA - 20:ABAJO + 20]
+    pixeles = mueble[mueble[..., 3] > 200][:, :3]
+    colores, veces = np.unique(pixeles, axis=0, return_counts=True)
+    paleta = colores[veces >= 12].astype(float)
+    rgba = np.array(capa)
+    opacos = rgba[..., 3] > 0
+    propios = rgba[opacos][:, :3].astype(float)
+    cerca = ((propios[:, None, :] - paleta[None, :, :]) ** 2).sum(axis=2).argmin(axis=1)
+    rgba[opacos, :3] = paleta[cerca].astype(np.uint8)
+    return Image.fromarray(rgba, "RGBA")
 
 
 def a_indices(rgba):

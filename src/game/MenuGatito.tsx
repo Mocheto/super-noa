@@ -1,4 +1,5 @@
 import "../textos/zonas/casa";
+import type { CSSProperties } from "react";
 import { t } from "../textos/index.ts";
 import { Boton } from "../textos/Texto";
 
@@ -21,7 +22,7 @@ export function MenuGatito({ nombre, x, y, alto, anchoVisor, onAcariciar }: Prop
   // sale del visor, mida lo que mida su letra.
   const parte = Math.max(0, Math.min(1, x / anchoVisor)) * 100;
   const arriba = Math.max(4, y - alto - ALTO_MENU);
-  return <div className="casa-menu" role="group" aria-label={t("casa.menu.oculto", { nombre })} style={{ left: `${parte}%`, top: arriba, transform: `translateX(-${parte}%)` }}>
+  return <div className="casa-menu" role="group" aria-label={t("casa.menu.oculto", { nombre })} style={{ left: `${parte}%`, top: arriba, transform: `translateX(-${parte}%)`, "--parte": `${parte}%` } as CSSProperties}>
     <Boton clave="casa.menu.acaricia.rotulo" tipo="seguir" onClick={onAcariciar} />
   </div>;
 }

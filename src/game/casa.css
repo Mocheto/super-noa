@@ -163,9 +163,13 @@
 .casa-borde { position: absolute; top: 0; bottom: 0; z-index: 3; width: 40px; pointer-events: none; }
 .casa-borde.is-izquierda { left: 0; background: linear-gradient(90deg, #2f1d3366, transparent); }
 .casa-borde.is-derecha { right: 0; background: linear-gradient(-90deg, #2f1d3366, transparent); }
-.casa-borde::after { content: ""; position: absolute; top: 50%; width: 0; height: 0; border-block: 12px solid transparent; transform: translateY(-50%); animation: casa-flecha 1.2s ease-in-out infinite alternate; }
-.casa-borde.is-izquierda::after { left: 8px; border-right: 16px solid #fff8e9; }
-.casa-borde.is-derecha::after { right: 8px; border-left: 16px solid #fff8e9; }
+/* La flecha del borde, del mismo tamaño en todos los aparatos, se puede tocar. */
+.casa-flecha { position: absolute; top: 50%; width: 52px; height: 52px; padding: 0; border: 3px solid #2f1d33; border-radius: 50%; background: #fff8e9e6; cursor: pointer; pointer-events: auto; transform: translateY(-50%); animation: casa-flecha 1.2s ease-in-out infinite alternate; }
+.casa-flecha::after { content: ""; position: absolute; top: 50%; left: 50%; width: 0; height: 0; border-block: 11px solid transparent; transform: translate(-50%, -50%); }
+.casa-borde.is-izquierda .casa-flecha { left: 6px; }
+.casa-borde.is-izquierda .casa-flecha::after { border-right: 15px solid #2f1d33; margin-left: -2px; }
+.casa-borde.is-derecha .casa-flecha { right: 6px; }
+.casa-borde.is-derecha .casa-flecha::after { border-left: 15px solid #2f1d33; margin-left: 2px; }
 @keyframes casa-flecha { to { opacity: .4; } }
 
 /* Un gatito que pide algo fuera de la vista: bocadillo pequeño en ese borde. */
@@ -192,7 +196,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .casa-luz-noche, .casa-ventana-noche { transition: none; }
-  .casa-borde::after, .casa-luz-puerta { animation: none; }
+  .casa-flecha, .casa-luz-puerta { animation: none; }
 }
 
 /* Móvil vertical: la vista arriba y la bandeja debajo, dentro del marco. */
@@ -741,3 +745,12 @@
   .casa-vestidor-listo { grid-area: listo; }
   .casa-vestidor-dibujo { width: min(100cqw, calc(170cqh * var(--aspecto))); }
 }
+
+/* Menú del gatito (issue 505): una punta hacia el gatito tocado y él, resaltado. */
+.casa-menu::after { content: ""; position: absolute; left: var(--parte, 50%); top: 100%; border: 10px solid transparent; border-top-color: #2f1d33; transform: translateX(-50%); }
+.casa-gatito.is-con-menu .casa-gatito-dibujo { filter: drop-shadow(0 0 6px #ffd76a) drop-shadow(0 0 3px #ffd76a); }
+/* El botón de volver, más grande en la tableta. */
+@media (min-width: 600px) and (min-height: 600px) { .casa-gatitos .casa-salir { --control: 64px; width: 64px; height: 64px; top: 2px; font-size: 34px; } }
+/* «EN CASA»: los nombres largos no tocan el borde de su ficha. */
+.casa-ficha .texto-noa { max-width: 100%; padding: 0 4px; box-sizing: border-box; }
+.casa-fichas { grid-template-columns: repeat(auto-fill, minmax(108px, 1fr)); }

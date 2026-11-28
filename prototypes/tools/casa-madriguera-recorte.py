@@ -197,11 +197,13 @@ def corte(origen):
         tubos(radio, color)
         for cueva in CUEVAS:
             ovalo(cueva, mas, color)
-    # Los dos sitios sin excavar: óvalos de puntos.
+    # Los dos sitios sin excavar: manchas de tierra más oscura, de borde irregular (parecen tierra sin tocar).
     for libre in ("libre1", "libre2"):
         x, y = punto(libre)
-        for angulo in range(0, 360, 18):
-            pincel.arc([x - 54 * k, y - 36 * k, x + 54 * k, y + 36 * k], angulo, angulo + 9, fill="#b58579", width=3 * k)
+        for dx, dy, rx, ry in ((0, 0, 46, 28), (-26, 6, 24, 17), (28, -5, 22, 16), (8, 14, 26, 15)):
+            pincel.ellipse([x + (dx - rx) * k, y + (dy - ry) * k, x + (dx + rx) * k, y + (dy + ry) * k], fill="#684538")
+        for dx, dy, r in ((-18, -8, 5), (14, 6, 4), (-4, 12, 3), (30, -8, 3)):
+            pincel.ellipse([x + (dx - r) * k, y + (dy - r) * k, x + (dx + r) * k, y + (dy + r) * k], fill="#8a6556")
     lienzo = grande.resize((ancho, alto), Image.LANCZOS)
 
     # Dentro de cada cueva, su interior del arte.

@@ -552,7 +552,10 @@ export function CasaGatitos({ casa: guardada, levelStats, reduceMotion, muted, e
     if (!enJardin && visita?.fase === "llama") setVisita({ ...visita, fase: "dentro" });
     setEstancia(enJardin ? "habitacion" : "jardin");
     setBajoTierra(false);
-    setVista(0);
+    // El jardín se abre mirando a los gatitos que hay (o a la colchoneta y el árbol), no a la pared junto a la puerta.
+    const enElJardin = enCasaDe(casaRef.current).filter((mundo) => estanciaDe(casaRef.current, mundo) === "jardin").map((mundo) => sitioDia(mundo, "jardin").x);
+    const centro = enElJardin.length ? enElJardin.reduce((suma, x) => suma + x, 0) / enElJardin.length : (JARDIN.sitios.colchoneta.x + JARDIN.sitios.arbol.x) / 2;
+    setVista(enJardin ? 0 : centrarEn(centro, anchoVisible));
     setAbanico(false);
     setArrastre(null);
     setLuzPuerta((veces) => veces + 1);

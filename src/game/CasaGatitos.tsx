@@ -122,6 +122,8 @@ const ALTO_TABLERO = 430;
 const ALTO_TABLERO_MOVIL = 280;
 /** Lo que dura el saltito del gatito al tocar su ficha. */
 const SALUDO_MS = 900;
+/** Bocadillos grandes que se ven a la vez en la habitación. */
+const MAX_BOCADILLOS = 2;
 /** Ancho que ocupa la bandeja al lado de la habitación (dos columnas de botones y su margen). */
 const ANCHO_BANDEJA_LADO = 150;
 
@@ -1598,10 +1600,18 @@ export function CasaGatitos({ casa: guardada, levelStats, reduceMotion, muted, e
     onSalir();
   };
 
+  // Solo dos bocadillos grandes a la vez: los de quienes llevan más rato pidiendo. Los demás, un puntito. El progreso no
+  // guarda desde cuándo pide cada uno, así que se recuerda el orden mientras la casa está abierta.
+  const pidiendoRef = useRef(new Map<number, number>());
+  const pidiendo = fase === "casa" ? gatitos.filter((mundo) => bocadilloDe(casa.gatitos[mundo])) : [];
+  for (const mundo of pidiendoRef.current.keys()) if (!bocadilloDe(casa.gatitos[mundo])) pidiendoRef.current.delete(mundo);
+  for (const mundo of pidiendo) if (!pidiendoRef.current.has(mundo)) pidiendoRef.current.set(mundo, pidiendoRef.current.size ? Math.max(...pidiendoRef.current.values()) + 1 : 0);
+  const conBocadillo = new Set([...pidiendo].sort((a, b) => pidiendoRef.current.get(a)! - pidiendoRef.current.get(b)!).slice(0, MAX_BOCADILLOS));
+
   // Gatitos que piden algo pero quedan fuera de la vista: un bocadillo pequeño en ese borde.
   const fuera = fase === "casa" ? gatitos.map((mundo, indice) => {
     const pide = bocadilloDe(casa.gatitos[mundo]);
-    if (!pide) return null;
+    if (!pide || !conBocadillo.has(mundo)) return null;
     const lado = sitios[indice] < vistaX + 40 ? "izquierda" : sitios[indice] > vistaX + anchoVisible - 40 ? "derecha" : null;
     return lado ? { mundo, lado, objeto: OBJETO_DE[pide] } : null;
   }).filter((aviso): aviso is { mundo: number; lado: "izquierda" | "derecha"; objeto: Herramienta | "mano" } => aviso !== null) : [];
@@ -1799,10 +1809,15 @@ export function CasaGatitos({ casa: guardada, levelStats, reduceMotion, muted, e
           </span>
         </button>;
       })}
-      <button type="button" className="casa-tablero-ficha is-en-casa" aria-label={t("casa.enCasa.boton.oculto")}
+      {/* Mientras llama un visitante, su ficha ocupa el sitio de la de EN CASA: al tocarla se le abre la puerta. */}
+      {llamando && visita ? <button type="button" className="casa-tablero-ficha is-visita" aria-label={t("casa.visitante.llama.oculto", { nombre: nombreDeAmigo(visita.animal) })}
+        onClick={() => { if (!enJardin) cruzarPuerta(); else setVista(centrarEn(VISITANTE_ASOMA.x, anchoVisible)); }}>
+        <DibujoAmigo animal={visita.animal} size={110} />
+        <span className="texto-noa pequeno" aria-hidden="true"><Texto clave="casa.visitante.toc.rotulo" /></span>
+      </button> : <button type="button" className="casa-tablero-ficha is-en-casa" aria-label={t("casa.enCasa.boton.oculto")}
         onClick={elegirQuien}>
         <i className="casa-objeto is-huella" aria-hidden="true" /><b className="casa-tablero-mas" aria-hidden="true" />
-      </button>
+      </button>}
     </nav>}
     <div className="casa-marco game-frame" style={estiloMarco}>
       <div className="casa-visor" ref={visorRef} style={{ width: medidas.anchoVisor, height: ESCENA_CASA.alto * medidas.escala }}>
@@ -1874,7 +1889,7 @@ export function CasaGatitos({ casa: guardada, levelStats, reduceMotion, muted, e
             {reaccion?.corazon && <span key={`c${reaccion.id}`} className="casa-corazon" aria-hidden="true" />}
             {visita.fase === "seva" && <span className="casa-toc texto-noa" aria-hidden="true"><Texto clave="casa.visitante.adios.rotulo" /></span>}
           </div>}
-          {!enJardin && visita?.fase === "llama" && <div key={visita.llamadas} className="casa-toc-puerta" role="img" aria-label={t("casa.visitante.llama.oculto", { nombre: nombreDeAmigo(visita.animal) })}
+          {!enJardin && !mostrarTablero && visita?.fase === "llama" && <div key={visita.llamadas} className="casa-toc-puerta" role="img" aria-label={t("casa.visitante.llama.oculto", { nombre: nombreDeAmigo(visita.animal) })}
             style={{ left: zonaPuertaDe("habitacion").derecha + 90, top: zonaPuertaDe("habitacion").arriba + 30 }}>
             <DibujoAmigo animal={visita.animal} size={150} />
             <span className="casa-toc texto-noa"><Texto clave="casa.visitante.toc.rotulo" /></span>
@@ -1905,8 +1920,10 @@ export function CasaGatitos({ casa: guardada, levelStats, reduceMotion, muted, e
                   return <>{piezas.filter((pieza) => pieza.detras).map(pintar)}<b className="casa-gatito-cuerpo" style={dibujo} />{piezas.filter((pieza) => !pieza.detras).map(pintar)}</>;
                 })()}
               </span>
-              {pide && !respuesta && !jugando && !dormido && conMenu?.mundo !== mundo && <span className="casa-bocadillo" aria-hidden="true">{pide === "comer" && favoritaDescubierta(casa, mundo)
-                ? <i className={`casa-comida is-${favoritaDescubierta(casa, mundo)}`} /> : <i className={`casa-objeto is-${OBJETO_DE[pide]}`} />}</span>}
+              {pide && !respuesta && !jugando && !dormido && conMenu?.mundo !== mundo && (conBocadillo.has(mundo)
+                ? <span className="casa-bocadillo" aria-hidden="true">{pide === "comer" && favoritaDescubierta(casa, mundo)
+                  ? <i className={`casa-comida is-${favoritaDescubierta(casa, mundo)}`} /> : <i className={`casa-objeto is-${OBJETO_DE[pide]}`} />}</span>
+                : <span className="casa-puntito" aria-hidden="true" />)}
               {respuesta?.favorita && <span className="casa-nam texto-noa" aria-hidden="true"><Texto clave="casa.comida.nam.rotulo" /></span>}
               {respuesta?.corazon && <span className="casa-corazon" aria-hidden="true" />}
             </div>;
@@ -1928,7 +1945,7 @@ export function CasaGatitos({ casa: guardada, levelStats, reduceMotion, muted, e
           alto={PIES_GATITO * conMenu.escala * medidas.escala} anchoVisor={medidas.anchoVisor} onAcariciar={() => acariciar(conMenu.indice)} />}
         {quedaIzquierda && <span className="casa-borde is-izquierda" aria-hidden="true" />}
         {quedaDerecha && <span className="casa-borde is-derecha" aria-hidden="true" />}
-        {llamando && !bajoTierra && visita && (enJardin ? VISITANTE_ASOMA.x > vistaX + anchoVisible - 40 : zonaPuertaDe("habitacion").derecha < vistaX + 20) &&
+        {llamando && !mostrarTablero && !bajoTierra && visita && (enJardin ? VISITANTE_ASOMA.x > vistaX + anchoVisible - 40 : zonaPuertaDe("habitacion").derecha < vistaX + 20) &&
           <button type="button" key={`visita-${visita.llamadas}`} className={`casa-aviso casa-aviso-visita is-${enJardin ? "derecha" : "izquierda"}`}
             aria-label={t("casa.visitante.llama.oculto", { nombre: nombreDeAmigo(visita.animal) })}
             onClick={() => setVista(enJardin ? centrarEn(VISITANTE_ASOMA.x, anchoVisible) : 0)}><DibujoAmigo animal={visita.animal} size={64} /></button>}

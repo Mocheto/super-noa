@@ -8,13 +8,13 @@ const lunes = new Date(2026, 10, 30, 10);
 const martes = new Date(2026, 11, 1, 10);
 const puesta = { ...DECORACION_DE_SIEMPRE, cama: 3 as const };
 
-test("hay 52 versiones por ganar y quien ya juega conserva la de siempre y la puesta", () => {
-  assert.equal(PREMIOS.length, 52);
+test("hay 60 versiones (las 8 últimas, del nido de Ulu) por ganar y quien ya juega conserva la de siempre y la puesta", () => {
+  assert.equal(PREMIOS.length, 60);
   const regalos = regalosDe(undefined, puesta);
   assert.ok(tieneVersion(regalos, "cama", 3));
   assert.ok(tieneVersion(regalos, "cama", 0));
   assert.ok(!tieneVersion(regalos, "cama", 2));
-  assert.equal(porGanar(regalos).length, 51);
+  assert.equal(porGanar(regalos).length, 59);
 });
 
 test("un regalo al día como mucho y nunca con otro sin abrir", () => {
@@ -28,19 +28,27 @@ test("un regalo al día como mucho y nunca con otro sin abrir", () => {
 
 test("al abrirlo sale una versión que faltaba", () => {
   const abierto = abrirRegalo(ganarRegalo(undefined, puesta, lunes)!, 0.999)!;
-  assert.deepEqual(abierto.premio, { mueble: "tubos", version: 4 });
-  assert.ok(tieneVersion(abierto.regalos, "tubos", 4));
+  assert.deepEqual(abierto.premio, { mueble: "nidoAdorno", version: 4 });
+  assert.ok(tieneVersion(abierto.regalos, "nidoAdorno", 4));
   assert.equal(abrirRegalo(abierto.regalos, 0), null);
 });
 
-test("con las 52 ganadas dejan de salir", () => {
+test("con las 60 ganadas dejan de salir", () => {
   let regalos: RegalosProgress | undefined;
-  for (let dia = 1; dia <= 60; dia += 1) {
+  for (let dia = 1; dia <= 70; dia += 1) {
     regalos = ganarRegalo(regalos, DECORACION_DE_SIEMPRE, new Date(2027, 0, dia, 10));
     regalos = abrirRegalo(regalos!, 0.5)?.regalos ?? regalos;
   }
-  assert.equal(regalos!.ganados.length, 52);
-  assert.equal(regalos!.recibidos, 52);
+  assert.equal(regalos!.ganados.length, 60);
+  assert.equal(regalos!.recibidos, 60);
+});
+
+test("el nido no sale mientras no haya llegado Ulu, salvo que ya no quede otra cosa", () => {
+  const uno = ganarRegalo(undefined, DECORACION_DE_SIEMPRE, lunes)!;
+  const sinNido = (premio: { mueble: string }) => !premio.mueble.startsWith("nido");
+  assert.equal(abrirRegalo(uno, 0.999, sinNido)!.premio.mueble, "tubos");
+  const soloNido = { ...uno, ganados: PREMIOS.filter(sinNido).map((p) => `${p.mueble}:${p.version}`) };
+  assert.equal(abrirRegalo(soloNido, 0, sinNido)!.premio.mueble, "nidoLecho");
 });
 
 test("se guardan en el progreso, se leen con tolerancia y dos pestañas no los repiten", () => {
@@ -59,7 +67,7 @@ const guardadoAntes = (pantallas: string[], regalos?: RegalosProgress) => JSON.s
 
 test("quien ya había jugado recibe versiones según lo superado, una sola vez", () => {
   assert.equal(regalosAtrasados(undefined, DECORACION_DE_SIEMPRE, 0, 49), undefined);
-  assert.equal(regalosAtrasados(undefined, DECORACION_DE_SIEMPRE, 49, 49)!.ganados.length, 52);
+  assert.equal(regalosAtrasados(undefined, DECORACION_DE_SIEMPRE, 49, 49)!.ganados.length, 60);
   const poco = parseProgress(guardadoAntes(["1-1", "1-2", "1-3"]));
   assert.equal(poco.regalos!.ganados.length, 4);
   // Al volver a leerlo, con más pantallas, no recibe más.
@@ -70,7 +78,7 @@ test("quien ya había jugado recibe versiones según lo superado, una sola vez",
 test("también a quien ya tenía la foto de lo puesto, y sin dejar una caja vacía", () => {
   const todas = Array.from({ length: 17 }, (_, mundo) => [1, 2, 3].map((n) => `${mundo + 1}-${n}`)).flat().concat("A-1", "A-2", "A-3", "S-1");
   const leido = parseProgress(guardadoAntes(todas, { ganados: ["cama:2"], recibidos: 1, abiertos: 0 }));
-  assert.equal(leido.regalos!.ganados.length, 52);
+  assert.equal(leido.regalos!.ganados.length, 60);
   assert.ok(!regaloEsperando(leido.regalos));
 });
 

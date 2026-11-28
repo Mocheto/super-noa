@@ -37,6 +37,9 @@ export const NOTA_S = 0.22;
 const NOTA_BASE_HZ = 523.25; // do5
 export const notaHz = (mundo: number, semitonos: number) => NOTA_BASE_HZ * tonoDe(mundo) * 2 ** (semitonos / 12);
 
+/** Los sonidos del bosque (mapa «El bosque de la casa»): cortos y suaves, todos por código. */
+export type SonidoBosque = "aullido" | "ganido" | "ulu" | "ardilla" | "pop" | "hojas" | "pio" | "palo" | "nada";
+
 type Ajustes = { silencio: boolean; volumen: number };
 
 /** Sonidos del baño (mapa «El baño de la casa de los gatitos»). */
@@ -100,6 +103,19 @@ export const NOTAS_JAULA: Readonly<Record<SonidoJaula, readonly NotaPecera[]>> =
   vuelve: [523, 659, 784].map((hz, i) => nota("triangle", hz, hz, 0.14, 0.09, i * 0.11)),
   // Un hámster: chillidito.
   hamster: [nota("sine", 1700, 2300, 0.07, 0.06), nota("sine", 2100, 1700, 0.08, 0.05, 0.08)],
+};
+
+/** El bosque: aullido de cachorro, gañido de zorrito, ululato, chillido de ardilla, «pop» al recoger, hojas y pío. */
+export const NOTAS_BOSQUE: Readonly<Record<SonidoBosque, readonly NotaPecera[]>> = {
+  aullido: [nota("sine", 420, 780, 0.28, 0.1), nota("sine", 780, 660, 0.5, 0.09, 0.26), nota("triangle", 660, 480, 0.3, 0.05, 0.7)],
+  ganido: [nota("triangle", 900, 1400, 0.08, 0.08), nota("triangle", 1300, 800, 0.12, 0.07, 0.1)],
+  ulu: [nota("sine", 390, 370, 0.22, 0.13), nota("sine", 340, 310, 0.45, 0.12, 0.34)],
+  ardilla: [0, 0.07, 0.14, 0.21].map((retraso) => nota("square", 1900, 2400, 0.035, 0.03, retraso)),
+  pop: [nota("sine", 320, 900, 0.09, 0.14)],
+  hojas: [0, 0.05, 0.09, 0.15, 0.2, 0.27].map((retraso, i) => nota("sawtooth", 600 - i * 50, 200, 0.05, 0.025, retraso)),
+  pio: [nota("sine", 2300, 3100, 0.07, 0.05), nota("sine", 2600, 3300, 0.07, 0.05, 0.1)],
+  palo: [nota("triangle", 220, 130, 0.1, 0.12)],
+  nada: [nota("sine", 220, 200, 0.12, 0.05)],
 };
 
 /** Los sonidos de la madriguera (mapa «La madriguera de los conejos»): uno corto para cada cosa, todo por código. */
@@ -377,6 +393,10 @@ export function crearSonidoCasa(ajustesIniciales: Ajustes) {
     /** Puertas y maullido del escondite; el maullido, con el tono del gatito de dentro. */
     escondite(tipo: SonidoEscondite, mundo?: number) {
       tocarNotas(NOTAS_ESCONDITE[tipo], mundo === undefined ? 1 : tonoDe(mundo));
+    },
+    /** Sonidos del bosque. */
+    bosque(tipo: SonidoBosque) {
+      tocarNotas(NOTAS_BOSQUE[tipo]);
     },
     /** Sonidos de la madriguera de los conejos. */
     conejos(tipo: SonidoConejos) {

@@ -123,9 +123,20 @@ export function jugarBosque(bosque: BosqueProgress, id: IdAnimalBosque, ahora: D
 
 export const RECARGA_MS = 180_000;
 export type Vista = "claro" | "copas";
+
+/** Dónde está cada cosa de la escena del bosque (px de escena). */
+export const ESCENA_BOSQUE = {
+  ancho: 1280, alto: 540,
+  roble: 640, flechaSubir: { x: 740, y: 330 }, flechaBajar: { x: 640, y: 495 }, volver: { x: 62, y: 440 },
+  luna: { x: 1120, y: 70 }, hojas: { x: 1095, y: 528 }, palo: { x: 420, y: 525 },
+  /** Copas: el nido en la horquilla, la rama de Avellana y los pajaritos. */
+  nido: { x: 640, y: 300 }, rama: { desde: 330, hasta: 950, y: 430 }, anchoCopas: 720,
+  /** Dónde duermen. */
+  camas: { nube: { x: 255, y: 505 }, carbon: { x: 345, y: 512 }, chispa: { x: 940, y: 510 }, mandarina: { x: 1035, y: 515 } },
+} as const;
 export type SitioBosque = { id: string; comida: ComidaBosque; vista: Vista; x: number; y: number };
 
-/** Claro: 1280 × 540. Copas: 720 × 540. Medidas del boceto «Portillo y claro». */
+/** Claro y copas miden 1280 × 540; las copas enseñan solo 720 px alrededor del roble. Medidas del boceto «Portillo y claro». */
 export const SITIOS_BOSQUE: readonly SitioBosque[] = [
   { id: "bellota-1", comida: "bellota", vista: "claro", x: 530, y: 505 },
   { id: "bellota-2", comida: "bellota", vista: "claro", x: 760, y: 515 },
@@ -133,7 +144,7 @@ export const SITIOS_BOSQUE: readonly SitioBosque[] = [
   { id: "seta-2", comida: "seta", vista: "claro", x: 870, y: 520 },
   { id: "pina-1", comida: "pina", vista: "claro", x: 1195, y: 510 },
   { id: "pina-2", comida: "pina", vista: "claro", x: 1235, y: 535 },
-  { id: "bellota-copas", comida: "bellota", vista: "copas", x: 150, y: 410 },
+  { id: "bellota-copas", comida: "bellota", vista: "copas", x: 440, y: 405 },
 ];
 
 /** Cuándo se recogió cada sitio (ms de reloj). No se guarda. */

@@ -15,11 +15,15 @@ export type RegalosProgress = {
   dia?: string;
 };
 
-export type Premio = { mueble: MuebleId; version: Version };
+/** Lo que se puede ganar: los muebles que se decoran y las dos partes del nido de Ulu (el bosque). */
+export type PremioId = MuebleId | "nidoLecho" | "nidoAdorno";
+export const PARTES_PREMIO_NIDO: readonly PremioId[] = ["nidoLecho", "nidoAdorno"];
+export const esDelNido = (mueble: PremioId): mueble is "nidoLecho" | "nidoAdorno" => mueble === "nidoLecho" || mueble === "nidoAdorno";
+export type Premio = { mueble: PremioId; version: Version };
 
 const clave = ({ mueble, version }: Premio) => `${mueble}:${version}`;
 /** Todo lo que se puede ganar. */
-export const PREMIOS: readonly Premio[] = MUEBLES.flatMap((mueble) => VERSIONES.filter((version) => version > 0).map((version) => ({ mueble, version })));
+export const PREMIOS: readonly Premio[] = [...MUEBLES, ...PARTES_PREMIO_NIDO].flatMap((mueble) => VERSIONES.filter((version) => version > 0).map((version) => ({ mueble, version })));
 const CLAVES = new Set(PREMIOS.map(clave));
 
 /**
@@ -27,7 +31,7 @@ const CLAVES = new Set(PREMIOS.map(clave));
  * de dejarle cambiar de versión, o perdería la que quite.
  */
 export function regalosDe(regalos: RegalosProgress | undefined, decoracion: Decoracion): RegalosProgress {
-  return regalos ?? { ganados: PREMIOS.filter((premio) => decoracion[premio.mueble] === premio.version).map(clave), recibidos: 0, abiertos: 0 };
+  return regalos ?? { ganados: PREMIOS.filter((premio) => !esDelNido(premio.mueble) && decoracion[premio.mueble] === premio.version).map(clave), recibidos: 0, abiertos: 0 };
 }
 
 /** Un orden fijo y revuelto: el mismo siempre, para que dos pestañas den lo mismo. */
@@ -48,7 +52,7 @@ export function regalosAtrasados(regalos: RegalosProgress | undefined, decoracio
   return { ...actuales, ganados, abiertos: ganados.length >= PREMIOS.length ? actuales.recibidos : actuales.abiertos };
 }
 
-export const tieneVersion = (regalos: RegalosProgress, mueble: MuebleId, version: Version) =>
+export const tieneVersion = (regalos: RegalosProgress, mueble: PremioId, version: Version) =>
   version === 0 || regalos.ganados.includes(clave({ mueble, version }));
 
 export const porGanar = (regalos: RegalosProgress): Premio[] => PREMIOS.filter((premio) => !regalos.ganados.includes(clave(premio)));
@@ -63,9 +67,14 @@ export function ganarRegalo(regalos: RegalosProgress | undefined, decoracion: De
   return { ...actuales, recibidos: actuales.recibidos + 1, dia: hoy };
 }
 
-/** Abre el regalo que espera; `azar` va de 0 a 1. Sin regalo, `null`. */
-export function abrirRegalo(regalos: RegalosProgress, azar: number): { regalos: RegalosProgress; premio: Premio } | null {
-  const faltan = porGanar(regalos);
+/**
+ * Abre el regalo que espera; `azar` va de 0 a 1. Sin regalo, `null`. `puede` deja fuera lo que aún no se puede ver (el
+ * nido antes de que llegue Ulu); si no queda otra cosa, sale de todos modos.
+ */
+export function abrirRegalo(regalos: RegalosProgress, azar: number, puede: (premio: Premio) => boolean = () => true): { regalos: RegalosProgress; premio: Premio } | null {
+  const todos = porGanar(regalos);
+  const visibles = todos.filter(puede);
+  const faltan = visibles.length ? visibles : todos;
   if (!regaloEsperando(regalos) || !faltan.length) return null;
   const premio = faltan[Math.max(0, Math.min(faltan.length - 1, Math.floor(azar * faltan.length)))];
   return { premio, regalos: { ...regalos, ganados: [...regalos.ganados, clave(premio)], abiertos: regalos.abiertos + 1 } };

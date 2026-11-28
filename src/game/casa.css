@@ -544,8 +544,8 @@
 
 /* El clima (issue 346): lienzo de la escena entera sobre el fondo y la ventana de noche. */
 .casa-clima { position: absolute; left: 0; top: 0; width: 1280px; height: 540px; image-rendering: pixelated; pointer-events: none; }
-/* En el jardín cae también sobre la ampliación de la madriguera. */
-.casa-escena.is-jardin .casa-clima { left: -480px; width: 1760px; }
+/* En el jardín cae también sobre la ampliación de la madriguera y sobre la del portillo. */
+.casa-escena.is-jardin .casa-clima { left: -480px; width: 2120px; }
 .casa-luz-cueva { z-index: 1000; pointer-events: none; background: radial-gradient(circle at var(--luz), #ffc66a55 0 80px, transparent 230px), #2a143d73; }
 
 /* La pecera (mapa «Pecera en la casa»): el mueble en la ampliación de la izquierda, con los peces entre el fondo y el cristal.
@@ -784,3 +784,12 @@
 .casa-menu-caricia:focus-visible { outline: 4px solid #ffd76a; }
 .casa-menu-caricia .casa-objeto { width: 88px; }
 @media (max-width: 599px), (max-height: 460px) { .casa-menu-caricia { width: 64px; height: 64px; } .casa-menu-caricia .casa-objeto { width: 56px; } }
+
+/* El portillo del bosque, al fondo de la ampliación derecha del jardín: brilla cuando se puede entrar. */
+.casa-portillo { top: 0; width: 360px; height: 540px; image-rendering: pixelated; }
+.casa-portillo-zona { z-index: 2; padding: 0; border: 0; border-radius: 22px; background: transparent; cursor: default; pointer-events: none; }
+.casa-portillo-zona.is-abierto { outline: 5px dashed #ffd76a; outline-offset: -2px; animation: casa-zona 1.2s ease-in-out infinite alternate; }
+.casa-portillo-zona:focus-visible { outline: 6px solid #fff; }
+.casa-anuncio { z-index: 1600; transform: translateX(-50%); white-space: nowrap; padding: 4px 12px; border: 3px solid #2f1d33; border-radius: 14px; background: #fff8e9; color: #2f1d33; font-size: 24px; pointer-events: none; }
+.casa-aviso-bosque { z-index: 1550; transform: translateX(-50%); display: grid; place-items: center; width: 92px; height: 92px; padding: 0; border: 4px solid #2f1d33; border-radius: 50%; background: #fff8e9; cursor: pointer; animation: casa-bocadillo 1s ease-in-out infinite alternate; }
+@media (prefers-reduced-motion: reduce) { .casa-portillo-zona.is-abierto, .casa-aviso-bosque { animation: none; } }

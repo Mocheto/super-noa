@@ -45,11 +45,12 @@ export const ZONA_HABITACION: ZonaClima = {
  * izquierda del árbol y bajo las nubes.
  */
 export const ZONA_JARDIN: ZonaClima = {
-  caida: { x: -AMPLIACION_JARDIN, y: 0, ancho: 1280 + AMPLIACION_JARDIN, alto: 540 },
+  // A la derecha, la ampliación del portillo del bosque (360 px).
+  caida: { x: -AMPLIACION_JARDIN, y: 0, ancho: 1280 + AMPLIACION_JARDIN + 360, alto: 540 },
   velo: false,
   arcoiris: { cx: 590, cy: 265, radio: 140 },
   cielo: { x: 437, y: 0, ancho: 843, alto: 265 },
-  nublado: [{ x: 437, y: 0, ancho: 843, alto: 265 }, { x: -AMPLIACION_JARDIN, y: 0, ancho: AMPLIACION_JARDIN, alto: 265 }],
+  nublado: [{ x: 437, y: 0, ancho: 843 + 360, alto: 265 }, { x: -AMPLIACION_JARDIN, y: 0, ancho: AMPLIACION_JARDIN, alto: 265 }],
   gotas: 96,
   copos: 69,
 };

@@ -317,7 +317,25 @@ export type FotoCasa = {
   clima?: Clima;
   /** Hecha en el jardín (mapa «Jardín de la casa»): la celda de cada macetero tal como estaba. Si falta, en la habitación. */
   jardin?: { maceteros: number[]; /** El visitante que había (mapa «Visitas de los amigos a la casa»): su animal y sus pies. */ visitante?: { animal: string; x: number; y: number } };
+  /** Hecha en el bosque: el claro o las copas, con sus animales y el nido. */
+  bosque?: BosqueEnFoto;
 };
+
+/** Lo que el jardín se amplía por la derecha (el portillo del bosque): las x de sus fotos llegan hasta 1640. */
+const AMPLIACION_PORTILLO = 360;
+
+function normalizeBosqueEnFoto(raw: unknown): BosqueEnFoto | undefined {
+  if (!esRegistro(raw) || (raw.vista !== "claro" && raw.vista !== "copas")) return undefined;
+  const animales = (Array.isArray(raw.animales) ? raw.animales : []).flatMap((a): AnimalEnFoto[] => {
+    if (!esRegistro(a) || !(ANIMALES_BOSQUE as readonly unknown[]).includes(a.id)) return [];
+    const x = entre(a.x, 0, ANCHO_ESCENA);
+    const y = entre(a.y, 0, ALTO_ESCENA);
+    if (x === null || y === null) return [];
+    const pose = (POSES_BOSQUE as readonly unknown[]).includes(a.pose) ? (a.pose as PoseBosque) : "sentado";
+    return [{ id: a.id as IdAnimalBosque, x, y, pose, mira: a.mira === -1 ? -1 : 1, ...(a.despierto === true ? { despierto: true } : {}) }];
+  }).slice(0, ANIMALES_BOSQUE.length);
+  return { vista: raw.vista, animales, nido: normalizeNido(raw.nido) };
+}
 
 function normalizeJardinEnFoto(raw: unknown): FotoCasa["jardin"] | undefined {
   if (!esRegistro(raw) || !Array.isArray(raw.maceteros)) return undefined;
@@ -347,19 +365,22 @@ export function normalizeFotos(raw: unknown): FotoCasa[] {
   return raw.flatMap((foto): FotoCasa[] => {
     if (!esRegistro(foto) || typeof foto.hecha !== "string" || !Number.isFinite(Date.parse(foto.hecha)) || !esRegistro(foto.vista)) return [];
     const ancho = entre(foto.vista.ancho, 100, ANCHO_ESCENA);
-    const x = entre(foto.vista.x, -AMPLIACION_ESCENA, ANCHO_ESCENA);
-    if (ancho === null || x === null) return [];
     const jardin = normalizeJardinEnFoto(foto.jardin);
+    const bosque = normalizeBosqueEnFoto(foto.bosque);
+    const derecha = ANCHO_ESCENA + (jardin ? AMPLIACION_PORTILLO : 0);
+    const x = entre(foto.vista.x, -AMPLIACION_ESCENA, derecha);
+    if (ancho === null || x === null) return [];
     const gatitos = (Array.isArray(foto.gatitos) ? foto.gatitos : []).map(normalizeGatitoEnFoto).filter((g): g is GatitoEnFoto => g !== null).slice(0, MAX_EN_CASA);
     return [{
       hecha: new Date(foto.hecha).toISOString(),
-      vista: { x: Math.min(x, ANCHO_ESCENA - ancho), ancho },
+      vista: { x: Math.min(x, derecha - ancho), ancho },
       decoracion: normalizeDecoracion(foto.decoracion),
       noche: foto.noche === true,
       apagada: foto.noche === true && foto.apagada === true,
       gatitos,
       ...(esClima(foto.clima) && foto.clima !== "sol" ? { clima: foto.clima } : {}),
       ...(jardin ? { jardin } : {}),
+      ...(bosque ? { bosque } : {}),
     }];
   }).slice(0, MAX_FOTOS);
 }
@@ -408,6 +429,12 @@ export type BosqueProgress = { animales?: Partial<Record<IdAnimalBosque, AnimalB
 
 export const CESTA_VACIA: Readonly<Cesta> = { bellota: 0, seta: 0, pina: 0 };
 export const NIDO_DE_SIEMPRE: Readonly<Nido> = { lecho: 0, adorno: 0 };
+
+/** Poses de los animales del bosque, que también guardan las fotos. */
+export const POSES_BOSQUE = ["sentado", "andar", "dormir", "comer", "jugar", "aullar", "feliz"] as const;
+export type PoseBosque = (typeof POSES_BOSQUE)[number];
+export type AnimalEnFoto = { id: IdAnimalBosque; x: number; y: number; pose: PoseBosque; mira: 1 | -1; /** Ulu con los ojos abiertos. */ despierto?: boolean };
+export type BosqueEnFoto = { vista: "claro" | "copas"; animales: AnimalEnFoto[]; nido: Nido };
 
 export function normalizeNido(raw: unknown): Nido {
   const datos = esRegistro(raw) ? raw : {};

@@ -108,10 +108,10 @@ export function escalaCasa(anchoDisponible: number, altoDisponible: number, vert
 }
 
 /** Desplazamiento de la vista (en px de escena) dentro de los límites de la habitación. */
-export const limitarVista = (x: number, anchoVisible: number, minimo = 0) => Math.max(minimo, Math.min(Math.max(minimo, ESCENA_CASA.ancho - anchoVisible), x));
+export const limitarVista = (x: number, anchoVisible: number, minimo = 0, maximo: number = ESCENA_CASA.ancho) => Math.max(minimo, Math.min(Math.max(minimo, maximo - anchoVisible), x));
 
 /** Vista que deja `objetivo` en el centro, si cabe. */
-export const centrarEn = (objetivo: number, anchoVisible: number, minimo = 0) => limitarVista(objetivo - anchoVisible / 2, anchoVisible, minimo);
+export const centrarEn = (objetivo: number, anchoVisible: number, minimo = 0, maximo: number = ESCENA_CASA.ancho) => limitarVista(objetivo - anchoVisible / 2, anchoVisible, minimo, maximo);
 
 /** -1, 0 o 1: hacia dónde se desliza sola la vista con un objeto cerca del borde (coordenadas de pantalla). */
 export function autodeslizar(clienteX: number, izquierda: number, derecha: number): -1 | 0 | 1 {

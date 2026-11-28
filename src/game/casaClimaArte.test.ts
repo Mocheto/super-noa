@@ -36,7 +36,8 @@ test("gotas y copos se quedan en su zona y caen con el tiempo", () => {
 test("en el jardín llueve también sobre la ampliación de la madriguera, y no bajo tierra", () => {
   const { caida } = ZONA_JARDIN;
   assert.equal(caida.x, -AMPLIACION_JARDIN);
-  assert.equal(caida.x + caida.ancho, 1280);
+  // Por la derecha, también sobre la ampliación del portillo del bosque (360 px).
+  assert.equal(caida.x + caida.ancho, 1280 + 360);
   assert.equal(caida.y + caida.alto, 540);
 });
 

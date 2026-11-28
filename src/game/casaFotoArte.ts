@@ -16,6 +16,8 @@ import { pintarJaulaEnFoto, saleLaJaula } from "./casaHamstersFoto.ts";
 import { CAPA_VISIBLE, laminaDePieza, piezasEnCuadro, type PiezaEnCuadro } from "./casaVestidorArte.ts";
 import { conComplemento } from "./casaComplementos.ts";
 import { CELDAS_MACETEROS, HOJA_MACETEROS, JARDIN, luciernagasDelJardin } from "./casaJardin.ts";
+import { ESCENA_BOSQUE, SITIOS_BOSQUE } from "./casaBosque.ts";
+import { COLORES_PAJARITOS, pintarClaro, pintarCopas, pintarPajarito, pintarArdilla, pintarPortillo } from "./casaBosqueArte.ts";
 
 /** Fila de los pies dentro del cuadro del gato (la misma que en la casa). */
 export const PIES_GATITO = 152;
@@ -58,6 +60,24 @@ function cargar(src: string): Promise<HTMLImageElement> {
   return promesa;
 }
 
+/** La foto del bosque se vuelve a pintar entera por código, con Avellana y los pajaritos en una pose fija. */
+function pintarBosqueEnFoto(contexto: CanvasRenderingContext2D, foto: FotoCasa, escala: number) {
+  const { vista, animales, nido } = foto.bosque!;
+  contexto.save();
+  contexto.setTransform(escala, 0, 0, escala, -foto.vista.x * escala, 0);
+  const comun = { noche: foto.noche, clima: foto.clima ?? "sol", t: 0, calma: true } as const;
+  const cosas = SITIOS_BOSQUE.filter((sitio) => sitio.vista === vista).map(({ comida, x, y }) => ({ comida, x, y }));
+  if (vista === "claro") {
+    pintarClaro(contexto, { ...comun, animales, zorritos: animales.some((a) => a.id === "chispa" || a.id === "mandarina"), cosas });
+  } else {
+    const ulu = animales.find((a) => a.id === "ulu");
+    pintarCopas(contexto, { ...comun, ulu: ulu ? { ...ulu, despierto: ulu.despierto } : null, nido, cosas, ardilla: null, dejado: null, pajaritos: [] });
+    pintarArdilla(contexto, 860, ESCENA_BOSQUE.rama.y - 8, -1, 0, null);
+    if (!foto.noche) [[430, 130], [860, 175], [700, 220]].forEach(([x, y], i) => pintarPajarito(contexto, x, y, 1, 0, COLORES_PAJARITOS[i]));
+  }
+  contexto.restore();
+}
+
 /** Dibuja la foto en el lienzo, a lo ancho que tenga; ajusta su alto. */
 export async function dibujarFoto(lienzo: HTMLCanvasElement, foto: FotoCasa): Promise<void> {
   const ancho = lienzo.width;
@@ -66,6 +86,10 @@ export async function dibujarFoto(lienzo: HTMLCanvasElement, foto: FotoCasa): Pr
   if (!contexto) return;
   contexto.imageSmoothingEnabled = false;
   const escala = ancho / foto.vista.ancho;
+  if (foto.bosque) {
+    pintarBosqueEnFoto(contexto, foto, escala);
+    return;
+  }
   const pintar = (imagen: CanvasImageSource, origen: Caja, destino: Caja, voltear = false) => {
     const d = aFoto(destino, foto, ancho);
     contexto.save();
@@ -89,6 +113,14 @@ export async function dibujarFoto(lienzo: HTMLCanvasElement, foto: FotoCasa): Pr
       contexto.drawImage(pradera, (FONDO_PRADERA.x - foto.vista.x) * escala, 0, FONDO_PRADERA.ancho * escala, FONDO_PRADERA.alto * escala);
     }
     contexto.drawImage(fondo, 0, 0, JARDIN.ancho, ALTO, -foto.vista.x * escala, 0, JARDIN.ancho * escala, ALTO * escala);
+    // La ampliación del portillo, si la foto la coge.
+    if (foto.vista.x + foto.vista.ancho > JARDIN.ancho) {
+      contexto.save();
+      contexto.setTransform(escala, 0, 0, escala, -foto.vista.x * escala, 0);
+      pintarPortillo(contexto, { abierto: true, noche: foto.noche, brillo: 0, asoma: 0, t: 0 });
+      contexto.restore();
+      contexto.imageSmoothingEnabled = false;
+    }
     const colchoneta = await cargar(JARDIN.colchoneta.imagen);
     const { left, top, width, height } = JARDIN.colchoneta;
     pintar(colchoneta, { x: 0, y: 0, ancho: colchoneta.naturalWidth, alto: colchoneta.naturalHeight }, { x: left, y: top, ancho: width, alto: height });

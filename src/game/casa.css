@@ -754,3 +754,10 @@
 /* «EN CASA»: los nombres largos no tocan el borde de su ficha. */
 .casa-ficha .texto-noa { max-width: 100%; padding: 0 4px; box-sizing: border-box; }
 .casa-fichas { grid-template-columns: repeat(auto-fill, minmax(108px, 1fr)); }
+
+/* Siluetas por ganar (issue 512): un tubo con su codo y una brocha de pintar, en gris como las demás siluetas. */
+.casa-muestra.is-tubo, .casa-muestra.is-brocha { position: relative; }
+.casa-muestra.is-tubo::before { content: ""; position: absolute; left: 4px; top: 6px; width: 26px; height: 26px; border: 12px solid #000; border-left: 0; border-bottom: 0; border-top-right-radius: 24px; }
+.casa-muestra.is-tubo::after { content: ""; position: absolute; left: 26px; bottom: 0; width: 20px; height: 8px; background: #000; }
+.casa-muestra.is-brocha::before { content: ""; position: absolute; left: 6px; top: 4px; width: 36px; height: 18px; border-radius: 4px; background: #000; }
+.casa-muestra.is-brocha::after { content: ""; position: absolute; left: 20px; top: 22px; width: 8px; height: 24px; border-radius: 3px; background: #000; }

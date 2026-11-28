@@ -1993,7 +1993,7 @@ export function CasaGatitos({ casa: guardada, levelStats, reduceMotion, muted, e
           return <button key={seMenea ? `${version}-${meneo.id}` : version} type="button" className={`casa-bandeja-objeto casa-version${decoracion[elegido] === version ? " is-puesta" : ""}${falta ? " is-por-ganar" : ""}${seMenea ? " is-meneo" : ""}`}
             aria-label={t(falta ? "casa.decorar.porGanar.oculto" : "casa.decorar.version.oculto", { mueble: tClave(`casa.decorar.mueble.${elegido}.oculto`), numero: version + 1 })} aria-pressed={decoracion[elegido] === version}
             onClick={(event) => { if (falta) ponerMeneo({ mueble: elegido, version }, MENEO_MS); else ponerVersion(elegido, version, event.timeStamp); }}>
-            <Muestra mueble={elegido} version={version} />
+            <Muestra mueble={elegido} version={version} falta={falta} />
           </button>;
         })}
       </div>}
@@ -2168,8 +2168,11 @@ function MuestraDeColor({ parte, version, entero = false }: { parte: "mueblePece
 }
 
 /** Muestra de una versión en la bandeja: el mueble en esa versión, las rayas de la pared o los colores. */
-function Muestra({ mueble, version, entero }: { mueble: MuebleId; version: Version; entero?: boolean }) {
-  if (mueble === "mueblePecera" || mueble === "baseJaula") return <MuestraDeColor parte={mueble} version={version} entero={entero} />;
+function Muestra({ mueble, version, entero, falta }: { mueble: MuebleId; version: Version; entero?: boolean; falta?: boolean }) {
+  // Por ganar, la silueta tiene que decir qué es: el tubo con su codo, la brocha de la pared o el mueble entero, y no un
+  // cuadro de color igual para todo.
+  if (falta && (mueble === "tubos" || mueble === "pared")) return <i className={`casa-muestra is-${mueble === "tubos" ? "tubo" : "brocha"}`} />;
+  if (mueble === "mueblePecera" || mueble === "baseJaula") return <MuestraDeColor parte={mueble} version={version} entero={entero || falta} />;
   if (mueble === "tubos") {
     const { rojo, azul, amarillo } = JUEGOS_TUBOS[version];
     return <i className="casa-muestra is-pared" style={{ background: `linear-gradient(${rojo} 0 33.4%, ${azul} 0 66.7%, ${amarillo} 0)` }} />;

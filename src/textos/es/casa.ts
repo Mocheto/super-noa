@@ -233,6 +233,22 @@ export const casa = {
     sigue: { rotulo: "{pictograma:jugar} SIGUE" },
   },
   regalo: {
+    /** Lo que dice la tarjeta que ha tocado. */
+    que: {
+      cama: { rotulo: "CAMA" },
+      alfombra: { rotulo: "ALFOMBRA" },
+      cuadro: { rotulo: "CUADRO" },
+      planta: { rotulo: "PLANTA" },
+      pared: { rotulo: "PARED" },
+      cortinas: { rotulo: "CORTINAS" },
+      estanteria: { rotulo: "ESTANTERIA" },
+      cojin: { rotulo: "COJIN" },
+      mueblePecera: { rotulo: "MUEBLE" },
+      adornoPecera: { rotulo: "ADORNO" },
+      casita: { rotulo: "CASITA" },
+      baseJaula: { rotulo: "JAULA" },
+      tubos: { rotulo: "TUBOS" },
+    },
     caja: { oculto: "Un regalo: tócalo para abrirlo" },
     titulo: { rotulo: "{pictograma:gato} ¡REGALO!" },
     sigue: { rotulo: "{pictograma:jugar} SIGUE" },

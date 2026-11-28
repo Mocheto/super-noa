@@ -49,7 +49,7 @@ import { pintarClima, ZONA_HABITACION, ZONA_JARDIN } from "./casaClimaArte";
 import { useEfimero, useRespuestas, useTemporizadores } from "./useTemporizadores";
 import { funciones } from "./funciones";
 import { abrirRegalo, regaloEsperando, regalosDe, tieneVersion, type Premio, type RegalosProgress } from "./regalos";
-import { CajaRegalo, ConfetiRegalo, enLaCajaDeRegalo, TarjetaRegalo } from "./RegaloCasa";
+import { CajaRegalo, ConfetiRegalo, ConfetiVentana, enLaCajaDeRegalo, TarjetaRegalo } from "./RegaloCasa";
 import { ALTO_ABRAZO, mirarPelota, poseDeJuego, quienJuega } from "./casaPelota";
 import { useJuegoPelota } from "./useJuegoPelota";
 import "./casa.css";
@@ -2123,11 +2123,12 @@ export function CasaGatitos({ casa: guardada, levelStats, reduceMotion, muted, e
       </div>
       <p className="juntos">{t("casa.enCasa.frase.juntos", { maximo: MAX_EN_CASA })}</p>
     </Ventana>}
-    {premio && <TarjetaRegalo nombre={tClave(`casa.decorar.mueble.${premio.mueble}.oculto`)} onClose={ponerPremio}>
+    {premio && <TarjetaRegalo nombre={tClave(`casa.decorar.mueble.${premio.mueble}.oculto`)} que={`casa.regalo.que.${premio.mueble}.rotulo`} onClose={ponerPremio}>
       <Muestra mueble={premio.mueble} version={premio.version} entero />
     </TarjetaRegalo>}
     {fase === "hola" && <Ventana id="casa-llegada" titulo="casa.llegada.titulo.rotulo" celebracion onClose={seguir}
       botones={<Boton tipo="seguir" clave="casa.llegada.sigue.rotulo" data-gamepad-default onClick={seguir} />}>
+      <ConfetiVentana />
       <div className={`ventana-dibujo casa-llegada-dibujo${llegan.length > MAX_EN_CASA ? " is-muchos" : ""}`}>{llegan.map((mundo) => <img key={mundo} src={worldCatalog.find((world) => world.id === mundo)?.catAsset} alt="" />)}</div>
       <p className="juntos">{llegan.length === 1 ? t("casa.llegada.uno.juntos", { nombre: nombreDe(llegan[0]) })
         : llegan.length > MAX_EN_CASA ? t("casa.llegada.muchos.juntos", { cuantos: llegan.length })

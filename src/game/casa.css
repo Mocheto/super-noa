@@ -761,3 +761,13 @@
 .casa-muestra.is-tubo::after { content: ""; position: absolute; left: 26px; bottom: 0; width: 20px; height: 8px; background: #000; }
 .casa-muestra.is-brocha::before { content: ""; position: absolute; left: 6px; top: 4px; width: 36px; height: 18px; border-radius: 4px; background: #000; }
 .casa-muestra.is-brocha::after { content: ""; position: absolute; left: 20px; top: 22px; width: 8px; height: 24px; border-radius: 3px; background: #000; }
+
+/* Ventanas de celebración de la casa (issue 513): confeti que cae en lugar del fondo de puntos. */
+.celebration:has(.casa-confeti-cae)::before { display: none; }
+.casa-confeti-cae { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: -1; }
+.casa-confeti-cae i { position: absolute; top: -24px; width: 10px; height: 18px; border-radius: 2px; animation: casa-papelito var(--t) linear infinite; }
+@keyframes casa-papelito { to { transform: translateY(105vh) rotate(var(--r)); } }
+@media (prefers-reduced-motion: reduce) { .casa-confeti-cae i { top: var(--y); animation: none; } }
+.casa-regalo-que { text-align: center; margin: 0; }
+/* «¡LISTO!» del vestidor, con aire por abajo (issue 514). */
+@media (orientation: portrait) { .casa-vestidor { padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px)); } }

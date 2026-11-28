@@ -4,8 +4,8 @@
  */
 import "../textos/zonas/casa";
 import type { CSSProperties, ReactNode } from "react";
-import { Boton } from "../textos/Texto";
-import { t } from "../textos";
+import { Boton, Texto } from "../textos/Texto";
+import { t, type ClaveTexto } from "../textos";
 import { Ventana } from "./Ventana";
 
 /** La caja en la escena de la habitación: sobre la alfombra, apoyada en el suelo. */
@@ -29,10 +29,19 @@ export function ConfetiRegalo() {
   </span>;
 }
 
+/** Papelitos que caen detrás de las ventanas de celebración de la casa (quietos con movimiento tranquilo). */
+export function ConfetiVentana() {
+  return <span className="casa-confeti-cae" aria-hidden="true">
+    {Array.from({ length: 36 }, (_, i) => <i key={i} style={{ background: COLORES[i % COLORES.length], left: `${(i * 37) % 100}%`, "--y": `${(i * 53) % 100}%`, "--t": `${4 + (i % 5) * 0.7}s`, "--r": `${(i % 2 ? 1 : -1) * (180 + (i % 4) * 90)}deg`, animationDelay: `${-(i % 9) * 0.55}s` } as CSSProperties} />)}
+  </span>;
+}
+
 /** La tarjeta con lo ganado (`children`: su muestra, que se ve en grande); al cerrarla va a su sitio. */
-export function TarjetaRegalo({ nombre, children, onClose }: { nombre: string; children: ReactNode; onClose: () => void }) {
+export function TarjetaRegalo({ nombre, que, children, onClose }: { nombre: string; que: ClaveTexto; children: ReactNode; onClose: () => void }) {
   return <Ventana id="casa-regalo" titulo="casa.regalo.titulo.rotulo" celebracion onClose={onClose}
     botones={<Boton tipo="seguir" clave="casa.regalo.sigue.rotulo" data-gamepad-default onClick={onClose} />}>
+    <ConfetiVentana />
     <div className="casa-regalo-muestra" role="img" aria-label={nombre}>{children}</div>
+    <p className="texto-noa casa-regalo-que"><Texto clave={que} /></p>
   </Ventana>;
 }

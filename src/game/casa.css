@@ -145,7 +145,7 @@
 .casa-objeto.is-escoba { background-position-x: calc(400% / 6); }
 .casa-objeto.is-huella { background-position-x: calc(500% / 6); }
 .casa-objeto.is-huella-2 { background-position-x: 100%; }
-.casa-objeto.is-mano::before { content: ""; position: absolute; inset: 20%; border: 3px solid #2f1d33; border-radius: 40% 40% 45% 45%; background: #ffd9c2; }
+.casa-objeto.is-mano { background: var(--caricia) center / contain no-repeat; image-rendering: pixelated; }
 
 .casa-arrastrado { z-index: 2000; transform: translate(-50%, -50%); pointer-events: none; filter: drop-shadow(0 6px 4px #2f1d3366); }
 /* La pelota (casa-pelota-v1.webp): la misma en la bandeja y en juego. */
@@ -776,3 +776,9 @@
 .casa-clima { animation: casa-clima-entra 3s ease-in; }
 @keyframes casa-clima-entra { from { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .casa-clima { animation: none; } }
+
+/* El botón de la caricia del menú del gatito (issue 508): solo su dibujo, grande para el dedo. */
+.casa-menu-caricia { display: grid; place-items: center; width: 96px; height: 96px; padding: 4px; border: 0; border-radius: 14px; background: transparent; cursor: pointer; }
+.casa-menu-caricia:focus-visible { outline: 4px solid #ffd76a; }
+.casa-menu-caricia .casa-objeto { width: 88px; }
+@media (max-width: 599px), (max-height: 460px) { .casa-menu-caricia { width: 64px; height: 64px; } .casa-menu-caricia .casa-objeto { width: 56px; } }

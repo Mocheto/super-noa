@@ -8,7 +8,7 @@ export const casa = {
   salir: { oculto: "Volver al mapa" },
   menu: {
     oculto: "Qué hacer con {nombre}",
-    acaricia: { rotulo: "{pictograma:amigos} ACARICIA" },
+    acaricia: { oculto: "Acariciar" },
   },
   bandeja: { oculto: "Cosas para cuidar a los gatitos" },
   hamsters: {

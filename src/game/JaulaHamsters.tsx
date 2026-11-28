@@ -123,10 +123,8 @@ function Dibujado({ hamster, ahora, quieto }: { hamster: Hamster; ahora: number;
 function Zetas({ hamster, ahora, quieto }: { hamster: Hamster; ahora: number; quieto: boolean }) {
   const vaiven = quieto ? 0 : Math.sin(ahora / 500) * 3;
   return <g transform={`translate(${hamster.x + 14},${hamster.y - 34 + vaiven})`} fill="none" strokeLinecap="round" strokeLinejoin="round">
-    {["M0,-12 h12 l-12,12 h12", "M18,-34 h16 l-16,16 h16"].map((d) => <g key={d}>
-      <path d={d} stroke="#2f1d33" strokeWidth="7" />
-      <path d={d} stroke="#fff8e9" strokeWidth="3" />
-    </g>)}
+    <path d="M0,-12 h12 l-12,12 h12 M18,-34 h16 l-16,16 h16" stroke="#2f1d33" strokeWidth="7" />
+    <path d="M0,-12 h12 l-12,12 h12 M18,-34 h16 l-16,16 h16" stroke="#fff8e9" strokeWidth="3" />
   </g>;
 }
 

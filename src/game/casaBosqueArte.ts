@@ -99,6 +99,8 @@ function pintarCachorro(g: Lienzo, a: AnimalDibujo, t: number) {
   elipse(g, 8, dormido ? -22 : -32, 38, dormido ? 22 : 25, color);
   elipse(g, -6, dormido ? -14 : -22, 22, 14, claro, false);
   const hx = -28;
+  // Al aullar, la cabeza sube: el cuello la une al cuerpo.
+  if (a.pose === "aullar") elipse(g, -18, -52, 19, 30, color);
   elipse(g, hx, cabezaY, 29, 26, color);
   for (const ox of [-16, 12]) {
     triangulo(g, [[hx + ox - 11, cabezaY - 17], [hx + ox + 11, cabezaY - 17], [hx + ox, cabezaY - 45]], color);

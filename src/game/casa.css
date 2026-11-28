@@ -722,3 +722,6 @@
   .casa-gatitos.is-vertical .casa-abanico-comida { min-width: 100px; min-height: 100px; }
   .casa-gatitos.is-vertical .casa-abanico-comida .casa-comida, .casa-gatitos.is-vertical .casa-abanico-comida .casa-comida-amigo { width: 96px; }
 }
+
+/* En apaisado la bandeja ocupa siempre su columna entera, también bajo tierra, donde solo lleva un botón (issue 498). */
+.casa-gatitos.is-lado .casa-bandeja { align-self: stretch; align-content: center; justify-content: center; min-width: 136px; box-sizing: border-box; }

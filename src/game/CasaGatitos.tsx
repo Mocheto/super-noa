@@ -1449,7 +1449,9 @@ export function CasaGatitos({ casa: guardada, levelStats, reduceMotion, muted, e
     }
     // Una mariposa delante de un gatito se toca antes que el gatito.
     const sobreMariposa = mariposasVisibles && mariposaBajo(punto, mariposasEn(event.timeStamp).map((m) => m.activa ? null : m)) >= 0;
-    const indice = sobreMariposa || sobreVisitante(punto) ? -1 : tocar(punto);
+    // La caja del regalo se dibuja delante de todos: lo que se ve encima es lo que recibe el toque.
+    const sobreCaja = hayCaja && enLaCajaDeRegalo(punto);
+    const indice = sobreMariposa || sobreCaja || sobreVisitante(punto) ? -1 : tocar(punto);
     if (indice >= 0) pararGatito(indice);
     try { event.currentTarget.setPointerCapture(event.pointerId); } catch { /* sin captura, el deslizar sigue funcionando dentro de la escena */ }
     if (indice < 0) {
@@ -2112,7 +2114,7 @@ export function CasaGatitos({ casa: guardada, levelStats, reduceMotion, muted, e
       <p className="juntos">{t("casa.enCasa.frase.juntos", { maximo: MAX_EN_CASA })}</p>
     </Ventana>}
     {premio && <TarjetaRegalo nombre={tClave(`casa.decorar.mueble.${premio.mueble}.oculto`)} onClose={ponerPremio}>
-      <Muestra mueble={premio.mueble} version={premio.version} />
+      <Muestra mueble={premio.mueble} version={premio.version} entero />
     </TarjetaRegalo>}
     {fase === "hola" && <Ventana id="casa-llegada" titulo="casa.llegada.titulo.rotulo" celebracion onClose={seguir}
       botones={<Boton tipo="seguir" clave="casa.llegada.sigue.rotulo" data-gamepad-default onClick={seguir} />}>
@@ -2145,18 +2147,19 @@ function celdaDeMueble(mueble: MuebleId, version: Version): CSSProperties {
 }
 
 /** Muestra de un dibujo de la pecera o la jaula en el color de una versión: una puerta del mueble o la jaula entera. */
-function MuestraDeColor({ parte, version }: { parte: "mueblePecera" | "baseJaula"; version: Version }) {
+function MuestraDeColor({ parte, version, entero = false }: { parte: "mueblePecera" | "baseJaula"; version: Version; entero?: boolean }) {
   const madera = parte === "mueblePecera";
   const url = useDibujoDeColor(madera ? PECERA.fondo : ARTE_JAULA.jaula, parte, version);
-  const trozo = madera ? { x: 0, y: MADERA_DESDE, ancho: PECERA.ancho / 2, alto: PECERA.alto - MADERA_DESDE } : null;
+  // En la bandeja basta una puerta; en la tarjeta del regalo (`entero`), el mueble completo.
+  const trozo = madera ? { x: 0, y: MADERA_DESDE, ancho: entero ? PECERA.ancho : PECERA.ancho / 2, alto: PECERA.alto - MADERA_DESDE } : null;
   if (!trozo) return <i className="casa-muestra" style={{ backgroundImage: `url("${url}")`, backgroundSize: "contain", backgroundPosition: "center" }} />;
   const escala = LADO_MUESTRA / trozo.ancho;
-  return <i className="casa-muestra" style={{ height: trozo.alto * escala, backgroundImage: `url("${url}")`, backgroundSize: `${PECERA.ancho * escala}px ${PECERA.alto * escala}px`, backgroundPosition: `${-trozo.x * escala}px ${-trozo.y * escala}px` }} />;
+  return <i className="casa-muestra" style={{ width: LADO_MUESTRA, height: trozo.alto * escala, backgroundImage: `url("${url}")`, backgroundSize: `${PECERA.ancho * escala}px ${PECERA.alto * escala}px`, backgroundPosition: `${-trozo.x * escala}px ${-trozo.y * escala}px` }} />;
 }
 
 /** Muestra de una versión en la bandeja: el mueble en esa versión, las rayas de la pared o los colores. */
-function Muestra({ mueble, version }: { mueble: MuebleId; version: Version }) {
-  if (mueble === "mueblePecera" || mueble === "baseJaula") return <MuestraDeColor parte={mueble} version={version} />;
+function Muestra({ mueble, version, entero }: { mueble: MuebleId; version: Version; entero?: boolean }) {
+  if (mueble === "mueblePecera" || mueble === "baseJaula") return <MuestraDeColor parte={mueble} version={version} entero={entero} />;
   if (mueble === "tubos") {
     const { rojo, azul, amarillo } = JUEGOS_TUBOS[version];
     return <i className="casa-muestra is-pared" style={{ background: `linear-gradient(${rojo} 0 33.4%, ${azul} 0 66.7%, ${amarillo} 0)` }} />;

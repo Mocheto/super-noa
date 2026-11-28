@@ -90,7 +90,7 @@ const camaDe = (id: IdAnimalBosque) => ESCENA_BOSQUE.camas[id as keyof typeof ES
 
 /**
  * El bosque de la casa (mapa «El bosque de la casa»): el claro de los lobitos y los zorritos y, con la flecha del roble,
- * las copas de Ulu. Las reglas son de `casaBosque.ts`; el dibujo, provisional por código, de `casaBosqueArte.ts`.
+ * las copas de Ulu. Las reglas son de `casaBosque.ts`; el dibujo, de `casaBosqueArte.ts`.
  */
 export function BosqueCasa({ casa, onCambiar, levelStats, noche, acostando, puedeDormir, clima, reduceMotion, muted, musicVolume, sonar, medidas, estiloMarco, irA, vistaInicial = "claro", hora, regalos, onDormir, onSalir, onFoto, avisos }: PropsBosque) {
   const temporizadores = useTemporizadores();
@@ -234,14 +234,14 @@ export function BosqueCasa({ casa, onCambiar, levelStats, noche, acostando, pued
   const pajaritos = [0, 1, 2].filter((i) => ahora >= pajaritosFuera[i]).map((i) => {
     const s = (reduceMotion ? i * 7000 : ahora) / 1000;
     const x = ESCENA_BOSQUE.roble + Math.sin(s * 0.34 + i * 2.2) * 300;
-    return { i, x, y: 120 + i * 55 + Math.sin(s * 0.9 + i) * 24, mira: (Math.cos(s * 0.34 + i * 2.2) >= 0 ? 1 : -1) as 1 | -1 };
+    return { i, color: i, x, y: 120 + i * 55 + Math.sin(s * 0.9 + i) * 24, mira: (Math.cos(s * 0.34 + i * 2.2) >= 0 ? 1 : -1) as 1 | -1 };
   });
   useEffect(() => {
     const g = lienzoRef.current?.getContext("2d");
     if (!g) return;
     const comun = { noche, clima, t: ahora / 1000, calma: reduceMotion };
     if (vista === "claro") {
-      pintarClaro(g, { ...comun, animales: dibujos, zorritos: claro.some((id) => ANIMALES[id].especie === "zorro"), cosas: cosasDe("claro"), palo: palo?.fase === "va" ? palo.a : null, revuelo: juegoHojas?.fase === "salta" });
+      pintarClaro(g, { ...comun, animales: dibujos, cosas: cosasDe("claro"), palo: palo?.fase === "va" ? palo.a : null, revuelo: juegoHojas?.fase === "salta" });
     } else {
       pintarCopas(g, { ...comun, ulu, nido, cosas: cosasDe("copas"), ardilla: ardilla ? { x: ardilla.x, mira: 1, lleva: ardilla.lleva } : null, dejado, pajaritos });
     }

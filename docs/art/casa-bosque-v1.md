@@ -4,10 +4,10 @@ Dossier del arte del bosque de la casa. Ticket: [Prompts del arte del bosque](ht
 
 ## Estado
 
-- El bosque ya funciona con **dibujo provisional por código** (`src/game/casaBosqueArte.ts` y `casaBosqueDibujos.tsx`).
-- Falta generar estas láminas ([#536](https://github.com/Mocheto/super-noa/issues/536)) y montarlas ([#537](https://github.com/Mocheto/super-noa/issues/537)).
-- La noche, la lluvia, la nieve, las luciérnagas, la luna y las zetas siguen por código: no hace falta arte para ellas.
-- Carbón y Mandarina salen de las láminas de Nube y Chispa cambiando la paleta por código.
+- **Montado** en [Montar el arte del bosque](https://github.com/Mocheto/super-noa/issues/537). Las originales están en `../super-noa-arte-original/casa-bosque-v1/`.
+- `prototypes/tools/casa-bosque-recorte.py` las recorta en `worlds/casa-bosque-{claro,copas,portillo}-v1.webp` y `sprites/casa-bosque-*-v1.webp`; las medidas de cada hoja se repiten en `src/game/casaBosqueArte.ts`.
+- Retoques del recorte: el portillo usa el cielo y la pared lisa del jardín para casar en la junta; al claro se le quita el sol (el sol y la luna los pone el juego); el cuarto paso de los cachorros repite el segundo; Carbón y Mandarina son Nube y Chispa con otra paleta; las alas de Ulu se separan por tramos.
+- La noche, la lluvia, la nieve, las luciérnagas, la luna, las zetas y el revuelo de hojas van por código.
 
 ## Cómo trabajar
 

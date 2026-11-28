@@ -1,0 +1,242 @@
+"""Recorta y exporta el arte del bosque de la casa (docs/art/casa-bosque-v1.md).
+
+Entrada: la carpeta con las láminas tal como salen del generador (portillo-abierto, portillo-cerrado, claro, copas,
+lobito-1, lobito-2, zorrito-1, zorrito-2, ulu, ardilla-pajaritos, nido-lecho, nido-adorno y cosas).
+Salida (public/assets, WebP): worlds/casa-bosque-{claro,copas,portillo}-v1 y sprites/casa-bosque-*-v1. Las medidas de
+cada hoja están repetidas en `src/game/casaBosqueArte.ts`.
+
+- Portillo (360 × 540, dos celdas: abierto y cerrado): las bandas de la lámina se llevan a las del jardín (cielo,
+  pared desde la fila 265 y hierba desde la 428) y el cielo se pinta con los dos tonos del jardín, sin nubes, para que
+  no se corte ninguna en la junta.
+- Claro (1280 × 540): a lo ancho, con la guarida, el roble y el tronco en su x; a lo alto, algo menos, y sin el sol
+  (el sol y la luna los pone el juego).
+- Copas (1280 × 540): escala pareja, con la rama en la fila 430.
+- Lobitos y zorritos: una hoja por animal de diez celdas de 200 × 160 (sentado, andar ×4, dormir, comer, jugar,
+  aullar y feliz), mirando a la izquierda; Carbón y Mandarina son las de Nube y Chispa con otra paleta.
+
+Uso: uv run --with pillow --with numpy --with scipy python prototypes/tools/casa-bosque-recorte.py CARPETA_ORIGEN
+"""
+import sys
+from pathlib import Path
+
+import numpy as np
+from PIL import Image
+from scipy import ndimage
+
+ROOT = Path(__file__).resolve().parents[2]
+SPRITES = ROOT / "public/assets/sprites"
+WORLDS = ROOT / "public/assets/worlds"
+
+
+def load(folder, stem):
+    for path in sorted(folder.glob(f"{stem}.*")):
+        if path.suffix.lower() in (".png", ".jpg", ".jpeg", ".webp"):
+            return Image.open(path).convert("RGB")
+    raise SystemExit(f"Falta {stem} en {folder}")
+
+
+def hsv(img):
+    a = np.array(img.convert("HSV")).astype(float)
+    return a[..., 0] * 360 / 255, a[..., 1] / 255, a[..., 2] / 255
+
+
+def sin_fondo(img, clave):
+    """RGBA sin el fondo verde o magenta (el puro, esté donde esté) y sin el píxel de halo."""
+    hue, sat, val = hsv(img)
+    if clave == "verde":
+        fondo = (hue >= 90) & (hue <= 140) & (sat > 0.75) & (val > 0.7)
+    else:
+        fondo = (hue >= 285) & (hue <= 315) & (sat > 0.75) & (val > 0.7)
+    alpha = ~ndimage.binary_dilation(fondo, iterations=1)
+    # El borde se queda sin el tinte del fondo.
+    rgb = np.array(img).astype(int)
+    borde = alpha & ndimage.binary_dilation(fondo, iterations=4)
+    if clave == "verde":
+        tope = np.maximum(rgb[..., 0], rgb[..., 2])
+        rgb[..., 1] = np.where(borde & (rgb[..., 1] > tope), tope, rgb[..., 1])
+    else:
+        sobra = np.clip(np.minimum(rgb[..., 0], rgb[..., 2]) - rgb[..., 1] - 30, 0, None) * borde
+        rgb[..., 0] -= sobra
+        rgb[..., 2] -= sobra
+    return np.dstack([rgb.astype(np.uint8), (alpha * 255).astype(np.uint8)])
+
+
+def recorte(rgba, mascara):
+    ys, xs = np.nonzero(mascara)
+    sub = rgba[ys.min():ys.max() + 1, xs.min():xs.max() + 1].copy()
+    sub[..., 3] = np.where(mascara[ys.min():ys.max() + 1, xs.min():xs.max() + 1], sub[..., 3], 0)
+    return Image.fromarray(sub, "RGBA")
+
+
+def piezas(rgba, total, min_area=900):
+    """Las `total` piezas mayores, con las motas cercanas pegadas, ordenadas por filas y de izquierda a derecha."""
+    labels, n = ndimage.label(rgba[..., 3] > 0, structure=np.ones((3, 3)))
+    cajas = ndimage.find_objects(labels)
+    items = [(i + 1, int((labels[c] == i + 1).sum()), (c[1].start, c[0].start, c[1].stop, c[0].stop)) for i, c in enumerate(cajas)]
+    grandes = sorted([it for it in items if it[1] >= min_area], key=lambda it: -it[1])[:total]
+    if len(grandes) != total:
+        raise SystemExit(f"Se esperaban {total} piezas y hay {len(grandes)}")
+    miembros = {g[0]: [g[0]] for g in grandes}
+    for it in items:
+        if it in grandes or it[1] < 12:
+            continue
+        cx, cy = (it[2][0] + it[2][2]) / 2, (it[2][1] + it[2][3]) / 2
+        def distancia(g):
+            x0, y0, x1, y1 = g[2]
+            return np.hypot(max(x0 - cx, 0, cx - x1), max(y0 - cy, 0, cy - y1))
+        cerca = min(grandes, key=distancia)
+        if distancia(cerca) < 40:
+            miembros[cerca[0]].append(it[0])
+    # Filas: piezas cuyo centro vertical queda a menos de 100 px.
+    centro = lambda g: (g[2][1] + g[2][3]) / 2
+    filas = []
+    for g in sorted(grandes, key=centro):
+        if filas and abs(centro(g) - centro(filas[-1][0])) < 100:
+            filas[-1].append(g)
+        else:
+            filas.append([g])
+    orden = [g for fila in filas for g in sorted(fila, key=lambda g: g[2][0])]
+    return [recorte(rgba, np.isin(labels, miembros[g[0]])) for g in orden]
+
+
+def escalar(img, factor):
+    size = (max(1, round(img.width * factor)), max(1, round(img.height * factor)))
+    return img.convert("RGBa").resize(size, Image.LANCZOS).convert("RGBA")
+
+
+def hoja(dibujos, ancho, alto, abajo=True, pie=8):
+    """Una fila de celdas: cada dibujo centrado y apoyado a `pie` px del borde de abajo (o centrado)."""
+    out = Image.new("RGBA", (ancho * len(dibujos), alto))
+    for i, d in enumerate(dibujos):
+        if d.width > ancho or d.height > alto:
+            d = escalar(d, min(ancho / d.width, alto / d.height))
+        y = alto - pie - d.height if abajo else (alto - d.height) // 2
+        out.alpha_composite(d, (i * ancho + (ancho - d.width) // 2, max(0, y)))
+    return out
+
+
+def guardar(img, ruta, sin_perdida=True):
+    img.save(ruta, "WEBP", lossless=sin_perdida, quality=100 if sin_perdida else 92, method=6)
+    print(ruta.relative_to(ROOT), img.size)
+
+
+def recolorear(img, tono_desde, tono_hasta, sat_min, gira, apaga):
+    """Cambia la paleta del pelo: los píxeles de ese tono y saturación giran de tono y se oscurecen."""
+    a = np.array(img).copy()
+    hsva = np.array(Image.fromarray(a[..., :3], "RGB").convert("HSV")).astype(float)
+    hue, sat, val = hsva[..., 0] * 360 / 255, hsva[..., 1] / 255, hsva[..., 2] / 255
+    pelo = (hue >= tono_desde) & (hue <= tono_hasta) & (sat >= sat_min[0]) & (sat <= sat_min[1]) & (val > 0.4) & (a[..., 3] > 0)
+    hsva[..., 0] = np.where(pelo, (hue + gira) % 360 * 255 / 360, hsva[..., 0])
+    hsva[..., 2] = np.where(pelo, val * apaga * 255, hsva[..., 2])
+    rgb = np.array(Image.fromarray(hsva.astype(np.uint8), "HSV").convert("RGB"))
+    a[..., :3] = np.where(pelo[..., None], rgb, a[..., :3])
+    return Image.fromarray(a, "RGBA")
+
+
+def portillo(img, cielo_alto, cielo_bajo, pared):
+    ancho, alto = img.size
+    # Filas de la lámina (medidas sobre 842 × 1264) y adonde van en el jardín.
+    desde = [0, 328, 592, 962, 1264]
+    hasta = [0, 140, 265, 428, 540]
+    out = Image.new("RGB", (360, 540))
+    for i in range(4):
+        y0, y1 = (round(v * alto / 1264) for v in desde[i:i + 2])
+        out.paste(img.crop((0, y0, ancho, y1)).resize((360, hasta[i + 1] - hasta[i]), Image.LANCZOS), (0, hasta[i]))
+    # El cielo, con los tonos del jardín: se conserva lo verde (pinos y bosque) con su contorno.
+    a = np.array(out)
+    hue, sat, val = hsv(out)
+    verde = (hue >= 75) & (hue <= 175) & (sat > 0.3)
+    cerca = ndimage.binary_dilation(verde, iterations=3)
+    madera = (hue >= 10) & (hue <= 45) & (sat > 0.45)
+    delante = verde | madera | (cerca & (val < 0.45))
+    for y in range(0, 262):
+        a[y, ~delante[y]] = cielo_alto if y < 140 else cielo_bajo
+    # La pared, lisa como la del jardín (sin ladrillos ni la raya de arriba), hasta donde empiezan los postes de la valla
+    # y sin tocar la puerta (las columnas del medio).
+    fuera = np.ones(360, bool)
+    fuera[104:256] = False
+    postes = np.zeros(360, bool)
+    for desde, hasta in ((7, 33), (53, 80), (283, 311), (329, 356)):
+        postes[desde:hasta] = True
+    for y in range(262, 376):
+        # De las puntas de los postes (fila 340) hacia abajo, los postes se quedan como están.
+        a[y, ~delante[y] & fuera & ~(postes & (y >= 340))] = cielo_bajo if y < 265 else pared
+    return Image.fromarray(a, "RGB")
+
+
+def main(folder):
+    jardin = Image.open(WORLDS / "casa-jardin-v1.webp").convert("RGB")
+    cielo_alto, cielo_bajo, pared = jardin.getpixel((1270, 20)), jardin.getpixel((1270, 190)), jardin.getpixel((1270, 290))
+    dos = Image.new("RGB", (720, 540))
+    for i, nombre in enumerate(("portillo-abierto", "portillo-cerrado")):
+        dos.paste(portillo(load(folder, nombre), cielo_alto, cielo_bajo, pared), (i * 360, 0))
+    guardar(dos, WORLDS / "casa-bosque-portillo-v1.webp", False)
+
+    claro = load(folder, "claro").resize((1280, 653), Image.LANCZOS)
+    a = np.array(claro.crop((0, 70, 1280, 610)))
+    hue, sat, val = hsv(Image.fromarray(a))
+    sol = (hue >= 35) & (hue <= 65) & (sat > 0.3) & (val > 0.8)
+    sol[:, :1000] = False
+    sol[200:] = False
+    sol = ndimage.binary_dilation(sol, iterations=4)
+    for y in np.nonzero(sol.any(axis=1))[0]:
+        a[y, sol[y]] = a[y, 990]
+    guardar(Image.fromarray(a), WORLDS / "casa-bosque-claro-v1.webp", False)
+
+    copas = load(folder, "copas").resize((1280, 714), Image.LANCZOS)
+    guardar(copas.crop((0, 105, 1280, 645)), WORLDS / "casa-bosque-copas-v1.webp", False)
+
+    for especie, nombres in (("lobito", ("nube", "carbon")), ("zorrito", ("chispa", "mandarina"))):
+        una = piezas(sin_fondo(load(folder, f"{especie}-1"), "verde"), 4)
+        dos_ = piezas(sin_fondo(load(folder, f"{especie}-2"), "verde"), 5)
+        factor = 108 / una[1].height
+        sentado, andar1, andar2, andar3 = (escalar(d, factor) for d in una)
+        # El cuarto paso repite el segundo: el último de la lámina puede venir cortado por el borde.
+        cuadros = [sentado, andar1, andar2, andar3, andar2] + [escalar(d, factor) for d in dos_]
+        base = hoja(cuadros, 200, 160)
+        guardar(base, SPRITES / f"casa-bosque-{nombres[0]}-v1.webp")
+        otra = (recolorear(base, 180, 280, (0.05, 0.45), 0, 0.62) if especie == "lobito"
+                else recolorear(base, 15, 45, (0.45, 1.0), -9, 0.84))
+        guardar(otra, SPRITES / f"casa-bosque-{nombres[1]}-v1.webp")
+
+    # Ulu: seis en fila que se tocan por las alas. Cada junta es una línea por tramos de altura (medida sobre la lámina),
+    # porque las alas de unos pasan por debajo de las cabezas de otros.
+    ulu = sin_fondo(load(folder, "ulu"), "verde")
+    juntas = [[(768, 231)], [(768, 465)], [(358, 713), (425, 681), (768, 710)], [(380, 937), (425, 925), (768, 916)], [(380, 1126), (768, 1136)]]
+    filas, columnas = np.indices(ulu.shape[:2])
+    limites = [np.zeros_like(filas)]
+    for tramos in juntas:
+        corte = np.full_like(filas, tramos[-1][1])
+        for hasta, x in reversed(tramos):
+            corte = np.where(filas < hasta, x, corte)
+        limites.append(corte)
+    limites.append(np.full_like(filas, ulu.shape[1]))
+    buhos = []
+    for izquierda, derecha in zip(limites, limites[1:]):
+        trozos, _ = ndimage.label((ulu[..., 3] > 0) & (columnas >= izquierda) & (columnas < derecha), structure=np.ones((3, 3)))
+        mayor = np.bincount(trozos.ravel())[1:].argmax() + 1
+        buhos.append(recorte(ulu, trozos == mayor))
+    factor = 148 / buhos[0].height
+    guardar(hoja([escalar(d, factor) for d in buhos], 160, 160, pie=6), SPRITES / "casa-bosque-ulu-v1.webp")
+
+    animales = piezas(sin_fondo(load(folder, "ardilla-pajaritos"), "verde"), 8)
+    ardillas = [escalar(d, 84 / animales[0].height) for d in animales[:2]]
+    guardar(hoja(ardillas, 120, 100), SPRITES / "casa-bosque-ardilla-v1.webp")
+    factor = 40 / animales[2].height
+    guardar(hoja([escalar(d, factor) for d in animales[2:]], 56, 48, False), SPRITES / "casa-bosque-pajaritos-v1.webp")
+
+    lechos = piezas(sin_fondo(load(folder, "nido-lecho"), "magenta"), 5)
+    factor = 224 / max(d.width for d in lechos)
+    guardar(hoja([escalar(d, factor) for d in lechos], 232, 140, False), SPRITES / "casa-bosque-lecho-v1.webp")
+    adornos = piezas(sin_fondo(load(folder, "nido-adorno"), "magenta"), 5, 300)
+    factor = 200 / max(d.width for d in adornos)
+    guardar(hoja([escalar(d, factor) for d in adornos], 208, 72, False), SPRITES / "casa-bosque-adorno-v1.webp")
+
+    # Cosas: bellota, seta, piña, brote, palo, hojas y pluma, cada una a la mayor medida que cabe en su celda.
+    cosas = piezas(sin_fondo(load(folder, "cosas"), "magenta"), 7)
+    celdas = [escalar(d, min(150 / d.width, 120 / d.height)) for d in cosas]
+    guardar(hoja(celdas, 160, 128, False), SPRITES / "casa-bosque-cosas-v1.webp")
+
+
+if __name__ == "__main__":
+    main(Path(sys.argv[1]))

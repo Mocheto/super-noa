@@ -128,11 +128,11 @@ export type Vista = "claro" | "copas";
 export const ESCENA_BOSQUE = {
   ancho: 1280, alto: 540,
   roble: 640, flechaSubir: { x: 740, y: 330 }, flechaBajar: { x: 640, y: 495 }, volver: { x: 62, y: 440 },
-  luna: { x: 1120, y: 70 }, hojas: { x: 1095, y: 528 }, palo: { x: 420, y: 525 },
+  luna: { x: 1120, y: 70 }, hojas: { x: 1095, y: 515 }, palo: { x: 420, y: 525 },
   /** Copas: el nido en la horquilla, la rama de Avellana y los pajaritos. */
   nido: { x: 640, y: 300 }, rama: { desde: 330, hasta: 950, y: 430 }, anchoCopas: 720,
   /** Dónde duermen. */
-  camas: { nube: { x: 255, y: 505 }, carbon: { x: 345, y: 512 }, chispa: { x: 940, y: 510 }, mandarina: { x: 1035, y: 515 } },
+  camas: { nube: { x: 235, y: 505 }, carbon: { x: 370, y: 515 }, chispa: { x: 920, y: 508 }, mandarina: { x: 1060, y: 516 } },
 } as const;
 export type SitioBosque = { id: string; comida: ComidaBosque; vista: Vista; x: number; y: number };
 

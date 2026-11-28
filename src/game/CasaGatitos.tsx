@@ -54,7 +54,7 @@ import { ALTO_ABRAZO, mirarPelota, poseDeJuego, quienJuega } from "./casaPelota"
 import { useJuegoPelota } from "./useJuegoPelota";
 import { BosqueCasa } from "./BosqueCasa";
 import { anunciar, ASOMA_MS, bosqueAbierto, presentesEnBosque, quienPide, nidoDe, cambiarNido, type BosqueProgress, type IdAnimalBosque, type Nido, type Anuncio } from "./casaBosque.ts";
-import { AMPLIACION_PORTILLO, pintarPortillo, PORTILLO } from "./casaBosqueArte.ts";
+import { AMPLIACION_PORTILLO, cargarArteBosque, pintarPortillo, PORTILLO } from "./casaBosqueArte.ts";
 import { IconoNido, RetratoAnimal } from "./casaBosqueDibujos.tsx";
 import { esDelNido } from "./regalos";
 import "./casa.css";
@@ -1124,8 +1124,15 @@ export function CasaGatitos({ casa: guardada, levelStats, reduceMotion, muted, e
   useEffect(() => {
     const g = portilloRef.current?.getContext("2d");
     if (!g || !enJardin) return;
-    g.setTransform(1, 0, 0, 1, -ESCENA_CASA.ancho, 0);
-    pintarPortillo(g, { abierto: portilloAbierto, noche, brillo: 0, asoma, t: 0 });
+    let vivo = true;
+    const pintar = () => {
+      if (!vivo) return;
+      g.setTransform(1, 0, 0, 1, -ESCENA_CASA.ancho, 0);
+      pintarPortillo(g, { abierto: portilloAbierto, noche, asoma });
+    };
+    pintar();
+    void cargarArteBosque().then(pintar);
+    return () => { vivo = false; };
   }, [enJardin, portilloAbierto, noche, asoma, enBosque]);
 
   // El clima: en la ventana de la habitación o sobre el jardín, pintado en su lienzo. Lluvia y nieve se mueven en cada

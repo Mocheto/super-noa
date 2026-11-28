@@ -1613,10 +1613,10 @@ export function CasaGatitos({ casa: guardada, levelStats, reduceMotion, muted, e
     onSalir();
   };
 
-  // Solo dos bocadillos grandes a la vez: los de quienes llevan más rato pidiendo. Los demás, un puntito. El progreso no
+  // Solo dos bocadillos grandes a la vez: los de quienes llevan más rato pidiendo. Los demás, pequeños. El progreso no
   // guarda desde cuándo pide cada uno, así que se recuerda el orden mientras la casa está abierta.
   const pidiendoRef = useRef(new Map<number, number>());
-  // Quien duerme (o está arropado) no pide: ni bocadillo, ni puntito, ni aviso en el borde.
+  // Quien duerme (o está arropado) no pide: ni bocadillo ni aviso en el borde.
   const duerme = (mundo: number) => arropados.includes(mundo) || (lista[gatitos.indexOf(mundo)]?.pose === "dormir" && !andando(lista[gatitos.indexOf(mundo)]));
   const pidiendo = fase === "casa" ? gatitos.filter((mundo) => bocadilloDe(casa.gatitos[mundo]) && !duerme(mundo)) : [];
   for (const mundo of pidiendoRef.current.keys()) if (!bocadilloDe(casa.gatitos[mundo])) pidiendoRef.current.delete(mundo);
@@ -1946,10 +1946,9 @@ export function CasaGatitos({ casa: guardada, levelStats, reduceMotion, muted, e
                 })()}
               </span>
               {/* Quien queda fuera de la vista no pinta bocadillo (sale el aviso del borde); junto al borde derecho, hacia el otro lado. */}
-              {pide && !respuesta && !jugando && !dormido && conMenu?.mundo !== mundo && !fueraDeVista(andante.x) && (conBocadillo.has(mundo)
-                ? <span className={`casa-bocadillo${andante.x + FIN_BOCADILLO * escala > vistaX + anchoVisible ? " is-izquierda" : ""}`} aria-hidden="true">{pide === "comer" && favoritaDescubierta(casa, mundo)
-                  ? <i className={`casa-comida is-${favoritaDescubierta(casa, mundo)}`} /> : <i className={`casa-objeto is-${OBJETO_DE[pide]}`} />}</span>
-                : <span className="casa-puntito" aria-hidden="true" />)}
+              {pide && !respuesta && !jugando && !dormido && conMenu?.mundo !== mundo && !fueraDeVista(andante.x) &&
+                <span className={`casa-bocadillo${conBocadillo.has(mundo) ? "" : " is-pequeno"}${andante.x + FIN_BOCADILLO * escala > vistaX + anchoVisible ? " is-izquierda" : ""}`} aria-hidden="true">{pide === "comer" && favoritaDescubierta(casa, mundo)
+                  ? <i className={`casa-comida is-${favoritaDescubierta(casa, mundo)}`} /> : <i className={`casa-objeto is-${OBJETO_DE[pide]}`} />}</span>}
               {respuesta?.favorita && <span className="casa-nam texto-noa" aria-hidden="true"><Texto clave="casa.comida.nam.rotulo" /></span>}
               {respuesta?.corazon && <span className="casa-corazon" aria-hidden="true" />}
             </div>;

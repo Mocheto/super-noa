@@ -704,12 +704,14 @@
 /* La columna va anclada abajo: con la bandeja siempre igual de alta, la casa no salta al cambiar de modo. */
 @media (min-width: 600px) { .casa-gatitos.is-vertical .casa-bandeja { box-sizing: border-box; min-height: 122px; } }
 
-/* Quien pide pero no tiene sitio para el bocadillo grande (hay dos como mucho): un puntito sobre la cabeza. */
-.casa-puntito { position: absolute; left: 66%; top: 0; width: 26px; height: 26px; border: 4px solid #2f1d33; border-radius: 50%; background: #ffd76a; box-sizing: border-box; animation: casa-bocadillo 1s ease-in-out infinite alternate; }
+/* Quien pide cuando ya hay dos bocadillos grandes: el suyo, más pequeño, pero siempre con lo que quiere. */
+.casa-bocadillo.is-pequeno { width: 54px; height: 48px; top: -22%; }
+.casa-escena .casa-bocadillo.is-pequeno .casa-objeto, .casa-escena .casa-bocadillo.is-pequeno .casa-comida { width: 38px; }
+.casa-bocadillo.is-pequeno::after { width: 10px; height: 10px; bottom: -11px; }
 .casa-tablero-ficha.is-visita { align-content: center; justify-items: center; animation: casa-bandeja-brilla 1s ease-in-out infinite; }
 .casa-tablero-ficha.is-visita .texto-noa { white-space: nowrap; }
 @media (max-width: 599px) { .casa-tablero-ficha.is-visita > :first-child { zoom: .6; } }
-@media (prefers-reduced-motion: reduce) { .casa-puntito, .casa-tablero-ficha.is-visita { animation: none; } .casa-tablero-ficha.is-visita { box-shadow: 0 0 0 4px #ffd76a; } }
+@media (prefers-reduced-motion: reduce) { .casa-tablero-ficha.is-visita { animation: none; } .casa-tablero-ficha.is-visita { box-shadow: 0 0 0 4px #ffd76a; } }
 
 /* La llegada enseña a todos los que dice el texto: si son muchos, más pequeños (issue 492). */
 .casa-llegada-dibujo.is-muchos { gap: 8px; }

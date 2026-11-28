@@ -61,6 +61,7 @@ function Cuerpo({ id, pose }: { id: HamsterId; pose: Pose }) {
 function poseDe({ hace, camino: tramo, fuera }: Hamster, ahora: number, quieto: boolean): Pose {
   if (fuera?.fase === "cogido") return "cogido";
   if (fuera?.fase === "escondido") return "asomado";
+  if (hace === "dormir" && !fuera) return "dormido";
   if (hace === "comida") return "comiendo";
   if (hace === "agua") return "bebiendo";
   const anda = tramo !== null || fuera?.fase === "corre" || hace === "rueda";
@@ -106,6 +107,7 @@ function Dibujado({ hamster, ahora, quieto }: { hamster: Hamster; ahora: number;
   const { x, y, angulo, hace, fuera } = hamster;
   const izquierda = Math.cos(angulo * Math.PI / 180) < -0.01;
   let [px, py, giro, espejo] = [x, y, angulo, izquierda];
+  if (hace === "dormir") [giro, espejo] = [0, false];
   if (hace === "rueda") [py, giro, espejo] = [y - 14, 0, false];
   if (hace === "columpio") [py, giro, espejo] = [y - 16, 0, false];
   if (hace === "comida") [px, giro, espejo] = [x - 28, 0, false];
@@ -114,6 +116,17 @@ function Dibujado({ hamster, ahora, quieto }: { hamster: Hamster; ahora: number;
   if (parado(hamster)) return <g transform={`translate(${px},${py}) scale(${espejo ? -1 : 1},1)`}><EnGracia hamster={hamster} ahora={ahora} quieto={quieto} /></g>;
   return <g transform={`translate(${px},${py})`}>
     <g transform={`rotate(${giro}) scale(1,${espejo ? -1 : 1})`}><Cuerpo id={hamster.id} pose={poseDe(hamster, ahora, quieto)} /></g>
+  </g>;
+}
+
+/** Las zetas de quien duerme, dibujadas (sin letras). */
+function Zetas({ hamster, ahora, quieto }: { hamster: Hamster; ahora: number; quieto: boolean }) {
+  const vaiven = quieto ? 0 : Math.sin(ahora / 500) * 3;
+  return <g transform={`translate(${hamster.x + 14},${hamster.y - 34 + vaiven})`} fill="none" strokeLinecap="round" strokeLinejoin="round">
+    {["M0,-12 h12 l-12,12 h12", "M18,-34 h16 l-16,16 h16"].map((d) => <g key={d}>
+      <path d={d} stroke="#2f1d33" strokeWidth="7" />
+      <path d={d} stroke="#fff8e9" strokeWidth="3" />
+    </g>)}
   </g>;
 }
 
@@ -301,6 +314,7 @@ export function JaulaHamsters({ ref, guardado, visible, reduceMotion, onGuardar,
         <rect width={PUERTA_JAULA.ancho} height={PUERTA_JAULA.alto} rx="8" fill="#fff" fillOpacity="0.25" stroke="#ff8a3d" strokeWidth="6" />
         <circle cx={PUERTA_JAULA.ancho / 2} cy={PUERTA_JAULA.alto - 12} r="7" fill="#ff8a3d" />
       </g>
+      {dentro.filter((h) => h.hace === "dormir").map((h) => <Zetas key={h.id} hamster={h} ahora={ahora} quieto={reduceMotion} />)}
       {dentro.filter((h) => h.gracia).map((h) => <Efectos key={h.id} hamster={h} ahora={ahora} quieto={reduceMotion} />)}
       {conNombre && <text x={conNombre.x} y={conNombre.y - (conNombre.gracia ? 50 : 32)} textAnchor="middle" className="casa-jaula-nombre">{tClave(`casa.hamsters.${conNombre.id}.rotulo`)}</text>}
     </svg>

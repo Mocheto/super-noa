@@ -57,3 +57,7 @@ Son mascotas aparte de los gatitos: no cuentan en «cinco en casa» ni tienen ne
 ## Fotos
 
 Si la foto se hace mirando la jaula, salen la jaula y los dos hámsters en una posición fija, sin guardar nada más.
+
+## La siesta
+
+Añadido el 29-11-2026. Cada hámster, tras 45 a 90 s despierto, sube a la repisa y, entre la rueda y la casita, duerme de 15 a 25 s hecho una bola, con zetas; si ya duerme el otro, se acurruca a su lado. Tocar a uno dormido es un mimo (el corazón) y no lo despierta. Tocar la rueda, un tubo u otra cosa llama al que esté despierto; si duermen los dos, se levanta uno. No se guarda.

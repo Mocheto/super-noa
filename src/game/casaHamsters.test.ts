@@ -4,7 +4,7 @@ import test from "node:test";
 import {
   abrirPuerta, aDibujo, aEscena, arrastrar, asomoEnCasita, avanzar, CAMINOS, coger, COSAS, crearJaula, DIBUJO, ESCONDITES, guardadoDe,
   fugadoEn, JAULA_EN_ESCENA, NODOS, PUERTA_JAULA, queHayEn, pista, PISTA_MS, RACIONES, RADIO_JAULA, rellenar, ruta, SITIO_JAULA, soltar, tocarCosa, tocarTubo,
-  GRACIA_MS, GRACIAS, tocarHamster,
+  GRACIA_MS, GRACIAS, tocarHamster, duerme, CAMINO_SIESTA, HUECO_SIESTA, SIESTA_MS,
   type Cosa, type Jaula, type NodoId, type SonidoJaula,
 } from "./casaHamsters.ts";
 import { ARTE_JAULA, CAJA_JAULA, COLOCADOS, OBJETOS_JAULA } from "./casaHamstersArte.ts";
@@ -196,4 +196,42 @@ test("andando se para; en un tubo o en la casita solo se lleva el corazón y no 
   const fugada = abrirPuerta(base, 0, azar).jaula;
   const fuera = fugada.hamsters.find((h) => h.fuera)!;
   assert.deepEqual(tocarHamster(fugada, fuera.id, 10), { jaula: fugada, sonidos: [] });
+});
+
+test("cada cierto tiempo duermen en la repisa, acurrucados, y luego se levantan", () => {
+  const azar = azarDe(3);
+  const dormidos = new Set<string>();
+  let juntos = false;
+  let seguidos = 0;
+  let masLarga = 0;
+  let pasos = 0;
+  let durmiendo = 0;
+  pasar(crearJaula(undefined, 0, azar), 0, 600_000, azar, (jaula) => {
+    for (const h of jaula.hamsters) if (duerme(h)) { dormidos.add(h.id); assert.equal(h.camino, CAMINO_SIESTA); assert.equal(h.y, NODOS.p1.y); }
+    const sonando = jaula.hamsters.filter(duerme);
+    if (sonando.length === 2) { juntos = true; assert.equal(Math.abs(sonando[0].x - sonando[1].x), HUECO_SIESTA); }
+    seguidos = duerme(jaula.hamsters[0]) ? seguidos + 50 : 0;
+    masLarga = Math.max(masLarga, seguidos);
+    pasos += 1;
+    if (duerme(jaula.hamsters[0])) durmiendo += 1;
+  });
+  assert.deepEqual([...dormidos].sort(), ["bolita", "perla"]);
+  assert.ok(masLarga <= SIESTA_MS[1] + 100, "la siesta se acaba");
+  assert.ok(durmiendo / pasos > 0.08 && durmiendo / pasos < 0.5, `duerme una parte del rato (${durmiendo / pasos})`);
+  assert.ok(juntos || dormidos.size === 2);
+});
+
+test("tocarlo dormido es un mimo sin despertarlo; llamarlo a la rueda sí lo despierta", () => {
+  const azar = azarDe(5);
+  let jaula = crearJaula(undefined, 0, azar);
+  let t = 0;
+  while (!duerme(jaula.hamsters[0]) && t < 200_000) { t += 50; jaula = avanzar(jaula, t, azar).jaula; }
+  assert.ok(duerme(jaula.hamsters[0]));
+  const mimado = tocarHamster(jaula, "perla", t).jaula;
+  assert.ok(duerme(mimado.hamsters[0]));
+  assert.equal(mimado.hamsters[0].gracia?.tipo, "mimo");
+  // Con el otro despierto, la rueda llama al despierto.
+  if (!duerme(jaula.hamsters[1])) assert.ok(duerme(tocarCosa(jaula, "rueda", t, azar).jaula.hamsters[0]));
+  const losDos = { ...jaula, hamsters: jaula.hamsters.map((h) => ({ ...h, hace: "dormir" as const, camino: CAMINO_SIESTA, sentido: 1 as const, hasta: t + 10_000 })) };
+  assert.equal(tocarCosa(losDos, "rueda", t, azar).jaula.hamsters.filter(duerme).length, 1);
 });

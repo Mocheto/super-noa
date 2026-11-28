@@ -187,11 +187,12 @@ export type Hamster = {
   /** Los tramos que le quedan para llegar adonde va y qué hará al llegar. */
   plan: number[];
   meta: Cosa | null;
-  hace: Cosa | null;
+  hace: Cosa | "dormir" | null;
   hasta: number;
-  /** Cuándo vuelve a tener hambre y sed. */
+  /** Cuándo vuelve a tener hambre, sed y sueño. */
   hambreEn: number;
   sedEn: number;
+  suenoEn: number;
   fuera: Fuera | null;
   gracia: { tipo: Gracia; desde: number } | null;
   /** Cuál de `GRACIAS` toca en el siguiente toque. */
@@ -218,6 +219,39 @@ const PASO_MAXIMO_MS = 60;
 /** Lo que se guarda de la jaula: las raciones que quedan. */
 export const guardadoDe = (jaula: Jaula): HamstersProgress => ({ comida: jaula.comida, agua: jaula.agua });
 
+// --- La siesta -------------------------------------------------------------------------------------------------------
+
+/**
+ * Duermen en la repisa, en el hueco despejado entre la rueda y la casita: andando desde la rueda, se paran a esta
+ * distancia; el segundo, acurrucado al lado del primero.
+ */
+export const CAMINO_SIESTA = CAMINOS.findIndex((camino) => camino.a === "p1" && camino.b === "p2");
+export const PARADA_SIESTA = 95;
+export const HUECO_SIESTA = 52;
+/** Cuánto dura una siesta y cuánto aguantan despiertos hasta la siguiente. */
+export const SIESTA_MS = [15000, 25000] as const;
+export const DESPIERTO_MS = [45000, 90000] as const;
+/** La primera vez no les entra sueño a la vez. */
+const PRIMER_SUENO_MS: Readonly<Record<HamsterId, number>> = { perla: 25000, bolita: 55000 };
+
+export const duerme = (hamster: Hamster) => !hamster.fuera && hamster.hace === "dormir";
+
+/** Dónde se para a dormir: con el otro ya dormido, un poco más allá. */
+const paradaDe = (jaula: Jaula, hamster: Hamster) =>
+  PARADA_SIESTA + (jaula.hamsters.some((otro) => otro !== hamster && duerme(otro)) ? HUECO_SIESTA : 0);
+
+function dormirse(hamster: Hamster, parada: number, ahora: number, azar: Azar) {
+  hamster.s = parada;
+  Object.assign(hamster, { x: NODOS.p1.x + parada, y: NODOS.p1.y, angulo: 0, hace: "dormir", meta: null });
+  hamster.hasta = ahora + entre(azar, ...SIESTA_MS);
+}
+
+/** Se levanta (porque ha acabado la siesta o porque Noa lo llama): sigue su camino y tarda en tener sueño otra vez. */
+function despertar(hamster: Hamster, ahora: number, azar: Azar) {
+  hamster.hace = null;
+  hamster.suenoEn = ahora + entre(azar, ...DESPIERTO_MS);
+}
+
 export function crearJaula(guardado: HamstersProgress | undefined, ahora: number, azar: Azar): Jaula {
   const inicio: Record<HamsterId, NodoId> = { perla: "f1", bolita: "p1" };
   const { comida, agua } = guardado ?? HAMSTERS_LLENOS;
@@ -226,7 +260,8 @@ export function crearJaula(guardado: HamstersProgress | undefined, ahora: number
     hamsters: NOMBRES_HAMSTER.map((id): Hamster => ({
       id, ...NODOS[inicio[id]], angulo: 0, nodo: inicio[id], camino: null, s: 0, sentido: 1, anterior: null,
       plan: [], meta: null, hace: null, hasta: ahora + (id === "bolita" ? 1500 : 300),
-      hambreEn: ahora + entre(azar, 10000, 40000), sedEn: ahora + entre(azar, 15000, 50000), fuera: null, gracia: null, turno: 0,
+      hambreEn: ahora + entre(azar, 10000, 40000), sedEn: ahora + entre(azar, 15000, 50000), suenoEn: ahora + PRIMER_SUENO_MS[id],
+      fuera: null, gracia: null, turno: 0,
     })),
   };
 }
@@ -274,6 +309,11 @@ function decidir(jaula: Jaula, hamster: Hamster, ahora: number, azar: Azar, soni
       if (usar(jaula, hamster, falta, ahora, azar, sonidos)) return;
     } else hamster.plan = ruta(hamster.nodo, COSAS[falta]);
   }
+  // Con sueño (y sin otra cosa entre manos), sube a la repisa, a su sitio de dormir.
+  if (ahora >= hamster.suenoEn && !hamster.plan.length && !hamster.meta) {
+    if (hamster.nodo === "p1") return emprender(hamster, CAMINO_SIESTA);
+    hamster.plan = ruta(hamster.nodo, "p1");
+  }
   const siguiente = hamster.plan.shift();
   if (siguiente !== undefined) return emprender(hamster, siguiente);
   const meta = hamster.meta;
@@ -293,6 +333,10 @@ function decidir(jaula: Jaula, hamster: Hamster, ahora: number, azar: Azar, soni
 }
 
 function andarDentro(jaula: Jaula, hamster: Hamster, ahora: number, dt: number, azar: Azar, sonidos: SonidoJaula[]) {
+  if (hamster.hace === "dormir") {
+    if (ahora >= hamster.hasta) despertar(hamster, ahora, azar);
+    return;
+  }
   if (hamster.camino === null) {
     if (ahora < hamster.hasta) return;
     hamster.hace = null;
@@ -301,6 +345,10 @@ function andarDentro(jaula: Jaula, hamster: Hamster, ahora: number, dt: number, 
   }
   const camino = CAMINOS[hamster.camino];
   hamster.s += VELOCIDAD[camino.tipo] * dt / 1000;
+  const parada = paradaDe(jaula, hamster);
+  if (hamster.camino === CAMINO_SIESTA && hamster.sentido > 0 && ahora >= hamster.suenoEn && !hamster.meta && !hamster.plan.length && hamster.s >= parada) {
+    return dormirse(hamster, parada, ahora, azar);
+  }
   const { x, y, angulo } = puntoDe(camino, hamster.sentido > 0 ? hamster.s : camino.largo - hamster.s);
   hamster.x = x;
   hamster.y = y;
@@ -353,7 +401,9 @@ export function avanzar(anterior: Jaula, ahora: number, azar: Azar): Salida {
 
 /** Un hámster que esté libre dentro de la jaula, si lo hay. */
 function libre(jaula: Jaula, azar: Azar): Hamster | undefined {
-  const dentro = jaula.hamsters.filter((h) => !h.fuera);
+  const todos = jaula.hamsters.filter((h) => !h.fuera);
+  // Primero los despiertos; si los dos duermen, se levanta uno.
+  const dentro = todos.some((h) => !duerme(h)) ? todos.filter((h) => !duerme(h)) : todos;
   const ociosos = dentro.filter((h) => !h.hace);
   const lista = ociosos.length ? ociosos : dentro;
   return lista.length ? elige(azar, lista) : undefined;
@@ -366,7 +416,8 @@ function desdeDe(hamster: Hamster): NodoId {
   return hamster.sentido > 0 ? camino.b : camino.a;
 }
 
-function mandar(hamster: Hamster, plan: number[], meta: Cosa | null, ahora: number) {
+function mandar(hamster: Hamster, plan: number[], meta: Cosa | null, ahora: number, azar: Azar) {
+  if (duerme(hamster)) despertar(hamster, ahora, azar);
   hamster.plan = plan;
   hamster.meta = meta;
   hamster.hace = null;
@@ -383,7 +434,8 @@ export function tocarHamster(anterior: Jaula, id: HamsterId, ahora: number): Sal
   const jaula = copiar(anterior);
   const hamster = jaula.hamsters.find((h) => h.id === id);
   if (!hamster || hamster.fuera) return { jaula: anterior, sonidos: [] };
-  if (encogido(hamster)) hamster.gracia = { tipo: "mimo", desde: ahora };
+  // Dormido o encogido solo se lleva el mimo (el corazón): no se le despierta.
+  if (encogido(hamster) || duerme(hamster)) hamster.gracia = { tipo: "mimo", desde: ahora };
   else {
     // Con otra gracia a medias, solo se alarga lo que falta.
     const yaHasta = parado(hamster) ? Math.max(ahora, hamster.gracia!.desde + GRACIA_MS) : ahora;
@@ -399,7 +451,7 @@ export function tocarCosa(anterior: Jaula, cosa: Cosa, ahora: number, azar: Azar
   const jaula = copiar(anterior);
   const ocupado = jaula.hamsters.some((h) => !h.fuera && (h.hace === cosa || h.meta === cosa));
   const hamster = ocupado ? undefined : libre(jaula, azar);
-  if (hamster) mandar(hamster, ruta(desdeDe(hamster), COSAS[cosa]), cosa, ahora);
+  if (hamster) mandar(hamster, ruta(desdeDe(hamster), COSAS[cosa]), cosa, ahora, azar);
   return { jaula, sonidos: [cosa] };
 }
 
@@ -412,7 +464,7 @@ export function tocarTubo(anterior: Jaula, indice: number, ahora: number, azar: 
     const desde = desdeDe(hamster);
     const ida = ruta(desde, camino.a);
     const vuelta = ruta(desde, camino.b);
-    mandar(hamster, [...(ida.length <= vuelta.length ? ida : vuelta).filter((i) => i !== indice), indice], null, ahora);
+    mandar(hamster, [...(ida.length <= vuelta.length ? ida : vuelta).filter((i) => i !== indice), indice], null, ahora, azar);
   }
   return { jaula, sonidos: ["tubo"] };
 }
@@ -441,6 +493,7 @@ export function abrirPuerta(anterior: Jaula, ahora: number, azar: Azar): Salida 
   const jaula = copiar(anterior);
   const hamster = elige(azar, jaula.hamsters);
   jaula.puertaAbierta = true;
+  if (duerme(hamster)) despertar(hamster, ahora, azar);
   Object.assign(hamster, aEscena({ x: PUERTA_JAULA.x + PUERTA_JAULA.ancho / 2, y: PUERTA_JAULA.y + PUERTA_JAULA.alto / 2 }));
   Object.assign(hamster, { camino: null, plan: [], meta: null, hace: null, angulo: 0, gracia: null });
   hamster.fuera = { fase: "corre", escondite: elige(azar, IDS_ESCONDITE), desde: ahora };

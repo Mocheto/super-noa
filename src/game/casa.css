@@ -636,3 +636,44 @@
 .casa-version.is-meneo { animation: casa-meneo .5s; }
 @keyframes casa-meneo { 25% { transform: rotate(-9deg); } 75% { transform: rotate(9deg); } }
 @media (prefers-reduced-motion: reduce) { .casa-version.is-meneo { animation: none; } }
+
+/* Tablero de los gatitos (mapa «Revisión visual de la casa», issue 493): en vertical, encima de la habitación, una ficha
+   por gatito en casa (de las dos estancias) y una sexta para elegir quién está en casa, en dos filas de tres. */
+.casa-tablero { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; width: 100%; max-width: 768px; margin: 0 auto 12px; }
+.casa-tablero-ficha { position: relative; min-width: 0; display: grid; justify-items: center; align-content: start; gap: 4px; padding: 6px 4px 8px; border: 3px solid #2f1d33; border-radius: 14px; background: #fff8e9; color: #2f1d33; cursor: pointer; }
+.casa-tablero-ficha:focus-visible { outline: 4px solid #ffd76a; }
+.casa-tablero-ficha:active { transform: translateY(2px); }
+.casa-tablero-cara { position: relative; display: block; width: 144px; height: 144px; overflow: hidden; }
+.casa-tablero-gato { position: absolute; left: 0; top: 0; width: 160px; height: 160px; transform: scale(.9); transform-origin: 0 0; }
+.casa-tablero-ficha.is-otra { background: #efe6d6; }
+.casa-tablero-ficha.is-otra .casa-tablero-cara { opacity: .55; }
+.casa-tablero-pide { position: absolute; top: 2px; right: 2px; display: grid; place-items: center; width: 48px; height: 44px; border: 3px solid #2f1d33; border-radius: 50%; background: #fff; box-sizing: border-box; animation: casa-bocadillo 1s ease-in-out infinite alternate; }
+.casa-tablero-pide .casa-objeto, .casa-tablero-pide .casa-comida { width: 34px; }
+.casa-tablero-puerta { position: absolute; top: 4px; left: 4px; font-size: 26px; }
+.casa-tablero-nombre { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.casa-tablero-corazones { display: flex; justify-content: center; gap: 2px; min-height: 16px; font-size: 16px; }
+.casa-tablero-corazones i { width: 18px; height: 18px; background: var(--corazon) center / contain no-repeat; opacity: .25; filter: grayscale(1); }
+.casa-tablero-corazones i.is-lleno { opacity: 1; filter: none; }
+.casa-tablero-ficha.is-en-casa { align-content: center; justify-items: center; }
+.casa-tablero-ficha.is-en-casa .casa-objeto { width: 112px; }
+.casa-tablero-mas { position: absolute; right: 12px; bottom: 12px; width: 36px; height: 36px; border-radius: 50%; background: #5fae4b; box-shadow: 0 0 0 3px #2f1d33; }
+.casa-tablero-mas::before, .casa-tablero-mas::after { content: ""; position: absolute; left: 50%; top: 50%; width: 20px; height: 5px; background: #fff; transform: translate(-50%, -50%); }
+.casa-tablero-mas::after { transform: translate(-50%, -50%) rotate(90deg); }
+.casa-gatito.is-saluda { animation: casa-salto .45s ease-out 2; }
+@media (prefers-reduced-motion: reduce) { .casa-gatito.is-saluda, .casa-tablero-pide { animation: none; } }
+/* Móvil vertical: fichas pequeñas, sin nombre. */
+@media (max-width: 599px) {
+  .casa-tablero { gap: 6px; }
+  .casa-tablero-ficha { padding: 4px 2px 6px; border-radius: 10px; }
+  .casa-tablero-cara { width: 72px; height: 72px; }
+  .casa-tablero-gato { transform: scale(.45); }
+  .casa-tablero-nombre { display: none; }
+  .casa-tablero-pide { width: 26px; height: 24px; border-width: 2px; top: 1px; right: 1px; }
+  .casa-tablero-pide .casa-objeto, .casa-tablero-pide .casa-comida { width: 18px; }
+  .casa-tablero-puerta { font-size: 14px; top: 2px; left: 2px; }
+  .casa-tablero-corazones i { width: 12px; height: 12px; }
+  .casa-tablero-corazones { gap: 1px; min-height: 10px; font-size: 10px; }
+  .casa-tablero-ficha.is-en-casa .casa-objeto { width: 56px; }
+  .casa-tablero-mas { width: 22px; height: 22px; right: 6px; bottom: 6px; }
+  .casa-tablero-mas::before, .casa-tablero-mas::after { width: 12px; height: 3px; }
+}

@@ -206,6 +206,14 @@ export const casa = {
       sigue: { rotulo: "{pictograma:jugar} SIGUE" },
     },
   },
+  tablero: {
+    oculto: "Los gatitos en casa",
+    ficha: {
+      aqui: { oculto: "{nombre}, {corazones} de 5 corazones. Tócalo para ir a verlo." },
+      otra: { oculto: "{nombre} está en la otra estancia, {corazones} de 5 corazones. Tócalo para ir con él." },
+      pide: { oculto: "Pide algo" },
+    },
+  },
   enCasa: {
     boton: { oculto: "Elegir qué gatitos están en casa" },
     titulo: { rotulo: "{pictograma:inicio} EN CASA" },

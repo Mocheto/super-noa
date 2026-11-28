@@ -33,8 +33,9 @@ export const PECERA = {
   /** El agua: de la superficie a la arena, entre los cristales. */
   agua: { izquierda: 24, derecha: 388, superficie: 76, arena: 174 },
   /** Bote de comida sobre la tapa, interruptor de la luz y puerta del castillo (para esconderse). */
-  bote: { izquierda: 296, derecha: 346, arriba: 8, abajo: 52 },
-  interruptor: { izquierda: 356, derecha: 390, arriba: 34, abajo: 78 },
+  /* Zonas de toque más grandes que el dibujo, para el dedo (issue 497). */
+  bote: { izquierda: 262, derecha: 352, arriba: 0, abajo: 66 },
+  interruptor: { izquierda: 353, derecha: 412, arriba: 10, abajo: 100 },
   castillo: { x: 328, y: 178 },
   /** Las dos puertas del mueble, que esconden un gatito (`casaEscondite.ts`): juntas, sobre un único hueco. */
   puertas: { izquierda: 46, derecha: 366, arriba: 240, abajo: 324 },

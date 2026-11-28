@@ -494,10 +494,10 @@ export type Tocado =
 const TOQUE_COSA: Readonly<Record<Cosa, { dy: number; radio: number }>> = {
   rueda: { dy: -20, radio: 45 }, casita: { dy: -12, radio: 42 }, columpio: { dy: -20, radio: 38 }, comida: { dy: 8, radio: 32 }, agua: { dy: -38, radio: 34 },
 };
-const RADIO_HAMSTER = 32;
+const RADIO_HAMSTER = 52;
 const RADIO_TUBO = 26;
 /** El dedo coge a un hámster escapado a esta distancia (px de escena): los niños no apuntan fino. */
-const RADIO_COGER = 70;
+const RADIO_COGER = 95;
 
 /** El hámster escapado (corriendo o escondido) que hay bajo el dedo (px de escena). */
 export function fugadoEn(jaula: Jaula, punto: Punto): HamsterId | null {

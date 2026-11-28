@@ -60,7 +60,7 @@ export const AGUA_EN_BOTELLA = { x: 37, ancho: 30, fondo: 60, alto: 48 } as cons
 export const CUADRO_HAMSTER = { ancho: 96, alto: 72, pie: 70 } as const;
 export const POSES = ["andarA", "andarB", "sentado", "comiendo", "bebiendo", "dormido", "asomado", "cogido"] as const;
 export type Pose = (typeof POSES)[number];
-const ESCALA_HAMSTER: Readonly<Record<HamsterId, number>> = { perla: 0.92, bolita: 0.82 };
+const ESCALA_HAMSTER: Readonly<Record<HamsterId, number>> = { perla: 1.35, bolita: 1.22 };
 
 /** Caja del cuadro de un hámster respecto a su centro, mirando a la derecha: los pies, 19 px por debajo. */
 export function cajaDeHamster(id: HamsterId) {

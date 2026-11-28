@@ -120,7 +120,7 @@ function Dibujado({ hamster, ahora, quieto }: { hamster: Hamster; ahora: number;
 /** Dentro de la casita: la cabeza y las manitas asoman por la puerta, subiendo desde el suelo. */
 function EnLaCasita({ hamster, ahora, quieto, puerta }: { hamster: Hamster; ahora: number; quieto: boolean; puerta: { x: number; suelo: number } }) {
   const asomo = quieto ? 1 : asomoEnCasita(hamster.hasta - ahora);
-  const escala = hamster.id === "perla" ? 0.74 : 0.68;
+  const escala = hamster.id === "perla" ? 0.9 : 0.84;
   const ancho = ASOMADO.ancho * escala;
   const alto = ASOMADO.alto * escala;
   const vaiven = quieto ? 0 : Math.sin(ahora / 260) * 1.5;

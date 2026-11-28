@@ -234,9 +234,9 @@
 /* Pantalla de baño: escena propia sobre la casa, con el gatito grande en la bañera. Arte de docs/art/casa-bano-v1.md
    (recortado con prototypes/tools/casa-bano-recorte.py); las rutas llegan como variables desde BanoGatito. Todo se mide
    en % de la escena (4:3, la del fondo de 960 × 720) para verse igual en el móvil y en apaisado. */
-.casa-bano { position: fixed; inset: 0; z-index: 50; display: grid; grid-template-rows: 1fr auto; place-items: center; gap: 8px; padding: 56px 12px 12px; box-sizing: border-box; background: repeating-linear-gradient(0deg, #cfe9e4 0 38px, #b4d9d3 38px 40px), #cfe9e4; }
+.casa-bano { position: fixed; inset: 0; z-index: 50; display: grid; grid-template-rows: auto auto; place-items: center; align-content: center; gap: 16px; padding: 56px 12px 12px; box-sizing: border-box; background: radial-gradient(circle at 20% 12%, #52366f, #2f1d4a 70%); }
 .casa-bano-salir { position: absolute; top: 8px; left: 16px; z-index: 2; }
-.casa-bano-escena { position: relative; width: min(92vw, 640px, calc((100dvh - 190px) * 4 / 3)); aspect-ratio: 4 / 3; container-type: inline-size; touch-action: none; user-select: none; overflow: hidden; border: 4px solid #2f1d33; border-radius: 14px; box-sizing: border-box; background: var(--fondo-bano) center / 100% 100% no-repeat; image-rendering: pixelated; }
+.casa-bano-escena { position: relative; width: min(calc(100vw - 40px), 860px, calc((100dvh - 220px) * 4 / 3)); aspect-ratio: 4 / 3; container-type: inline-size; touch-action: none; user-select: none; overflow: hidden; border: 8px solid #d9a766; box-shadow: 0 0 0 3px #2f1d33, inset 0 0 0 3px #2f1d33; border-radius: 18px; box-sizing: border-box; background: var(--fondo-bano) center / 100% 100% no-repeat; image-rendering: pixelated; }
 /* La bañera es una sola, en dos capas del mismo tamaño (640 × 358 sobre 960 × 720): detrás, entera; delante, de dentro
    del agua para abajo, que tapa al gatito de medio cuerpo para abajo con el único borde delantero. */
 .casa-bano-trasera, .casa-bano-borde { position: absolute; left: 16.67%; bottom: 1.4%; width: 66.67%; aspect-ratio: 640 / 358; background: center / 100% 100% no-repeat; pointer-events: none; }
@@ -725,3 +725,19 @@
 
 /* En apaisado la bandeja ocupa siempre su columna entera, también bajo tierra, donde solo lleva un botón (issue 498). */
 .casa-gatitos.is-lado .casa-bandeja { align-self: stretch; align-content: center; justify-content: center; min-width: 136px; box-sizing: border-box; }
+
+/* Utensilios del baño de unos 2 cm en la tableta (issue 501); en apaisado bajo se quedan como estaban. */
+@media (min-width: 600px) and (min-height: 600px) {
+  .casa-bano-bandeja { gap: 18px; padding: 12px 18px; }
+  .casa-bano-utensilio { width: 100px; }
+  .casa-bano-boton { min-width: 112px; min-height: 112px; }
+  .casa-bano-arrastrado { width: 120px; }
+}
+/* Vestidor en apaisado bajo (issue 502): las pestañas pasan a una columna y el armario gana alto. */
+@media (orientation: landscape) and (max-height: 540px) {
+  .casa-vestidor-lado { grid-template-columns: auto auto; grid-template-rows: minmax(0, 1fr) auto; grid-template-areas: "pestanas armario" "pestanas listo"; gap: 8px; align-content: center; }
+  .casa-vestidor-pestanas { grid-area: pestanas; display: flex; flex-direction: column; gap: 6px; }
+  .casa-vestidor-armario { grid-area: armario; height: calc(100dvh - 96px); }
+  .casa-vestidor-listo { grid-area: listo; }
+  .casa-vestidor-dibujo { width: min(100cqw, calc(170cqh * var(--aspecto))); }
+}

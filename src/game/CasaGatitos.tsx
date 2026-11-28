@@ -1612,7 +1612,9 @@ export function CasaGatitos({ casa: guardada, levelStats, reduceMotion, muted, e
   // Solo dos bocadillos grandes a la vez: los de quienes llevan más rato pidiendo. Los demás, un puntito. El progreso no
   // guarda desde cuándo pide cada uno, así que se recuerda el orden mientras la casa está abierta.
   const pidiendoRef = useRef(new Map<number, number>());
-  const pidiendo = fase === "casa" ? gatitos.filter((mundo) => bocadilloDe(casa.gatitos[mundo])) : [];
+  // Quien duerme (o está arropado) no pide: ni bocadillo, ni puntito, ni aviso en el borde.
+  const duerme = (mundo: number) => arropados.includes(mundo) || (lista[gatitos.indexOf(mundo)]?.pose === "dormir" && !andando(lista[gatitos.indexOf(mundo)]));
+  const pidiendo = fase === "casa" ? gatitos.filter((mundo) => bocadilloDe(casa.gatitos[mundo]) && !duerme(mundo)) : [];
   for (const mundo of pidiendoRef.current.keys()) if (!bocadilloDe(casa.gatitos[mundo])) pidiendoRef.current.delete(mundo);
   for (const mundo of pidiendo) if (!pidiendoRef.current.has(mundo)) pidiendoRef.current.set(mundo, pidiendoRef.current.size ? Math.max(...pidiendoRef.current.values()) + 1 : 0);
   const conBocadillo = new Set([...pidiendo].sort((a, b) => pidiendoRef.current.get(a)! - pidiendoRef.current.get(b)!).slice(0, MAX_BOCADILLOS));

@@ -545,7 +545,9 @@
    y la palabra de la abierta como título; nombres de las piezas a 16 px. */
 .ventana-coleccion { position: relative; width: min(1010px, calc(100vw - 32px)); padding: 0 22px 22px; border: 4px solid var(--ciruela); border-radius: 10px; color: var(--ciruela); background: var(--papel); box-shadow: 0 0 0 4px var(--dorado), 0 0 0 8px var(--ciruela), 10px 12px 0 8px rgba(0, 0, 0, .35); }
 .ventana-coleccion .ventana-cinta { margin: 0 -22px 14px; }
-.ventana-coleccion .collection-tabs { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-bottom: 12px; border: 0; background: none; }
+.ventana-coleccion .collection-tabs { display: flex; justify-content: center; gap: 4px; margin-bottom: 12px; border: 0; background: none; }
+/* Todas las pestañas en una fila (issue 504); en el móvil solo llevan su dibujo. */
+.ventana-coleccion .collection-tabs button { flex: 0 1 auto; padding-inline: 2px; white-space: nowrap; }
 .ventana-coleccion .pestana { display: inline-flex; align-items: center; gap: 8px; min-height: 56px; padding: 0 10px; border: 4px solid var(--ciruela); border-radius: 8px 8px 0 0; color: var(--ciruela); background: #e8dccb; font-size: var(--rotulo); cursor: pointer; }
 .ventana-coleccion .pestana .pictograma { margin: 0; }
 .ventana-coleccion .pestana.is-active { background: var(--dorado); }

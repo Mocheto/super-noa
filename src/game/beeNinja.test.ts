@@ -245,3 +245,13 @@ test("la canción cuenta cuatro pulsos, suena el zum de cada lanzamiento y termi
   assert.deepEqual(fanfare, [...fanfare].sort((a, b) => a - b));
   assert.deepEqual(musicForEighth(run, scoreLength(run.score) * 2), []);
 });
+
+test("ninguna hoja de estilos cambia con scale, translate o rotate el recorrido de lo que vuela hasta el aro", () => {
+  // La partida coloca cada flor y la mariquita con `transform`; esas tres propiedades se compondrían con él.
+  for (const sheet of ["../interfaz.css", "../styles.css", "./beeNinja.css"]) {
+    const css = readFileSync(new URL(sheet, import.meta.url), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+    for (const [rule, selector, body] of css.matchAll(/([^{}]*)\{([^{}]*)\}/g)) {
+      if (selector.includes(".bee-ninja-target")) assert.doesNotMatch(body, /(^|;)\s*(scale|translate|rotate)\s*:/, `${sheet}: ${rule.trim()}`);
+    }
+  }
+});

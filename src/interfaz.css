@@ -689,7 +689,9 @@
 /* El objeto que marca el ritmo destaca sobre el fondo (issue 329): la flor de la abeja, un 50 % más grande y con
    contorno claro; las bellotas y castañas de la cuenta atrás de la merienda, con su color y contorno. El fondo de las dos
    escenas baja un poco más (velo). Son filtros fijos: no cambian en cada cuadro. */
-.bee-ninja-target:not(.is-ladybug) { scale: 1.5; filter: drop-shadow(0 0 1.5px #fff8e9) drop-shadow(0 0 1.5px #fff8e9) drop-shadow(0 3px 0 rgba(61, 20, 48, .7)); }
+/* La flor se agranda por tamaño, nunca con `scale`: la mueve `transform` y `scale` multiplicaría también el recorrido,
+   que dejaría de pasar por el aro. El margen mantiene el centro donde estaba con 64 px. */
+.bee-ninja-target:not(.is-ladybug) { width: 96px; height: 96px; margin: -16px 0 0 -16px; filter: drop-shadow(0 0 2px #fff8e9) drop-shadow(0 0 2px #fff8e9) drop-shadow(0 4px 0 rgba(61, 20, 48, .7)); }
 .bee-ninja-background { filter: saturate(.75) brightness(.78) blur(1px); }
 .merienda-background { filter: saturate(.8) brightness(.72) blur(1.5px); }
 .merienda-dot.is-bite:not(.is-on):not(.is-ok):not(.is-gone) { filter: drop-shadow(0 0 1.5px #fff8e9) drop-shadow(0 0 1.5px #fff8e9) drop-shadow(0 2px 0 #3d1430); }

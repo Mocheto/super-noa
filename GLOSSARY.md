@@ -106,7 +106,14 @@ Lo que hace Noa para atender una necesidad: dar de comer, acariciar para los mim
 _Avoid_: Frotar para los mimos (frotar queda para el baño)
 
 **Menú del gatito**:
-Lo que sale junto a un gatito de la casa al tocarlo sin moverlo, con ACARICIA como única opción. Moverlo con el dedo no abre el menú: lo coge. No sale con un gatito dormido o arropado.
+Lo que sale junto a un gatito de la casa al tocarlo sin moverlo, con la caricia como única opción. Moverlo con el dedo no abre el menú: lo coge. No sale con un gatito dormido o arropado.
+
+**Caricia**:
+El dibujo de una mano acariciando con un corazoncito: es el botón del menú del gatito, sin rótulo, y lo que lleva el bocadillo de un gatito que pide mimos.
+
+**Clima de la casa**:
+Lo que se ve por la ventana y en el jardín: sol, lluvia, nieve o arcoíris. Cambia cada pocos minutos según la hora; del 22 de diciembre al 31 de enero la lluvia puede ser nieve.
+_Avoid_: Tiempo (se confunde con el reloj)
 
 **Deambular**:
 Lo que hace un gatito de la casa por su cuenta: andar por todo el suelo de la habitación, en cualquier dirección y con profundidad, hacia un sitio cualquiera o hacia un sitio de interés (cama, rascador, ventana).

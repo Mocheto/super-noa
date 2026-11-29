@@ -281,17 +281,23 @@ def main(folder):
                 else recolorear(base, 15, 45, (0.45, 1.0), -9, 0.84))
         guardar(otra, SPRITES / f"casa-bosque-{nombres[1]}-v1.webp")
 
-    # Ulu: seis en fila que se tocan por las alas. Cada junta es una línea por tramos de altura (medida sobre la lámina),
-    # porque las alas de unos pasan por debajo de las cabezas de otros.
+    # Ulu: seis en fila que se tocan por las alas. Cada junta es una línea quebrada de puntos (fila, columna) medidos
+    # sobre la lámina, porque las alas de unos pasan por debajo de las cabezas de otros.
     ulu = sin_fondo(load(folder, "ulu"), "verde")
-    juntas = [[(768, 231)], [(768, 465)], [(358, 713), (425, 681), (768, 710)], [(380, 937), (425, 925), (768, 916)], [(380, 1126), (768, 1136)]]
+    # Quedan motas verdes del fondo entre las plumas: pasan al color del trazo.
+    verde = ulu[..., 1].astype(int) > np.maximum(ulu[..., 0], ulu[..., 2]).astype(int) + 15
+    ulu[verde, :3] = (48, 27, 48)
+    juntas = [
+        [(0, 230)],
+        [(0, 458)],
+        [(345, 712), (350, 703), (360, 691), (372, 681), (380, 677), (400, 677), (412, 683), (420, 687), (426, 702)],
+        [(378, 937), (392, 927), (402, 918), (425, 916)],
+        [(320, 1126), (355, 1130), (362, 1120), (378, 1120), (390, 1126), (405, 1133), (420, 1140), (435, 1147)],
+    ]
     filas, columnas = np.indices(ulu.shape[:2])
     limites = [np.zeros_like(filas)]
-    for tramos in juntas:
-        corte = np.full_like(filas, tramos[-1][1])
-        for hasta, x in reversed(tramos):
-            corte = np.where(filas < hasta, x, corte)
-        limites.append(corte)
+    for puntos in juntas:
+        limites.append(np.interp(filas, [f for f, _ in puntos], [c for _, c in puntos]).astype(int))
     limites.append(np.full_like(filas, ulu.shape[1]))
     buhos = []
     for izquierda, derecha in zip(limites, limites[1:]):

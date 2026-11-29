@@ -247,6 +247,10 @@ _Avoid_: Despensa, inventario
 La ardilla traviesa de las copas: a veces se lleva algo de la cesta; si Noa la toca, lo devuelve con «¡PILLADA!», y si no, lo deja en la rama. No se cuida.
 _Avoid_: Animal del bosque
 
+**Escena del bosque**:
+Rato corto en que los animales del bosque hacen algo entre ellos sin que Noa haga nada (pilla-pilla, mariposa, coro pequeño, siesta juntos y saludo). Solo se mira: no da corazones, y quien pide algo no entra.
+_Avoid_: Animación, evento, cuidado, juego (es lo que Noa hace con uno)
+
 **Pecera**:
 Pecera grande sobre un mueble, al fondo de la ampliación, con cuatro peces (naranja, azul, payaso y globo). Noa toca el agua para llamarlos, el bote para darles de comer, un pez para ver su gracia y el interruptor para apagar la luz y que duerman. De noche se apaga sola. Un gatito sentado delante la mira y los peces se juntan a mirarlo.
 _Avoid_: Acuario

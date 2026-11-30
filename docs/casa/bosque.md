@@ -169,7 +169,7 @@ No se guardan los sitios para recoger, Avellana, los pajaritos ni los anuncios.
 
 ## Mejoras
 
-Especificación del mapa [«Mejoras del bosque: vida, vuelo de Ulu, trucos, escondite y linterna» (#539)](https://github.com/Mocheto/super-noa/issues/539). Las decisiones están en #540 a #545; el boceto, en la rama `boceto/bosque-mejoras` (`prototypes/bosque-mejoras-boceto.html?variante=A`). El arte, en [`docs/art/casa-bosque-mejoras-v1.md`](../art/casa-bosque-mejoras-v1.md); mientras falte, provisional por código. **Todavía sin construir.**
+Especificación del mapa [«Mejoras del bosque: vida, vuelo de Ulu, trucos, escondite y linterna» (#539)](https://github.com/Mocheto/super-noa/issues/539). Las decisiones están en #540 a #545; el boceto, en la rama `boceto/bosque-mejoras` (`prototypes/bosque-mejoras-boceto.html?variante=A`). El arte, en [`docs/art/casa-bosque-mejoras-v1.md`](../art/casa-bosque-mejoras-v1.md); con el arte ya montado (`prototypes/tools/casa-bosque-mejoras-recorte.py`). **Construidas** (30-11-2026).
 
 ### Turnos: nunca dos cosas a la vez
 
@@ -199,11 +199,11 @@ Especificación del mapa [«Mejoras del bosque: vida, vuelo de Ulu, trucos, esco
 
 - Tocar a Ulu despierto saca el menú con ACARICIA y un botón con un ala. Dormido no sale: al tocarlo se despierta como ahora (30 s).
 - Vuela una vuelta amplia por las copas de unos 6 s, los pajaritos se apartan y vuelve al nido ululando. Sin límite y sin corazones.
-- De noche, a veces baja solo a una rama baja del roble, en el claro, unos 30 s; los cachorros despiertos miran hacia arriba. De día no baja.
+- De noche, a veces baja solo a una rama baja del roble, en el claro, unos 30 s (a esa hora los cachorros duermen). De día no baja. Subir a las copas la termina.
 - En la rama se le acaricia y se le da de comer como en el nido; la pluma sigue siendo de las copas.
 - La primera vez de cada visita que Noa está en las copas de noche, da una vuelta de saludo.
 - Con lluvia o nieve vuela igual. Suenan un aleteo suave y el ululato. Con movimiento tranquilo, fundido de salida y vuelta en lugar del recorrido. Una foto durante el vuelo lo guarda volando.
-- Hoja nueva de perfil (cuatro cuadros de aleteo y uno de planeo); mientras falte, el cuadro de alas abiertas, inclinado.
+- Hoja de perfil con cuatro cuadros de aleteo y uno de planeo.
 
 ### Trucos y mejor amigo
 
@@ -213,6 +213,7 @@ Especificación del mapa [«Mejoras del bosque: vida, vuelo de Ulu, trucos, esco
 - Si los dos de una especie lo saben, una de cada tres veces el otro lo copia a la vez.
 - Con **5 corazones**, fiesta una vez por animal: unos 6 s de confeti, los despiertos saltan, aúllan o ululan y tarjeta «¡MEJOR AMIGO!».
 - El mejor amigo lleva siempre un pañuelo de su color (por código) y su truco sale con estrellitas, además de la corona de su ficha.
+- La fiesta espera a que su animal esté despierto: la de un lobito o un zorrito no empieza de noche.
 - Con corazones ya ganados: con 2 o más saben el truco desde el principio; con 5 reciben la fiesta en la primera visita.
 - Arte: la pata, dibujo nuevo (Carbón, con la paleta); la voltereta, girando el dibujo actual.
 
@@ -224,6 +225,7 @@ Especificación del mapa [«Mejoras del bosque: vida, vuelo de Ulu, trucos, esco
 - Siempre asoma la cola o las orejas, el escondite se mueve de vez en cuando y hay un rastro corto de huellas (más marcado en la nieve).
 - Un sitio vacío cruje, sin decir que no. A los 20 s, flecha de pista como en «Buscar a los conejos».
 - Al encontrarlo salta fuera con «¡TE PILLE!» y cuenta como jugar.
+- Si nadie lo busca, al minuto sale solo, para que no se queden esperando las demás cosas.
 - De noche no hay escondite. Salir del bosque o subir a las copas lo acaba sin más.
 
 ### La linterna
@@ -235,7 +237,7 @@ Especificación del mapa [«Mejoras del bosque: vida, vuelo de Ulu, trucos, esco
 - Con medio segundo de luz sale, saluda con su sonido y su rótulo («¡UN ERIZO!»); con todos los de la noche, «¡BRAVO!». No se cuidan ni dan corazones.
 - Un cachorro dormido alumbrado abre un ojo, mueve la cola y sigue; a Ulu despierto le brillan los ojos y ulula.
 - Los vistos quedan en una fila de cinco siluetas, a la vista con la linterna en la mano, y se llena de una noche a otra.
-- Botón accesible con teclado: la luz se mueve con las flechas y Escape la guarda.
+- Con el teclado, el botón la deja encendida: la luz se mueve con las flechas y Escape la guarda.
 
 ### Lo que se guarda de las mejoras
 

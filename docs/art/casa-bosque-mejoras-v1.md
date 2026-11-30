@@ -4,7 +4,7 @@ Dossier del arte de las mejoras del bosque. Ticket: [Prompts del arte de las mej
 
 ## Estado
 
-- **Por generar.** Mientras no estén, se montan provisionales por código.
+- **Montado** (30-11-2026). Las originales están en `../super-noa-arte-original/casa-bosque-v2/` y las recorta `prototypes/tools/casa-bosque-mejoras-recorte.py`.
 - Por código van la voltereta, el pañuelo, las huellas, la mariposa, la rama baja del claro, la oscuridad y la luz de la linterna, los ojos brillantes, el confeti y las estrellitas.
 - Carbón y Mandarina salen de Nube y Chispa con otra paleta.
 

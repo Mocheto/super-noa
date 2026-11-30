@@ -332,7 +332,7 @@ function normalizeBosqueEnFoto(raw: unknown): BosqueEnFoto | undefined {
     const y = entre(a.y, 0, ALTO_ESCENA);
     if (x === null || y === null) return [];
     const pose = (POSES_BOSQUE as readonly unknown[]).includes(a.pose) ? (a.pose as PoseBosque) : "sentado";
-    return [{ id: a.id as IdAnimalBosque, x, y, pose, mira: a.mira === -1 ? -1 : 1, ...(a.despierto === true ? { despierto: true } : {}) }];
+    return [{ id: a.id as IdAnimalBosque, x, y, pose, mira: a.mira === -1 ? -1 : 1, ...(a.despierto === true ? { despierto: true } : {}), ...(a.vuela === true ? { vuela: true } : {}), ...(a.rama === true ? { rama: true } : {}), ...(a.panuelo === true ? { panuelo: true } : {}) }];
   }).slice(0, ANIMALES_BOSQUE.length);
   return { vista: raw.vista, animales, nido: normalizeNido(raw.nido) };
 }
@@ -425,15 +425,23 @@ export type AnimalBosque = {
 export type Cesta = Record<ComidaBosque, number>;
 export type Nido = Record<ParteNido, 0 | 1 | 2 | 3 | 4>;
 /** Los animales con entrada son los que ya han llegado (se apuntan al ver su llegada). */
-export type BosqueProgress = { animales?: Partial<Record<IdAnimalBosque, AnimalBosque>>; cesta?: Cesta; nido?: Nido };
+export type BosqueProgress = {
+  animales?: Partial<Record<IdAnimalBosque, AnimalBosque>>; cesta?: Cesta; nido?: Nido;
+  /** Fiestas de mejor amigo ya celebradas. */
+  fiestas?: IdAnimalBosque[];
+  /** Animalitos ya vistos con la linterna. */
+  linterna?: AnimalitoBosque[];
+};
+export const ANIMALITOS = ["erizo", "rana", "raton", "ardilla", "luciernagas"] as const;
+export type AnimalitoBosque = (typeof ANIMALITOS)[number];
 
 export const CESTA_VACIA: Readonly<Cesta> = { bellota: 0, seta: 0, pina: 0 };
 export const NIDO_DE_SIEMPRE: Readonly<Nido> = { lecho: 0, adorno: 0 };
 
 /** Poses de los animales del bosque, que también guardan las fotos. */
-export const POSES_BOSQUE = ["sentado", "andar", "dormir", "comer", "jugar", "aullar", "feliz"] as const;
+export const POSES_BOSQUE = ["sentado", "andar", "dormir", "comer", "jugar", "aullar", "feliz", "pata"] as const;
 export type PoseBosque = (typeof POSES_BOSQUE)[number];
-export type AnimalEnFoto = { id: IdAnimalBosque; x: number; y: number; pose: PoseBosque; mira: 1 | -1; /** Ulu con los ojos abiertos. */ despierto?: boolean };
+export type AnimalEnFoto = { id: IdAnimalBosque; x: number; y: number; pose: PoseBosque; mira: 1 | -1; /** Ulu con los ojos abiertos. */ despierto?: boolean; /** Ulu en el aire. */ vuela?: boolean; /** Ulu en la rama baja del claro. */ rama?: boolean; /** Mejor amigo, con su pañuelo. */ panuelo?: boolean };
 export type BosqueEnFoto = { vista: "claro" | "copas"; animales: AnimalEnFoto[]; nido: Nido };
 
 export function normalizeNido(raw: unknown): Nido {
@@ -463,7 +471,12 @@ export function normalizeBosque(raw: unknown, hoy: string): BosqueProgress | und
   const leida = esRegistro(raw.cesta) ? raw.cesta : {};
   const cesta = Object.fromEntries(COMIDAS_BOSQUE.map((c) => [c, entero(leida[c], 0, MAX_CESTA)])) as Cesta;
   const nido = normalizeNido(raw.nido);
+  const lista = <T extends string>(valor: unknown, posibles: readonly T[]) => posibles.filter((id) => Array.isArray(valor) && valor.includes(id));
+  const fiestas = lista(raw.fiestas, ANIMALES_BOSQUE);
+  const linterna = lista(raw.linterna, ANIMALITOS);
   const bosque: BosqueProgress = {
+    ...(fiestas.length ? { fiestas } : {}),
+    ...(linterna.length ? { linterna } : {}),
     ...(Object.keys(animales).length ? { animales } : {}),
     ...(COMIDAS_BOSQUE.some((c) => cesta[c]) ? { cesta } : {}),
     ...(nido.lecho || nido.adorno ? { nido } : {}),

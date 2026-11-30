@@ -38,7 +38,7 @@ const NOTA_BASE_HZ = 523.25; // do5
 export const notaHz = (mundo: number, semitonos: number) => NOTA_BASE_HZ * tonoDe(mundo) * 2 ** (semitonos / 12);
 
 /** Los sonidos del bosque (mapa «El bosque de la casa»): cortos y suaves, todos por código. */
-export type SonidoBosque = "aullido" | "ganido" | "ulu" | "ardilla" | "pop" | "hojas" | "pio" | "palo" | "nada";
+export type SonidoBosque = "aullido" | "ganido" | "ulu" | "ardilla" | "pop" | "hojas" | "pio" | "palo" | "nada" | "pasitos" | "aleteo" | "risita" | "erizo" | "rana" | "raton" | "brillo" | "bravo";
 
 type Ajustes = { silencio: boolean; volumen: number };
 
@@ -116,6 +116,15 @@ export const NOTAS_BOSQUE: Readonly<Record<SonidoBosque, readonly NotaPecera[]>>
   pio: [nota("sine", 2300, 3100, 0.07, 0.05), nota("sine", 2600, 3300, 0.07, 0.05, 0.1)],
   palo: [nota("triangle", 220, 130, 0.1, 0.12)],
   nada: [nota("sine", 220, 200, 0.12, 0.05)],
+  // Las mejoras: pasitos de las escenas, el aleteo de Ulu, la risita del escondite, los animalitos y el «¡bravo!».
+  pasitos: [0, 0.16, 0.32, 0.48].map((retraso) => nota("triangle", 180, 120, 0.05, 0.04, retraso)),
+  aleteo: [0, 0.22, 0.44].map((retraso) => nota("triangle", 320, 140, 0.1, 0.05, retraso)),
+  risita: [0, 0.1, 0.2, 0.3].map((retraso, i) => nota("sine", 880 + (i % 2) * 220, 1000 + (i % 2) * 220, 0.07, 0.06, retraso)),
+  erizo: [nota("square", 700, 900, 0.06, 0.03), nota("square", 800, 1000, 0.06, 0.03, 0.1)],
+  rana: [nota("sawtooth", 180, 260, 0.1, 0.05), nota("sawtooth", 200, 300, 0.16, 0.05, 0.16)],
+  raton: [nota("sine", 1700, 2200, 0.06, 0.05), nota("sine", 1900, 2400, 0.06, 0.05, 0.12)],
+  brillo: [1319, 1568, 2093].map((hz, i) => nota("sine", hz, hz, 0.12, 0.05, i * 0.09)),
+  bravo: [523, 659, 784, 1047].map((hz, i) => nota("triangle", hz, hz, 0.18, 0.09, i * 0.12)),
 };
 
 /** Los sonidos de la madriguera (mapa «La madriguera de los conejos»): uno corto para cada cosa, todo por código. */

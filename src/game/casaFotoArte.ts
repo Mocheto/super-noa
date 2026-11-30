@@ -67,10 +67,11 @@ function pintarBosqueEnFoto(contexto: CanvasRenderingContext2D, foto: FotoCasa, 
   contexto.setTransform(escala, 0, 0, escala, -foto.vista.x * escala, 0);
   const comun = { noche: foto.noche, clima: foto.clima ?? "sol", t: 0, calma: true } as const;
   const cosas = SITIOS_BOSQUE.filter((sitio) => sitio.vista === vista).map(({ comida, x, y }) => ({ comida, x, y }));
+  const dibujos = animales.map((a) => ({ ...a }));
   if (vista === "claro") {
-    pintarClaro(contexto, { ...comun, animales, cosas });
+    pintarClaro(contexto, { ...comun, animales: dibujos, cosas });
   } else {
-    const ulu = animales.find((a) => a.id === "ulu");
+    const ulu = dibujos.find((a) => a.id === "ulu");
     pintarCopas(contexto, { ...comun, ulu: ulu ? { ...ulu, despierto: ulu.despierto } : null, nido, cosas, ardilla: null, dejado: null, pajaritos: [] });
     pintarArdilla(contexto, 860, ESCENA_BOSQUE.rama.y - 8, -1, 0, null);
     if (!foto.noche) [[430, 130], [860, 175], [700, 220]].forEach(([x, y], color) => pintarPajarito(contexto, x, y, 1, 0, color));

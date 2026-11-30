@@ -1,0 +1,320 @@
+<!doctype html>
+<!-- BOCETO DESECHABLE (issue 545): las cinco mejoras del bosque juntas. No es código del juego.
+     Servir desde la raíz del repositorio: python3 -m http.server 8765  →  /prototypes/bosque-mejoras-boceto.html?variante=A -->
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Boceto: mejoras del bosque</title>
+<link rel="stylesheet" href="../node_modules/@fontsource/press-start-2p/index.css">
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body { background: #2f1d33; font-family: "Press Start 2P", monospace; color: #2f1d33; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; user-select: none; }
+  #banco { background: #111; color: #fff; padding: 6px; font: 12px/1.5 system-ui; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  #banco button { font: 12px system-ui; padding: 6px 10px; border-radius: 999px; border: 0; background: #ffd86b; }
+  #banco #estado { width: 100%; color: #bde; }
+  #visor { flex: 1; min-height: 0; position: relative; touch-action: none; background: #5d7f52; }
+  canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+  #bandeja { background: #e9b765; border-top: 4px solid #2f1d33; padding: 8px; display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+  .b { font: 10px "Press Start 2P", monospace; background: #fff6df; border: 3px solid #2f1d33; border-radius: 12px; min-width: 64px; min-height: 64px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 4px 6px; touch-action: none; }
+  .b i { font: 26px system-ui; font-style: normal; }
+  .b.on { background: #ffd86b; }
+  #menu { position: absolute; display: flex; gap: 8px; transform: translate(-50%, -100%); }
+  #rotulo { position: absolute; left: 50%; top: 10px; transform: translateX(-50%); background: #ffd86b; border: 3px solid #2f1d33; border-radius: 10px; padding: 10px 14px; font-size: 18px; white-space: nowrap; display: none; }
+  #coleccion { position: absolute; left: 50%; bottom: 8px; transform: translateX(-50%); display: none; gap: 6px; background: #0008; padding: 6px 10px; border-radius: 12px; font: 28px system-ui; }
+  #coleccion span { filter: brightness(0) invert(.35); } #coleccion span.visto { filter: none; }
+  @media (max-height: 460px) { #banco #estado { display: none; } #banco { flex-wrap: nowrap; overflow-x: auto; flex: none; } #banco button, #banco b { flex: none; } .b { min-width: 48px; min-height: 44px; } .b i { font-size: 18px; } .b small { display: none; } }
+</style>
+</head>
+<body>
+<div id="banco">
+  <button data-d="va">◀</button><b id="nombre"></b><button data-d="vb">▶</button>
+  <button data-d="noche">Día/noche</button><button data-d="lluvia">Lluvia</button><button data-d="vista">Claro/copas</button>
+  <button data-d="pilla">Pilla-pilla</button><button data-d="mariposa">Mariposa</button><button data-d="coro">Coro</button><button data-d="siesta">Siesta</button><button data-d="saludo">Saludo</button>
+  <button data-d="fiesta">Fiesta</button><button data-d="bajar">Ulu baja</button>
+  <div id="estado"></div>
+</div>
+<div id="visor"><canvas></canvas><div id="menu"></div><div id="rotulo"></div><div id="coleccion"></div></div>
+<div id="bandeja"></div>
+<script type="module">
+const $ = (s) => document.querySelector(s);
+const A = "../public/assets/";
+const img = (r) => { const i = new Image(); i.src = A + r; return i; };
+const arte = { claro: img("worlds/casa-bosque-claro-v1.webp"), copas: img("worlds/casa-bosque-copas-v1.webp"), cosas: img("sprites/casa-bosque-cosas-v1.webp") };
+for (const id of ["nube", "carbon", "chispa", "mandarina", "ulu"]) arte[id] = img(`sprites/casa-bosque-${id}-v1.webp`);
+
+const VARIANTES = {
+  A: { nombre: "A · Una cosa cada vez", cola: true, juegos: false },
+  B: { nombre: "B · Bosque movido", cola: false, juegos: false },
+  C: { nombre: "C · Una cosa cada vez + botón JUEGOS", cola: true, juegos: true },
+};
+let variante = VARIANTES[new URLSearchParams(location.search).get("variante")] ? new URLSearchParams(location.search).get("variante") : "A";
+const V = () => VARIANTES[variante];
+
+const camas = { nube: [235, 505], carbon: [370, 515], chispa: [920, 508], mandarina: [1060, 516] };
+const bichos = Object.entries(camas).map(([id, [x, y]]) => ({ id, zorro: id === "chispa" || id === "mandarina", x, y, casaX: x, pose: "sentado", mira: id === "nube" || id === "carbon" ? 1 : -1, truco: 0, giro: 0, oculto: false, corazon: 0, ojo: 0 }));
+const por = (id) => bichos.find((b) => b.id === id);
+const ulu = { x: 640, y: 300, vuelo: 0, abajo: 0, truco: 0, despierto: 0 };
+let noche = false, lluvia = false, vista = "claro", t = 0, camara = 640, escena = null, proxima = 8, escondite = null, visitaEscondite = false, fiesta = 0, juegosAbiertos = false;
+let linterna = null, vistos = new Set(), hallazgos = [];
+const SITIOS = [
+  { n: "ARBUSTO", x: 130, y: 505 }, { n: "ROBLE", x: 690, y: 480 }, { n: "HOJAS", x: 1095, y: 512 }, { n: "TRONCO", x: 990, y: 475 }, { n: "CUEVA", x: 300, y: 460 },
+];
+const OJOS = [
+  { id: "erizo", e: "🦔", n: "¡UN ERIZO!", x: 150, y: 500 }, { id: "rana", e: "🐸", n: "¡UNA RANA!", x: 790, y: 520 },
+  { id: "raton", e: "🐭", n: "¡UN RATON!", x: 560, y: 490 }, { id: "ardilla", e: "🐿️", n: "¡AVELLANA!", x: 480, y: 280 }, { id: "luces", e: "✨", n: "¡LUCIERNAGAS!", x: 1180, y: 330 },
+];
+
+let rotuloHasta = 0;
+const rotulo = (texto, s = 2.5) => { $("#rotulo").textContent = texto; $("#rotulo").style.display = "block"; rotuloHasta = t + s; };
+const ocupado = () => escena || escondite || ulu.vuelo || fiesta > t || linterna;
+
+// ---- Escenas entre animales ----
+function empezar(tipo) {
+  if (noche || vista !== "claro") return rotulo("DE NOCHE NO", 1.2);
+  if (V().cola && ocupado()) return rotulo("(ESPERA SU TURNO)", 1);
+  const libres = bichos.filter((b) => !b.oculto);
+  const lobos = libres.filter((b) => !b.zorro), zorros = libres.filter((b) => b.zorro);
+  const quienes = tipo === "pilla" ? lobos : tipo === "mariposa" ? zorros.slice(0, 1) : tipo === "coro" ? lobos : tipo === "siesta" ? (Math.random() < .5 ? lobos : zorros) : libres;
+  if (!quienes.length) return;
+  escena = { tipo, quienes, t0: t, dura: tipo === "siesta" ? 7 : 5 };
+}
+const cortar = () => { if (escena) { for (const b of escena.quienes) b.pose = "sentado"; escena = null; } };
+function llevarEscena() {
+  const { tipo, quienes, t0, dura } = escena, p = (t - t0) / dura;
+  if (p >= 1) { cortar(); return; }
+  const lejos = lluvia ? 80 : 200;
+  quienes.forEach((b, i) => {
+    if (tipo === "pilla") {
+      const fase = Math.max(0, p - i * .08);
+      const x = quienes[0].casaX + Math.sin(fase * Math.PI * 2) * lejos;
+      b.mira = x > b.x ? 1 : -1; b.x = x; b.pose = p > .85 ? "jugar" : "andar";
+    } else if (tipo === "mariposa") { b.x = b.casaX + Math.sin(p * 7) * lejos * .6; b.mira = Math.cos(p * 7) > 0 ? 1 : -1; b.pose = Math.floor(p * 8) % 3 === 2 ? "jugar" : "andar"; }
+    else if (tipo === "coro") b.pose = (p < .45) === (i === 0) ? "aullar" : "sentado";
+    else if (tipo === "siesta") { const medio = (quienes[0].casaX + quienes.at(-1).casaX) / 2 + (i ? 42 : -42); b.x += (medio - b.x) * .05; b.pose = Math.abs(medio - b.x) < 8 ? "dormir" : "andar"; b.mira = i ? -1 : 1; }
+    else { b.pose = p < .35 ? "andar" : "feliz"; b.y = 505 + Math.min(1, p * 3) * 25 * (p < .8 ? 1 : (1 - p) * 5); }
+  });
+}
+
+// ---- Escondite ----
+function esconder() {
+  if (noche) return rotulo("DE NOCHE NO", 1.2);
+  if (vista !== "claro") return;
+  if (V().cola) cortar();
+  const zorros = bichos.filter((b) => b.zorro);
+  const quien = zorros[Math.floor(Math.random() * zorros.length)];
+  if (escondite) escondite.quien.oculto = false;
+  quien.oculto = true;
+  escondite = { quien, sitio: SITIOS[Math.floor(Math.random() * SITIOS.length)], t0: t };
+  rotulo("¿DONDE ESTA?");
+}
+
+// ---- Dibujo ----
+const lienzo = $("canvas"), g = lienzo.getContext("2d");
+let k = 1, anchoVista = 720;
+function medir() {
+  const r = $("#visor").getBoundingClientRect(), dpr = devicePixelRatio || 1;
+  lienzo.width = r.width * dpr; lienzo.height = r.height * dpr;
+  // En vertical se ven al menos 720 px de escena (lo que miden las copas); lo que sobra queda de marco.
+  k = Math.min(r.height / 540, r.width / 720); anchoVista = r.width / k;
+  if (anchoVista > 1280) { k = r.width / 1280; anchoVista = 1280; }
+  g.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+new ResizeObserver(medir).observe($("#visor"));
+const origen = () => Math.max(0, Math.min(1280 - anchoVista, camara - anchoVista / 2));
+const elipse = (x, y, rx, ry, c) => { g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, 7); g.fillStyle = c; g.fill(); };
+const emoji = (e, x, y, s) => { g.font = `${s}px system-ui`; g.textAlign = "center"; g.fillStyle = "#000"; g.fillText(e, x, y); };
+
+function cachorro(b) {
+  let pose = noche && !escena ? "dormir" : b.pose;
+  const truco = b.truco > t ? (b.truco - t) : 0;
+  if (b.corazon > t) pose = "feliz";
+  if (truco) pose = b.zorro ? "jugar" : "sentado";
+  if (fiesta > t) pose = Math.sin(t * 6 + b.x) > 0 ? "jugar" : "aullar";
+  const cuadro = pose === "andar" ? 1 + Math.floor(t * 7) % 4 : { sentado: 0, dormir: 5, comer: 6, jugar: 7, aullar: 8, feliz: 9 }[pose];
+  const salto = pose === "jugar" ? -Math.abs(Math.sin(t * 9)) * 34 : 0;
+  g.save(); g.translate(b.x, b.y + salto);
+  if (truco && b.zorro) { g.translate(0, -60); g.rotate((1 - truco / 1.5) * Math.PI * 2 * b.mira); g.translate(0, 60); }
+  g.scale(b.mira > 0 ? -1 : 1, 1);
+  g.drawImage(arte[b.id], cuadro * 200, 0, 200, 160, -100, -152, 200, 160);
+  // Pata levantada: PROVISIONAL, el dibujo de verdad va en los prompts.
+  if (truco && !b.zorro) { elipse(-52, -50 + Math.sin(t * 8) * 4, 18, 14, "#2f1d33"); elipse(-52, -50 + Math.sin(t * 8) * 4, 14, 10, b.id === "nube" ? "#cfd3dc" : "#6d7080"); }
+  if (b.mejor) { g.fillStyle = "#e4485a"; g.beginPath(); g.moveTo(-50, -62); g.lineTo(-18, -58); g.lineTo(-36, -36); g.fill(); }
+  g.restore();
+  if (b.corazon > t) emoji("❤️", b.x, b.y - 130 - (1.5 - (b.corazon - t)) * 20, 34);
+  if (truco && b.mejor) for (let i = 0; i < 6; i++) emoji("⭐", b.x + Math.cos(i + t * 3) * 80, b.y - 70 + Math.sin(i + t * 3) * 60, 18);
+  if (pose === "dormir") { g.font = "18px 'Press Start 2P'"; g.fillStyle = "#fff"; g.fillText("Z", b.x + 30, b.y - 95 - Math.sin(t * 2) * 6); }
+}
+
+function posicionUlu() {
+  if (ulu.vuelo) {
+    const p = Math.min(1, (t - ulu.vuelo) / 6);
+    if (p >= 1) ulu.vuelo = 0;
+    const a = p * Math.PI * 2;
+    return { x: 640 + Math.sin(a) * 270, y: 300 - (1 - Math.cos(a)) * 90, volando: p < 1, mira: Math.cos(a) > 0 ? 1 : -1 };
+  }
+  if (vista === "claro") return ulu.abajo > t ? { x: 545, y: 365 } : null;
+  return ulu.abajo > t ? null : { x: 640, y: 300 };
+}
+function buho() {
+  const p = posicionUlu(); if (!p) return;
+  const truco = ulu.truco > t;
+  const despierto = noche || ulu.despierto > t || p.volando || truco;
+  const cuadro = p.volando ? (Math.floor(t * 8) % 2 ? 5 : 3) : truco ? 2 : despierto ? 1 : 0;
+  g.save(); g.translate(p.x, p.y);
+  if (p.volando) g.rotate(p.mira * .25);
+  if (truco) g.scale(Math.sin(t * 7) > 0 ? 1 : -1, 1);
+  g.drawImage(arte.ulu, cuadro * 160, 0, 160, 160, -80, -148, 160, 160);
+  g.restore();
+}
+
+const sombra = document.createElement("canvas");
+function dibujar() {
+  const W = lienzo.clientWidth, H = lienzo.clientHeight;
+  g.clearRect(0, 0, W, H);
+  g.save();
+  g.translate(0, (H - 540 * k) / 2); g.scale(k, k); g.translate(-origen(), 0);
+  g.drawImage(arte[vista], 0, 0, 1280, 540);
+  if (noche) { g.fillStyle = "#14204e99"; g.fillRect(0, 0, 1280, 540); emoji("🌙", 1120, 90, 56); }
+  if (vista === "claro") {
+    if (ulu.abajo > t) { g.strokeStyle = "#5a3a22"; g.lineWidth = 14; g.beginPath(); g.moveTo(640, 372); g.lineTo(500, 366); g.stroke(); }
+    if (escondite) {
+      const { sitio, quien, t0 } = escondite;
+      for (let i = 1; i <= 4; i++) emoji("🐾", sitio.x + (640 - sitio.x) * i * .12, sitio.y + 30, lluvia ? 26 : 18);
+      // Cola asomando (provisional por código).
+      const mueve = Math.sin(t * 9) * (Math.sin(t * 1.3) > .6 ? 8 : 0);
+      g.save(); g.translate(sitio.x + 34 + mueve, sitio.y - 30); g.rotate(-.5); elipse(0, 0, 36, 17, "#2f1d33"); elipse(0, 0, 32, 13, quien.id === "chispa" ? "#e8862e" : "#c4561f"); elipse(22, 0, 11, 9, "#fff3df"); g.restore();
+      if (t - t0 > 20) emoji("⬇️", sitio.x, sitio.y - 110 - Math.abs(Math.sin(t * 4)) * 14, 46);
+    }
+    for (const b of bichos) if (!b.oculto) cachorro(b);
+    if (escena?.tipo === "mariposa") emoji("🦋", escena.quienes[0].x + 60 * escena.quienes[0].mira, 400 + Math.sin(t * 6) * 28, 34);
+  }
+  buho();
+  if (lluvia) { g.strokeStyle = "#cfe6ffaa"; g.lineWidth = 2; for (let i = 0; i < 140; i++) { const x = (i * 97) % 1280, y = (i * 53 + t * 420) % 540; g.beginPath(); g.moveTo(x, y); g.lineTo(x - 4, y + 14); g.stroke(); } }
+  if (fiesta > t) for (let i = 0; i < 90; i++) { g.fillStyle = ["#ffd86b", "#e4485a", "#6bd0ff", "#8be36b"][i % 4]; g.fillRect((i * 131) % 1280, (i * 47 + t * 160) % 540, 9, 9); }
+  if (linterna) {
+    if (sombra.width !== 1280) { sombra.width = 1280; sombra.height = 540; }
+    const s = sombra.getContext("2d");
+    s.globalCompositeOperation = "source-over"; s.clearRect(0, 0, 1280, 540); s.fillStyle = "#060a24ad"; s.fillRect(0, 0, 1280, 540);
+    s.globalCompositeOperation = "destination-out";
+    const luz = s.createRadialGradient(linterna.x, linterna.y, 40, linterna.x, linterna.y, 140);
+    luz.addColorStop(0, "#000"); luz.addColorStop(1, "#0000");
+    s.fillStyle = luz; s.fillRect(0, 0, 1280, 540);
+    g.drawImage(sombra, 0, 0);
+    for (const h of hallazgos) {
+      if (h.vista !== vista) continue;
+      const encima = Math.hypot(linterna.x - h.x, linterna.y - h.y) < 90;
+      h.luz = encima ? h.luz + 1 / 60 : 0;
+      if (h.luz > .5 && !h.sale) { h.sale = t + 3; vistos.add(h.id); rotulo(h.n); if (hallazgos.every((x) => x.sale)) setTimeout(() => rotulo("¡BRAVO!"), 2000); pintarColeccion(); }
+      if (h.sale > t) emoji(h.e, h.x, h.y - Math.min(1, 3 - (h.sale - t)) * 26, 54);
+      else if (!h.sale && Math.sin(t * 2 + h.x) > -.8) for (const dx of [-10, 10]) { elipse(h.x + dx, h.y - 18, 6, 6, "#ffe36b"); elipse(h.x + dx, h.y - 18, 2, 3, "#2f1d33"); }
+    }
+  }
+  g.restore();
+}
+
+// ---- Toques ----
+const aEscena = (e) => { const r = lienzo.getBoundingClientRect(); return { x: (e.clientX - r.left) / k + origen(), y: (e.clientY - r.top - (r.height - 540 * k) / 2) / k }; };
+let dedo = null;
+$("#visor").addEventListener("pointerdown", (e) => { if (e.target !== lienzo) return; dedo = { x: e.clientX, camara: origen() + anchoVista / 2, movido: false }; lienzo.setPointerCapture(e.pointerId); });
+lienzo.addEventListener("pointermove", (e) => { if (!dedo) return; if (Math.abs(e.clientX - dedo.x) > 14) dedo.movido = true; if (dedo.movido) { camara = dedo.camara - (e.clientX - dedo.x) / k; $("#menu").innerHTML = ""; } });
+lienzo.addEventListener("pointerup", (e) => { const era = dedo; dedo = null; if (!era || era.movido) return; tocar(aEscena(e)); });
+
+function tocar(p) {
+  $("#menu").innerHTML = "";
+  if (escondite && vista === "claro") {
+    const { sitio, quien } = escondite;
+    if (Math.hypot(p.x - sitio.x, p.y - sitio.y + 30) < 90) { quien.oculto = false; quien.x = sitio.x; quien.corazon = t + 1.5; escondite = null; rotulo("¡TE PILLE!"); return; }
+    if (SITIOS.some((s) => Math.hypot(p.x - s.x, p.y - s.y + 30) < 80)) return rotulo("FRUS FRUS", .8);
+  }
+  const u = posicionUlu();
+  if (u && Math.hypot(p.x - u.x, p.y - u.y + 70) < 80) { ulu.despierto = t + 30; return menu("ulu", u.x, u.y - 140); }
+  const b = bichos.find((o) => vista === "claro" && !o.oculto && Math.abs(p.x - o.x) < 75 && p.y > o.y - 130 && p.y < o.y + 20);
+  if (b) { cortar(); b.pose = "sentado"; menu(b.id, b.x, b.y - 125); }
+}
+function menu(id, x, y) {
+  const m = $("#menu"), r = $("#visor").getBoundingClientRect();
+  m.style.left = Math.max(110, Math.min(r.width - 110, (x - origen()) * k)) + "px";
+  m.style.top = Math.max(76, y * k + (r.height - 540 * k) / 2) + "px";
+  const esUlu = id === "ulu";
+  const opciones = [["✋", "ACARICIA", () => { if (!esUlu) por(id).corazon = t + 1.5; }]];
+  if (esUlu) opciones.push(["🪽", "VUELA", () => { if (vista === "copas") ulu.vuelo = t; }]);
+  if (!(noche && !esUlu)) opciones.push(["⭐", esUlu ? "CABEZA LOCA" : por(id).zorro ? "VOLTERETA" : "LA PATA", () => {
+    if (esUlu) { ulu.truco = t + 2; return; }
+    const b = por(id); b.truco = t + 1.5;
+    if (Math.random() < 1 / 3) bichos.find((o) => o !== b && o.zorro === b.zorro).truco = t + 1.5;
+  }]);
+  for (const [e, n, hacer] of opciones) {
+    const btn = document.createElement("button"); btn.className = "b"; btn.innerHTML = `<i>${e}</i><small>${n}</small>`;
+    btn.onclick = () => { hacer(); m.innerHTML = ""; }; m.append(btn);
+  }
+}
+
+// ---- Bandeja ----
+function bandeja() {
+  const caja = $("#bandeja"); caja.innerHTML = "";
+  const boton = (e, n, extra) => { const b = document.createElement("button"); b.className = "b"; b.innerHTML = `<i>${e}</i><small>${n}</small>`; caja.append(b); extra?.(b); return b; };
+  const lupa = () => boton("🔍", "BUSCAR", (b) => b.onclick = () => { juegosAbiertos = false; esconder(); bandeja(); });
+  const luz = () => boton("🔦", "LINTERNA", arrastrarLinterna);
+  boton("🌰", "3"); if (vista === "claro") { boton("🍄", "2"); boton("🌲", "1"); boton("🦴", "PALO"); } else { boton("🪶", "PLUMA"); boton("🌸", "NIDO"); }
+  if (V().juegos) {
+    boton("🎲", "JUEGOS", (b) => { b.classList.toggle("on", juegosAbiertos); b.onclick = () => { juegosAbiertos = !juegosAbiertos; bandeja(); }; });
+    if (juegosAbiertos) { if (noche) luz(); else if (vista === "claro") lupa(); }
+  } else { if (noche) luz(); else if (vista === "claro") lupa(); }
+  boton("⭐", noche ? "DIA" : "DORMIR", (b) => b.onclick = () => cambiar("noche"));
+  boton("🖼️", "FOTO"); boton(vista === "claro" ? "⬆️" : "⬇️", vista === "claro" ? "COPAS" : "BAJAR", (b) => b.onclick = () => cambiar("vista"));
+}
+function pintarColeccion() { $("#coleccion").innerHTML = OJOS.map((o) => `<span class="${vistos.has(o.id) ? "visto" : ""}">${o.e}</span>`).join(""); }
+function arrastrarLinterna(b) {
+  const mover = (e) => {
+    const r = lienzo.getBoundingClientRect();
+    // Cerca del borde, la vista se desliza sola.
+    if (e.clientX - r.left < 60) camara = origen() + anchoVista / 2 - 6; else if (r.right - e.clientX < 60) camara = origen() + anchoVista / 2 + 6;
+    const p = aEscena(e); linterna = { x: p.x, y: Math.min(520, p.y - 60), e };
+  };
+  b.addEventListener("pointerdown", (e) => {
+    cortar(); b.setPointerCapture(e.pointerId); $("#menu").innerHTML = "";
+    hallazgos = OJOS.filter((o) => o.id !== "ardilla" || vista === "copas").map((o) => ({ ...o, vista: o.id === "ardilla" ? "copas" : "claro", luz: 0, sale: 0 })).filter((o) => o.vista === vista);
+    $("#coleccion").style.display = "flex"; pintarColeccion(); mover(e);
+  });
+  b.addEventListener("pointermove", (e) => linterna && mover(e));
+  const soltar = () => { linterna = null; $("#coleccion").style.display = "none"; };
+  b.addEventListener("pointerup", soltar); b.addEventListener("pointercancel", soltar);
+}
+
+// ---- Banco de pruebas ----
+function cambiar(d) {
+  if (d === "noche") { noche = !noche; cortar(); if (escondite) { escondite.quien.oculto = false; escondite = null; } if (!noche) ulu.abajo = 0; for (const b of bichos) { b.x = b.casaX; b.pose = "sentado"; } }
+  else if (d === "lluvia") lluvia = !lluvia;
+  else if (d === "vista") { vista = vista === "claro" ? "copas" : "claro"; camara = 640; cortar(); if (vista === "copas" && noche && !ulu.saludo) { ulu.saludo = true; ulu.vuelo = t + 1; } }
+  else if (d === "va" || d === "vb") { const l = Object.keys(VARIANTES); variante = l[(l.indexOf(variante) + (d === "va" ? 2 : 1)) % 3]; history.replaceState(null, "", "?variante=" + variante); juegosAbiertos = false; }
+  else if (d === "fiesta") { fiesta = t + 6; por("nube").mejor = true; rotulo("¡MEJOR AMIGO!", 5); }
+  else if (d === "bajar") { if (!noche) return rotulo("SOLO DE NOCHE", 1.2); if (vista !== "claro") cambiar("vista"); ulu.abajo = t + 30; camara = 545; }
+  else empezar(d);
+  $("#menu").innerHTML = ""; $("#nombre").textContent = V().nombre; bandeja();
+}
+for (const b of document.querySelectorAll("[data-d]")) b.onclick = () => cambiar(b.dataset.d);
+$("#nombre").textContent = V().nombre; bandeja(); pintarColeccion(); medir();
+rotulo("¡HOLA, NOA!");
+setTimeout(() => empezar("saludo"), 400);
+
+let antes = performance.now();
+(function paso(ahora = antes) {
+  t += Math.min(.05, (ahora - antes) / 1000); antes = ahora;
+  if (t > rotuloHasta) $("#rotulo").style.display = "none";
+  if (escena) llevarEscena();
+  if (!escena && t > proxima && !noche && vista === "claro" && !(V().cola && ocupado()) && !$("#menu").childElementCount) {
+    const lista = ["pilla", "coro", "siesta", ...(lluvia ? [] : ["mariposa"])];
+    empezar(lista[Math.floor(Math.random() * lista.length)]);
+    proxima = t + (V().cola ? 20 + Math.random() * 20 : 7 + Math.random() * 6);
+  }
+  // El primer escondite de la visita llega solo.
+  if (!visitaEscondite && t > 25 && !noche && vista === "claro" && !(V().cola && ocupado())) { visitaEscondite = true; esconder(); }
+  for (const b of bichos) if (!escena?.quienes.includes(b)) { b.x += (b.casaX - b.x) * .04; b.y += (camas[b.id][1] - b.y) * .08; if (b.pose !== "sentado") b.pose = "sentado"; }
+  dibujar();
+  $("#estado").textContent = `${noche ? "noche" : "día"} · ${lluvia ? "lluvia" : "sol"} · ${vista} · escena: ${escena?.tipo ?? "—"} · escondite: ${escondite?.sitio.n ?? "—"} · ulu: ${ulu.vuelo ? "volando" : ulu.abajo > t ? "en la rama baja" : "nido"} · vistos: ${vistos.size}/5 · próxima escena: ${Math.max(0, proxima - t).toFixed(0)} s`;
+  requestAnimationFrame(paso);
+})();
+</script>
+</body>
+</html>

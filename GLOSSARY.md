@@ -251,6 +251,18 @@ _Avoid_: Animal del bosque
 Rato corto en que los animales del bosque hacen algo entre ellos sin que Noa haga nada (pilla-pilla, mariposa, coro pequeño, siesta juntos y saludo). Solo se mira: no da corazones, y quien pide algo no entra.
 _Avoid_: Animación, evento, cuidado, juego (es lo que Noa hace con uno)
 
+**Truco**:
+Gracia que un animal del bosque aprende con dos corazones y Noa le pide cuando quiere: la pata (lobitos), la voltereta (zorritos) y la cabeza loca (Ulu).
+_Avoid_: Habilidad, cuidado
+
+**Escondite del bosque**:
+Un zorrito (o un lobito, mientras no hayan llegado) se esconde en el claro, asomando la cola o las orejas, y Noa lo busca.
+_Avoid_: Escondite (a secas: es el del mueble de la pecera)
+
+**Linterna**:
+Lo que Noa arrastra de noche por el bosque para alumbrar y descubrir a los animalitos de los ojos brillantes (erizo, rana, ratoncito, Avellana dormida y luciérnagas), que no se cuidan.
+_Avoid_: Farol, lámpara
+
 **Pecera**:
 Pecera grande sobre un mueble, al fondo de la ampliación, con cuatro peces (naranja, azul, payaso y globo). Noa toca el agua para llamarlos, el bote para darles de comer, un pez para ver su gracia y el interruptor para apagar la luz y que duerman. De noche se apaga sola. Un gatito sentado delante la mira y los peces se juntan a mirarlo.
 _Avoid_: Acuario

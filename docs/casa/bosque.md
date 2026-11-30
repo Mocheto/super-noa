@@ -166,3 +166,84 @@ No se guardan los sitios para recoger, Avellana, los pajaritos ni los anuncios.
 - Baño y huellas de barro para los animales del bosque.
 - Seguir el rastro de un zorrito escondido.
 - El estanque con ranas: [Idea: estanque con ranas en el bosque](https://github.com/Mocheto/super-noa/issues/520).
+
+## Mejoras
+
+Especificación del mapa [«Mejoras del bosque: vida, vuelo de Ulu, trucos, escondite y linterna» (#539)](https://github.com/Mocheto/super-noa/issues/539). Las decisiones están en #540 a #545; el boceto, en la rama `boceto/bosque-mejoras` (`prototypes/bosque-mejoras-boceto.html?variante=A`). El arte, en [`docs/art/casa-bosque-mejoras-v1.md`](../art/casa-bosque-mejoras-v1.md); mientras falte, provisional por código. **Todavía sin construir.**
+
+### Turnos: nunca dos cosas a la vez
+
+- Escenas, escondite, vuelo de Ulu, bajada a la rama y fiesta se esperan unos a otros. Avellana tampoco empieza con Ulu volando.
+- Nada automático empieza con el menú de un animal abierto ni mientras Noa arrastra algo.
+- Lo que pide Noa (tocar a un animal, la lupa, la linterna) corta la escena en curso. Lo automático que no ha podido salir espera.
+- Los anuncios del jardín no cambian.
+
+### Escenas entre los animales
+
+| Escena | Quién | Qué pasa |
+|---|---|---|
+| Pilla-pilla | los lobitos; a veces un lobito y un zorrito | uno corre detrás del otro, ida y vuelta, y saltan al pillarse |
+| Mariposa (de día y sin lluvia ni nieve) | un zorrito | la persigue y salta a por ella |
+| Coro pequeño | los lobitos | uno aúlla y el otro contesta |
+| Siesta juntos | una pareja | se acurrucan y salen zetas |
+| Saludo | los despiertos, al entrar Noa | corren hacia delante y dan saltitos |
+
+- El saludo al entrar, la primera escena a los 8 s y después cada 20–40 s; unos 5 s cada una.
+- Normalmente por parejas de especie. Antes del mundo 12 solo están los lobitos.
+- Quien pide (comer, mimos o jugar) no entra: se queda quieto con su bocadillo.
+- Solo se miran: ni corazones ni premio. Cada una tiene un sonido corto y bajito, sin rótulo.
+- De noche no hay escenas (sigue el coro de la luna). Con lluvia o nieve, cerca de las guaridas.
+- Poses actuales; la mariposa, por código como la del jardín.
+
+### El vuelo de Ulu
+
+- Tocar a Ulu despierto saca el menú con ACARICIA y un botón con un ala. Dormido no sale: al tocarlo se despierta como ahora (30 s).
+- Vuela una vuelta amplia por las copas de unos 6 s, los pajaritos se apartan y vuelve al nido ululando. Sin límite y sin corazones.
+- De noche, a veces baja solo a una rama baja del roble, en el claro, unos 30 s; los cachorros despiertos miran hacia arriba. De día no baja.
+- En la rama se le acaricia y se le da de comer como en el nido; la pluma sigue siendo de las copas.
+- La primera vez de cada visita que Noa está en las copas de noche, da una vuelta de saludo.
+- Con lluvia o nieve vuela igual. Suenan un aleteo suave y el ululato. Con movimiento tranquilo, fundido de salida y vuelta en lugar del recorrido. Una foto durante el vuelo lo guarda volando.
+- Hoja nueva de perfil (cuatro cuadros de aleteo y uno de planeo); mientras falte, el cuadro de alas abiertas, inclinado.
+
+### Trucos y mejor amigo
+
+- Lobitos, **la pata**; zorritos, **la voltereta**; Ulu, **cabeza loca** (gira la cabeza a un lado y a otro y ulula).
+- Se aprende con **2 corazones**, con una tarjeta pequeña «¡SABE UN TRUCO!».
+- Botón de estrella en el menú, junto a ACARICIA (Ulu: caricia, ala y estrella). Antes de aprenderlo no sale; dormido tampoco. Sin límite y sin corazones.
+- Si los dos de una especie lo saben, una de cada tres veces el otro lo copia a la vez.
+- Con **5 corazones**, fiesta una vez por animal: unos 6 s de confeti, los despiertos saltan, aúllan o ululan y tarjeta «¡MEJOR AMIGO!».
+- El mejor amigo lleva siempre un pañuelo de su color (por código) y su truco sale con estrellitas, además de la corona de su ficha.
+- Con corazones ya ganados: con 2 o más saben el truco desde el principio; con 5 reciben la fiesta en la primera visita.
+- Arte: la pata, dibujo nuevo (Carbón, con la paleta); la voltereta, girando el dibujo actual.
+
+### El escondite
+
+- Una vez por visita, de día y con Noa en el claro, un zorrito se esconde solo (risita y «¿DONDE ESTA?»). Además, la **lupa** de la bandeja del claro, sin límite.
+- Antes del mundo 12 se esconde un lobito.
+- Sitios: arbusto, detrás del roble, montón de hojas, tronco y cueva.
+- Siempre asoma la cola o las orejas, el escondite se mueve de vez en cuando y hay un rastro corto de huellas (más marcado en la nieve).
+- Un sitio vacío cruje, sin decir que no. A los 20 s, flecha de pista como en «Buscar a los conejos».
+- Al encontrarlo salta fuera con «¡TE PILLE!» y cuenta como jugar.
+- De noche no hay escondite. Salir del bosque o subir a las copas lo acaba sin más.
+
+### La linterna
+
+- De noche, en la bandeja del claro y en la de las copas, en el hueco de la lupa.
+- Se arrastra a la escena y alumbra por donde pasa el dedo; cerca del borde la vista se desliza. Al soltar vuelve a la bandeja y se apaga.
+- Mientras alumbra, el bosque se oscurece bastante más, pero las siluetas se ven siempre.
+- Brillan parejas de ojos: **erizo, rana, ratoncito, Avellana dormida** (en las copas) y **familia de luciérnagas**; tres o cuatro cada noche, en sitios distintos.
+- Con medio segundo de luz sale, saluda con su sonido y su rótulo («¡UN ERIZO!»); con todos los de la noche, «¡BRAVO!». No se cuidan ni dan corazones.
+- Un cachorro dormido alumbrado abre un ojo, mueve la cola y sigue; a Ulu despierto le brillan los ojos y ulula.
+- Los vistos quedan en una fila de cinco siluetas, a la vista con la linterna en la mano, y se llena de una noche a otra.
+- Botón accesible con teclado: la luz se mueve con las flechas y Escape la guarda.
+
+### Lo que se guarda de las mejoras
+
+Dos campos opcionales más en `casa.bosque`:
+
+```ts
+fiestas?: ("nube" | "carbon" | "chispa" | "mandarina" | "ulu")[]; // fiestas de mejor amigo ya celebradas
+linterna?: ("erizo" | "rana" | "raton" | "ardilla" | "luciernagas")[]; // animalitos ya vistos
+```
+
+El truco aprendido se deduce de los corazones. No se guardan las escenas, el vuelo ni el escondite.

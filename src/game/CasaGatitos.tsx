@@ -1,8 +1,8 @@
 import "../textos/zonas/casa";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent } from "react";
-import { avanzar, barrer, bocadilloDe, LANZAMIENTOS_PARA_JUGAR, casaLimpia, cuidar, decoracionDe, dejarHuella, dePaseoDe, enCasaDe, esDeNoche, llegadasDePaseo, mandarDePaseo, traerACasa, esMejorAmigo, estadoDe, llegadasPendientes, NECESIDADES, prepararCasa, presentar, type CasaProgress, type Cuidado, type EstadoVida, type NecesidadId, type RespuestaCuidado } from "./casa";
+import { avanzar, barrer, bocadilloDe, LANZAMIENTOS_PARA_JUGAR, casaLimpia, cuidar, decoracionDe, dejarHuella, dePaseoDe, enCasaDe, esDeNoche, llegadasDePaseo, mandarDePaseo, traerACasa, esMejorAmigo, estadoDe, llegadasPendientes, NECESIDADES, prepararCasa, presentar, type CasaProgress, type Cuidado, type EstadoVida, type RespuestaCuidado } from "./casa";
 import {
-  aEscena, ANCHO_VERTICAL_CASA, autodeslizar, centrarEn, CUIDADO_DE, ESCENA_CASA, escalaCasa, HERRAMIENTAS, huellaEn, leerAjustesCasa, limitarVista, VISTA_MINIMA_HABITACION,
+  aEscena, ANCHO_VERTICAL_CASA, autodeslizar, centrarEn, CUIDADO_DE, ESCENA_CASA, escalaCasa, HERRAMIENTAS, huellaEn, limitarVista, VISTA_MINIMA_HABITACION,
   MOVER_PARA_COGER, relojCasa, SITIOS_CASA, type Herramienta,
 } from "./casaInteraccion";
 import { crearSonidoCasa, sonidoDelBano, type SonidoCasa } from "./casaSonido";
@@ -40,6 +40,7 @@ import { t, tClave } from "../textos/index.ts";
 import { CaraConejo, CaraHamster, celdaDeMueble, FlechaMadriguera, Muestra, MUEBLES_DE_LAMINA, MuestraCueva, OBJETO_DE, PARTE_DE_PREMIO, ZONAS_DE_DECORAR } from "./casaMuestras";
 import { nombreDe, nombreDeAmigo } from "./casaNombres";
 import { TableroGatitos, type ModoCasa } from "./TableroGatitos";
+import { conNecesidadesDePrueba, conRegaloDePrueba, pruebasDeCasa } from "./casaPruebas";
 import { VisitanteJardin, type Visita } from "./VisitanteJardin";
 import { GatitoEnEscena, PIES_GATITO, type AspectoGatito } from "./GatitoEnEscena";
 import { BandejaCuidar, BandejaDecorar, BandejaDormir, BandejaJaula, BandejaMadriguera } from "./BandejasCasa";
@@ -49,7 +50,7 @@ import { MenuGatito } from "./MenuGatito";
 import { darDeComer, favoritaDescubierta, HOJA_COMIDAS, type Comida } from "./casaComida";
 import { DESCANSO_MS, HUECO_PERSEGUIR, moverPluma, nuevaPluma, perseguir, plumaSoltada, puntaDeCana, quienAtrapa, quiereLaPluma, type Pluma } from "./casaPluma";
 import { CapaPluma, HOJA_PLUMA, pintarPluma } from "./casaPlumaArte";
-import { climaDeAhora, climaDePrueba, climaQueSeVe, miranPorLaVentana } from "./casaClima";
+import { climaDeAhora, climaQueSeVe, miranPorLaVentana } from "./casaClima";
 import { pintarClima, ZONA_HABITACION, ZONA_JARDIN } from "./casaClimaArte";
 import { useEfimero, useRespuestas, useTemporizadores } from "./useTemporizadores";
 import { funciones } from "./funciones";
@@ -143,47 +144,25 @@ const ANCHO_BANDEJA_LADO = 150;
 const AVISO_HAMSTER_MS = 2200;
 /** Centro de la jaula de hámsters, para llevar la vista allí. */
 const CENTRO_JAULA = (SITIO_JAULA.zona.desde + SITIO_JAULA.zona.hasta) / 2;
-/** En desarrollo, `?prueba=casa&bosque=1` abre el claro del bosque y `&copas=1`, las copas. */
-const verBosque = import.meta.env.DEV && new URLSearchParams(window.location.search).has("bosque");
-const verCopas = import.meta.env.DEV && new URLSearchParams(window.location.search).has("copas");
 /** Cuánto se ve el aullido o el ululato del jardín. */
 const ANUNCIO_MS = 2400;
-/** En desarrollo, `?prueba=casa&jaula=1` abre la casa mirando la jaula de hámsters. */
-const verJaula = import.meta.env.DEV && new URLSearchParams(window.location.search).has("jaula");
 
 
 
-// Los ajustes de prueba también se leen en la web publicada, para probar la casa con Noa en su móvil.
 /** Lo que tarda la vista en bajar o subir (o el fundido, con movimiento tranquilo). */
 const PASO_MADRIGUERA_MS = 600;
 /** El confeti del regalo y lo que tarda en salir su tarjeta. */
 const CONFETI_MS = 1100;
 const TARJETA_REGALO_MS = 500;
 const MENEO_MS = 500;
-const ajustes = leerAjustesCasa(window.location.search);
-/** `?casaClima=lluvia|nieve|arcoiris|sol` fuerza el clima (mapa «Idea: clima en la ventana»). */
-const climaForzado = climaDePrueba(window.location.search);
+/** Los ajustes de prueba de la dirección (`casaPruebas.ts`). */
+const pruebas = pruebasDeCasa(window.location.search, import.meta.env.DEV);
+const { ajustes, clima: climaForzado, verBosque, verCopas, verJaula } = pruebas;
 
 const sobrePortillo = ({ x, y }: { x: number; y: number }) =>
   x >= PORTILLO.zona.izquierda && x <= PORTILLO.zona.derecha && y >= PORTILLO.zona.arriba && y <= PORTILLO.zona.abajo;
 const porcentajeX = (x: number) => `${(x / ESCENA_CASA.ancho) * 100}%`;
 const porcentajeY = (y: number) => `${(y / ESCENA_CASA.alto) * 100}%`;
-
-/** Con `?casaRegalo=1` espera un regalo, para probarlo (con `funciones=regalos`). */
-function conRegaloDePrueba(regalos: RegalosProgress): RegalosProgress {
-  if (new URLSearchParams(window.location.search).get("casaRegalo") !== "1" || regaloEsperando(regalos)) return regalos;
-  return { ...regalos, recibidos: regalos.recibidos + 1 };
-}
-
-/** Con `?casaNecesidades=pide|senota`, los gatitos piden o dan pistas para probar los cuidados. */
-function conNecesidadesDePrueba(casa: CasaProgress): CasaProgress {
-  if (!ajustes.necesidades) return casa;
-  const valor = ajustes.necesidades === "pide" ? 1 : 0.6;
-  return { ...casa, gatitos: Object.fromEntries(Object.entries(casa.gatitos).map(([mundo, gatito]) =>
-    [mundo, { ...gatito, necesidades: Object.fromEntries(NECESIDADES.map((id) => [id, valor])) as Record<NecesidadId, number> }])),
-    ...(casa.bosque?.animales ? { bosque: { ...casa.bosque, animales: Object.fromEntries(Object.entries(casa.bosque.animales).map(([id, animal]) =>
-      [id, { ...animal, necesidades: { comer: valor, mimos: valor, jugar: valor } }])) } } : {}) };
-}
 
 type Arrastre = { herramienta: Herramienta | "mantita" | "regadera" | "plato" | "pluma" | "zanahoria"; /** Con la comida de los conejos: la elegida en su abanico. */ comidaConejo?: ComidaConejo; /** Con el plato: la comida de los amigos elegida. */ comidaAmigo?: FriendFood; x: number; y: number; /** Con el cuenco: la comida elegida en el abanico. */ comida?: Comida };
 /** Gatito cogido con el dedo: cuelga del dedo (`x`, `y` en la escena) hasta que se suelta. */
@@ -212,7 +191,7 @@ type Medidas = { escala: number; anchoVisor: number; vertical: boolean; retrato:
  * desliza con el dedo. La habitación, los objetos y los gatitos son provisionales hasta que llegue su arte.
  */
 export function CasaGatitos({ casa: guardada, levelStats, reduceMotion, muted, effectsVolume, musicVolume, onGuardar, regalos: regalosGuardados, onGuardarRegalos, onAmistad, onSalir }: Props) {
-  const inicial = useMemo(() => conNecesidadesDePrueba(prepararCasa(guardada, levelStats, new Date())), [guardada, levelStats]);
+  const inicial = useMemo(() => conNecesidadesDePrueba(prepararCasa(guardada, levelStats, new Date()), pruebas), [guardada, levelStats]);
   const [casa, setCasa] = useState(inicial);
   const [llegan] = useState(() => llegadasPendientes(inicial));
   // La primera llegada a la casa (nadie presentado aún): al cerrarla, la bandeja brilla una vez.
@@ -338,7 +317,7 @@ export function CasaGatitos({ casa: guardada, levelStats, reduceMotion, muted, e
   // Decorar: la bandeja cambia a los muebles; `elegido` es el mueble tocado, cuyas versiones salen en la bandeja.
   const [decorando, setDecorando] = useState(false);
   // El regalo (mapa «Ganar decoraciones de la casa»): lo que se tiene, lo que acaba de salir y su confeti.
-  const [regalos, setRegalos] = useState(() => funciones.regalos ? conRegaloDePrueba(regalosDe(regalosGuardados, decoracionDe(inicial))) : undefined);
+  const [regalos, setRegalos] = useState(() => funciones.regalos ? conRegaloDePrueba(regalosDe(regalosGuardados, decoracionDe(inicial)), pruebas) : undefined);
   const [premio, setPremio] = useState<Premio | null>(null);
   const [confeti, ponerConfeti] = useEfimero<{ visto: true }>(temporizadores);
   /** La versión por ganar que acaba de tocar. */

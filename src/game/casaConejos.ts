@@ -39,7 +39,10 @@ export const TUNELES: readonly (readonly [NodoTunel, NodoTunel])[] = [
 ];
 
 export const CUEVAS = ["dormitorio", "despensa", "juegos"] as const;
-export type CuevaId = (typeof CUEVAS)[number];
+/** Las dos cuevas que se cavan (mapa «Mejoras de la madriguera»): `libre2` es la bodega de flores y `libre1`, el cuarto de juguetes. */
+export const CUEVAS_NUEVAS = ["libre2", "libre1"] as const;
+export type CuevaNueva = (typeof CUEVAS_NUEVAS)[number];
+export type CuevaId = (typeof CUEVAS)[number] | CuevaNueva;
 /** Los sitios sin excavar: quedan previstos y los conejos no entran. */
 export const SIN_EXCAVAR = ["libre1", "libre2"] as const;
 
@@ -50,9 +53,16 @@ export const ESCONDITES_CONEJO = {
   cesta: { cueva: "despensa", x: 140, y: 815 },
   caja: { cueva: "juegos", x: -275, y: 985 },
   pelota: { cueva: "juegos", x: -165, y: 985 },
+  // Los de las cuevas cavadas: solo cuentan si la cueva está cavada (`sitiosDe`).
+  tarro: { cueva: "libre2", x: -418, y: 912 },
+  banco: { cueva: "libre2", x: -338, y: 912 },
+  tambor: { cueva: "libre1", x: 48, y: 995 },
+  balancin: { cueva: "libre1", x: 150, y: 995 },
 } as const satisfies Record<string, Punto & { cueva: CuevaId }>;
 export type SitioConejo = keyof typeof ESCONDITES_CONEJO;
-const SITIOS = Object.keys(ESCONDITES_CONEJO) as SitioConejo[];
+export const SITIOS = Object.keys(ESCONDITES_CONEJO) as SitioConejo[];
+/** Los seis de siempre y los de cada cueva cavada. */
+export const sitiosDe = (cavados: readonly CuevaNueva[]): SitioConejo[] => SITIOS.filter((s) => (CUEVAS_NUEVAS as readonly string[]).includes(ESCONDITES_CONEJO[s].cueva) ? cavados.includes(ESCONDITES_CONEJO[s].cueva as CuevaNueva) : true);
 
 // --- Los conejos -----------------------------------------------------------------------------------------------------
 
@@ -61,7 +71,7 @@ export type ConejoId = (typeof CONEJOS)[number];
 export type Nivel = "arriba" | "abajo";
 
 /** Lo que hace cada uno por su cuenta. */
-export type Hace = "quieto" | "anda" | "mordisquea" | "yergue" | "lava" | "acurruca" | "juega" | "duerme";
+export type Hace = "quieto" | "anda" | "mordisquea" | "yergue" | "lava" | "acurruca" | "juega" | "duerme" | "panza" | "tambor";
 /** La respuesta a Noa, que lo tiene quieto: la zanahoria o una caricia. */
 export type Gesto = "come" | "caricia";
 export const GESTO_MS: Readonly<Record<Gesto, number>> = { come: 2000, caricia: 1500 };
@@ -104,9 +114,11 @@ export type Madriguera = {
   busqueda: Busqueda | null;
   movido: { sitio: SitioConejo; desde: number } | null;
   ultimo: number;
+  /** Las cuevas nuevas ya cavadas (se guardan aparte). */
+  cavados: CuevaNueva[];
 };
 
-export type SonidoConejos = "baja" | "sube" | "zanahoria" | "caricia" | "juega" | "cucu" | "vacio" | "bravo";
+export type SonidoConejos = "baja" | "sube" | "zanahoria" | "caricia" | "juega" | "cucu" | "vacio" | "bravo" | "cava" | "plop" | "achis" | "tum" | "tesoro" | "sopla";
 export type Salida = { madriguera: Madriguera; sonidos: SonidoConejos[] };
 
 const VELOCIDAD: Readonly<Record<Nivel, number>> = { arriba: 90, abajo: 150 };
@@ -121,12 +133,14 @@ export const RADIO_CONEJO = 80;
 const AL_LADO = 90;
 const PASO_MAXIMO_MS = 60;
 
-const entre = (azar: Azar, [a, b]: readonly [number, number]) => a + azar() * (b - a);
+export const entre = (azar: Azar, [a, b]: readonly [number, number]) => a + azar() * (b - a);
 const elige = <T,>(azar: Azar, lista: readonly T[]) => lista[Math.min(lista.length - 1, Math.floor(azar() * lista.length))];
 const distancia = (a: Punto, b: Punto) => Math.hypot(b.x - a.x, b.y - a.y);
 
-const HACE_EN: Readonly<Record<CuevaId, Hace>> = { dormitorio: "acurruca", despensa: "mordisquea", juegos: "juega" };
-const esCueva = (nodo: NodoTunel): nodo is CuevaId => (CUEVAS as readonly string[]).includes(nodo);
+export const HACE_EN: Readonly<Record<CuevaId, Hace>> = { dormitorio: "acurruca", despensa: "mordisquea", juegos: "juega", libre2: "yergue", libre1: "juega" };
+const esCueva = (nodo: NodoTunel): nodo is CuevaId => (CUEVAS as readonly string[]).includes(nodo) || (CUEVAS_NUEVAS as readonly string[]).includes(nodo);
+/** Las cuevas a las que van: las de siempre y las cavadas. */
+export const cuevasDe = (cavados: readonly CuevaNueva[]): CuevaId[] => [...CUEVAS, ...cavados];
 
 /** Dónde se pone cada uno dentro de una cueva, para no taparse. */
 export const puestoEnCueva = (cueva: CuevaId, id: ConejoId): Punto =>
@@ -157,7 +171,7 @@ function enLaPradera(azar: Azar, lado: "izquierda" | "derecha"): Punto {
 }
 const ladoDe = (id: ConejoId) => (id === "canela" ? "izquierda" : "derecha");
 
-const parar = (conejo: Conejo, hace: Hace, hasta: number) => Object.assign(conejo, { hace, hasta, ruta: [], cambia: false, gesto: null });
+export const parar = (conejo: Conejo, hace: Hace, hasta: number) => Object.assign(conejo, { hace, hasta, ruta: [], cambia: false, gesto: null });
 
 /** Ponerlo de golpe arriba, en su lado. */
 function arriba(conejo: Conejo, ahora: number, azar: Azar) {
@@ -190,7 +204,7 @@ function porTuneles(conejo: Conejo, destino: NodoTunel): Punto[] {
 }
 
 /** Va por los túneles hasta la cueva; si está arriba, aparece primero en la boca del pozo. */
-function irACueva(conejo: Conejo, cueva: CuevaId) {
+export function irACueva(conejo: Conejo, cueva: CuevaId) {
   if (conejo.nivel === "arriba") {
     parar(conejo, "quieto", 0);
     Object.assign(conejo, NODOS_TUNEL.boca, { nivel: "abajo", nodo: "boca" });
@@ -202,7 +216,7 @@ function irACueva(conejo: Conejo, cueva: CuevaId) {
   conejo.nodo = cueva;
 }
 
-export function crearMadriguera(noche: boolean, ahora: number, azar: Azar): Madriguera {
+export function crearMadriguera(noche: boolean, ahora: number, azar: Azar, cavados: readonly CuevaNueva[] = []): Madriguera {
   const conejos = CONEJOS.map((id): Conejo => ({
     id, x: 0, y: 0, nivel: "arriba", mira: id === "canela" ? 1 : -1, hace: "quieto", hasta: 0, ruta: [], nodo: "boca", cambia: false, gesto: null,
   }));
@@ -210,11 +224,15 @@ export function crearMadriguera(noche: boolean, ahora: number, azar: Azar): Madr
     if (noche) enCueva(conejo, "dormitorio", "duerme", ahora);
     else arriba(conejo, ahora, azar);
   }
-  return { conejos, vista: "arriba", noche, busqueda: null, movido: null, ultimo: ahora };
+  return { conejos, vista: "arriba", noche, busqueda: null, movido: null, ultimo: ahora, cavados: [...cavados] };
 }
 
+/** Cambia las cuevas cavadas (al cargar o al terminar de cavar). */
+export const ponerCavados = (anterior: Madriguera, cavados: readonly CuevaNueva[]): Madriguera =>
+  cavados.length === anterior.cavados.length && cavados.every((c) => anterior.cavados.includes(c)) ? anterior : { ...copiar(anterior), cavados: [...cavados] };
+
 /** Copia para poder cambiarla sin tocar la anterior. */
-const copiar = (m: Madriguera): Madriguera => ({
+export const copiar = (m: Madriguera): Madriguera => ({
   ...m,
   conejos: m.conejos.map((c) => ({ ...c, ruta: [...c.ruta] })),
   busqueda: m.busqueda && { ...m.busqueda, encontrados: [...m.busqueda.encontrados] },
@@ -240,7 +258,7 @@ function decidir(m: Madriguera, conejo: Conejo, ahora: number, azar: Azar) {
   }
   const hasta = ahora + entre(azar, DESCANSO[conejo.id]);
   if (conejo.nivel === "abajo") {
-    if (azar() < CAMBIA_DE_CUEVA || !esCueva(conejo.nodo)) irACueva(conejo, elige(azar, CUEVAS.filter((c) => c !== conejo.nodo)));
+    if (azar() < CAMBIA_DE_CUEVA || !esCueva(conejo.nodo)) irACueva(conejo, elige(azar, cuevasDe(m.cavados).filter((c) => c !== conejo.nodo)));
     else parar(conejo, HACE_EN[conejo.nodo], hasta);
     return;
   }
@@ -433,8 +451,9 @@ export function tocarCueva(anterior: Madriguera, cueva: CuevaId, azar: Azar): Sa
 export function tocarAgujero(anterior: Madriguera, ahora: number, azar: Azar): Salida {
   if (anterior.noche || anterior.busqueda || anterior.vista !== "arriba") return nada(anterior);
   const m = copiar(anterior);
-  const primero = elige(azar, SITIOS);
-  const segundo = elige(azar, SITIOS.filter((s) => s !== primero));
+  const sitios = sitiosDe(anterior.cavados);
+  const primero = elige(azar, sitios);
+  const segundo = elige(azar, sitios.filter((s) => s !== primero));
   m.busqueda = { fase: "entran", desde: ahora, sitios: { canela: primero, algodon: segundo }, encontrados: [] };
   for (const conejo of m.conejos) {
     // El que estaba abajo ya está dentro.

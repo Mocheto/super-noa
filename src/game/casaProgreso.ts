@@ -62,6 +62,8 @@ export type CasaProgress = {
   hamsters?: HamstersProgress;
   /** El bosque: sus animales, la cesta y el nido de Ulu (`casaBosque.ts`). */
   bosque?: BosqueProgress;
+  /** La madriguera: cuevas cavadas, favoritas descubiertas, decoración y tesoros (`casaMadrigueraMejoras.ts`). */
+  madriguera?: MadriguerasProgress;
 };
 
 const porMundo = (a: number, b: number) => a - b;
@@ -402,6 +404,37 @@ export function normalizeHamsters(raw: unknown): HamstersProgress | undefined {
   return hamsters.comida === RACIONES && hamsters.agua === RACIONES ? undefined : hamsters;
 }
 
+// --- La madriguera (mapa «Mejoras de la madriguera»; `casaMadrigueraMejoras.ts`) -----------------------------------------
+
+export const CUEVAS_NUEVAS_ID = ["libre2", "libre1"] as const;
+export type CuevaNuevaId = (typeof CUEVAS_NUEVAS_ID)[number];
+export const CONEJOS_ID = ["canela", "algodon"] as const;
+export type ConejoIdProgreso = (typeof CONEJOS_ID)[number];
+export const TESOROS_ID = ["semilla", "flor", "piedra", "pluma", "moneda"] as const;
+export type TesoroId = (typeof TESOROS_ID)[number];
+export const PARTES_CUEVA = ["cama", "estante", "juguete"] as const;
+export type ParteCueva = (typeof PARTES_CUEVA)[number];
+export type DecoracionCuevas = Record<ParteCueva, 0 | 1 | 2 | 3 | 4>;
+export const CUEVAS_DE_SIEMPRE: Readonly<DecoracionCuevas> = { cama: 0, estante: 0, juguete: 0 };
+export type MadriguerasProgress = { cavados?: CuevaNuevaId[]; favoritas?: ConejoIdProgreso[]; decoracion?: DecoracionCuevas; tesoros?: TesoroId[] };
+
+/** Lectura tolerante de la madriguera; sin nada que guardar, `undefined`. */
+export function normalizeMadriguera(raw: unknown): MadriguerasProgress | undefined {
+  if (!esRegistro(raw)) return undefined;
+  const lista = <T extends string>(valor: unknown, posibles: readonly T[]) => posibles.filter((id) => Array.isArray(valor) && valor.includes(id));
+  const cavados = lista(raw.cavados, CUEVAS_NUEVAS_ID);
+  const favoritas = lista(raw.favoritas, CONEJOS_ID);
+  const tesoros = lista(raw.tesoros, TESOROS_ID);
+  const leida = esRegistro(raw.decoracion) ? raw.decoracion : {};
+  const version = (valor: unknown) => ([0, 1, 2, 3, 4].includes(valor as number) ? (valor as 0 | 1 | 2 | 3 | 4) : 0);
+  const decoracion: DecoracionCuevas = { cama: version(leida.cama), estante: version(leida.estante), juguete: version(leida.juguete) };
+  const cambiada = PARTES_CUEVA.some((parte) => decoracion[parte] !== 0);
+  const madriguera: MadriguerasProgress = {
+    ...(cavados.length ? { cavados } : {}), ...(favoritas.length ? { favoritas } : {}), ...(tesoros.length ? { tesoros } : {}), ...(cambiada ? { decoracion } : {}),
+  };
+  return Object.keys(madriguera).length ? madriguera : undefined;
+}
+
 // --- El bosque (mapa «El bosque de la casa»; `casaBosque.ts`) -------------------------------------------------------
 
 export const ANIMALES_BOSQUE = ["nube", "carbon", "chispa", "mandarina", "ulu"] as const;
@@ -526,6 +559,7 @@ export function normalizeCasa(raw: unknown): CasaProgress | undefined {
   const visitante = normalizeVisitante(raw.visitante);
   const hamsters = normalizeHamsters(raw.hamsters);
   const bosque = normalizeBosque(raw.bosque, fecha.slice(0, 10));
+  const madriguera = normalizeMadriguera(raw.madriguera);
   return {
     gatitos, huellas, calculadoEn: fecha, presentados,
     ...(decoracion && !esDeSiempre(decoracion) ? { decoracion } : {}), ...(enCasa ? { enCasa } : {}), ...(dormir ? { dormir } : {}),
@@ -534,5 +568,6 @@ export function normalizeCasa(raw: unknown): CasaProgress | undefined {
     ...(visitante ? { visitante } : {}),
     ...(hamsters ? { hamsters } : {}),
     ...(bosque ? { bosque } : {}),
+    ...(madriguera ? { madriguera } : {}),
   };
 }

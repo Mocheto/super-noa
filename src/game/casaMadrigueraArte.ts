@@ -45,3 +45,33 @@ export function pintarConejo(c: CanvasRenderingContext2D, hoja: CanvasImageSourc
   c.drawImage(hoja, 0, 0, CELDA_CONEJO.ancho, CELDA_CONEJO.alto, -54, -117.6, 108, 120);
   c.restore();
 }
+
+// --- Las mejoras de la madriguera (docs/art/casa-madriguera-mejoras-v1.md, `prototypes/tools/casa-madriguera-mejoras-recorte.py`) ---
+
+const SPRITES = "./assets/sprites/";
+export const ARTE_MEJORAS = {
+  /** 2 celdas de 96 × 72: tierra removida (la segunda, igual; el destello va por código). */
+  tierra: `${SPRITES}casa-madriguera-tierra-v1.webp`,
+  /** 2 celdas de 208 × 168: la bodega de flores (`libre2`) y el cuarto de juguetes (`libre1`). */
+  cuevas: `${SPRITES}casa-madriguera-cuevas-v1.webp`,
+  /** 4 celdas de 200 × 140: tarro, banco, tambor y balancín. */
+  escondites: `${SPRITES}casa-conejo-escondites2-v1.webp`,
+  /** 3 celdas de 128 × 128: lechuga, diente de león y trébol (la zanahoria es la de siempre). */
+  comidas: `${SPRITES}casa-comidas-conejo-v1.webp`,
+  /** 2 celdas de 180 × 200: panza arriba y tamborilear. */
+  nuevas: { canela: `${SPRITES}casa-conejo-canela-nuevas-v1.webp`, algodon: `${SPRITES}casa-conejo-algodon-nuevas-v1.webp` },
+  /** 5 versiones cada una: camas (150 × 130), estantes (104 × 96) y juguetes (128 × 110). */
+  camas: `${SPRITES}casa-madriguera-camas-v1.webp`,
+  estantes: `${SPRITES}casa-madriguera-estantes-v1.webp`,
+  juguetes: `${SPRITES}casa-madriguera-juguetes-v1.webp`,
+  /** 5 celdas de 96 × 96, en el orden de `TESOROS_ID`. */
+  tesoros: `${SPRITES}casa-madriguera-tesoros-v1.webp`,
+} as const;
+/** Las celdas de las partes decorables: su sprite y cuánto mide cada celda. */
+export const CELDA_PARTE = {
+  cama: { hoja: ARTE_MEJORAS.camas, ancho: 150, alto: 130 },
+  estante: { hoja: ARTE_MEJORAS.estantes, ancho: 104, alto: 96 },
+  juguete: { hoja: ARTE_MEJORAS.juguetes, ancho: 128, alto: 110 },
+} as const;
+/** Los escondites de las cuevas cavadas, en el orden de su hoja. */
+export const ESCONDITES_NUEVOS = ["tarro", "banco", "tambor", "balancin"] as const;

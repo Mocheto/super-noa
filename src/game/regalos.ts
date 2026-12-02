@@ -16,14 +16,17 @@ export type RegalosProgress = {
 };
 
 /** Lo que se puede ganar: los muebles que se decoran y las dos partes del nido de Ulu (el bosque). */
-export type PremioId = MuebleId | "nidoLecho" | "nidoAdorno";
+export type PremioId = MuebleId | "nidoLecho" | "nidoAdorno" | "cuevaCama" | "cuevaEstante" | "cuevaJuguete";
 export const PARTES_PREMIO_NIDO: readonly PremioId[] = ["nidoLecho", "nidoAdorno"];
+/** Las tres partes que se decoran en la madriguera (`casa.madriguera.decoracion`). */
+export const PARTES_PREMIO_CUEVA: readonly PremioId[] = ["cuevaCama", "cuevaEstante", "cuevaJuguete"];
+export const esDeLaCueva = (mueble: PremioId): mueble is "cuevaCama" | "cuevaEstante" | "cuevaJuguete" => PARTES_PREMIO_CUEVA.includes(mueble);
 export const esDelNido = (mueble: PremioId): mueble is "nidoLecho" | "nidoAdorno" => mueble === "nidoLecho" || mueble === "nidoAdorno";
 export type Premio = { mueble: PremioId; version: Version };
 
 const clave = ({ mueble, version }: Premio) => `${mueble}:${version}`;
 /** Todo lo que se puede ganar. */
-export const PREMIOS: readonly Premio[] = [...MUEBLES, ...PARTES_PREMIO_NIDO].flatMap((mueble) => VERSIONES.filter((version) => version > 0).map((version) => ({ mueble, version })));
+export const PREMIOS: readonly Premio[] = [...MUEBLES, ...PARTES_PREMIO_NIDO, ...PARTES_PREMIO_CUEVA].flatMap((mueble) => VERSIONES.filter((version) => version > 0).map((version) => ({ mueble, version })));
 const CLAVES = new Set(PREMIOS.map(clave));
 
 /**
@@ -31,7 +34,7 @@ const CLAVES = new Set(PREMIOS.map(clave));
  * de dejarle cambiar de versión, o perdería la que quite.
  */
 export function regalosDe(regalos: RegalosProgress | undefined, decoracion: Decoracion): RegalosProgress {
-  return regalos ?? { ganados: PREMIOS.filter((premio) => !esDelNido(premio.mueble) && decoracion[premio.mueble] === premio.version).map(clave), recibidos: 0, abiertos: 0 };
+  return regalos ?? { ganados: PREMIOS.filter((premio) => !esDelNido(premio.mueble) && !esDeLaCueva(premio.mueble) && decoracion[premio.mueble] === premio.version).map(clave), recibidos: 0, abiertos: 0 };
 }
 
 /** Un orden fijo y revuelto: el mismo siempre, para que dos pestañas den lo mismo. */

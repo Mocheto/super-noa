@@ -795,3 +795,49 @@
 .casa-anuncio { z-index: 1600; transform: translateX(-50%); white-space: nowrap; padding: 4px 12px; border: 3px solid #2f1d33; border-radius: 14px; background: #fff8e9; color: #2f1d33; font-size: 24px; pointer-events: none; }
 .casa-aviso-bosque { z-index: 1550; transform: translateX(-50%); display: grid; place-items: center; width: 92px; height: 92px; padding: 0; border: 4px solid #2f1d33; border-radius: 50%; background: #fff8e9; cursor: pointer; animation: casa-bocadillo 1s ease-in-out infinite alternate; }
 @media (prefers-reduced-motion: reduce) { .casa-portillo-zona.is-abierto, .casa-aviso-bosque { animation: none; } }
+
+/* Las mejoras de la madriguera: comida, cuevas nuevas, decorar y tesoros. */
+.casa-comida-conejo { display: inline-block; width: 44px; height: 44px; background: var(--comidas-conejo) no-repeat 0 0 / 300% 100%; image-rendering: pixelated; }
+.casa-comida-conejo.is-lechuga { background-position: 0 0; }
+.casa-comida-conejo.is-diente { background-position: 50% 0; }
+.casa-comida-conejo.is-trebol { background-position: 100% 0; }
+.casa-comida-conejo.is-zanahoria { background-image: var(--zanahoria); background-size: 200% 100%; background-position: 0 0; }
+.casa-abanico-comida .casa-comida-conejo { width: 52px; height: 52px; }
+.casa-arrastrado.casa-comida-conejo { width: 64px; height: 64px; }
+.casa-conejo .casa-comida-conejo.casa-conejo-zanahoria { width: 34px !important; height: 34px; }
+.casa-conejo-pide { position: absolute; z-index: 4; display: grid; place-items: center; width: 64px; height: 60px; border: 3px solid #2f1d33; border-radius: 50%; background: #fff8e9; pointer-events: none; animation: casa-flecha-bota .6s ease-in-out infinite alternate; }
+.casa-conejo-pide .casa-comida-conejo { width: 42px; height: 42px; }
+
+.casa-cueva-nueva { position: absolute; z-index: 0; width: 208px; height: 168px; background: no-repeat 0 0 / 200% 100%; image-rendering: pixelated; pointer-events: none; }
+.casa-tierra-removida { position: absolute; z-index: 1; width: 96px; height: 72px; padding: 0; border: 0; background: no-repeat 0 0 / 200% 100%; image-rendering: pixelated; pointer-events: none; }
+.casa-tierra-removida:focus-visible, .casa-grieta:focus-visible { outline: 4px solid #ffd76a; }
+.casa-destello { position: absolute; left: 62%; top: -4px; width: 18px; height: 18px; background: #ffd76a; clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); animation: casa-destello 1.6s ease-in-out infinite; pointer-events: none; }
+@keyframes casa-destello { 0%, 100% { opacity: .15; scale: .5; } 50% { opacity: 1; scale: 1.1; } }
+
+.casa-decor-cueva { position: absolute; z-index: 0; isolation: isolate; background-repeat: no-repeat; image-rendering: pixelated; pointer-events: none; }
+/* Una versión nueva del estante tapa el de siempre, que va dibujado en el fondo. */
+.casa-decor-cueva.is-tapa::before { content: ""; position: absolute; left: 4px; right: 4px; top: 34px; bottom: 0; z-index: -1; border-radius: 10px; background: #e1b782; }
+.casa-decor-cueva-boton { position: absolute; z-index: 4; padding: 0; border: 0; border-radius: 50%; background: #ffd76a55; box-shadow: 0 0 24px 8px #ffd76acc; cursor: pointer; animation: casa-zona 1.2s ease-in-out infinite alternate; }
+.casa-decor-cueva-boton.is-elegida { background: #ffd76a99; outline: 5px solid #ffd76a; }
+.casa-decor-cueva-boton:focus-visible { outline: 5px solid #fff; }
+.casa-partes-cueva { display: contents; }
+.casa-muestra-cueva { display: block; background-repeat: no-repeat; image-rendering: pixelated; }
+.casa-version .casa-muestra-cueva { margin: auto; }
+.casa-version.is-por-ganar .casa-muestra-cueva { filter: brightness(0) opacity(.35); }
+
+.casa-tesoro-adorno { position: absolute; z-index: 1; width: 44px; height: 44px; margin: -44px 0 0 -22px; background: no-repeat 0 0 / 500% 100%; image-rendering: pixelated; pointer-events: none; }
+.casa-grieta { position: absolute; z-index: 1; width: 56px; height: 34px; margin: -26px 0 0 -28px; padding: 0; border: 0; background: transparent; pointer-events: none; }
+.casa-grieta svg { width: 100%; height: 100%; transition: scale .15s; }
+.casa-grieta.is-toques-1 svg { scale: 1.15; } .casa-grieta.is-toques-2 svg { scale: 1.3; }
+.casa-grieta.is-toques-1::after, .casa-grieta.is-toques-2::after { content: ""; position: absolute; left: 10px; bottom: -4px; width: 36px; height: 10px; border-radius: 50%; background: #7b5a3b; }
+.casa-tierra-vuela { position: absolute; z-index: 3; width: 8px; height: 8px; margin: -4px; border-radius: 2px; background: #7b5a3b; box-shadow: -14px -8px 0 #7b5a3b, 14px -10px 0 #8d6a46, 4px -18px 0 #7b5a3b; animation: casa-tierra-vuela .6s ease-out forwards; pointer-events: none; }
+@keyframes casa-tierra-vuela { to { translate: 0 -28px; opacity: 0; } }
+
+.casa-semillitas { position: absolute; z-index: 4; width: 0; height: 0; pointer-events: none; }
+.casa-semillitas i { position: absolute; width: 9px; height: 9px; border-radius: 50%; background: #fff8e9; box-shadow: 0 0 0 2px #fffc; opacity: 0; animation: casa-semilla 1.7s ease-out forwards; }
+@keyframes casa-semilla { 10% { opacity: 1; } to { translate: calc(var(--hacia, 1) * 170px) var(--sube, -30px); opacity: 0; } }
+.casa-confeti-conejos { position: absolute; z-index: 6; width: 440px; height: 420px; overflow: hidden; pointer-events: none; }
+.casa-confeti-conejos i { position: absolute; top: -12px; width: 10px; height: 10px; animation: casa-confeti-cae 2.2s linear infinite; }
+@keyframes casa-confeti-cae { to { translate: 0 440px; rotate: 360deg; } }
+.casa-gatitos.is-quieta .casa-destello, .casa-gatitos.is-quieta .casa-semillitas i, .casa-gatitos.is-quieta .casa-confeti-conejos i, .casa-gatitos.is-quieta .casa-conejo-pide, .casa-gatitos.is-quieta .casa-decor-cueva-boton { animation: none; }
+@media (prefers-reduced-motion: reduce) { .casa-destello, .casa-semillitas i, .casa-confeti-conejos i, .casa-conejo-pide, .casa-decor-cueva-boton { animation: none; } }

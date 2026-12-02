@@ -149,6 +149,13 @@ export const NOTAS_CONEJOS: Readonly<Record<SonidoConejos, readonly NotaPecera[]
   vacio: [nota("triangle", 260, 190, 0.12, 0.05)],
   // «¡Bravo!»: cuatro notas hacia arriba. Empieza después del «cucú».
   bravo: [523, 659, 784, 1047].map((hz, i) => nota("triangle", hz, hz, 0.16, 0.09, 0.45 + i * 0.11)),
+  // Las mejoras: cavar («tum»), la cueva que se abre, el «achís» de la bodega, el tambor, el tesoro y las semillitas.
+  cava: [nota("triangle", 190, 110, 0.09, 0.08), nota("triangle", 230, 130, 0.07, 0.05, 0.1)],
+  plop: [nota("sine", 220, 880, 0.18, 0.09), nota("triangle", 660, 990, 0.12, 0.06, 0.16)],
+  achis: [nota("sine", 700, 1300, 0.1, 0.07), nota("sawtooth", 500, 180, 0.18, 0.06, 0.12)],
+  tum: [nota("sine", 150, 80, 0.14, 0.1)],
+  tesoro: [880, 1175, 1568, 2093].map((hz, i) => nota("sine", hz, hz, 0.14, 0.07, i * 0.09)),
+  sopla: [nota("sawtooth", 900, 300, 0.2, 0.012)],
 };
 
 /**

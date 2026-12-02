@@ -54,6 +54,6 @@ test("las puertas y el maullido del escondite son sonidos cortos generados por c
 
 test("cada cosa de la madriguera tiene su sonido, corto y suave", () => {
   const sonidos = Object.values(NOTAS_CONEJOS);
-  assert.equal(new Set(sonidos.map((notas) => JSON.stringify(notas))).size, 8);
+  assert.equal(new Set(sonidos.map((notas) => JSON.stringify(notas))).size, 14);
   assert.ok(sonidos.every((notas) => notas.length > 0 && notas.every((n) => n.volumen <= 0.1 && n.retraso + n.dura <= 1 && n.desde > 0 && n.hasta > 0)));
 });

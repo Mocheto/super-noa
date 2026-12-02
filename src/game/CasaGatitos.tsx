@@ -20,8 +20,10 @@ import { apuntarVisita, comidaFavoritaDe, OLER_TRAS_ENTRAR_MS, SITIOS_PARA_OLER,
 import { DibujoAmigo } from "./DibujoAmigo";
 import { friendCatalog, type FriendFood } from "./friends";
 import { AMPLIACION_JARDIN, CORTE, NODOS_TUNEL, type SonidoConejos } from "./casaConejos";
-import { ConejosCasa, type MandosConejos } from "./ConejosCasa";
-import { FLECHA_BAJAR, FLECHA_SUBIR, FONDO_CORTE, FONDO_PRADERA, HOJA_ZANAHORIA, sobreFlecha } from "./casaMadrigueraArte";
+import { COMIDA_ICONO, ConejosCasa, type MandosConejos } from "./ConejosCasa";
+import { cambiarDecoracion, COMIDAS_CONEJO, decoracionDe as decoracionCuevasDe, VERSIONES_CUEVA, type ComidaConejo } from "./casaMadrigueraMejoras";
+import { PARTES_CUEVA, type ParteCueva } from "./casaProgreso";
+import { ARTE_MEJORAS, CELDA_PARTE, FLECHA_BAJAR, FLECHA_SUBIR, FONDO_CORTE, FONDO_PRADERA, HOJA_ZANAHORIA, sobreFlecha } from "./casaMadrigueraArte";
 import { BAJA_EN, BOTA_EN, botar, BOTAR_MS, BOTES, cambiaSolo, celdaDeMacetero, CELDAS_MACETEROS, HOJA_MACETEROS, jardinDe, luciernagasDelJardin, maceteroBajo, maceteroPorRegar, regar, REGADERA, dondeSePosa, estanciaDe, JARDIN, jugarDeUnaVez, llevarA, MARIPOSAS, mariposaBajo, masCercano, POSARSE_MS, posicionPosada, vueloDeMariposa, type Posada, sobreLaColchoneta, puertaDe, sobreLaPuerta, todosALaHabitacion, zonaPuertaDe, type Estancia } from "./casaJardin";
 import { ropaDe, vestir, type Ropa } from "./casaRopa";
 import { VestidorGatito } from "./VestidorGatito";
@@ -56,7 +58,7 @@ import { BosqueCasa } from "./BosqueCasa";
 import { anunciar, ASOMA_MS, bosqueAbierto, presentesEnBosque, quienPide, nidoDe, cambiarNido, type BosqueProgress, type IdAnimalBosque, type Nido, type Anuncio } from "./casaBosque.ts";
 import { AMPLIACION_PORTILLO, cargarArteBosque, pintarPortillo, PORTILLO } from "./casaBosqueArte.ts";
 import { IconoNido, RetratoAnimal } from "./casaBosqueDibujos.tsx";
-import { esDelNido } from "./regalos";
+import { esDeLaCueva, esDelNido } from "./regalos";
 import "./casa.css";
 
 type Props = {
@@ -205,7 +207,7 @@ function conNecesidadesDePrueba(casa: CasaProgress): CasaProgress {
       [id, { ...animal, necesidades: { comer: valor, mimos: valor, jugar: valor } }])) } } : {}) };
 }
 
-type Arrastre = { herramienta: Herramienta | "mantita" | "regadera" | "plato" | "pluma" | "zanahoria"; /** Con el plato: la comida de los amigos elegida. */ comidaAmigo?: FriendFood; x: number; y: number; /** Con el cuenco: la comida elegida en el abanico. */ comida?: Comida };
+type Arrastre = { herramienta: Herramienta | "mantita" | "regadera" | "plato" | "pluma" | "zanahoria"; /** Con la comida de los conejos: la elegida en su abanico. */ comidaConejo?: ComidaConejo; /** Con el plato: la comida de los amigos elegida. */ comidaAmigo?: FriendFood; x: number; y: number; /** Con el cuenco: la comida elegida en el abanico. */ comida?: Comida };
 /** Gatito cogido con el dedo: cuelga del dedo (`x`, `y` en la escena) hasta que se suelta. */
 type Cogido = { indice: number; x: number; y: number };
 /** Distancia del dedo a los pies del gatito que cuelga. */
@@ -296,6 +298,10 @@ export function CasaGatitos({ casa: guardada, levelStats, reduceMotion, muted, e
   const [bajoTierra, setBajoTierra] = useState(false);
   const [paso, ponerPaso] = useEfimero<{ visto: true }>(temporizadores);
   const conejosRef = useRef<MandosConejos | null>(null);
+  /** El abanico de comidas de los conejos y el modo de decorar las cuevas (con la parte elegida). */
+  const [abanicoConejos, setAbanicoConejos] = useState(false);
+  const [decorandoCuevas, setDecorandoCuevas] = useState(false);
+  const [parteCueva, setParteCueva] = useState<ParteCueva>("cama");
   /** Gatitos que van solos hacia la puerta para cambiar de estancia. */
   const seVanRef = useRef(new Set<number>());
   /** Gatitos que botan en la colchoneta del jardín ahora mismo. */
@@ -512,6 +518,7 @@ export function CasaGatitos({ casa: guardada, levelStats, reduceMotion, muted, e
 
   const guardarHamsters = (hamsters: HamstersProgress) => guardar({ ...casaRef.current, hamsters });
   const guardarBosque = useCallback((bosque: BosqueProgress) => guardar({ ...casaRef.current, bosque }), [guardar]);
+  const guardarMadriguera = useCallback((madriguera: NonNullable<CasaProgress["madriguera"]>) => guardar({ ...casaRef.current, madriguera }), [guardar]);
   const sonarJaula = (sonido: SonidoJaula) => sonidoRef.current?.jaula(sonido);
   const avisarHamster = (aviso: "escapa" | "vuelve") => ponerAvisoHamster({ aviso }, AVISO_HAMSTER_MS);
 
@@ -549,6 +556,12 @@ export function CasaGatitos({ casa: guardada, levelStats, reduceMotion, muted, e
     // Lo del nido se pone en las copas, sin llevar la vista a ningún mueble.
     if (esDelNido(premio.mueble)) {
       guardarBosque(cambiarNido(casaRef.current.bosque ?? {}, premio.mueble === "nidoLecho" ? "lecho" : "adorno", premio.version));
+      sonidoRef.current?.golpeBano("campanita");
+      return;
+    }
+    // Lo de las cuevas se pone en la madriguera, sin llevar la vista a ningún mueble.
+    if (esDeLaCueva(premio.mueble)) {
+      guardarMadriguera(cambiarDecoracion(casaRef.current.madriguera, PARTE_DE_PREMIO[premio.mueble], premio.version as 0 | 1 | 2 | 3 | 4));
       sonidoRef.current?.golpeBano("campanita");
       return;
     }
@@ -1292,6 +1305,8 @@ export function CasaGatitos({ casa: guardada, levelStats, reduceMotion, muted, e
   /** Los conejos ya escondidos: la vista baja con ellos. */
   const bajarConEllos = useCallback(() => {
     setBajoTierra(true);
+    setAbanicoConejos(false);
+    setDecorandoCuevas(false);
     setAbanico(false);
     setAbanicoAmigos(false);
     ponerPaso({ visto: true }, PASO_MADRIGUERA_MS);
@@ -1300,6 +1315,8 @@ export function CasaGatitos({ casa: guardada, levelStats, reduceMotion, muted, e
   const mirarMadriguera = (abajo: boolean) => {
     if (fase !== "casa" || abajo === bajoTierra || arrastre || conejosRef.current?.entrando()) return;
     setBajoTierra(abajo);
+    setAbanicoConejos(false);
+    setDecorandoCuevas(false);
     setAbanico(false);
     setAbanicoAmigos(false);
     setMenu(null);
@@ -1482,7 +1499,7 @@ export function CasaGatitos({ casa: guardada, levelStats, reduceMotion, muted, e
         setAbanicoAmigos(false);
         if (arrastre.comidaAmigo && sobreVisitante(punto)) darleDeComer(arrastre.comidaAmigo);
       } else if (arrastre.herramienta === "zanahoria") {
-        conejosRef.current?.zanahoria(punto);
+        conejosRef.current?.comida(punto, arrastre.comidaConejo ?? "zanahoria");
       } else if (arrastre.herramienta === "regadera") {
         const indice = maceteroBajo(punto.x, punto.y);
         if (indice !== null) regarMacetero(indice);
@@ -1498,12 +1515,12 @@ export function CasaGatitos({ casa: guardada, levelStats, reduceMotion, muted, e
     };
   });
 
-  const cogerObjeto = (herramienta: Arrastre["herramienta"], comida?: Comida, comidaAmigo?: FriendFood) => (event: ReactPointerEvent<HTMLButtonElement>) => {
+  const cogerObjeto = (herramienta: Arrastre["herramienta"], comida?: Comida, comidaAmigo?: FriendFood, comidaConejo?: ComidaConejo) => (event: ReactPointerEvent<HTMLButtonElement>) => {
     if (fase !== "casa" || event.button !== 0) return;
     event.preventDefault();
     const punto = enEscena(event) ?? { x: 0, y: 0 };
     dedoPelotaRef.current = [];
-    setArrastre({ herramienta, ...punto, ...(comida ? { comida } : {}), ...(comidaAmigo ? { comidaAmigo } : {}) });
+    setArrastre({ herramienta, ...punto, ...(comida ? { comida } : {}), ...(comidaAmigo ? { comidaAmigo } : {}), ...(comidaConejo ? { comidaConejo } : {}) });
   };
 
   /** Con el teclado (o un lector de pantalla), el objeto va al gatito que lo pide, o al primero. */
@@ -1854,7 +1871,7 @@ export function CasaGatitos({ casa: guardada, levelStats, reduceMotion, muted, e
   const pideEnBosque = portilloAbierto ? quienPide(casa.bosque) : null;
   const bandejaDeCuidar = fase === "casa" && bano === null && !decorando && !acostando && !mirandoJaula && !mirandoMadriguera;
 
-  const estiloMarco = { ...ACENTO_CASA, "--caricia": cssAssetUrl("./assets/sprites/casa-caricia-v1.webp"), "--corazon": cssAssetUrl("./assets/sprites/ui-heart-v1.webp"), "--zanahoria": cssAssetUrl(HOJA_ZANAHORIA), "--objetos": cssAssetUrl("./assets/sprites/casa-objetos-v1.webp"), "--pelota": cssAssetUrl("./assets/sprites/casa-pelota-v1.webp"), "--comidas": cssAssetUrl(HOJA_COMIDAS), "--regadera": cssAssetUrl(REGADERA), "--pluma": cssAssetUrl(HOJA_PLUMA), "--comidas-amigos": cssAssetUrl(HOJA_COMIDAS_AMIGOS), "--hoja-mantita": cssAssetUrl(HOJA_MANTITA), "--objeto": `${Math.max(56, ajustes.objeto * medidas.escala)}px` } as CSSProperties;
+  const estiloMarco = { ...ACENTO_CASA, "--caricia": cssAssetUrl("./assets/sprites/casa-caricia-v1.webp"), "--corazon": cssAssetUrl("./assets/sprites/ui-heart-v1.webp"), "--zanahoria": cssAssetUrl(HOJA_ZANAHORIA), "--comidas-conejo": cssAssetUrl(ARTE_MEJORAS.comidas), "--objetos": cssAssetUrl("./assets/sprites/casa-objetos-v1.webp"), "--pelota": cssAssetUrl("./assets/sprites/casa-pelota-v1.webp"), "--comidas": cssAssetUrl(HOJA_COMIDAS), "--regadera": cssAssetUrl(REGADERA), "--pluma": cssAssetUrl(HOJA_PLUMA), "--comidas-amigos": cssAssetUrl(HOJA_COMIDAS_AMIGOS), "--hoja-mantita": cssAssetUrl(HOJA_MANTITA), "--objeto": `${Math.max(56, ajustes.objeto * medidas.escala)}px` } as CSSProperties;
   const estiloEscena = { "--objeto-escena": `${ajustes.objeto}px`, "--maceteros": cssAssetUrl(HOJA_MACETEROS), "--regadera": cssAssetUrl(REGADERA), "--comidas-amigos": cssAssetUrl(HOJA_COMIDAS_AMIGOS), "--mariposa": cssAssetUrl("./assets/sprites/casa-mariposa-v1.webp"), "--lampara": `${HABITACION.lampara.x + HABITACION.ampliacion}px ${HABITACION.lampara.y}px`, width: HABITACION.ancho, height: HABITACION.alto, transform: `translate(${-camara.x * medidas.escala}px, ${-camara.y * medidas.escala}px) scale(${medidas.escala})` } as CSSProperties;
 
   // Pantalla de baño: el gatito que se ha llevado a la bañera, con su hoja pintada. Al terminar, el baño cuenta como cuidado.
@@ -1971,7 +1988,8 @@ export function CasaGatitos({ casa: guardada, levelStats, reduceMotion, muted, e
               style={{ left: PORTILLO.x, top: PORTILLO.zona.arriba - 10 }} onPointerDown={(event) => event.stopPropagation()} onClick={() => entrarAlBosque(pideEnBosque)}>
               <RetratoAnimal id={pideEnBosque} lado={72} /></button>}
           </>}
-          <ConejosCasa ref={conejosRef} visible={enJardin && !enBosque} vista={bajoTierra ? "abajo" : "arriba"} noche={nocheReloj} onBaja={bajarConEllos} onSonido={sonarConejos} />
+          <ConejosCasa ref={conejosRef} visible={enJardin && !enBosque} vista={bajoTierra ? "abajo" : "arriba"} noche={nocheReloj} onBaja={bajarConEllos} onSonido={sonarConejos}
+            guardado={casa.madriguera} onCambiar={guardarMadriguera} arrastrando={arrastre !== null} reducido={reduceMotion} decorando={decorandoCuevas && bajoTierra} parte={parteCueva} onElegirParte={setParteCueva} />
           {/* De noche, bajo tierra, una luz cálida y tenue. */}
           {enJardin && noche && <div className="casa-luz-cueva" aria-hidden="true"
             style={{ left: FONDO_CORTE.x, top: FONDO_CORTE.y, width: FONDO_CORTE.ancho, height: FONDO_CORTE.alto, "--luz": `${NODOS_TUNEL.dormitorio.x - FONDO_CORTE.x}px ${NODOS_TUNEL.dormitorio.y - FONDO_CORTE.y}px` } as CSSProperties} />}
@@ -2079,7 +2097,7 @@ export function CasaGatitos({ casa: guardada, levelStats, reduceMotion, muted, e
             <i className="casa-pelota-sombra" /><b className="casa-pelota-bola"><i className="casa-objeto is-pelota" /></b>
           </div>}
           {arrastre?.herramienta === "pluma" && <CapaPluma capaRef={capaPlumaRef} ancho={ESCENA_CASA.ancho} alto={ESCENA_CASA.alto} />}
-          {arrastre && arrastre.herramienta !== "pluma" && <i className={`${arrastre.comidaAmigo ? `casa-comida-amigo is-${arrastre.comidaAmigo}` : arrastre.comida ? `casa-comida is-${arrastre.comida}` : `casa-objeto is-${arrastre.herramienta}`} casa-arrastrado`} style={{ left: porcentajeX(arrastre.x), top: porcentajeY(arrastre.y) }} />}
+          {arrastre && arrastre.herramienta !== "pluma" && <i className={`${arrastre.comidaAmigo ? `casa-comida-amigo is-${arrastre.comidaAmigo}` : arrastre.comidaConejo && arrastre.comidaConejo !== "zanahoria" ? `casa-comida-conejo ${COMIDA_ICONO[arrastre.comidaConejo]}` : arrastre.comida ? `casa-comida is-${arrastre.comida}` : `casa-objeto is-${arrastre.herramienta}`} casa-arrastrado`} style={{ left: porcentajeX(arrastre.x), top: porcentajeY(arrastre.y) }} />}
         </div>
         {paso && reduceMotion && <span key={String(bajoTierra)} className="casa-fundido" aria-hidden="true" />}
         {conMenu && !bajoTierra && <MenuGatito nombre={nombreDe(conMenu.mundo)} x={(conMenu.andante.x - vistaX) * medidas.escala} y={conMenu.andante.y * medidas.escala}
@@ -2153,13 +2171,41 @@ export function CasaGatitos({ casa: guardada, levelStats, reduceMotion, muted, e
               <BotonControl className="casa-bandeja-modo" pictograma="marco" etiqueta="casa.foto.boton.oculto" onClick={hacerFoto} />
               {horaDeDormir && <BotonControl className="casa-bandeja-modo casa-dormir" pictograma="estrella" etiqueta="casa.dormir.empezar.oculto" onClick={() => empezarADormir()} />}
             </>}
+          {bajoTierra && <BotonControl className="casa-bandeja-modo" pictograma="flor" etiqueta={decorandoCuevas ? "casa.madriguera.decorar.salir.oculto" : "casa.madriguera.decorar.boton.oculto"} onClick={() => setDecorandoCuevas((antes) => !antes)} />}
         </span>
-        {/* La zanahoria, solo arriba y de día: de noche los conejos duermen. */}
-        {!bajoTierra && !nocheReloj && <button type="button" className={`casa-bandeja-objeto${arrastre?.herramienta === "zanahoria" ? " is-cogido" : ""}`}
-          aria-label={t("casa.madriguera.zanahoria.oculto")} onPointerDown={cogerObjeto("zanahoria")}
-          onClick={(event) => { if (event.detail === 0) conejosRef.current?.zanahoriaAlCercano(camara.x + anchoVisible / 2); }}>
-          <i className="casa-objeto is-zanahoria" />
-        </button>}
+        {/* Decorar las cuevas: las tres partes y las cinco versiones de la elegida (las que falta ganar, en silueta). */}
+        {bajoTierra && decorandoCuevas && <>
+          <span className="casa-partes-cueva" role="group" aria-label={t("casa.madriguera.decorar.bandeja.oculto")}>
+            {PARTES_CUEVA.map((parte) => <button key={parte} type="button" className={`casa-bandeja-objeto casa-version${parteCueva === parte ? " is-puesta" : ""}`} aria-pressed={parteCueva === parte}
+              aria-label={tClave(`casa.madriguera.decorar.parte.${parte}.oculto`)} onClick={() => setParteCueva(parte)}><MuestraCueva parte={parte} version={decoracionCuevasDe(casa.madriguera)[parte]} lado={52} /></button>)}
+          </span>
+          {VERSIONES_CUEVA.map((version) => {
+            const falta = regalos ? !tieneVersion(regalos, PREMIO_DE_PARTE[parteCueva], version) : false;
+            const nombre = tClave(`casa.madriguera.decorar.parte.${parteCueva}.oculto`);
+            return <button key={`${parteCueva}-${version}`} type="button" className={`casa-bandeja-objeto casa-version${decoracionCuevasDe(casa.madriguera)[parteCueva] === version ? " is-puesta" : ""}${falta ? " is-por-ganar" : ""}`}
+              aria-pressed={decoracionCuevasDe(casa.madriguera)[parteCueva] === version} aria-label={t(falta ? "casa.madriguera.decorar.porGanar.oculto" : "casa.madriguera.decorar.version.oculto", { parte: nombre, numero: version + 1 })}
+              onClick={() => {
+                if (falta) return;
+                if (decoracionCuevasDe(casa.madriguera)[parteCueva] === version) return;
+                guardarMadriguera(cambiarDecoracion(casaRef.current.madriguera, parteCueva, version));
+                sonidoRef.current?.golpeBano("campanita");
+                conejosRef.current?.estrenar(parteCueva);
+              }}><MuestraCueva parte={parteCueva} version={version} lado={56} /></button>;
+          })}
+        </>}
+        {/* La comida de los conejos, solo arriba y de día: de noche duermen. Al tocarla se abre el abanico de las cuatro. */}
+        {!bajoTierra && !nocheReloj && <span className="casa-cuenco-sitio">
+          {abanicoConejos && <span className="casa-abanico is-plato" role="group" aria-label={t("casa.madriguera.comida.abanico.oculto")}>
+            {COMIDAS_CONEJO.map((comida, orden) => <button key={comida} type="button" className={`casa-abanico-comida${arrastre?.comidaConejo === comida ? " is-cogido" : ""}`}
+              style={{ "--orden": orden } as CSSProperties} aria-label={tClave(`casa.madriguera.comida.${comida}.oculto`)}
+              onPointerDown={(event) => { setAbanicoConejos(false); cogerObjeto("zanahoria", undefined, undefined, comida)(event); }}
+              onClick={(event) => { if (event.detail === 0) { setAbanicoConejos(false); conejosRef.current?.comidaAlCercano(camara.x + anchoVisible / 2, comida); } }}>
+              <i className={`casa-comida-conejo ${COMIDA_ICONO[comida]}`} />
+            </button>)}
+          </span>}
+          <button type="button" className={`casa-bandeja-objeto${abanicoConejos ? " is-abierto" : ""}`} aria-expanded={abanicoConejos} aria-label={t("casa.madriguera.comida.boton.oculto")}
+            onClick={() => setAbanicoConejos((abierto) => !abierto)}><i className="casa-objeto is-zanahoria" /></button>
+        </span>}
       </div>}
       {bandejaDeCuidar && <div className={`casa-bandeja${brilla ? " is-brilla" : ""}`} aria-label={t("casa.bandeja.oculto")} role="toolbar">
         {!mostrarTablero && <span className="casa-bandeja-modos">
@@ -2241,7 +2287,9 @@ export function CasaGatitos({ casa: guardada, levelStats, reduceMotion, muted, e
       <p className="juntos">{t("casa.enCasa.frase.juntos", { maximo: MAX_EN_CASA })}</p>
     </Ventana>}
     {premio && <TarjetaRegalo nombre={tClave(`casa.decorar.mueble.${premio.mueble}.oculto`)} que={`casa.regalo.que.${premio.mueble}.rotulo`} onClose={ponerPremio}>
-      {esDelNido(premio.mueble)
+      {esDeLaCueva(premio.mueble)
+        ? <MuestraCueva parte={PARTE_DE_PREMIO[premio.mueble]} version={premio.version} lado={96} />
+        : esDelNido(premio.mueble)
         ? <IconoNido lado={96} parte={premio.mueble === "nidoLecho" ? "lecho" : "adorno"} nido={{ ...nidoDe(casa.bosque), [premio.mueble === "nidoLecho" ? "lecho" : "adorno"]: premio.version as Nido["lecho"] }} />
         : <Muestra mueble={premio.mueble} version={premio.version} entero />}
     </TarjetaRegalo>}
@@ -2274,6 +2322,16 @@ const ESCONDITE_EN_MUESTRA: CSSProperties = {
 function celdaDeMueble(mueble: MuebleId, version: Version): CSSProperties {
   const dibujo = MUEBLES_CASA[mueble].dibujo!;
   return { backgroundImage: `url("${dibujo.imagen}")`, backgroundSize: `${VERSIONES.length * 100}% 100%`, backgroundPosition: `${(version / (VERSIONES.length - 1)) * 100}% 0` };
+}
+
+/** Las tres partes que se decoran en la madriguera y el regalo de cada una. */
+const PARTE_DE_PREMIO = { cuevaCama: "cama", cuevaEstante: "estante", cuevaJuguete: "juguete" } as const;
+const PREMIO_DE_PARTE = { cama: "cuevaCama", estante: "cuevaEstante", juguete: "cuevaJuguete" } as const;
+/** Una versión de la cama, el estante o el juguete de las cuevas, en un cuadrado de `lado` px. */
+function MuestraCueva({ parte, version, lado }: { parte: ParteCueva; version: number; lado: number }) {
+  const celda = CELDA_PARTE[parte];
+  const alto = (lado * celda.alto) / celda.ancho;
+  return <span className="casa-muestra-cueva" aria-hidden="true" style={{ width: lado, height: alto, backgroundImage: cssAssetUrl(celda.hoja), backgroundSize: `${lado * 5}px ${alto}px`, backgroundPositionX: `${-lado * version}px` }} />;
 }
 
 /** Muestra de un dibujo de la pecera o la jaula en el color de una versión: una puerta del mueble o la jaula entera. */

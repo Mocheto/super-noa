@@ -4,7 +4,7 @@ Dossier del arte de las mejoras de la madriguera. Tickets: [Prompts del arte de 
 
 ## Estado
 
-- **Por generar.** Mientras no estén, se montan provisionales por código.
+- **Montado** (02-12-2026). Las originales están en `../super-noa-arte-original/casa-madriguera-v2/` y las recorta `prototypes/tools/casa-madriguera-mejoras-recorte.py` (los sprites son `casa-madriguera-{tierra,cuevas,camas,estantes,juguetes,tesoros}-v1`, `casa-conejo-escondites2-v1`, `casa-comidas-conejo-v1` y `casa-conejo-{canela,algodon}-nuevas-v1`; sus medidas, en `src/game/casaMadrigueraArte.ts`).
 - Por código van la tierra que vuela al cavar, los destellos, las semillitas del diente de león, las zetas, el confeti, los corazones y la salpicadura de polvo.
 - Lo que hoy tiene el corte (cuevas de siempre, túneles, piedras y raíces) no cambia.
 

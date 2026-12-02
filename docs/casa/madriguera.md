@@ -92,7 +92,7 @@ Excavar los sitios libres o poner cosas nuevas en ellos, que los gatitos jueguen
 
 ## Mejoras
 
-Especificación del mapa [«Mejoras de la madriguera: cavar, comida, escenas, decorar y tesoros» (#555)](https://github.com/Mocheto/super-noa/issues/555). Las decisiones están en #556 a #561; el boceto, en la rama `boceto/madriguera-mejoras` (`prototypes/madriguera-mejoras-boceto.html?variante=A`). El arte, en [`docs/art/casa-madriguera-mejoras-v1.md`](../art/casa-madriguera-mejoras-v1.md); mientras falte, provisional por código. **Sin construir.** Los conejos siguen sin necesidades, sin corazones y sin «ahora no».
+Especificación del mapa [«Mejoras de la madriguera: cavar, comida, escenas, decorar y tesoros» (#555)](https://github.com/Mocheto/super-noa/issues/555). Las decisiones están en #556 a #561; el boceto, en la rama `boceto/madriguera-mejoras` (`prototypes/madriguera-mejoras-boceto.html?variante=A`). El arte, en [`docs/art/casa-madriguera-mejoras-v1.md`](../art/casa-madriguera-mejoras-v1.md); ya montado (`prototypes/tools/casa-madriguera-mejoras-recorte.py`). **Construido** (02-12-2026); lo que se quedó fuera, al final de la sección. Los conejos siguen sin necesidades, sin corazones y sin «ahora no».
 
 ### Turnos: nunca dos cosas a la vez
 
@@ -169,4 +169,10 @@ No se guardan las escenas, los tesoros enterrados ni la tripa llena. Las partida
 
 ### Fotos
 
-Bajo tierra no hay fotos. Arriba, los adornos de tesoros salen en las fotos de la ampliación del jardín.
+Bajo tierra no hay fotos. Los adornos de los tesoros no salen en las fotos del jardín (no se guarda lo que había en cada foto).
+
+### Lo que se quedó fuera
+
+- La versión 0 de la cama, del estante y del juguete es «la de siempre»: no se dibuja nada encima (la paja y la mantita, la despensa y la pelota ya están en la cueva como escondites). Las versiones 1 a 4 se dibujan por debajo de los escondites.
+- La lámina de estantes trajo seis y se descartó la segunda de tarros: la quinta versión es la de las estrellas.
+- La tierra removida no tiene un destello dibujado: va por código.

@@ -263,6 +263,10 @@ _Avoid_: Escondite (a secas: es el del mueble de la pecera)
 Lo que Noa arrastra de noche por el bosque para alumbrar y descubrir a los animalitos de los ojos brillantes (erizo, rana, ratoncito, Avellana dormida y luciérnagas), que no se cuidan.
 _Avoid_: Farol, lámpara
 
+**Estanque**:
+Charca al fondo a la derecha del claro del bosque, con cuatro nenúfares, una orilla de piedras y tres ranas que solo reaccionan: saltan al tocarlas y se comen solas las moscas o luciérnagas que pasan. No se cuida ni se guarda.
+_Avoid_: Charca, lago, pecera (es otro mueble de la casa), animal del bosque (las ranas no se cuidan)
+
 **Pecera**:
 Pecera grande sobre un mueble, al fondo de la ampliación, con cuatro peces (naranja, azul, payaso y globo). Noa toca el agua para llamarlos, el bote para darles de comer, un pez para ver su gracia y el interruptor para apagar la luz y que duerman. De noche se apaga sola. Un gatito sentado delante la mira y los peces se juntan a mirarlo.
 _Avoid_: Acuario

@@ -249,3 +249,45 @@ linterna?: ("erizo" | "rana" | "raton" | "ardilla" | "luciernagas")[]; // animal
 ```
 
 El truco aprendido se deduce de los corazones. No se guardan las escenas, el vuelo ni el escondite.
+
+## Estanque
+
+Especificación del mapa [«Idea: estanque con ranas en el bosque» (#520)](https://github.com/Mocheto/super-noa/issues/520). Las decisiones están en #549 a #552 y el arte, en [`docs/art/casa-estanque-v1.md`](../art/casa-estanque-v1.md). **Sin construir.**
+
+### Dónde está
+
+- Dentro del bosque, al fondo a la derecha del claro, pasados los pinos. Sin ampliar el jardín: siguen siendo tres estancias.
+- **El claro se alarga unos 400 px a la derecha** (de 1280 a unos 1680) y se llega deslizando; sin flecha ni botón nuevo. Lo que hoy vale 1280 (escena, lienzo, deslizamiento, paseos, clima, fotos y el ancho de la vista) pasa a depender del ancho del claro. Las copas siguen en 1280 × 540 y 720 de vista.
+- Está desde que se abre el bosque (mundo 3), sin desbloqueo propio.
+- El estanque es de unos 260 px de ancho: una orilla de piedras a la izquierda, juncos a la derecha y cuatro nenúfares. Los sitios de recoger, los paseos y las guaridas no cambian.
+
+### Las ranas
+
+- **Tres, reactivas.** Del mismo dibujo con otros tonos de verde y una con manchas (por código). No piden nada, no tienen corazones ni ficha, no se cuidan y no se guarda nada de ellas; no cuentan para «nunca dos cosas a la vez».
+- Una por sitio: cada una está en un nenúfar o en la orilla.
+- **Solas:** parpadean, croan cada 10–25 s (una cada vez, con su sonido) y a veces saltan a un nenúfar libre. Con movimiento tranquilo solo croan.
+- **Al tocarlas:** saltan al agua con salpicadura y «croac», y a los pocos segundos vuelven a salir en un nenúfar; pueden saltar de uno a otro. Sin límite. Botón accesible por rana.
+- **Moscas y luciérnagas:** de día, dos o tres moscas sobre el estanque cada 20–40 s; de noche, tres luciérnagas junto a él, además de las del claro. Si pasa una cerca de una rana, ésta saca la lengua y se la come con un «¡ñam!» corto, sin rótulo. Pasa solo: Noa no da de comer ni hace nada, y no se gasta nada de la cesta.
+- **Si el estanque no se ve**, de vez en cuando suena un «croac» bajito desde la derecha, para invitar a deslizar; con el estanque a la vista suena normal.
+- La rana que se descubre con la linterna sale en el estanque, entre los juncos, y no en el suelo del claro. El erizo, el ratoncito y las luciérnagas no cambian.
+- Sin aviso en el jardín, sin rótulos y sin tablero. En las fotos del claro salen, en una pose fija, si el estanque está en el encuadre.
+
+### Noche y clima
+
+| Cuándo | El agua | Las ranas |
+|---|---|---|
+| De noche | refleja la luna y unas estrellas, con brillo suave | siguen despiertas y croan más (cada 6–15 s) |
+| Lluvia | ondas con cada gota; los nenúfares se mecen | croan más; sin moscas y sin saltos solos |
+| Nieve | fina capa de hielo clara y brillante, con copos sobre los nenúfares | quietas y croan menos; al tocar una, saltito corto sobre el hielo con «croac», sin salpicadura, y vuelve a su sitio |
+| Arcoíris | refleja el arcoíris | saltan algo más |
+
+Todo esto va por código sobre el fondo. Los sonidos (croares, salpicadura, «¡ñam!») van por código en `casaSonido.ts`.
+
+### Arte
+
+- Fondo nuevo de la parte alargada del claro (estanque, juncos y nenúfares, sin ranas ni moscas) y hoja de rana con cinco cuadros (sentada, croando, agachada, en el aire y con la lengua). Prompts en [`docs/art/casa-estanque-v1.md`](../art/casa-estanque-v1.md).
+- Mientras falten, el estanque se monta provisional por código y se usa la rana sentada de los animalitos de la linterna.
+
+### Lo que se guarda
+
+Nada. La rana de la linterna se sigue apuntando en `casa.bosque.linterna` como hasta ahora.

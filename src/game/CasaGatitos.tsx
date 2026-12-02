@@ -14,6 +14,7 @@ import { ANIMACIONES_GATO, cuadroDe, modeloDibujado, type AnimacionGato } from "
 import { useCerrarAlTocarFuera } from "./useCerrarAlTocarFuera";
 import { useMenuGatito } from "./useMenuGatito";
 import { useClimaCasa, usePortillo } from "./useClimaCasa";
+import { useRegalosCasa } from "./useRegalosCasa";
 import { PASO_ANIMACION_MS, useArteGatitos, useFondoPared, useRelojAnimacion } from "./useArteCasa";
 import { andando, avanzarAndante, decidir, gatitoBajo, ir, nuevoAndante, parar, VELOCIDAD_GATITO, type Andante } from "./casaDeambular";
 import { aterrizar, escalaEnSuelo, HABITACION_CASA, sobreElArmario, sobreElEscondite, sobreLaBanera } from "./casaHabitacion";
@@ -46,7 +47,7 @@ import { CaraConejo, CaraHamster, celdaDeMueble, FlechaMadriguera, Muestra, MUEB
 import { nombreDe, nombreDeAmigo } from "./casaNombres";
 import { TableroGatitos, type ModoCasa } from "./TableroGatitos";
 import { useSonidoCasa } from "./useSonidoCasa";
-import { conNecesidadesDePrueba, conRegaloDePrueba, pruebasDeCasa } from "./casaPruebas";
+import { conNecesidadesDePrueba, pruebasDeCasa } from "./casaPruebas";
 import { VisitanteJardin, type Visita } from "./VisitanteJardin";
 import { GatitoEnEscena, PIES_GATITO, type AspectoGatito } from "./GatitoEnEscena";
 import { BandejaCuidar, BandejaDecorar, BandejaDormir, BandejaJaula, BandejaMadriguera } from "./BandejasCasa";
@@ -58,7 +59,7 @@ import { DESCANSO_MS, HUECO_PERSEGUIR, moverPluma, nuevaPluma, perseguir, plumaS
 import { CapaPluma, HOJA_PLUMA, pintarPluma } from "./casaPlumaArte";
 import { useEfimero, useRespuestas, useTemporizadores } from "./useTemporizadores";
 import { funciones } from "./funciones";
-import { abrirRegalo, regaloEsperando, regalosDe, type Premio, type RegalosProgress } from "./regalos";
+import { regaloEsperando, type RegalosProgress } from "./regalos";
 import { CajaRegalo, ConfetiRegalo, enLaCajaDeRegalo, TarjetaRegalo } from "./RegaloCasa";
 import { ALTO_ABRAZO, mirarPelota, poseDeJuego, quienJuega } from "./casaPelota";
 import { useJuegoPelota } from "./useJuegoPelota";
@@ -154,9 +155,6 @@ const ANUNCIO_MS = 2400;
 
 /** Lo que tarda la vista en bajar o subir (o el fundido, con movimiento tranquilo). */
 const PASO_MADRIGUERA_MS = 600;
-/** El confeti del regalo y lo que tarda en salir su tarjeta. */
-const CONFETI_MS = 1100;
-const TARJETA_REGALO_MS = 500;
 const MENEO_MS = 500;
 /** Los ajustes de prueba de la dirección (`casaPruebas.ts`). */
 const pruebas = pruebasDeCasa(window.location.search, import.meta.env.DEV);
@@ -291,10 +289,6 @@ export function CasaGatitos({ casa: guardada, levelStats, reduceMotion, muted, e
   const ahora = useRelojAnimacion(reduceMotion);
   // Decorar: la bandeja cambia a los muebles; `elegido` es el mueble tocado, cuyas versiones salen en la bandeja.
   const [decorando, setDecorando] = useState(false);
-  // El regalo (mapa «Ganar decoraciones de la casa»): lo que se tiene, lo que acaba de salir y su confeti.
-  const [regalos, setRegalos] = useState(() => funciones.regalos ? conRegaloDePrueba(regalosDe(regalosGuardados, decoracionDe(inicial)), pruebas) : undefined);
-  const [premio, setPremio] = useState<Premio | null>(null);
-  const [confeti, ponerConfeti] = useEfimero<{ visto: true }>(temporizadores);
   /** La versión por ganar que acaba de tocar. */
   const [meneo, ponerMeneo] = useEfimero<{ mueble: MuebleId; version: Version }>(temporizadores);
   const [elegido, setElegido] = useState<MuebleId | null>(null);
@@ -438,26 +432,17 @@ export function CasaGatitos({ casa: guardada, levelStats, reduceMotion, muted, e
   const dibujoJaula = useDibujoDeColor(ARTE_JAULA.jaula, "baseJaula", decoracion.baseJaula);
   const fondo = useFondoPared(HABITACION.fondo, decoracion.pared);
 
-  // La primera vez se guarda enseguida lo que lleva puesto: así no lo pierde al cambiarlo.
-  useEffect(() => { if (regalos && !regalosGuardados) onGuardarRegalos?.(regalos); }, [regalos, regalosGuardados, onGuardarRegalos]);
-
-  /** Abre la caja: confeti y, enseguida, la tarjeta con lo que ha tocado. */
-  const abrirCaja = () => {
+  // El regalo (mapa «Ganar decoraciones de la casa»): lo que se tiene, lo que acaba de salir y su confeti.
+  const { regalos, premio, confeti, abrirCaja, cerrarTarjeta } = useRegalosCasa({
+    guardados: regalosGuardados, onGuardar: onGuardarRegalos, encendidos: funciones.regalos, inicial, pruebas, temporizadores, reduceMotion,
     // El nido no sale mientras Ulu no haya llegado.
-    const hayUlu = presentesEnBosque(casaRef.current.bosque).includes("ulu");
-    const abierto = regalos && abrirRegalo(regalos, Math.random(), (premio) => hayUlu || !esDelNido(premio.mueble));
-    if (!abierto) return;
-    setRegalos(abierto.regalos);
-    onGuardarRegalos?.(abierto.regalos);
-    sonidoRef.current?.golpeBano("campanita");
-    ponerConfeti({ visto: true }, CONFETI_MS);
-    if (reduceMotion) setPremio(abierto.premio);
-    else temporizadores.despues(TARJETA_REGALO_MS, () => setPremio(abierto.premio));
-  };
+    hayUlu: () => presentesEnBosque(casaRef.current.bosque).includes("ulu"),
+    sonar: () => sonidoRef.current?.golpeBano("campanita"),
+  });
   /** Al cerrar la tarjeta, lo ganado se pone en su sitio y la vista va hasta él. */
   const ponerPremio = () => {
+    const premio = cerrarTarjeta();
     if (!premio) return;
-    setPremio(null);
     // Lo del nido se pone en las copas, sin llevar la vista a ningún mueble.
     if (esDelNido(premio.mueble)) {
       guardarBosque(cambiarNido(casaRef.current.bosque ?? {}, premio.mueble === "nidoLecho" ? "lecho" : "adorno", premio.version));

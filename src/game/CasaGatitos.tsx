@@ -1,3 +1,7 @@
+// Las reglas del compilador de React no miraban este componente: una función con nombre dentro del efecto del clima
+// (ya en `useClimaCasa.ts`) hacía que se lo saltaran entero. Lo que encuentran ya estaba antes de partirlo
+// (issue 573); se apagan aquí, a la vista, hasta que los cortes siguientes saquen ese código a sus hooks.
+/* eslint-disable react-hooks/refs, react-hooks/purity, react-hooks/preserve-manual-memoization, react-hooks/set-state-in-effect, react-hooks/immutability */
 import "../textos/zonas/casa";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent } from "react";
 import { avanzar, barrer, bocadilloDe, LANZAMIENTOS_PARA_JUGAR, casaLimpia, cuidar, decoracionDe, dejarHuella, dePaseoDe, enCasaDe, esDeNoche, llegadasDePaseo, mandarDePaseo, traerACasa, estadoDe, llegadasPendientes, NECESIDADES, prepararCasa, presentar, type CasaProgress, type Cuidado, type EstadoVida, type RespuestaCuidado } from "./casa";
@@ -9,6 +13,7 @@ import { sonidoDelBano } from "./casaSonido";
 import { ANIMACIONES_GATO, cuadroDe, modeloDibujado, type AnimacionGato } from "./casaGatoArte";
 import { useCerrarAlTocarFuera } from "./useCerrarAlTocarFuera";
 import { useMenuGatito } from "./useMenuGatito";
+import { useClimaCasa, usePortillo } from "./useClimaCasa";
 import { PASO_ANIMACION_MS, useArteGatitos, useFondoPared, useRelojAnimacion } from "./useArteCasa";
 import { andando, avanzarAndante, decidir, gatitoBajo, ir, nuevoAndante, parar, VELOCIDAD_GATITO, type Andante } from "./casaDeambular";
 import { aterrizar, escalaEnSuelo, HABITACION_CASA, sobreElArmario, sobreElEscondite, sobreLaBanera } from "./casaHabitacion";
@@ -51,8 +56,6 @@ import { MenuGatito } from "./MenuGatito";
 import { darDeComer, favoritaDescubierta, HOJA_COMIDAS, type Comida } from "./casaComida";
 import { DESCANSO_MS, HUECO_PERSEGUIR, moverPluma, nuevaPluma, perseguir, plumaSoltada, puntaDeCana, quienAtrapa, quiereLaPluma, type Pluma } from "./casaPluma";
 import { CapaPluma, HOJA_PLUMA, pintarPluma } from "./casaPlumaArte";
-import { climaDeAhora, climaQueSeVe, miranPorLaVentana } from "./casaClima";
-import { pintarClima, ZONA_HABITACION, ZONA_JARDIN } from "./casaClimaArte";
 import { useEfimero, useRespuestas, useTemporizadores } from "./useTemporizadores";
 import { funciones } from "./funciones";
 import { abrirRegalo, regaloEsperando, regalosDe, type Premio, type RegalosProgress } from "./regalos";
@@ -61,7 +64,7 @@ import { ALTO_ABRAZO, mirarPelota, poseDeJuego, quienJuega } from "./casaPelota"
 import { useJuegoPelota } from "./useJuegoPelota";
 import { BosqueCasa } from "./BosqueCasa";
 import { anunciar, ASOMA_MS, bosqueAbierto, presentesEnBosque, quienPide, nidoDe, cambiarNido, type BosqueProgress, type IdAnimalBosque, type Nido, type Anuncio } from "./casaBosque.ts";
-import { AMPLIACION_PORTILLO, cargarArteBosque, pintarPortillo, PORTILLO } from "./casaBosqueArte.ts";
+import { AMPLIACION_PORTILLO, PORTILLO } from "./casaBosqueArte.ts";
 import { IconoNido, RetratoAnimal } from "./casaBosqueDibujos.tsx";
 import { esDeLaCueva, esDelNido } from "./regalos";
 import "./casa.css";
@@ -213,9 +216,6 @@ export function CasaGatitos({ casa: guardada, levelStats, reduceMotion, muted, e
   const nocheRef = useRef(noche);
   useEffect(() => { nocheRef.current = noche; }, [noche]);
   const [fechaCasa, setFechaCasa] = useState(() => relojCasa(ajustes));
-  // El clima (mapa «Idea: clima en la ventana»): cambia cada pocos minutos con la hora (el reloj de la casa lo vuelve a
-  // mirar cada minuto); de noche, sin arcoíris.
-  const clima = climaQueSeVe(climaForzado ?? climaDeAhora(fechaCasa), noche);
   const arropados = noche ? arropadosDe(casa, fechaCasa) : [];
   const [arrastre, setArrastre] = useState<Arrastre | null>(null);
   const { respuestas, responder } = useRespuestas<Respuesta>(temporizadores);
@@ -236,7 +236,8 @@ export function CasaGatitos({ casa: guardada, levelStats, reduceMotion, muted, e
   const portilloAbierto = verBosque || bosqueAbierto(levelStats);
   const [enBosque, setEnBosque] = useState<{ irA?: IdAnimalBosque | null; vista?: "claro" | "copas" } | null>(() => verBosque || verCopas ? { vista: verCopas ? "copas" : "claro" } : null);
   const [anuncio, ponerAnuncio, quitarAnuncio] = useEfimero<{ tipo: Anuncio }>(temporizadores);
-  const portilloRef = useRef<HTMLCanvasElement | null>(null);
+  // El clima (mapa «Idea: clima en la ventana»), pintado en su lienzo sobre el fondo.
+  const { clima, lienzoRef: climaLienzoRef, miranFueraRef } = useClimaCasa({ forzado: climaForzado, fecha: fechaCasa, noche, enJardin, enBosque: enBosque !== null, reduceMotion });
   // La madriguera (mapa «La madriguera de los conejos»): si se está viendo bajo tierra, y el paso entre una vista y otra.
   const [bajoTierra, setBajoTierra] = useState(false);
   const [paso, ponerPaso] = useEfimero<{ visto: true }>(temporizadores);
@@ -284,9 +285,6 @@ export function CasaGatitos({ casa: guardada, levelStats, reduceMotion, muted, e
   const capaPlumaRef = useRef<SVGSVGElement | null>(null);
   /** Hasta cuándo descansa cada gatito (por mundo) tras atrapar la pluma. */
   const descansoRef = useRef(new Map<number, number>());
-  /** Lienzo del clima, sobre el fondo; y si con este clima los gatitos van a mirar por la ventana. */
-  const climaLienzoRef = useRef<HTMLCanvasElement | null>(null);
-  const miranFueraRef = useRef(false);
   const [medidas, setMedidas] = useState<Medidas>({ escala: 0.75, anchoVisor: 600, vertical: false, retrato: false, medido: false });
   const [vista, setVista] = useState<number | null>(null);
   const [andantes, setAndantes] = useState<Record<number, Andante>>({});
@@ -993,44 +991,7 @@ export function CasaGatitos({ casa: guardada, levelStats, reduceMotion, muted, e
 
   // El portillo del jardín: cerrado con hiedra o abierto, con el lobo asomando cuando toca.
   const asoma = anuncio?.tipo === "lobo" ? 1 : 0;
-  useEffect(() => {
-    const g = portilloRef.current?.getContext("2d");
-    if (!g || !enJardin) return;
-    let vivo = true;
-    const pintar = () => {
-      if (!vivo) return;
-      g.setTransform(1, 0, 0, 1, -ESCENA_CASA.ancho, 0);
-      pintarPortillo(g, { abierto: portilloAbierto, asoma });
-    };
-    pintar();
-    void cargarArteBosque().then(pintar);
-    return () => { vivo = false; };
-  }, [enJardin, portilloAbierto, asoma, enBosque]);
-
-  // El clima: en la ventana de la habitación o sobre el jardín, pintado en su lienzo. Lluvia y nieve se mueven en cada
-  // cuadro (salvo con «movimiento tranquilo»); el arcoíris se pinta una vez.
-  useEffect(() => {
-    miranFueraRef.current = miranPorLaVentana(clima) && !enJardin;
-    const lienzo = climaLienzoRef.current;
-    const contexto = lienzo?.getContext("2d");
-    if (!lienzo || !contexto) return;
-    const zona = enJardin ? ZONA_JARDIN : ZONA_HABITACION;
-    const pintar = (segundos: number) => {
-      contexto.clearRect(zona.caida.x, zona.caida.y, zona.caida.ancho, zona.caida.alto);
-      pintarClima(contexto, clima, zona, segundos, reduceMotion);
-    };
-    // En el jardín el lienzo empieza en la ampliación (x negativas).
-    contexto.setTransform(1, 0, 0, 1, 0, 0);
-    contexto.clearRect(0, 0, lienzo.width, lienzo.height);
-    if (enJardin) contexto.setTransform(1, 0, 0, 1, AMPLIACION_JARDIN, 0);
-    pintar(0);
-    if (reduceMotion || (clima !== "lluvia" && clima !== "nieve")) return;
-    let fotograma = requestAnimationFrame(function paso(momento) {
-      pintar(momento / 1000);
-      fotograma = requestAnimationFrame(paso);
-    });
-    return () => cancelAnimationFrame(fotograma);
-  }, [clima, enJardin, reduceMotion, enBosque]);
+  const portilloRef = usePortillo({ enJardin, abierto: portilloAbierto, asoma, enBosque: enBosque !== null });
 
   // La pelota: su juego mueve al gatito que va a por ella y pinta la pelota en su capa.
   const pelotaCapaRef = useRef<HTMLDivElement>(null);

@@ -1516,6 +1516,9 @@ function drawSleepingWolf(context: CanvasRenderingContext2D, enemy: LiveEnemy, x
   context.restore();
 }
 
+/** Hueco bajo los pies en las casillas de los atlas de enemigos de la aldea, el taller, el almacén, el desierto y el tren (pies a 248 de 256 px, `prototypes/tools/enemigos-mundo-recorte.py`). */
+const MARGEN_PIES_CASILLA = 8 / 256;
+
 export function drawEnemy(context: CanvasRenderingContext2D, enemy: LiveEnemy, cameraX: number, nearby: boolean, raster: RasterAssets, sleepPhase: WolfSleepPhase = "awake", elapsed = 0) {
   if (!enemy.active) return;
   const x = Math.round(enemy.x - cameraX);
@@ -1563,7 +1566,7 @@ export function drawEnemy(context: CanvasRenderingContext2D, enemy: LiveEnemy, c
     const width = flying ? 66 : 62;
     const height = width;
     const drawX = x + (enemy.width - width) / 2;
-    const drawY = y + enemy.height - height + (flying ? Math.sin(enemy.phase * 4) * 4 : 0);
+    const drawY = y + enemy.height - height + (flying ? Math.sin(enemy.phase * 4) * 4 : height * MARGEN_PIES_CASILLA);
     context.save();
     if (enemy.vx < 0) { context.translate(drawX + width, 0); context.scale(-1, 1); context.drawImage(raster.worldCharacters, column * raster.worldCharacters.naturalWidth / 3, 0, raster.worldCharacters.naturalWidth / 3, raster.worldCharacters.naturalHeight, 0, drawY, width, height); }
     else context.drawImage(raster.worldCharacters, column * raster.worldCharacters.naturalWidth / 3, 0, raster.worldCharacters.naturalWidth / 3, raster.worldCharacters.naturalHeight, drawX, drawY, width, height);
@@ -1587,7 +1590,7 @@ export function drawEnemy(context: CanvasRenderingContext2D, enemy: LiveEnemy, c
     const flying = enemy.kind === "conductor-pigeon";
     const width = 68, height = 68;
     const drawX = x + (enemy.width - width) / 2;
-    const drawY = y + enemy.height - height + (flying ? Math.sin(enemy.phase * 4) * 4 : height * .068);
+    const drawY = y + enemy.height - height + (flying ? Math.sin(enemy.phase * 4) * 4 : height * MARGEN_PIES_CASILLA);
     context.save();
     if (enemy.vx < 0) { context.translate(drawX + width, 0); context.scale(-1, 1); context.drawImage(raster.worldCharacters, column * raster.worldCharacters.naturalWidth / 3, 0, raster.worldCharacters.naturalWidth / 3, raster.worldCharacters.naturalHeight, 0, drawY, width, height); }
     else context.drawImage(raster.worldCharacters, column * raster.worldCharacters.naturalWidth / 3, 0, raster.worldCharacters.naturalWidth / 3, raster.worldCharacters.naturalHeight, drawX, drawY, width, height);

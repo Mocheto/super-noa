@@ -38,6 +38,27 @@ jobs:
         run: npm run test:logic
       - name: Comprobar tipos y generar sitio estático
         run: npm run build:pages
+      - name: Guardar en caché el navegador de las pruebas
+        id: cache-playwright
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+      - name: Instalar el navegador de las pruebas
+        if: steps.cache-playwright.outputs.cache-hit != 'true'
+        run: npx playwright install --with-deps chromium
+      - name: Instalar las dependencias del navegador de las pruebas
+        if: steps.cache-playwright.outputs.cache-hit == 'true'
+        run: npx playwright install-deps chromium
+      - name: Recorrer el juego en el navegador
+        run: npm run test:navegador
+      - name: Guardar capturas de las pruebas que fallan
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pruebas-navegador
+          path: test-results/
+          retention-days: 14
       - name: Preparar GitHub Pages
         uses: actions/configure-pages@v6
       - name: Subir artefacto

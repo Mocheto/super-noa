@@ -1,0 +1,77 @@
+import { boton, cerrarLlegada, expect, irALaCasa, irAlMapa, pulsarEnEscena, test } from "./comun.ts";
+
+test("abrir el juego y llegar al mapa", async ({ page }) => {
+  await irAlMapa(page);
+  await expect(boton(page, "TRAJES")).toBeVisible();
+  await expect(boton(page, "Ver MANZANOS")).toBeAttached();
+});
+
+test("jugar un rato la pantalla 1-1, pausar y volver al mapa", async ({ page }) => {
+  await irAlMapa(page);
+  // El mapa sigue a Noa con su cámara: el mundo se enfoca y se abre con el teclado, como con el mando.
+  await boton(page, "Ver MANZANOS").focus();
+  await page.keyboard.press("Enter");
+  await boton(page, "Jugar SENDERO").click();
+  await expect(page.locator("canvas").first()).toBeVisible();
+  await page.keyboard.down("ArrowRight");
+  await page.waitForTimeout(1_500);
+  await page.keyboard.up("ArrowRight");
+  await boton(page, "Pausa").click();
+  await boton(page, "MAPA").click();
+  await expect(boton(page, "CASA")).toBeVisible();
+});
+
+test("la habitación: deslizar la vista, la pecera y la jaula de hámsters", async ({ page }) => {
+  await irALaCasa(page);
+  await expect(boton(page, "Pecera: toca el agua")).toBeAttached();
+  const escena = page.locator(".casa-fondo").first();
+  const caja = await escena.boundingBox();
+  if (caja) {
+    // Deslizar la habitación con el dedo hacia la ampliación de la izquierda.
+    await page.mouse.move(caja.x + caja.width * 0.3, caja.y + caja.height * 0.5);
+    await page.mouse.down();
+    await page.mouse.move(caja.x + caja.width * 0.8, caja.y + caja.height * 0.5, { steps: 10 });
+    await page.mouse.up();
+  }
+  await pulsarEnEscena(page, "Ir a ver a los hámsters");
+  await expect(boton(page, "Saco de semillas")).toBeVisible();
+  await expect(boton(page, "Jarra")).toBeVisible();
+  await pulsarEnEscena(page, "Volver con los gatitos");
+  await expect(boton(page, "Saco de semillas")).toBeHidden();
+});
+
+test("el jardín y la madriguera", async ({ page }) => {
+  await irALaCasa(page);
+  await pulsarEnEscena(page, "Puerta: sal al jardín");
+  await expect(boton(page, "Regadera")).toBeVisible();
+  await pulsarEnEscena(page, "Bajar a la madriguera");
+  await expect(boton(page, "Decorar las cuevas")).toBeVisible();
+  await expect(boton(page, "Dormitorio de los conejos")).toBeAttached();
+  await pulsarEnEscena(page, "Subir de la madriguera");
+  await expect(boton(page, "Decorar las cuevas")).toBeHidden();
+});
+
+test("el bosque y sus copas", async ({ page }) => {
+  await irALaCasa(page);
+  await pulsarEnEscena(page, "Puerta: sal al jardín");
+  await pulsarEnEscena(page, "Portillo del bosque");
+  await cerrarLlegada(page);
+  await expect(boton(page, "Palo para los lobitos")).toBeVisible();
+  await expect(boton(page, "Una rana del estanque")).toBeAttached();
+  await pulsarEnEscena(page, "Subir a las copas");
+  await cerrarLlegada(page);
+  await expect(boton(page, "Pluma para Ulu")).toBeVisible();
+  await pulsarEnEscena(page, "Bajar al claro");
+  await expect(boton(page, "Palo para los lobitos")).toBeVisible();
+});
+
+test("hacer una foto de la casa y verla en el álbum", async ({ page }) => {
+  await irALaCasa(page);
+  await boton(page, "Hacer una foto de la casa").click();
+  await page.waitForTimeout(1_000);
+  await boton(page, "Volver al mapa").click();
+  await boton(page, "Abrir álbum de pegatinas").click();
+  await page.getByRole("tab", { name: "FOTOS" }).or(boton(page, "FOTOS")).first().click();
+  await expect(page.locator(".fotos-casa-rejilla canvas").first()).toBeVisible();
+  await expect(page.locator(".fotos-casa-vacio")).toBeHidden();
+});

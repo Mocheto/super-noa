@@ -1,0 +1,498 @@
+{
+  "version": 2,
+  "regalosDesde": 1,
+  "unlocked": 44,
+  "levelStats": {
+    "1-1": {
+      "completed": true,
+      "bestApples": 0,
+      "flawless": false
+    },
+    "1-2": {
+      "completed": true,
+      "bestApples": 0,
+      "flawless": false
+    },
+    "1-3": {
+      "completed": true,
+      "bestApples": 0,
+      "flawless": false
+    },
+    "2-1": {
+      "completed": true,
+      "bestApples": 0,
+      "flawless": false
+    },
+    "2-2": {
+      "completed": true,
+      "bestApples": 0,
+      "flawless": false
+    },
+    "2-3": {
+      "completed": true,
+      "bestApples": 0,
+      "flawless": false
+    },
+    "3-1": {
+      "completed": true,
+      "bestApples": 0,
+      "flawless": false
+    },
+    "3-2": {
+      "completed": true,
+      "bestApples": 0,
+      "flawless": false
+    },
+    "3-3": {
+      "completed": true,
+      "bestApples": 0,
+      "flawless": false
+    },
+    "A-1": {
+      "completed": true,
+      "bestApples": 0,
+      "flawless": false
+    },
+    "A-2": {
+      "completed": true,
+      "bestApples": 0,
+      "flawless": false
+    },
+    "A-3": {
+      "completed": true,
+      "bestApples": 0,
+      "flawless": false
+    },
+    "4-1": {
+      "completed": true,
+      "bestApples": 0,
+      "flawless": false
+    },
+    "4-2": {
+      "completed": true,
+      "bestApples": 0,
+      "flawless": false
+    },
+    "4-3": {
+      "completed": true,
+      "bestApples": 0,
+      "flawless": false
+    },
+    "5-1": {
+      "completed": true,
+      "bestApples": 0,
+      "flawless": false
+    },
+    "5-2": {
+      "completed": true,
+      "bestApples": 0,
+      "flawless": false
+    },
+    "5-3": {
+      "completed": true,
+      "bestApples": 0,
+      "flawless": false
+    },
+    "6-1": {
+      "completed": true,
+      "bestApples": 0,
+      "flawless": false
+    },
+    "6-2": {
+      "completed": true,
+      "bestApples": 0,
+      "flawless": false
+    },
+    "6-3": {
+      "completed": true,
+      "bestApples": 0,
+      "flawless": false
+    },
+    "9-1": {
+      "completed": true,
+      "bestApples": 0,
+      "flawless": false
+    },
+    "9-2": {
+      "completed": true,
+      "bestApples": 0,
+      "flawless": false
+    },
+    "9-3": {
+      "completed": true,
+      "bestApples": 0,
+      "flawless": false
+    },
+    "10-1": {
+      "completed": true,
+      "bestApples": 0,
+      "flawless": false
+    },
+    "10-2": {
+      "completed": true,
+      "bestApples": 0,
+      "flawless": false
+    },
+    "10-3": {
+      "completed": true,
+      "bestApples": 0,
+      "flawless": false
+    },
+    "11-1": {
+      "completed": true,
+      "bestApples": 0,
+      "flawless": false
+    },
+    "11-2": {
+      "completed": true,
+      "bestApples": 0,
+      "flawless": false
+    },
+    "11-3": {
+      "completed": true,
+      "bestApples": 0,
+      "flawless": false
+    },
+    "12-1": {
+      "completed": true,
+      "bestApples": 0,
+      "flawless": false
+    },
+    "12-2": {
+      "completed": true,
+      "bestApples": 0,
+      "flawless": false
+    },
+    "12-3": {
+      "completed": true,
+      "bestApples": 0,
+      "flawless": false
+    },
+    "13-1": {
+      "completed": true,
+      "bestApples": 0,
+      "flawless": false
+    },
+    "13-2": {
+      "completed": true,
+      "bestApples": 0,
+      "flawless": false
+    },
+    "13-3": {
+      "completed": true,
+      "bestApples": 0,
+      "flawless": false
+    },
+    "14-1": {
+      "completed": true,
+      "bestApples": 0,
+      "flawless": false
+    },
+    "14-2": {
+      "completed": true,
+      "bestApples": 0,
+      "flawless": false
+    },
+    "14-3": {
+      "completed": true,
+      "bestApples": 0,
+      "flawless": false
+    },
+    "15-1": {
+      "completed": true,
+      "bestApples": 0,
+      "flawless": false
+    },
+    "15-2": {
+      "completed": true,
+      "bestApples": 0,
+      "flawless": false
+    },
+    "15-3": {
+      "completed": true,
+      "bestApples": 0,
+      "flawless": false
+    },
+    "16-1": {
+      "completed": true,
+      "bestApples": 0,
+      "flawless": false
+    },
+    "16-2": {
+      "completed": true,
+      "bestApples": 0,
+      "flawless": false
+    },
+    "16-3": {
+      "completed": true,
+      "bestApples": 0,
+      "flawless": false
+    },
+    "17-1": {
+      "completed": true,
+      "bestApples": 0,
+      "flawless": false
+    },
+    "17-2": {
+      "completed": true,
+      "bestApples": 0,
+      "flawless": false
+    },
+    "17-3": {
+      "completed": true,
+      "bestApples": 0,
+      "flawless": false
+    },
+    "S-1": {
+      "completed": true,
+      "bestApples": 0,
+      "flawless": false
+    }
+  },
+  "stickers": [],
+  "secretUnlocked": true,
+  "waterUnlocked": true,
+  "bossChallenges": {},
+  "totalApples": 0,
+  "achievedAt": null,
+  "secretShops": {},
+  "detours": {},
+  "restStops": {},
+  "friends": {},
+  "casa": {
+    "gatitos": {
+      "1": {
+        "necesidades": {
+          "comer": 0,
+          "mimos": 0,
+          "bano": 0,
+          "jugar": 0
+        },
+        "corazones": 0,
+        "corazonesHoy": 0,
+        "dia": "2026-12-01",
+        "lanzamientos": 0
+      },
+      "2": {
+        "necesidades": {
+          "comer": 0,
+          "mimos": 0,
+          "bano": 0,
+          "jugar": 0
+        },
+        "corazones": 0,
+        "corazonesHoy": 0,
+        "dia": "2026-12-01",
+        "lanzamientos": 0
+      },
+      "3": {
+        "necesidades": {
+          "comer": 0,
+          "mimos": 0,
+          "bano": 0,
+          "jugar": 0
+        },
+        "corazones": 0,
+        "corazonesHoy": 0,
+        "dia": "2026-12-01",
+        "lanzamientos": 0
+      },
+      "4": {
+        "necesidades": {
+          "comer": 0,
+          "mimos": 0,
+          "bano": 0,
+          "jugar": 0
+        },
+        "corazones": 0,
+        "corazonesHoy": 0,
+        "dia": "2026-12-01",
+        "lanzamientos": 0
+      },
+      "5": {
+        "necesidades": {
+          "comer": 0,
+          "mimos": 0,
+          "bano": 0,
+          "jugar": 0
+        },
+        "corazones": 0,
+        "corazonesHoy": 0,
+        "dia": "2026-12-01",
+        "lanzamientos": 0
+      },
+      "6": {
+        "necesidades": {
+          "comer": 0,
+          "mimos": 0,
+          "bano": 0,
+          "jugar": 0
+        },
+        "corazones": 0,
+        "corazonesHoy": 0,
+        "dia": "2026-12-01",
+        "lanzamientos": 0
+      },
+      "7": {
+        "necesidades": {
+          "comer": 0,
+          "mimos": 0,
+          "bano": 0,
+          "jugar": 0
+        },
+        "corazones": 0,
+        "corazonesHoy": 0,
+        "dia": "2026-12-01",
+        "lanzamientos": 0
+      },
+      "8": {
+        "necesidades": {
+          "comer": 0,
+          "mimos": 0,
+          "bano": 0,
+          "jugar": 0
+        },
+        "corazones": 0,
+        "corazonesHoy": 0,
+        "dia": "2026-12-01",
+        "lanzamientos": 0
+      },
+      "9": {
+        "necesidades": {
+          "comer": 0,
+          "mimos": 0,
+          "bano": 0,
+          "jugar": 0
+        },
+        "corazones": 0,
+        "corazonesHoy": 0,
+        "dia": "2026-12-01",
+        "lanzamientos": 0
+      },
+      "10": {
+        "necesidades": {
+          "comer": 0,
+          "mimos": 0,
+          "bano": 0,
+          "jugar": 0
+        },
+        "corazones": 0,
+        "corazonesHoy": 0,
+        "dia": "2026-12-01",
+        "lanzamientos": 0
+      },
+      "11": {
+        "necesidades": {
+          "comer": 0,
+          "mimos": 0,
+          "bano": 0,
+          "jugar": 0
+        },
+        "corazones": 0,
+        "corazonesHoy": 0,
+        "dia": "2026-12-01",
+        "lanzamientos": 0
+      },
+      "12": {
+        "necesidades": {
+          "comer": 0,
+          "mimos": 0,
+          "bano": 0,
+          "jugar": 0
+        },
+        "corazones": 0,
+        "corazonesHoy": 0,
+        "dia": "2026-12-01",
+        "lanzamientos": 0
+      },
+      "13": {
+        "necesidades": {
+          "comer": 0,
+          "mimos": 0,
+          "bano": 0,
+          "jugar": 0
+        },
+        "corazones": 0,
+        "corazonesHoy": 0,
+        "dia": "2026-12-01",
+        "lanzamientos": 0
+      },
+      "14": {
+        "necesidades": {
+          "comer": 0,
+          "mimos": 0,
+          "bano": 0,
+          "jugar": 0
+        },
+        "corazones": 0,
+        "corazonesHoy": 0,
+        "dia": "2026-12-01",
+        "lanzamientos": 0
+      },
+      "15": {
+        "necesidades": {
+          "comer": 0,
+          "mimos": 0,
+          "bano": 0,
+          "jugar": 0
+        },
+        "corazones": 0,
+        "corazonesHoy": 0,
+        "dia": "2026-12-01",
+        "lanzamientos": 0
+      },
+      "16": {
+        "necesidades": {
+          "comer": 0,
+          "mimos": 0,
+          "bano": 0,
+          "jugar": 0
+        },
+        "corazones": 0,
+        "corazonesHoy": 0,
+        "dia": "2026-12-01",
+        "lanzamientos": 0
+      },
+      "17": {
+        "necesidades": {
+          "comer": 0,
+          "mimos": 0,
+          "bano": 0,
+          "jugar": 0
+        },
+        "corazones": 0,
+        "corazonesHoy": 0,
+        "dia": "2026-12-01",
+        "lanzamientos": 0
+      }
+    },
+    "huellas": [],
+    "calculadoEn": "2026-12-01T11:00:00.000Z",
+    "presentados": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17
+    ],
+    "enCasa": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ]
+  }
+}

@@ -18,7 +18,9 @@
   "include": [
     "src/**/*.ts",
     "src/**/*.tsx",
-    "vite.github.config.ts"
+    "vite.github.config.ts",
+    "playwright.config.ts",
+    "e2e/**/*.ts"
   ],
   "exclude": ["node_modules"]
 }

@@ -294,6 +294,7 @@ export const casa = {
     pillada: { rotulo: "{pictograma:estrella} ¡PILLADA!" },
     dejado: { oculto: "Recoger lo que ha dejado Avellana" },
     pajarito: { oculto: "Un pajarito" },
+    rana: { oculto: "Una rana del estanque" },
     aviso: { oculto: "{nombre} pide algo en el bosque" },
     tablero: { oculto: "Los animales del bosque" },
     ficha: { oculto: "{nombre}: {corazones} corazones" },

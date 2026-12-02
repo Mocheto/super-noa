@@ -283,6 +283,8 @@ export function normalizeVisitante(raw: unknown): VisitanteProgress | undefined 
 export const MAX_FOTOS = 12;
 /** Medidas de la escena de la casa (px). */
 const ANCHO_ESCENA = 1280;
+/** El claro del bosque, con el estanque, mide 1680. */
+const ANCHO_CLARO_ESCENA = 1680;
 /** Lo que la habitación se ha ampliado por la izquierda (la pecera y la jaula de hámsters): sus x llegan hasta -1140. */
 const AMPLIACION_ESCENA = 1140;
 const ALTO_ESCENA = 540;
@@ -328,7 +330,7 @@ function normalizeBosqueEnFoto(raw: unknown): BosqueEnFoto | undefined {
   if (!esRegistro(raw) || (raw.vista !== "claro" && raw.vista !== "copas")) return undefined;
   const animales = (Array.isArray(raw.animales) ? raw.animales : []).flatMap((a): AnimalEnFoto[] => {
     if (!esRegistro(a) || !(ANIMALES_BOSQUE as readonly unknown[]).includes(a.id)) return [];
-    const x = entre(a.x, 0, ANCHO_ESCENA);
+    const x = entre(a.x, 0, ANCHO_CLARO_ESCENA);
     const y = entre(a.y, 0, ALTO_ESCENA);
     if (x === null || y === null) return [];
     const pose = (POSES_BOSQUE as readonly unknown[]).includes(a.pose) ? (a.pose as PoseBosque) : "sentado";
@@ -367,7 +369,7 @@ export function normalizeFotos(raw: unknown): FotoCasa[] {
     const ancho = entre(foto.vista.ancho, 100, ANCHO_ESCENA);
     const jardin = normalizeJardinEnFoto(foto.jardin);
     const bosque = normalizeBosqueEnFoto(foto.bosque);
-    const derecha = ANCHO_ESCENA + (jardin ? AMPLIACION_PORTILLO : 0);
+    const derecha = ANCHO_ESCENA + (jardin ? AMPLIACION_PORTILLO : 0) + (bosque ? ANCHO_CLARO_ESCENA - ANCHO_ESCENA : 0);
     const x = entre(foto.vista.x, -AMPLIACION_ESCENA, derecha);
     if (ancho === null || x === null) return [];
     const gatitos = (Array.isArray(foto.gatitos) ? foto.gatitos : []).map(normalizeGatitoEnFoto).filter((g): g is GatitoEnFoto => g !== null).slice(0, MAX_EN_CASA);

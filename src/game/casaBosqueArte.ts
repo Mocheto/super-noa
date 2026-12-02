@@ -12,6 +12,7 @@ import type { Clima } from "./casaClima.ts";
 import { luciernagaEn, LUCIERNAGAS } from "./casaJardin.ts";
 import { RADIO_LUZ, RAMA_BAJA, sitioEscondite, type Escondite, type Hallazgo, type Punto } from "./casaBosqueMejoras.ts";
 import { ANIMALITOS, type AnimalitoBosque } from "./casaProgreso.ts";
+import { AGUA, ANCHO_CLARO, ANCHO_COPAS, type TipoBicho } from "./casaEstanque.ts";
 
 export type { PoseBosque };
 
@@ -46,6 +47,8 @@ export const ARTE_BOSQUE = {
   escondido: `${SPRITES}escondido-v1.webp`,
   animalitos: `${SPRITES}animalitos-v1.webp`,
   linterna: `${SPRITES}linterna-v1.webp`,
+  /** El estanque (`docs/art/casa-estanque-v1.md`): cinco celdas de 112 × 96 de rana. */
+  rana: `${SPRITES}rana-v1.webp`,
 } as const;
 
 const RUTAS: readonly string[] = Object.values(ARTE_BOSQUE).flatMap((valor) => typeof valor === "string" ? [valor] : Object.values(valor));
@@ -254,19 +257,19 @@ export function pintarAdornoNido(g: Lienzo, x: number, y: number, nido: Nido) {
 
 // --- El claro ---------------------------------------------------------------------------------------------------------
 
-const ZONA_CLARO: ZonaClima = { caida: { x: 0, y: 0, ancho: 1280, alto: 540 }, velo: false, arcoiris: { cx: 330, cy: 300, radio: 210 }, cielo: { x: 0, y: 0, ancho: 1280, alto: 200 }, nublado: [], gotas: 100, copos: 72 };
-const ZONA_COPAS: ZonaClima = { ...ZONA_CLARO, arcoiris: { cx: 640, cy: 330, radio: 280 }, cielo: { x: 0, y: 0, ancho: 1280, alto: 540 } };
+const ZONA_CLARO: ZonaClima = { caida: { x: 0, y: 0, ancho: ANCHO_CLARO, alto: 540 }, velo: false, arcoiris: { cx: 330, cy: 300, radio: 210 }, cielo: { x: 0, y: 0, ancho: 1280, alto: 200 }, nublado: [], gotas: 100, copos: 72 };
+const ZONA_COPAS: ZonaClima = { ...ZONA_CLARO, caida: { x: 0, y: 0, ancho: ANCHO_COPAS, alto: 540 }, arcoiris: { cx: 640, cy: 330, radio: 280 }, cielo: { x: 0, y: 0, ancho: 1280, alto: 540 } };
 
 /** La noche y el gris del mal tiempo, sobre un fondo de día. */
-function oscurecer(g: Lienzo, noche: boolean, clima: Clima) {
-  if (clima === "lluvia" || clima === "nieve") { g.fillStyle = "rgba(112, 122, 142, 0.28)"; g.fillRect(0, 0, 1280, 540); }
-  if (noche) { g.fillStyle = "rgba(14, 20, 62, 0.58)"; g.fillRect(0, 0, 1280, 540); }
+function oscurecer(g: Lienzo, noche: boolean, clima: Clima, ancho: number) {
+  if (clima === "lluvia" || clima === "nieve") { g.fillStyle = "rgba(112, 122, 142, 0.28)"; g.fillRect(0, 0, ancho, 540); }
+  if (noche) { g.fillStyle = "rgba(14, 20, 62, 0.58)"; g.fillRect(0, 0, ancho, 540); }
 }
 /** Estrellas en los claros del cielo: la franja de arriba, sin pisar el roble. */
-function estrellas(g: Lienzo) {
+function estrellas(g: Lienzo, ancho: number) {
   const parte = (n: number) => n - Math.floor(n);
-  for (let i = 0; i < 40; i++) {
-    const x = parte(i * 0.618034 + 0.07) * 1280;
+  for (let i = 0; i < Math.round((40 * ancho) / 1280); i++) {
+    const x = parte(i * 0.618034 + 0.07) * ancho;
     const y = 12 + parte(i * 0.7548777 + 0.31) * 170;
     if (x > 390 && x < 900) continue;
     elipse(g, x, y, i % 4 ? 2.5 : 3.5, i % 4 ? 2.5 : 3.5, "#fff8e9");
@@ -305,6 +308,8 @@ export type EscenaClaro = {
   /** Quien se ha escondido (`asoma` 0: solo el sitio), su rastro y la flecha de pista. */
   escondite?: (Escondite & { huellas: readonly Punto[]; pista: boolean }) | null;
   mariposa?: Punto | null;
+  /** El estanque: las ranas (ya colocadas), los bichos y las salpicaduras. */
+  estanque?: EstanqueEnEscena | null;
   confeti?: boolean;
   linterna?: LinternaEnEscena | null;
   /** Tiempo en segundos; `calma` deja quietas las partículas. */
@@ -317,6 +322,13 @@ export type LinternaEnEscena = {
   hallazgos: readonly Hallazgo[];
   /** Los que están saludando ahora. */
   saludan: readonly AnimalitoBosque[];
+};
+
+export type EstanqueEnEscena = {
+  ranas: readonly { id: number; x: number; y: number; pose: "sentada" | "croa" | "agachada" | "aire" | "lengua"; mira: 1 | -1; agua: boolean }[];
+  bichos: readonly { x: number; y: number; tipo: TipoBicho }[];
+  /** Cada salpicadura: dónde y cómo va (0 a 1). */
+  salpicaduras: readonly { x: number; y: number; p: number }[];
 };
 
 /** Un arbusto redondo, para esconderse detrás (no está en la lámina del claro). */
@@ -370,10 +382,10 @@ function pintarMariposa(g: Lienzo, x: number, y: number, t: number) {
   g.restore();
 }
 
-function pintarConfeti(g: Lienzo, t: number) {
+function pintarConfeti(g: Lienzo, t: number, ancho: number) {
   for (let i = 0; i < 110; i++) {
     g.fillStyle = ["#ffd76a", "#e4485a", "#6bd0ff", "#8be36b", "#ff9ec4"][i % 5];
-    g.fillRect((i * 131) % 1280 + Math.sin(t * 3 + i) * 12, (i * 47 + t * (130 + (i % 4) * 30)) % 540, 10, 10);
+    g.fillRect((i * 131) % ancho + Math.sin(t * 3 + i) * 12, (i * 47 + t * (130 + (i % 4) * 30)) % 540, 10, 10);
   }
 }
 
@@ -398,11 +410,11 @@ export function pintarAnimalito(g: Lienzo, id: AnimalitoBosque, x: number, y: nu
 
 let sombra: HTMLCanvasElement | null = null;
 /** Todo a oscuras menos el círculo de la linterna; las siluetas se siguen viendo. Encima, ojos y animalitos. */
-function pintarLinterna(g: Lienzo, e: LinternaEnEscena, t: number) {
+function pintarLinterna(g: Lienzo, e: LinternaEnEscena, t: number, ancho: number) {
   sombra ??= document.createElement("canvas");
-  sombra.width = 1280; sombra.height = 540;
+  sombra.width = ancho; sombra.height = 540;
   const s = sombra.getContext("2d")!;
-  s.fillStyle = "rgba(6, 10, 36, 0.66)"; s.fillRect(0, 0, 1280, 540);
+  s.fillStyle = "rgba(6, 10, 36, 0.66)"; s.fillRect(0, 0, ancho, 540);
   s.globalCompositeOperation = "destination-out";
   const { x, y } = e.luz;
   const hueco = s.createRadialGradient(x, y, RADIO_LUZ * 0.35, x, y, RADIO_LUZ);
@@ -426,13 +438,122 @@ function pintarLinterna(g: Lienzo, e: LinternaEnEscena, t: number) {
   }
 }
 
+// --- El estanque -----------------------------------------------------------------------------------------------------
+
+const CELDAS_RANA = { sentada: 0, croa: 1, agachada: 2, aire: 3, lengua: 4 } as const;
+const tonosDeRana = new Map<number, HTMLCanvasElement>();
+/** La hoja de rana en su tono: la 0 tal cual, la 1 más amarilla y la 2 más azulada y oscura (se tiñen una vez). */
+function hojaDeRana(tono: number): CanvasImageSource | null {
+  const { imagen } = pedir(ARTE_BOSQUE.rana);
+  if (!imagen.complete || !imagen.naturalWidth) return null;
+  if (tono === 0) return imagen;
+  let hoja = tonosDeRana.get(tono);
+  if (!hoja) {
+    hoja = document.createElement("canvas");
+    hoja.width = imagen.naturalWidth; hoja.height = imagen.naturalHeight;
+    const c = hoja.getContext("2d")!;
+    c.drawImage(imagen, 0, 0);
+    const datos = c.getImageData(0, 0, hoja.width, hoja.height);
+    const d = datos.data;
+    for (let i = 0; i < d.length; i += 4) {
+      if (d[i + 3] === 0 || d[i + 1] < d[i] + 8 || d[i + 1] < d[i + 2] + 8) continue;
+      if (tono === 1) { d[i] = Math.min(255, d[i] + (d[i + 1] - d[i]) * 0.6); }
+      else { d[i + 2] = Math.min(255, d[i + 2] + (d[i + 1] - d[i + 2]) * 0.55); d[i] *= 0.8; d[i + 1] *= 0.92; }
+    }
+    c.putImageData(datos, 0, 0);
+    tonosDeRana.set(tono, hoja);
+  }
+  return hoja;
+}
+
+function pintarRana(g: Lienzo, r: EstanqueEnEscena["ranas"][number]) {
+  const hoja = hojaDeRana(r.id);
+  if (!hoja || r.agua) return;
+  g.save();
+  g.translate(r.x, r.y);
+  g.scale(r.mira > 0 ? -1 : 1, 1);
+  g.drawImage(hoja, CELDAS_RANA[r.pose] * 112, 0, 112, 96, -56, -90, 112, 96);
+  g.restore();
+}
+
+function pintarBicho(g: Lienzo, b: EstanqueEnEscena["bichos"][number], t: number) {
+  if (b.tipo === "luciernaga") {
+    g.globalAlpha = 0.35; elipse(g, b.x, b.y, 12, 12, "#f6ff8a"); g.globalAlpha = 1; elipse(g, b.x, b.y, 4, 4, "#f6ff8a");
+    return;
+  }
+  const ala = Math.sin(t * 60) > 0 ? 5 : 2;
+  elipse(g, b.x - 4, b.y - 3, ala, 2.5, "#e9f6ff"); elipse(g, b.x + 4, b.y - 3, ala, 2.5, "#e9f6ff");
+  elipse(g, b.x, b.y, 3.5, 3, TINTA);
+}
+
+const trazoAgua = (g: Lienzo) => { g.beginPath(); g.ellipse(AGUA.x, AGUA.y, AGUA.rx, AGUA.ry, 0, 0, Math.PI * 2); };
+const parteDe = (n: number) => n - Math.floor(n);
+
+/** Lo que el agua refleja o cubre según la noche y el tiempo: luna y estrellas, ondas de lluvia, hielo y arcoíris. */
+function pintarAgua(g: Lienzo, noche: boolean, clima: Clima, t: number) {
+  g.save();
+  trazoAgua(g);
+  g.clip();
+  if (noche) {
+    g.fillStyle = "rgba(20, 30, 80, 0.45)"; g.fillRect(AGUA.x - AGUA.rx, AGUA.y - AGUA.ry, AGUA.rx * 2, AGUA.ry * 2);
+    const brillo = 0.75 + Math.sin(t * 2) * 0.15;
+    g.globalAlpha = brillo; elipse(g, AGUA.x + 22, AGUA.y - 2, 15, 6, "#fff4c2"); g.globalAlpha = 0.5; elipse(g, AGUA.x + 22, AGUA.y - 2, 24, 9, "#fff4c2");
+    g.globalAlpha = 1;
+    for (let i = 0; i < 9; i++) elipse(g, AGUA.x - 100 + parteDe(i * 0.618 + 0.2) * 200, AGUA.y - 22 + parteDe(i * 0.754 + 0.4) * 44, 2, 1.2, "#fff8e9");
+  }
+  if (clima === "arcoiris") {
+    ["#ff6b6b", "#ffd76a", "#8be36b", "#6bd0ff", "#b58cff"].forEach((color, i) => {
+      g.strokeStyle = color; g.globalAlpha = 0.45; g.lineWidth = 5;
+      g.beginPath(); g.ellipse(AGUA.x - 10, AGUA.y + 48, 120 - i * 9, 52 - i * 4, 0, Math.PI * 1.12, Math.PI * 1.88); g.stroke();
+    });
+    g.globalAlpha = 1;
+  }
+  if (clima === "lluvia") {
+    g.lineWidth = 2;
+    for (let i = 0; i < 12; i++) {
+      const vuelta = t * 0.9 + i * 0.37;
+      const p = parteDe(vuelta);
+      const semilla = Math.floor(vuelta) * 7 + i * 13;
+      const x = AGUA.x + (parteDe(semilla * 0.618) * 2 - 1) * (AGUA.rx - 20);
+      const y = AGUA.y + (parteDe(semilla * 0.382 + 0.5) * 2 - 1) * (AGUA.ry - 10);
+      g.strokeStyle = `rgba(240, 250, 255, ${0.8 * (1 - p)})`;
+      g.beginPath(); g.ellipse(x, y, 4 + p * 18, 1.5 + p * 6, 0, 0, Math.PI * 2); g.stroke();
+    }
+  }
+  if (clima === "nieve") {
+    g.fillStyle = "rgba(236, 247, 255, 0.72)"; g.fillRect(AGUA.x - AGUA.rx, AGUA.y - AGUA.ry, AGUA.rx * 2, AGUA.ry * 2);
+    g.strokeStyle = "rgba(255, 255, 255, 0.9)"; g.lineWidth = 3;
+    for (const [dx, dy, l] of [[-70, -12, 26], [-10, 8, 34], [55, -6, 22], [88, 14, 18]]) { g.beginPath(); g.moveTo(AGUA.x + dx, AGUA.y + dy); g.lineTo(AGUA.x + dx + l, AGUA.y + dy - l / 3); g.stroke(); }
+  }
+  g.restore();
+}
+
+function pintarSalpicadura(g: Lienzo, s: EstanqueEnEscena["salpicaduras"][number]) {
+  g.strokeStyle = `rgba(240, 250, 255, ${1 - s.p})`; g.lineWidth = 3;
+  g.beginPath(); g.ellipse(s.x, s.y + 6, 8 + s.p * 34, 3 + s.p * 12, 0, 0, Math.PI * 2); g.stroke();
+  for (let i = 0; i < 6; i++) {
+    const a = (i / 6) * Math.PI;
+    elipse(g, s.x + Math.cos(a) * 26 * s.p - (i % 2 ? 6 : 0), s.y - Math.sin(a) * 46 * (1 - (s.p - 0.4) * (s.p - 0.4) * 5) - 4, 3, 3, "#dff3ff");
+  }
+}
+
+/** Todo lo del estanque: el agua, los bichos, las ranas, y sus salpicaduras por delante. */
+function pintarEstanque(g: Lienzo, e: EstanqueEnEscena, noche: boolean, clima: Clima, t: number) {
+  pintarAgua(g, noche, clima, t);
+  // Con hielo, copos sobre los nenúfares.
+  if (clima === "nieve") for (const [x, y] of [[1455, 420], [1508, 420], [1437, 448], [1570, 446]]) { elipse(g, x - 6, y - 3, 8, 3, "#fff"); elipse(g, x + 8, y + 1, 6, 2.5, "#fff"); }
+  for (const b of e.bichos) pintarBicho(g, b, t);
+  for (const r of [...e.ranas].sort((p, q) => p.y - q.y)) pintarRana(g, r);
+  for (const s of e.salpicaduras) pintarSalpicadura(g, s);
+}
+
 export function pintarClaro(g: Lienzo, e: EscenaClaro) {
   const t = e.calma ? 0 : e.t;
   const { noche } = e;
-  g.fillStyle = "#97d0ee"; g.fillRect(0, 0, 1280, 540);
-  trozo(g, ARTE_BOSQUE.claro, 0, 0, 1280, 540, 0, 0);
-  oscurecer(g, noche, e.clima);
-  if (noche) estrellas(g);
+  g.fillStyle = "#97d0ee"; g.fillRect(0, 0, ANCHO_CLARO, 540);
+  trozo(g, ARTE_BOSQUE.claro, 0, 0, ANCHO_CLARO, 540, 0, 0);
+  oscurecer(g, noche, e.clima, ANCHO_CLARO);
+  if (noche) estrellas(g, ANCHO_CLARO);
   astro(g, noche, e.clima);
   if (noche) {
     for (const [x, y] of [[300, 480], [860, 480]]) {
@@ -461,6 +582,7 @@ export function pintarClaro(g: Lienzo, e: EscenaClaro) {
     }
   }
   pintarCosas(g, e.cosas, noche, t);
+  if (e.estanque) pintarEstanque(g, e.estanque, noche, e.clima, e.t);
   if (e.palo) pintarObjeto(g, "palo", e.palo.x, e.palo.y, 80);
   // Ulu, si ha bajado, se posa en una rama baja del roble.
   if (e.animales.some((a) => a.rama)) {
@@ -476,13 +598,13 @@ export function pintarClaro(g: Lienzo, e: EscenaClaro) {
   if (noche) {
     for (let i = 0; i < LUCIERNAGAS; i++) {
       const { x, y } = luciernagaEn(i, t * 1000 + i * 900);
-      g.globalAlpha = 0.3; elipse(g, x * 1.3 - 100, y + 40, 12, 12, "#f6ff8a"); g.globalAlpha = 1; elipse(g, x * 1.3 - 100, y + 40, 4, 4, "#f6ff8a");
+      g.globalAlpha = 0.3; elipse(g, x * 1.7 - 130, y + 40, 12, 12, "#f6ff8a"); g.globalAlpha = 1; elipse(g, x * 1.7 - 130, y + 40, 4, 4, "#f6ff8a");
     }
   }
   pintarClima(g, noche && e.clima === "arcoiris" ? "sol" : e.clima, ZONA_CLARO, e.t, e.calma);
   if (e.escondite?.pista) { const sitio = sitioEscondite(e.escondite.sitio); flechaDePista(g, sitio.x, sitio.y - 80, t); }
-  if (e.confeti) pintarConfeti(g, t);
-  if (e.linterna) pintarLinterna(g, e.linterna, e.t);
+  if (e.confeti) pintarConfeti(g, t, ANCHO_CLARO);
+  if (e.linterna) pintarLinterna(g, e.linterna, e.t, ANCHO_CLARO);
 }
 
 export type EscenaCopas = {
@@ -504,7 +626,7 @@ export function pintarCopas(g: Lienzo, e: EscenaCopas) {
   const { noche } = e;
   g.fillStyle = "#b7e3f8"; g.fillRect(0, 0, 1280, 540);
   trozo(g, ARTE_BOSQUE.copas, 0, 0, 1280, 540, 0, 0);
-  oscurecer(g, noche, e.clima);
+  oscurecer(g, noche, e.clima, ANCHO_COPAS);
   const { nido } = ESCENA_BOSQUE;
   pintarNido(g, nido.x, nido.y, e.nido);
   if (e.ulu && !e.ulu.vuela) pintarAnimalBosque(g, e.ulu, t);
@@ -518,8 +640,8 @@ export function pintarCopas(g: Lienzo, e: EscenaCopas) {
   // En el aire va por delante de todo.
   if (e.ulu?.vuela) pintarAnimalBosque(g, e.ulu, t);
   pintarClima(g, noche && e.clima === "arcoiris" ? "sol" : e.clima, ZONA_COPAS, e.t, e.calma);
-  if (e.confeti) pintarConfeti(g, t);
-  if (e.linterna) pintarLinterna(g, e.linterna, e.t);
+  if (e.confeti) pintarConfeti(g, t, ANCHO_COPAS);
+  if (e.linterna) pintarLinterna(g, e.linterna, e.t, ANCHO_COPAS);
 }
 
 // --- El portillo del jardín -----------------------------------------------------------------------------------------

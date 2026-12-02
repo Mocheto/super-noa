@@ -4,7 +4,7 @@ Dossier del arte del estanque. Ticket: [Prompts del arte del estanque](https://g
 
 ## Estado
 
-- **Por generar.** Mientras no estén, el estanque se monta provisional por código y la rana sentada de los animalitos de la linterna.
+- **Montado** (02-12-2026). Las originales están en `../super-noa-arte-original/casa-estanque-v1/` y las monta `prototypes/tools/casa-estanque-recorte.py` (tras `casa-bosque-recorte.py`): el fondo se pega al claro a la derecha, con las colinas a su altura, el cielo fundido y el último pino completado por reflejo; la rana sale en `casa-bosque-rana-v1.webp`.
 - Por código van las ondas, los reflejos de la luna, las estrellas y el arcoíris, el hielo, los copos, las moscas, las luciérnagas, la salpicadura y las otras dos ranas (que son la misma con otros tonos de verde y manchas).
 
 ## Cómo trabajar

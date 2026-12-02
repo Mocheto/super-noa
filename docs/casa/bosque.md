@@ -252,7 +252,7 @@ El truco aprendido se deduce de los corazones. No se guardan las escenas, el vue
 
 ## Estanque
 
-Especificación del mapa [«Idea: estanque con ranas en el bosque» (#520)](https://github.com/Mocheto/super-noa/issues/520). Las decisiones están en #549 a #552 y el arte, en [`docs/art/casa-estanque-v1.md`](../art/casa-estanque-v1.md). **Sin construir.**
+Especificación del mapa [«Idea: estanque con ranas en el bosque» (#520)](https://github.com/Mocheto/super-noa/issues/520). Las decisiones están en #549 a #552 y el arte, en [`docs/art/casa-estanque-v1.md`](../art/casa-estanque-v1.md), ya montado (`prototypes/tools/casa-estanque-recorte.py`). **Construido** (02-12-2026); lo que se quedó fuera, abajo.
 
 ### Dónde está
 
@@ -287,6 +287,11 @@ Todo esto va por código sobre el fondo. Los sonidos (croares, salpicadura, «¡
 
 - Fondo nuevo de la parte alargada del claro (estanque, juncos y nenúfares, sin ranas ni moscas) y hoja de rana con cinco cuadros (sentada, croando, agachada, en el aire y con la lengua). Prompts en [`docs/art/casa-estanque-v1.md`](../art/casa-estanque-v1.md).
 - Mientras falten, el estanque se monta provisional por código y se usa la rana sentada de los animalitos de la linterna.
+
+### Lo que se quedó fuera
+
+- Las ranas son la misma con tres tonos de verde (la hoja se tiñe por código), sin manchas dibujadas.
+- Con lluvia los nenúfares no se mecen (van en el fondo): solo se ven las ondas.
 
 ### Lo que se guarda
 

@@ -164,7 +164,8 @@ export const SALUDA_MS = 3200;
 /** Dónde puede aparecer cada animalito (apoyo, px de escena). Avellana duerme en la rama de las copas. */
 const SITIOS_ANIMALITOS: Readonly<Record<AnimalitoBosque, { vista: "claro" | "copas"; sitios: readonly Punto[] }>> = {
   erizo: { vista: "claro", sitios: [{ x: 150, y: 505 }, { x: 700, y: 520 }, { x: 1195, y: 500 }] },
-  rana: { vista: "claro", sitios: [{ x: 470, y: 522 }, { x: 850, y: 528 }, { x: 215, y: 530 }] },
+  // La rana sale en el estanque, entre los juncos.
+  rana: { vista: "claro", sitios: [{ x: 1640, y: 468 }, { x: 1604, y: 470 }] },
   raton: { vista: "claro", sitios: [{ x: 575, y: 462 }, { x: 990, y: 400 }, { x: 790, y: 470 }] },
   ardilla: { vista: "copas", sitios: [{ x: 470, y: 428 }, { x: 815, y: 428 }] },
   luciernagas: { vista: "claro", sitios: [{ x: 1180, y: 300 }, { x: 250, y: 260 }, { x: 790, y: 300 }] },

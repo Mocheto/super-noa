@@ -14,6 +14,8 @@ import {
   type IdSitio,
 } from "./casaBosqueMejoras.ts";
 import { useMejorasBosque, VOLTERETA_MS } from "./useMejorasBosque.ts";
+import { ANCHO_CLARO, ANCHO_COPAS, bichoVivo, estadoDeRana, estanqueNuevo, pasoEstanque, posicionBicho, tocarRana, ZONA_ESTANQUE, type Estanque } from "./casaEstanque.ts";
+import { useEstadoRef } from "./useEstadoRef.ts";
 import { crearMusicaBosque, type MusicaBosque } from "./casaBosqueMusica.ts";
 import type { SonidoBosque } from "./casaSonido.ts";
 import type { Clima } from "./casaClima.ts";
@@ -124,13 +126,18 @@ export function BosqueCasa({ casa, onCambiar, levelStats, noche, acostando, pued
   }, [onCambiar]);
 
   const [vista, setVista] = useState<Vista>(irA === "ulu" ? "copas" : vistaInicial);
-  const anchoVisible = Math.min(ESCENA_BOSQUE.ancho, medidas.anchoVisor / medidas.escala);
-  const limitar = useCallback((x: number) => Math.max(0, Math.min(ESCENA_BOSQUE.ancho - anchoVisible, x)), [anchoVisible]);
+  /** El claro, con el estanque al fondo, es más largo que las copas. */
+  const anchoEscena = vista === "claro" ? ANCHO_CLARO : ANCHO_COPAS;
+  const anchoVisible = Math.min(anchoEscena, medidas.anchoVisor / medidas.escala);
+  const limitar = useCallback((x: number) => Math.max(0, Math.min(anchoEscena - anchoVisible, x)), [anchoVisible, anchoEscena]);
   /** El centro de la vista del claro (px de escena). */
   const [centro, setCentro] = useState<number>(() => irA && irA !== "ulu" ? camaDe(irA).x : ESCENA_BOSQUE.roble);
   const camX = limitar((vista === "copas" ? ESCENA_BOSQUE.roble : centro) - anchoVisible / 2);
 
   const [ahora, setAhora] = useState(() => performance.now());
+  // El estanque: tres ranas reactivas (`casaEstanque.ts`) y sus salpicaduras.
+  const [estanque, ponerEstanque, estanqueRef] = useEstadoRef<Estanque>(() => estanqueNuevo(performance.now(), Math.random));
+  const [salpicaduras, ponerSalpicaduras] = useEstadoRef<readonly { x: number; y: number; desde: number }[]>([]);
   /** El reloj de pared, para cuándo vuelven a salir las cosas. */
   const [reloj, setReloj] = useState(() => Date.now());
   const [andarines, setAndarines] = useState<Partial<Record<IdAnimalBosque, Andarin>>>({});
@@ -174,6 +181,12 @@ export function BosqueCasa({ casa, onCambiar, levelStats, noche, acostando, pued
 
   const presentes = presentesEnBosque(bosque);
   const claro = presentes.filter((id) => DEL_CLARO.includes(id));
+  const ranasEnEscena = estanque.ranas.map((r) => ({ id: r.id, ...estadoDeRana(r, ahora) }));
+  const estanqueEnEscena = {
+    ranas: ranasEnEscena,
+    bichos: estanque.bichos.filter((b) => ahora >= b.nace && bichoVivo(b, ahora)).map((b) => ({ ...posicionBicho(b, ahora), tipo: b.tipo })),
+    salpicaduras: salpicaduras.filter((s) => ahora - s.desde < 800).map((s) => ({ x: s.x, y: s.y, p: (ahora - s.desde) / 800 })),
+  };
   const hayUlu = presentes.includes("ulu");
   const cesta = cestaDe(bosque);
   const nido = nidoDe(bosque);
@@ -312,7 +325,7 @@ export function BosqueCasa({ casa, onCambiar, levelStats, noche, acostando, pued
       pintarClaro(g, {
         ...comun, animales: enElClaro, cosas: cosasDe("claro"), palo: palo?.fase === "va" ? palo.a : null, revuelo: juegoHojas?.fase === "salta",
         escondite: escondite ? { ...escondite, huellas: huellasHacia(escondite), pista: ahora >= mejoras.pista } : null,
-        mariposa: escena?.mariposa, confeti: enFiesta && !reduceMotion, linterna,
+        mariposa: escena?.mariposa, confeti: enFiesta && !reduceMotion, linterna, estanque: estanqueEnEscena,
       });
     } else {
       pintarCopas(g, { ...comun, ulu, nido, cosas: cosasDe("copas"), ardilla: ardilla ? { x: ardilla.x, mira: 1, lleva: ardilla.lleva } : null, dejado: dejadoALaVista, pajaritos, confeti: enFiesta && !reduceMotion, linterna });
@@ -427,6 +440,17 @@ export function BosqueCasa({ casa, onCambiar, levelStats, noche, acostando, pued
     setMenu(null);
     ponerHojas({ id, fase: "va" });
   };
+  /** Tocar una rana: salta al agua (o, con hielo, da un saltito) y croa. */
+  const tocarLaRana = (id: number) => {
+    setMenu(null);
+    const hecho = tocarRana(estanqueRef.current, id, instante(), { noche, clima, quieto: reduceMotion }, azar);
+    ponerEstanque(hecho.estanque);
+    const ahoraMs = instante();
+    for (const v of hecho.eventos) {
+      sonar(v.tipo === "chapuzon" ? "chapuzon" : "croac");
+      if (v.tipo === "chapuzon") ponerSalpicaduras([...salpicadurasRef.current.filter((s) => ahoraMs - s.desde < 800), { x: v.en.x, y: v.en.y, desde: ahoraMs }]);
+    }
+  };
   const buscarEscondido = () => { setMenu(null); mejoras.buscar(); };
   const tocarLuna = () => {
     if (!noche) return;
@@ -480,6 +504,12 @@ export function BosqueCasa({ casa, onCambiar, levelStats, noche, acostando, pued
   useEffect(() => { malTiempoRef.current = malTiempo; }, [malTiempo]);
   const vistaRef = useRef(vista);
   useEffect(() => { vistaRef.current = vista; }, [vista]);
+  const climaRef = useRef(clima);
+  useEffect(() => { climaRef.current = clima; }, [clima]);
+  const camRef = useRef({ x: 0, ancho: 720 });
+  useEffect(() => { camRef.current = { x: camX, ancho: anchoVisible }; }, [camX, anchoVisible]);
+  const salpicadurasRef = useRef(salpicaduras);
+  useEffect(() => { salpicadurasRef.current = salpicaduras; }, [salpicaduras]);
   /** Si no se la pilla, deja lo robado en la rama. */
   const robadoRef = useRef<ComidaBosque | null>(null);
   const soltar = (comida: ComidaBosque) => { if (robadoRef.current === comida) { robadoRef.current = null; ponerDejado(comida); } };
@@ -525,6 +555,15 @@ export function BosqueCasa({ casa, onCambiar, levelStats, noche, acostando, pued
         actuales[id] = andarin;
       });
       // Las escenas, el escondite, el vuelo y la linterna.
+      // El estanque: sus croares, saltos y bocados suenan; fuera de la vista, el croar llega de lejos.
+      if (vistaRef.current === "claro") {
+        const paso = pasoEstanque(estanqueRef.current, momento, { noche: nocheRef.current, clima: climaRef.current, quieto: reduceMotion }, Math.random);
+        ponerEstanque(paso.estanque);
+        const aLaVista = camRef.current.x + camRef.current.ancho > ZONA_ESTANQUE.desde + 60;
+        const nuevas = paso.eventos.filter((v) => v.tipo === "chapuzon").map((v) => ({ x: v.en.x, y: v.en.y, desde: momento }));
+        if (nuevas.length) ponerSalpicaduras([...salpicadurasRef.current.filter((s) => momento - s.desde < 800), ...nuevas]);
+        for (const v of paso.eventos) sonar(v.tipo === "croa" ? (aLaVista ? "croac" : "croacLejos") : v.tipo === "nam" ? "nam" : v.tipo === "hielo" ? "croac" : "chapuzon");
+      }
       mejoras.paso({
         ms, momento, vista: vistaRef.current, noche: nocheRef.current, malTiempo: malTiempoRef.current, andarines: actuales,
         quieto: Boolean(menuRef.current || arrastre || paloRef.current || hojasRef.current || decorando || coro), llegando: llegando.length > 0,
@@ -615,7 +654,7 @@ export function BosqueCasa({ casa, onCambiar, levelStats, noche, acostando, pued
     const caja = visorRef.current?.getBoundingClientRect();
     if (!caja || clienteY > caja.bottom + 20) { mejoras.apagar(); return; }
     const punto = enEscena(clienteX, clienteY);
-    mejoras.alumbrarEn({ x: Math.max(0, Math.min(ESCENA_BOSQUE.ancho, punto.x)), y: Math.max(40, Math.min(520, punto.y - SOBRE_EL_DEDO)) });
+    mejoras.alumbrarEn({ x: Math.max(0, Math.min(anchoEscena, punto.x)), y: Math.max(40, Math.min(520, punto.y - SOBRE_EL_DEDO)) });
   };
 
   // El objeto cogido de la bandeja sigue al dedo por toda la pantalla.
@@ -716,7 +755,7 @@ export function BosqueCasa({ casa, onCambiar, levelStats, noche, acostando, pued
   useEffect(() => {
     moverLuzRef.current = (tecla) => {
       if (!luz) return;
-      const x = Math.max(0, Math.min(ESCENA_BOSQUE.ancho, luz.x + (tecla === "ArrowLeft" ? -45 : tecla === "ArrowRight" ? 45 : 0)));
+      const x = Math.max(0, Math.min(anchoEscena, luz.x + (tecla === "ArrowLeft" ? -45 : tecla === "ArrowRight" ? 45 : 0)));
       const y = Math.max(40, Math.min(520, luz.y + (tecla === "ArrowUp" ? -45 : tecla === "ArrowDown" ? 45 : 0)));
       mejoras.alumbrarEn({ x, y });
       if (vista === "claro") setCentro(limitar(x - anchoVisible / 2) + anchoVisible / 2);
@@ -750,7 +789,7 @@ export function BosqueCasa({ casa, onCambiar, levelStats, noche, acostando, pued
   // --- Fotos -----------------------------------------------------------------------------------------------------------
   const hacerFoto = () => {
     const anchoFoto = vista === "copas" ? ESCENA_BOSQUE.anchoCopas : Math.min(ESCENA_BOSQUE.ancho, Math.max(anchoVisible, ESCENA_BOSQUE.anchoCopas));
-    const x = vista === "copas" ? ESCENA_BOSQUE.roble - anchoFoto / 2 : Math.max(0, Math.min(ESCENA_BOSQUE.ancho - anchoFoto, camX + anchoVisible / 2 - anchoFoto / 2));
+    const x = vista === "copas" ? ESCENA_BOSQUE.roble - anchoFoto / 2 : Math.max(0, Math.min(anchoEscena - anchoFoto, camX + anchoVisible / 2 - anchoFoto / 2));
     const animales = (vista === "copas" ? (ulu ? [ulu] : []) : enElClaro).map((d) => ({
       id: d.id, x: Math.round(d.x), y: Math.round(d.y), pose: d.pose, mira: d.mira, ...(d.id === "ulu" ? { despierto: d.despierto } : {}),
       ...(d.vuela ? { vuela: true } : {}), ...(d.rama ? { rama: true } : {}), ...(d.panuelo ? { panuelo: true } : {}),
@@ -822,14 +861,15 @@ export function BosqueCasa({ casa, onCambiar, levelStats, noche, acostando, pued
     <div className="casa-marco game-frame" style={estiloMarco}>
       <div className="casa-visor" ref={visorRef} style={{ width: medidas.anchoVisor, height: ESCENA_BOSQUE.alto * medidas.escala }}>
         <div className={`casa-escena bosque-escena${reduceMotion ? " is-quieta" : ""}`} role="group" aria-label={t(vista === "claro" ? "casa.bosque.claro.oculto" : "casa.bosque.copas.oculto")}
-          style={{ width: ESCENA_BOSQUE.ancho, height: ESCENA_BOSQUE.alto, transform: `translate(${-camX * medidas.escala}px, 0) scale(${medidas.escala})`, ...ICONOS }}
+          style={{ width: anchoEscena, height: ESCENA_BOSQUE.alto, transform: `translate(${-camX * medidas.escala}px, 0) scale(${medidas.escala})`, ...ICONOS }}
           onPointerDown={empezarDedo} onPointerMove={moverDedo} onClickCapture={sinDeslizar}>
-          <canvas ref={lienzoRef} className="bosque-lienzo" width={ESCENA_BOSQUE.ancho} height={ESCENA_BOSQUE.alto} aria-hidden="true" />
+          <canvas ref={lienzoRef} className="bosque-lienzo" width={anchoEscena} height={ESCENA_BOSQUE.alto} aria-hidden="true" />
           {vista === "claro" && <>
             <Zona etiqueta={t("casa.bosque.subir.oculto")} x={ESCENA_BOSQUE.flechaSubir.x} y={ESCENA_BOSQUE.flechaSubir.y} ancho={96} alto={96} onUsar={() => irAVista("copas")} clase="bosque-flecha is-subir" />
             <Zona etiqueta={t("casa.bosque.volver.oculto")} x={ESCENA_BOSQUE.volver.x} y={ESCENA_BOSQUE.volver.y} ancho={90} alto={90} onUsar={onSalir} clase="bosque-casita" />
             {noche && <Zona etiqueta={t("casa.bosque.luna.oculto")} x={ESCENA_BOSQUE.luna.x} y={ESCENA_BOSQUE.luna.y} ancho={120} alto={120} onUsar={tocarLuna} />}
             <Zona etiqueta={t("casa.bosque.hojas.oculto")} x={ESCENA_BOSQUE.hojas.x} y={ESCENA_BOSQUE.hojas.y - 20} ancho={140} alto={80} onUsar={() => escondite ? mirarSitio("hojas") : saltarHojas()} />
+            {ranasEnEscena.filter((r) => !r.agua).map((r) => <Zona key={`rana-${r.id}`} etiqueta={t("casa.bosque.rana.oculto")} x={r.x} y={r.y - 22} ancho={64} alto={58} onUsar={() => tocarLaRana(r.id)} />)}
             {escondite && SITIOS_ESCONDITE.map((s) => <Zona key={s.id} etiqueta={t("casa.bosque.escondite.sitio.oculto", { sitio: tClave(`casa.bosque.escondite.${s.id}.oculto`) })} x={s.x} y={s.y - 36} ancho={s.id === "roble" ? 100 : 130} alto={100} onUsar={() => mirarSitio(s.id)} />)}
             {dibujos.map((d) => <Zona key={d.id} etiqueta={t("casa.bosque.animal.oculto", { nombre: nombreDe(d.id) })} x={d.x - 10} y={d.y - 48} ancho={120} alto={110} onUsar={() => tocarAnimal(d.id)} />)}
             {uluAbajo && <Zona etiqueta={t("casa.bosque.animal.oculto", { nombre: nombreDe("ulu") })} x={uluAbajo.x} y={uluAbajo.y - 70} ancho={130} alto={130} onUsar={() => tocarAnimal("ulu")} />}
@@ -874,7 +914,7 @@ export function BosqueCasa({ casa, onCambiar, levelStats, noche, acostando, pued
           {ANIMALITOS.map((id) => <span key={id} className={bosque.linterna?.includes(id) ? "is-visto" : ""}><IconoAnimalito id={id} lado={44} /></span>)}
         </div>}
         {vista === "claro" && camX > 1 && <span className="casa-borde is-izquierda" aria-hidden="true"><button type="button" tabIndex={-1} className="casa-flecha" onClick={() => setCentro(limitar(camX - anchoVisible * 0.6) + anchoVisible / 2)} /></span>}
-        {vista === "claro" && camX < ESCENA_BOSQUE.ancho - anchoVisible - 1 && <span className="casa-borde is-derecha" aria-hidden="true"><button type="button" tabIndex={-1} className="casa-flecha" onClick={() => setCentro(limitar(camX + anchoVisible * 0.6) + anchoVisible / 2)} /></span>}
+        {vista === "claro" && camX < anchoEscena - anchoVisible - 1 && <span className="casa-borde is-derecha" aria-hidden="true"><button type="button" tabIndex={-1} className="casa-flecha" onClick={() => setCentro(limitar(camX + anchoVisible * 0.6) + anchoVisible / 2)} /></span>}
         {avisos}
         {flash > 0 && <span key={flash} className="casa-flash" aria-hidden="true"><i className="casa-foto-vuela" /></span>}
       </div>

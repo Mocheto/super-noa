@@ -1,6 +1,6 @@
 import { useEffect, useRef, type CSSProperties } from "react";
 import { type ComidaBosque, type IdAnimalBosque, type Nido } from "./casaBosque.ts";
-import { cargarArteBosque, pintarAdornoNido, pintarAnimalBosque, pintarAnimalito, pintarLinternaSola, pintarNido, pintarObjeto, type Cosa } from "./casaBosqueArte.ts";
+import { cargarArteBosque, pintarAdornoNido, pintarAnimalBosque, pintarAnimalito, pintarLinternaSola, pintarPelotaSola, pintarNido, pintarObjeto, type Cosa } from "./casaBosqueArte.ts";
 import type { AnimalitoBosque } from "./casaProgreso.ts";
 
 /** Un dibujo pequeño pintado en su lienzo (bandeja, bocadillos, fichas), con las mismas láminas que la escena. */
@@ -65,6 +65,9 @@ export const IconoAnimalito = ({ id, lado = 52 }: { id: AnimalitoBosque; lado?: 
     pintarAnimalito(g, id, 52, id === "luciernagas" ? 82 : 90, 0, false);
     g.restore();
   }} />;
+
+export const IconoPelota = ({ lado = 48 }: { lado?: number }) =>
+  <Lienzo clave={`pelota-${lado}`} ancho={lado} alto={lado} pintar={(g) => pintarPelotaSola(g, lado)} />;
 
 /** La lupa del escondite. */
 export const IconoLupa = ({ lado = 48 }: { lado?: number }) =>

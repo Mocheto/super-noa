@@ -49,6 +49,8 @@ export const ARTE_BOSQUE = {
   linterna: `${SPRITES}linterna-v1.webp`,
   /** El estanque (`docs/art/casa-estanque-v1.md`): cinco celdas de 112 × 96 de rana. */
   rana: `${SPRITES}rana-v1.webp`,
+  /** La pelota de la casa (128 × 128): también la de los zorritos. */
+  pelota: "./assets/sprites/casa-pelota-v1.webp",
 } as const;
 
 const RUTAS: readonly string[] = Object.values(ARTE_BOSQUE).flatMap((valor) => typeof valor === "string" ? [valor] : Object.values(valor));
@@ -308,6 +310,8 @@ export type EscenaClaro = {
   /** Quien se ha escondido (`asoma` 0: solo el sitio), su rastro y la flecha de pista. */
   escondite?: (Escondite & { huellas: readonly Punto[]; pista: boolean }) | null;
   mariposa?: Punto | null;
+  /** La pelota que los zorritos persiguen. */
+  pelota?: PelotaEnEscena | null;
   /** El estanque: las ranas (ya colocadas), los bichos y las salpicaduras. */
   estanque?: EstanqueEnEscena | null;
   confeti?: boolean;
@@ -315,6 +319,21 @@ export type EscenaClaro = {
   /** Tiempo en segundos; `calma` deja quietas las partículas. */
   t: number; calma: boolean;
 };
+
+export type PelotaEnEscena = { x: number; y: number; z: number; giro: number; /** Abrazada, queda detrás de las patas. */ detras: boolean };
+
+/** La pelota con su sombra: `y` es su punto del suelo y `z`, lo que sube. */
+function pintarPelota(g: Lienzo, p: PelotaEnEscena) {
+  const sombra = Math.max(0.35, 1 - p.z / 300);
+  g.globalAlpha = 0.28 * sombra; elipse(g, p.x, p.y, 24 * sombra, 8 * sombra, "#1f2b1c"); g.globalAlpha = 1;
+  g.save();
+  g.translate(p.x, p.y - p.z - 26);
+  g.rotate((p.giro * Math.PI) / 180);
+  trozo(g, ARTE_BOSQUE.pelota, 0, 0, 128, 128, -26, -26, 52, 52);
+  g.restore();
+}
+/** La pelota de la bandeja, en un cuadrado de `lado` px. */
+export const pintarPelotaSola = (g: Lienzo, lado: number) => trozo(g, ARTE_BOSQUE.pelota, 0, 0, 128, 128, 0, 0, lado, lado);
 
 export type LinternaEnEscena = {
   luz: Punto;
@@ -592,7 +611,9 @@ export function pintarClaro(g: Lienzo, e: EscenaClaro) {
     }
     elipse(g, RAMA_BAJA.x - 52, RAMA_BAJA.y - 2, 18, 11, TINTA); elipse(g, RAMA_BAJA.x - 52, RAMA_BAJA.y - 2, 14, 8, "#5b9a56");
   }
+  if (e.pelota?.detras) pintarPelota(g, e.pelota);
   for (const a of [...e.animales].sort((p, q) => p.y - q.y)) pintarAnimalBosque(g, a, t);
+  if (e.pelota && !e.pelota.detras) pintarPelota(g, e.pelota);
   if (e.mariposa) pintarMariposa(g, e.mariposa.x, e.mariposa.y, t);
   for (const a of e.animales) if (a.pose === "dormir" && !a.ojo) pintarZetas(g, a.x + 10, a.y - 78, t);
   if (noche) {

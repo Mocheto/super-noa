@@ -57,7 +57,7 @@ Variante **A, «Portillo y claro»**:
   - Sin hambre dice «ahora no» y no se gasta.
 - **Jugar:**
   - **Lobitos, el palo:** se arrastra desde la bandeja y se lanza; el lobito lo trae en la boca y lo deja a los pies.
-  - **Zorritos, el montón de hojas:** se toca el montón de hojas secas; el zorrito salta de cabeza dentro y sale con hojas encima.
+  - **Zorritos, el montón de hojas o la pelota:** se toca el montón de hojas secas y el zorrito salta de cabeza dentro y sale con hojas encima; o se arrastra la pelota de la bandeja y se suelta con el impulso del dedo: bota y rueda, y el zorrito con ganas de jugar corre, se agazapa, salta, la sujeta y la empuja, como los gatitos (la física y las fases son las de `casaPelota.ts`). Cada vez que la atrapa cuenta como un juego. De noche no sale. Los lobitos siguen con el palo.
   - **Ulu, la pluma:** se arrastra delante de él y la sigue girando la cabeza. Una vuelta entera hace que gire la cabeza del todo, ulule y aletee.
   - En los tres juegos hacen falta varias veces para que cuente, como los lanzamientos de la pelota.
 - **Al comer** mastica unos 2 s con la comida delante, migas y «¡ÑAM!» si es su favorita, y después se pone contento con su corazón. Soltar comida (o acercar la pluma) a Ulu dormido lo despierta.
@@ -96,7 +96,7 @@ Variante **A, «Portillo y claro»**:
 
 ## Bandeja y tablero
 
-- **Bandeja del claro:** bellota, seta y piña (la cesta con sus contadores), palo, estrella de dormir (desde las 19 h), marco de fotos y vuelta al jardín.
+- **Bandeja del claro:** bellota, seta y piña (la cesta con sus contadores), palo, pelota (si hay zorritos y es de día), estrella de dormir (desde las 19 h), marco de fotos y vuelta al jardín.
 - **Bandeja de las copas:** bellota, pluma, la flor para decorar el nido, marco y bajar.
 - No hay cuenco, pelota, escoba, regadera ni caña.
 - **Tablero de fichas:** en el claro y en las copas muestra a los animales del bosque en lugar de los gatitos. Cada ficha lleva su cara, lo que pide y sus corazones. Al tocarla, la vista va hasta él; la de Ulu sube a las copas.

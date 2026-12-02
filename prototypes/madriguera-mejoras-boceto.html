@@ -1,0 +1,324 @@
+<!doctype html>
+<!-- BOCETO DESECHABLE (issue 561): las cinco mejoras de la madriguera juntas. No es código del juego.
+     Servir desde la raíz del repositorio: python3 -m http.server 8765  →  /prototypes/madriguera-mejoras-boceto.html?variante=A -->
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Boceto: mejoras de la madriguera</title>
+<link rel="stylesheet" href="../node_modules/@fontsource/press-start-2p/index.css">
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body { background: #2f1d33; font-family: "Press Start 2P", monospace; color: #2f1d33; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; user-select: none; }
+  #banco { background: #111; color: #fff; padding: 6px; font: 12px/1.5 system-ui; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  #banco button { font: 12px system-ui; padding: 6px 10px; border-radius: 999px; border: 0; background: #ffd86b; }
+  #banco #estado { width: 100%; color: #bde; }
+  #visor { flex: 1; min-height: 0; position: relative; touch-action: none; background: #4a3a2a; }
+  canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+  #bandeja { background: #e9b765; border-top: 4px solid #2f1d33; padding: 8px; display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; position: relative; }
+  .b { font: 10px "Press Start 2P", monospace; background: #fff6df; border: 3px solid #2f1d33; border-radius: 12px; min-width: 64px; min-height: 64px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 4px 6px; touch-action: none; }
+  .b i { font: 26px system-ui; font-style: normal; }
+  .b.on { background: #ffd86b; }
+  #abanico { position: absolute; left: 50%; bottom: 84px; transform: translateX(-50%); display: none; gap: 8px; background: #fff8e9; border: 3px solid #2f1d33; border-radius: 16px; padding: 8px; z-index: 5; }
+  #rotulo { position: absolute; left: 50%; top: 10px; transform: translateX(-50%); background: #ffd86b; border: 3px solid #2f1d33; border-radius: 10px; padding: 10px 14px; font-size: 16px; white-space: nowrap; display: none; z-index: 4; }
+  #arrastrado { position: fixed; font: 44px system-ui; pointer-events: none; display: none; transform: translate(-50%, -60%); z-index: 9; }
+  #cofre { position: absolute; left: 50%; top: 56px; transform: translateX(-50%); display: none; gap: 6px; background: #1a1230dd; padding: 6px 10px; border-radius: 12px; font: 30px system-ui; z-index: 4; }
+  #cofre span { filter: brightness(0) invert(.35); } #cofre span.visto { filter: none; }
+  @media (max-height: 460px) { #banco #estado { display: none; } #banco { flex-wrap: nowrap; overflow-x: auto; flex: none; } #banco button, #banco b { flex: none; } .b { min-width: 48px; min-height: 44px; } .b i { font-size: 18px; } .b small { display: none; } }
+</style>
+</head>
+<body>
+<div id="banco">
+  <button data-d="va">◀</button><b id="nombre"></b><button data-d="vb">▶</button>
+  <button data-d="vista">Arriba/abajo</button><button data-d="noche">Día/noche</button>
+  <button data-d="perseguir">Perseguirse</button><button data-d="saltos">Saltos</button><button data-d="lavar">Lavarse</button><button data-d="acurrucar">Acurrucarse</button><button data-d="tamborilear">Tamborilear</button>
+  <button data-d="cavar1">Cavar bodega</button><button data-d="cavar2">Cavar juguetes</button><button data-d="tesoros">Tesoros</button>
+  <div id="estado"></div>
+</div>
+<div id="visor"><canvas></canvas><div id="rotulo"></div><div id="cofre"></div></div>
+<div id="bandeja"><div id="abanico"></div></div>
+<div id="arrastrado"></div>
+<script type="module">
+const $ = (s) => document.querySelector(s);
+const A = "../public/assets/";
+const img = (r) => { const i = new Image(); i.src = A + r; return i; };
+const arte = { pradera: img("worlds/casa-jardin-madriguera-v1.webp"), corte: img("worlds/casa-madriguera-corte-v1.webp"), canela: img("sprites/casa-conejo-canela-v1.webp"), algodon: img("sprites/casa-conejo-algodon-v1.webp") };
+
+const VARIANTES = {
+  A: { nombre: "A · Una cosa cada vez", cola: true, cofre: false },
+  B: { nombre: "B · Madriguera movida", cola: false, cofre: false },
+  C: { nombre: "C · Una cosa cada vez + cofre", cola: true, cofre: true },
+};
+let variante = VARIANTES[new URLSearchParams(location.search).get("variante")] ? new URLSearchParams(location.search).get("variante") : "A";
+const V = () => VARIANTES[variante];
+
+// Coordenadas del juego (x de -480 a 240; abajo, y de 540 a 1080).
+const AGUJERO = { x: -250, y: 470 };
+const NODOS = { dormitorio: [-320, 750], despensa: [80, 800], juegos: [-220, 970], libre1: [100, 970], libre2: [-380, 890] };
+const PRADERA = { izq: [-440, -340], der: [-160, -50] };
+const FAVORITA = { canela: "🌼", algodon: "🥬" };
+const COMIDAS = [["🥕", "ZANAHORIA"], ["🥬", "LECHUGA"], ["🌼", "DIENTE DE LEON"], ["☘️", "TREBOL"]];
+const TESOROS = ["🌱", "🌸", "💎", "🪶", "🪙"];
+const SITIOS_TESORO = [[-430, 515], [-390, 520], [-350, 512], [-150, 515], [-105, 520], [-60, 512]];
+
+let vista = "arriba", noche = false, t = 0;
+const conejos = ["canela", "algodon"].map((id, i) => ({ id, nivel: "arriba", x: i ? -120 : -400, y: 515, mira: i ? -1 : 1, hace: "quieto", hasta: 2 + i * 2, destino: null, comidas: [], panza: 0 }));
+const por = (id) => conejos.find((c) => c.id === id);
+let cavadas = { libre1: false, libre2: false }, cavando = null, particulas = [], descubiertas = new Set(), escena = null, proxima = 8, tesorosActivos = [], encontrados = [], tesoroToques = {}, decor = { cama: 0, estante: 0, juguete: 0 }, decorando = false, parte = "cama", brilloCueva = 0, fiesta = 0;
+const ocupado = () => escena || cavando || fiesta > t;
+
+function elegirTesoros() {
+  const libres = SITIOS_TESORO.map((_, i) => i).filter((i) => !tesorosActivos.some((a) => a.sitio === i));
+  while (tesorosActivos.length < 2 && libres.length) { const i = libres.splice(Math.floor(Math.random() * libres.length), 1)[0]; tesorosActivos.push({ sitio: i, tipo: Math.floor(Math.random() * 5), toques: 0, desde: t }); }
+}
+elegirTesoros();
+
+let rotuloHasta = 0;
+const rotulo = (texto, s = 2.2) => { $("#rotulo").textContent = texto; $("#rotulo").style.display = "block"; rotuloHasta = t + s; };
+const lienzo = $("canvas"), g = lienzo.getContext("2d");
+let k = 1, anchoV = 720;
+function medir() {
+  const r = $("#visor").getBoundingClientRect(), dpr = devicePixelRatio || 1;
+  lienzo.width = r.width * dpr; lienzo.height = r.height * dpr;
+  k = Math.min(r.height / 540, r.width / 720); anchoV = r.width / k;
+  g.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+new ResizeObserver(medir).observe($("#visor"));
+const ox = () => (anchoV - 720) / 2;
+const aPantalla = (x, y) => ({ x: (x + 480 + ox()) * k, y: ((vista === "abajo" ? y - 540 : y) + ((lienzo.clientHeight / k - 540) / 2)) * k });
+const aMundo = (px, py) => ({ x: px / k - ox() - 480, y: (py / k - (lienzo.clientHeight / k - 540) / 2) + (vista === "abajo" ? 540 : 0) });
+const elipse = (x, y, rx, ry, c) => { g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, 7); g.fillStyle = c; g.fill(); };
+const emoji = (e, x, y, s) => { g.font = `${s}px system-ui`; g.textAlign = "center"; g.fillStyle = "#000"; g.fillText(e, x, y); };
+
+// ---- Conejos ----
+const CELDA = { quieto: 0, salta: 2, anda: 1, come: 3, yergue: 4, lava: 5, acurruca: 6, duerme: 7, caricia: 8 };
+function dibujarConejo(c) {
+  let hace = noche && c.nivel === "abajo" ? "duerme" : c.hace;
+  const f = CELDA[hace] ?? 0;
+  const salto = hace === "salta" ? -Math.abs(Math.sin(t * 9 + (c.id === "algodon" ? 1 : 0))) * 28 : hace === "anda" ? -Math.abs(Math.sin(t * 8)) * 8 : 0;
+  g.save(); g.translate(c.x, (c.nivel === "abajo" ? c.y - 540 : c.y) + salto);
+  g.scale(c.mira > 0 ? 1 : -1, 1);
+  const w = 90, h = 100;
+  g.drawImage(arte[c.id], (f % 5) * 180, Math.floor(f / 5) * 200, 180, 200, -w / 2, -h + 2, w, h);
+  g.restore();
+  if (c.panza > t) emoji("😌", c.x, (c.y - 540 * (c.nivel === "abajo")) - 95, 26);
+}
+
+function fondoY(abajo) { return abajo ? 0 : 0; }
+function dibujar() {
+  const W = lienzo.clientWidth, H = lienzo.clientHeight;
+  g.clearRect(0, 0, W, H);
+  g.save();
+  g.scale(k, k); g.translate(ox() + 480, (H / k - 540) / 2);
+  if (vista === "arriba") {
+    // La ampliación (480 px) y, a su derecha, la pared y la hierba seguidas.
+    g.drawImage(arte.pradera, -480, 0, 480, 540);
+    for (let x = 0; x < 240; x++) g.drawImage(arte.pradera, 430, 0, 1, 540, x, 0, 1, 540);
+    if (noche) { g.fillStyle = "#14204e99"; g.fillRect(-480, 0, 720, 540); }
+    // Adornos: los tesoros ya encontrados, para siempre.
+    encontrados.forEach((tipo, i) => emoji(TESOROS[tipo], -330 + i * 120 + (i > 2 ? 50 : 0), 490, 26));
+    // Tesoros enterrados: una grieta con un destello.
+    for (const a of tesorosActivos) {
+      const [x, y] = SITIOS_TESORO[a.sitio];
+      g.strokeStyle = "#5a3d28"; g.lineWidth = 3; g.beginPath(); g.moveTo(x - 14, y + 4); g.lineTo(x - 3, y - 2); g.lineTo(x + 4, y + 5); g.lineTo(x + 15, y); g.stroke();
+      if (!noche && Math.sin(t * 2 + a.sitio) > 0.7) emoji("✨", x + 6, y - 10, 18);
+      if (a.toques) for (let i = 0; i < a.toques; i++) elipse(x - 10 + i * 10, y + 8, 4, 2.5, "#7b5a3b");
+    }
+  } else {
+    g.drawImage(arte.corte, -760, 0, 1280, 540);
+    if (noche) { g.fillStyle = "#14204e55"; g.fillRect(-480, 0, 720, 540); }
+    // Las cuevas nuevas, dibujadas por encima de los sitios sin excavar.
+    for (const [id, [x, y]] of Object.entries(NODOS).filter(([n]) => n.startsWith("libre"))) {
+      if (!cavadas[id]) { if (brilloCueva || Math.sin(t * 3 + x) > 0.4) { g.globalAlpha = .6; elipse(x, y - 540, 38, 24, "#ffd86b"); g.globalAlpha = 1; } continue; }
+      elipse(x, y - 540 + 4, 78, 52, "#2f1d33"); elipse(x, y - 540 + 4, 72, 46, "#d9ad73"); elipse(x, y - 540 + 22, 60, 24, "#c28f55");
+      emoji(id === "libre2" ? "🫙🌷" : "🥁🎠", x, y - 540 - 4, 30);
+    }
+    if (decorando) { g.globalAlpha = .45 + Math.sin(t * 5) * .15; for (const [x, y] of [NODOS.dormitorio, NODOS.despensa, NODOS.juegos]) elipse(x, y - 540, 82, 56, "#ffd86b"); g.globalAlpha = 1; }
+    // Lo decorado, en emoji provisional.
+    const ver = ["🛏️🍂", "🛏️🌿", "🛏️🪶", "🛏️🌸", "🛏️🛌"][decor.cama]; emoji(ver, NODOS.dormitorio[0] + 6, NODOS.dormitorio[1] - 540 + 20, 22);
+    emoji(["🫙", "🍯", "🪵", "🪺", "⭐"][decor.estante], NODOS.despensa[0] + 40, NODOS.despensa[1] - 540 - 10, 24);
+    emoji(["⚽", "📦", "🛢️", "🚂", "🪁"][decor.juguete], NODOS.juegos[0] + 10, NODOS.juegos[1] - 540 + 4, 24);
+  }
+  for (const c of conejos) if ((c.nivel === "arriba") === (vista === "arriba")) dibujarConejo(c);
+  for (const p of particulas) { g.globalAlpha = Math.max(0, 1 - (t - p.t0) * 1.2); elipse(p.x + p.vx * (t - p.t0), p.y + p.vy * (t - p.t0) + 160 * (t - p.t0) ** 2, 4, 4, p.c); }
+  g.globalAlpha = 1;
+  if (noche) for (let i = 0; i < 3; i++) emoji("✨", -300 + i * 160 + Math.sin(t + i) * 20, vista === "arriba" ? 420 + Math.cos(t * 1.3 + i) * 20 : 0, 0);
+  g.restore();
+}
+
+// ---- Movimiento y vida propia ----
+function ir(c, x, y, luego) { c.destino = { x, y, luego }; c.hace = "anda"; }
+function vida(c, dt) {
+  if (c.destino) {
+    const d = c.destino, dx = d.x - c.x, dy = d.y - c.y, dist = Math.hypot(dx, dy), v = (c.nivel === "arriba" ? 90 : 150) * dt;
+    if (dist <= v) { c.x = d.x; c.y = d.y; const l = d.luego; c.destino = null; c.hace = "quieto"; l?.(); } else { c.x += dx / dist * v; c.y += dy / dist * v; c.mira = dx > 0 ? 1 : -1; }
+    return;
+  }
+  if (t < c.hasta || ocupado()) return;
+  c.hasta = t + 2 + Math.random() * 3;
+  if (noche && c.nivel === "abajo") { c.hace = "duerme"; return; }
+  if (c.nivel === "arriba") {
+    const r = Math.random();
+    if (r < 0.5) { const [a, b] = Math.random() < .5 ? PRADERA.izq : PRADERA.der; ir(c, a + Math.random() * (b - a), 505 + Math.random() * 20); }
+    else c.hace = ["come", "yergue", "lava"][Math.floor(Math.random() * 3)];
+  } else {
+    const cuevas = ["dormitorio", "despensa", "juegos", ...Object.keys(cavadas).filter((n) => cavadas[n])];
+    const n = cuevas[Math.floor(Math.random() * cuevas.length)]; const [x, y] = NODOS[n];
+    ir(c, x + (c.id === "algodon" ? 30 : -30), y + 12, () => { c.hace = n === "dormitorio" ? "acurruca" : n === "despensa" ? "come" : "salta"; });
+  }
+}
+
+// ---- Escenas ----
+function empezar(tipo) {
+  if (noche && vista === "arriba") return rotulo("DE NOCHE DUERMEN", 1.2);
+  if (V().cola && ocupado()) return rotulo("(ESPERA SU TURNO)", 1);
+  const [c1, c2] = conejos;
+  for (const c of conejos) if (c.nivel !== (vista === "arriba" ? "arriba" : "abajo")) { c.nivel = vista === "arriba" ? "arriba" : "abajo"; }
+  escena = { tipo, t0: t, dura: 5 };
+  if (vista === "abajo") { const [x, y] = tipo === "tamborilear" && cavadas.libre1 ? NODOS.libre1 : NODOS.dormitorio; c1.x = x - 30; c2.x = x + 30; c1.y = c2.y = y + 12; c1.destino = c2.destino = null; }
+  else if (tipo !== "perseguir") { c1.x = -330; c2.x = -300; c1.y = c2.y = 515; c1.destino = c2.destino = null; }
+  const nombres = { perseguir: "SE PERSIGUEN", saltos: "¡SALTOS!", lavar: "SE LAVAN", acurrucar: "ZZZ", tamborilear: "TUM TUM" };
+  rotulo(nombres[tipo], 1.6);
+}
+function escenaPaso() {
+  const e = escena, p = (t - e.t0) / e.dura; if (p >= 1) { escena = null; for (const c of conejos) { c.hace = "quieto"; c.hasta = t + 1; } return; }
+  const [c1, c2] = conejos;
+  if (e.tipo === "perseguir") { const cx = vista === "abajo" ? -120 : -250, rx = 90, ya = vista === "abajo" ? 880 : 515; c1.x = cx + Math.cos(p * 9) * rx; c2.x = cx + Math.cos(p * 9 - .8) * rx; c1.y = c2.y = ya; c1.mira = -Math.sign(Math.sin(p * 9)) || 1; c2.mira = c1.mira; c1.hace = c2.hace = "salta"; }
+  else if (e.tipo === "saltos") c1.hace = c2.hace = "salta";
+  else if (e.tipo === "lavar") { c1.hace = "lava"; c2.hace = "caricia"; c1.mira = 1; c2.mira = -1; }
+  else if (e.tipo === "acurrucar") { c1.hace = "acurruca"; c2.hace = "acurruca"; c1.mira = 1; c2.mira = -1; }
+  else if (e.tipo === "tamborilear") { c1.hace = Math.floor(t * 6) % 2 ? "yergue" : "quieto"; c2.hace = p > .5 && Math.floor(t * 6) % 2 ? "yergue" : "quieto"; c1.mira = 1; c2.mira = -1; }
+}
+
+// ---- Cavar ----
+function cavar(sitio) {
+  if (cavadas[sitio] || cavando) return;
+  if (vista !== "abajo") return rotulo("(SOLO BAJO TIERRA)", 1.2);
+  if (noche) return rotulo("DE NOCHE DUERMEN", 1.2);
+  if (escena) escena = null;
+  const [x, y] = NODOS[sitio];
+  cavando = { sitio, t0: t, llegan: 0 };
+  conejos.forEach((c, i) => { c.nivel = "abajo"; ir(c, x + (i ? 36 : -36), y + 14, () => { cavando.llegan++; c.hace = "come"; }); });
+  rotulo("¡A CAVAR!", 1.5);
+}
+function cavandoPaso() {
+  if (!cavando) return;
+  if (cavando.llegan >= 2 && !cavando.ini) cavando.ini = t;
+  if (!cavando.ini) return;
+  const [x, y] = NODOS[cavando.sitio];
+  if (Math.random() < 0.5) particulas.push({ x, y: y - 540, vx: (Math.random() - .5) * 80, vy: -60 - Math.random() * 60, t0: t, c: "#7b5a3b" });
+  if (t - cavando.ini > 5) { cavadas[cavando.sitio] = true; rotulo("¡PLOP!", 2); const sitio = cavando.sitio; cavando = null; conejos.forEach((c) => { c.hace = "salta"; c.hasta = t + 1.5; }); for (let i = 0; i < 20; i++) particulas.push({ x: NODOS[sitio][0], y: NODOS[sitio][1] - 540, vx: (Math.random() - .5) * 200, vy: -100 - Math.random() * 100, t0: t, c: "#d9ad73" }); }
+  conejos.forEach((c) => { c.hace = Math.floor(t * 8) % 2 ? "come" : "yergue"; });
+}
+function tocarCueva(n) {
+  if (!cavadas[n]) return;
+  const c = conejos[Math.floor(Math.random() * 2)]; c.nivel = "abajo";
+  ir(c, NODOS[n][0], NODOS[n][1] + 12, () => { c.hace = "salta"; c.hasta = t + 2; rotulo(n === "libre2" ? "¡ACHIS!" : "¡BOING!", 1.2); });
+}
+
+// ---- Comida ----
+let arrastre = null;
+function darComida(c, i) {
+  const comida = COMIDAS[i][0];
+  c.nivel = vista === "arriba" ? "arriba" : c.nivel; c.hace = "come"; c.hasta = t + 2;
+  const otro = conejos.find((o) => o !== c); if (otro.nivel === c.nivel && !otro.destino) { otro.mira = Math.sign(c.x - otro.x) || 1; }
+  c.comidas = [...c.comidas.filter((m) => t - m < 120), t];
+  const fav = comida === FAVORITA[c.id];
+  if (fav) descubiertas.add(c.id);
+  rotulo(fav ? "¡ÑAM!" : "ÑAM", 1.4);
+  if (comida === "🌼") for (let j = 0; j < 14; j++) particulas.push({ x: c.x, y: c.y - 60, vx: 40 + Math.random() * 120, vy: -40 + Math.random() * 40, t0: t, c: "#fff8e9" });
+  if (c.comidas.length >= 5) { c.panza = t + 8; c.hace = "caricia"; c.hasta = t + 8; rotulo("¡UF!", 1.6); c.comidas = []; }
+}
+function abanico(abre) { const a = $("#abanico"); a.style.display = abre ? "flex" : "none"; if (abre) a.innerHTML = COMIDAS.map(([e, n], i) => `<button class="b" data-i="${i}"><i>${e}</i><small>${n}</small></button>`).join(""); }
+$("#abanico").addEventListener("pointerdown", (e) => { const b = e.target.closest("button"); if (!b) return; arrastre = { i: +b.dataset.i }; $("#arrastrado").textContent = COMIDAS[arrastre.i][0]; $("#arrastrado").style.display = "block"; $("#arrastrado").style.left = e.clientX + "px"; $("#arrastrado").style.top = e.clientY + "px"; abanico(false); });
+addEventListener("pointermove", (e) => { if (arrastre) { $("#arrastrado").style.left = e.clientX + "px"; $("#arrastrado").style.top = e.clientY + "px"; } });
+addEventListener("pointerup", (e) => {
+  if (!arrastre) return; const r = lienzo.getBoundingClientRect(); const p = aMundo(e.clientX - r.left, e.clientY - r.top); $("#arrastrado").style.display = "none";
+  const c = conejos.filter((o) => (o.nivel === "arriba") === (vista === "arriba")).sort((a, b) => Math.hypot(a.x - p.x, a.y - p.y) - Math.hypot(b.x - p.x, b.y - p.y))[0];
+  if (vista === "arriba" && c && Math.hypot(c.x - p.x, c.y - 40 - p.y) < 100) { escena = null; darComida(c, arrastre.i); }
+  arrastre = null;
+});
+
+// ---- Tocar ----
+lienzo.addEventListener("pointerdown", (e) => {
+  const r = lienzo.getBoundingClientRect(); const p = aMundo(e.clientX - r.left, e.clientY - r.top);
+  if (vista === "arriba") {
+    for (const a of tesorosActivos) { const [x, y] = SITIOS_TESORO[a.sitio]; if (Math.hypot(p.x - x, p.y - y) < 40) return cavarTesoro(a); }
+    const c = conejos.find((o) => o.nivel === "arriba" && Math.hypot(o.x - p.x, o.y - 40 - p.y) < 55);
+    if (c) { escena = null; c.hace = "caricia"; c.hasta = t + 1.5; rotulo("♥", 1); return; }
+    if (Math.hypot(p.x - AGUJERO.x, p.y - AGUJERO.y) < 60) { vista = "abajo"; conejos.forEach((c) => { c.nivel = "abajo"; c.x = -250 + (c.id === "canela" ? -40 : 40); c.y = 790; c.destino = null; c.hace = "quieto"; }); actualizar(); }
+  } else {
+    for (const n of ["libre1", "libre2"]) { const [x, y] = NODOS[n]; if (Math.hypot(p.x - x, p.y - y) < 60) return cavadas[n] ? tocarCueva(n) : cavar(n); }
+    for (const n of ["dormitorio", "despensa", "juegos"]) { const [x, y] = NODOS[n]; if (Math.hypot(p.x - x, p.y - y) < 70) { if (decorando) { parte = { dormitorio: "cama", despensa: "estante", juegos: "juguete" }[n]; actualizar(); return; } return tocarCueva2(n); } }
+  }
+});
+function tocarCueva2(n) { const c = conejos[Math.floor(Math.random() * 2)]; ir(c, NODOS[n][0], NODOS[n][1] + 12, () => { c.hace = n === "dormitorio" ? "acurruca" : n === "despensa" ? "come" : "salta"; c.hasta = t + 2; }); }
+function cavarTesoro(a) {
+  if (noche) return rotulo("DE NOCHE NO", 1);
+  a.toques++; const [x, y] = SITIOS_TESORO[a.sitio];
+  for (let i = 0; i < 8; i++) particulas.push({ x, y, vx: (Math.random() - .5) * 120, vy: -80 - Math.random() * 60, t0: t, c: "#7b5a3b" });
+  if (a.toques >= 3) {
+    tesorosActivos = tesorosActivos.filter((o) => o !== a);
+    const nuevo = !encontrados.includes(a.tipo); if (nuevo) encontrados.push(a.tipo);
+    rotulo("¡TESORO! " + TESOROS[a.tipo], 2.4);
+    conejos.forEach((c) => { c.hace = "salta"; c.hasta = t + 2; });
+    setTimeout(() => { elegirTesoros(); }, 6000);
+    if (encontrados.length === 5) { fiesta = t + 5; rotulo("¡BRAVO!", 4); }
+    pintarCofre();
+  }
+}
+
+// ---- Bandeja ----
+function bandeja() {
+  const caja = $("#bandeja"); [...caja.querySelectorAll(".b")].forEach((b) => b.remove());
+  const boton = (e, n, on) => { const b = document.createElement("button"); b.className = "b"; b.innerHTML = `<i>${e}</i><small>${n}</small>`; b.onclick = on; caja.append(b); return b; };
+  if (vista === "arriba") {
+    boton("🏠", "VOLVER"); boton("🖼️", "FOTO");
+    boton("🥕", "COMIDA", () => abanico($("#abanico").style.display !== "flex"));
+    if (V().cofre) boton("🧰", "COFRE", () => { const c = $("#cofre"); c.style.display = c.style.display === "flex" ? "none" : "flex"; pintarCofre(); });
+    boton("⭐", noche ? "DIA" : "DORMIR", () => cambiar("noche"));
+  } else {
+    abanico(false);
+    boton("⬆️", "SUBIR", () => { vista = "arriba"; conejos.forEach((c) => { c.nivel = "arriba"; c.x = -250 + (c.id === "canela" ? -90 : 90); c.y = 515; }); actualizar(); });
+    boton("🌸", decorando ? "LISTO" : "DECORAR", () => { decorando = !decorando; actualizar(); }).classList.toggle("on", decorando);
+    if (decorando) {
+      const versiones = { cama: ["🍂", "🌿", "🪶", "🌸", "🛌"], estante: ["🫙", "🍯", "🪵", "🪺", "⭐"], juguete: ["⚽", "📦", "🛢️", "🚂", "🪁"] }[parte];
+      versiones.forEach((e, i) => boton(e, `${parte.toUpperCase()} ${i + 1}`, () => { decor[parte === "estante" ? "estante" : parte] = i; rotulo("¡ESTRENA!", 1.2); const c = conejos[0]; ir(c, NODOS[{ cama: "dormitorio", estante: "despensa", juguete: "juegos" }[parte]][0], NODOS[{ cama: "dormitorio", estante: "despensa", juguete: "juegos" }[parte]][1] + 12, () => { c.hace = "salta"; c.hasta = t + 2; }); }).classList.toggle("on", decor[parte] === i));
+    }
+  }
+}
+function pintarCofre() { $("#cofre").innerHTML = TESOROS.map((e, i) => `<span class="${encontrados.includes(i) ? "visto" : ""}">${e}</span>`).join(""); }
+
+// ---- Banco de pruebas ----
+function actualizar() { $("#nombre").textContent = V().nombre; bandeja(); }
+function cambiar(d) {
+  if (d === "noche") { noche = !noche; escena = null; if (noche) { conejos.forEach((c) => { c.nivel = "abajo"; c.hace = "duerme"; c.destino = null; const [x, y] = NODOS.dormitorio; c.x = x + (c.id === "canela" ? -26 : 26); c.y = y + 12; }); vista = "abajo"; } else vista = "arriba", conejos.forEach((c) => { c.nivel = "arriba"; c.x = -250 + (c.id === "canela" ? -90 : 90); c.y = 515; c.hace = "quieto"; }); }
+  else if (d === "vista") { vista = vista === "arriba" ? "abajo" : "arriba"; conejos.forEach((c) => { c.nivel = vista; c.destino = null; c.y = vista === "arriba" ? 515 : 800; c.x = vista === "arriba" ? -250 + (c.id === "canela" ? -90 : 90) : -150 + (c.id === "canela" ? -40 : 40); }); decorando = false; }
+  else if (d === "va" || d === "vb") { const l = Object.keys(VARIANTES); variante = l[(l.indexOf(variante) + (d === "va" ? 2 : 1)) % 3]; history.replaceState(null, "", "?variante=" + variante); }
+  else if (d === "cavar1") cavar("libre2");
+  else if (d === "cavar2") cavar("libre1");
+  else if (d === "tesoros") { tesorosActivos = []; elegirTesoros(); rotulo("(NUEVOS TESOROS)", 1.2); }
+  else empezar(d);
+  actualizar();
+}
+for (const b of document.querySelectorAll("[data-d]")) b.onclick = () => cambiar(b.dataset.d);
+window.__d = () => JSON.stringify({ cavando, c: conejos.map((c) => [c.x, c.y, c.hace, c.destino && [c.destino.x, c.destino.y]]) });
+actualizar(); pintarCofre(); medir();
+rotulo("¡HOLA, CONEJOS!");
+
+let antes = performance.now();
+(function paso(ahora = antes) {
+  const dt = Math.min(.25, (ahora - antes) / 1000); t += dt; antes = ahora;
+  if (t > rotuloHasta) $("#rotulo").style.display = "none";
+  particulas = particulas.filter((p) => t - p.t0 < 1);
+  if (cavando) cavandoPaso();
+  if (escena) escenaPaso();
+  if (!escena && !arrastre && t > proxima && !(noche && vista === "arriba") && !(V().cola && ocupado())) { const l = ["perseguir", "saltos", "lavar", "acurrucar", "tamborilear"]; empezar(l[Math.floor(Math.random() * l.length)]); proxima = t + (V().cola ? 20 + Math.random() * 20 : 7 + Math.random() * 6); }
+  for (const c of conejos) if (!escena && !cavando?.ini) vida(c, dt);
+  dibujar();
+  $("#estado").textContent = `${noche ? "noche" : "día"} · ${vista} · escena: ${escena?.tipo ?? "—"} · cavando: ${cavando?.sitio ?? "—"} · cavadas: ${Object.entries(cavadas).filter(([, v]) => v).length}/2 · tesoros: ${encontrados.length}/5 · favoritas: ${descubiertas.size}/2 · próxima escena: ${Math.max(0, proxima - t).toFixed(0)} s`;
+  requestAnimationFrame(paso);
+})();
+</script>
+</body>
+</html>

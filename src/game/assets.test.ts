@@ -76,18 +76,18 @@ test("cada pantalla carga sus propios atlas y reutiliza las imágenes", () => {
       assert.equal(holiday.holidayBackground.src, `./assets/worlds/${background}.webp`);
       if (id === "13-1") {
         assert.equal(holiday.worldTerrain.src, "./assets/atlases/winter-village-terrain-v1.webp");
-        assert.equal(holiday.worldCharacters.src, "./assets/atlases/winter-village-enemies-v1.webp");
+        assert.equal(holiday.worldCharacters.src, "./assets/atlases/winter-village-enemies-v2.webp");
       }
     }
     const desert = getLevelAssets(levels.find((level) => level.id === "14-1")!);
     assert.equal(desert.adventureBackground.src, "./assets/worlds/desert-background-v1.webp");
-    assert.equal(desert.worldCharacters.src, "./assets/atlases/desert-enemies-v1.webp");
+    assert.equal(desert.worldCharacters.src, "./assets/atlases/desert-enemies-v2.webp");
     assert.equal(desert.worldTerrain.src, "./assets/atlases/desert-terrain-v1.webp");
     assert.equal(desert.adventurePrecipices.src, "./assets/atlases/adventure-precipices-v1.webp");
     assert.equal(desert.stickerSheets[14].src, "./assets/stickers/world-14-v1.webp");
     const train = getLevelAssets(levels.find((level) => level.id === "15-1")!);
     assert.equal(train.adventureBackground.src, "./assets/worlds/train-background-v1.webp");
-    assert.equal(train.worldCharacters.src, "./assets/atlases/train-enemies-v1.webp");
+    assert.equal(train.worldCharacters.src, "./assets/atlases/train-enemies-v2.webp");
     assert.equal(train.worldTerrain.src, "./assets/atlases/train-terrain-v1.webp");
     assert.equal(train.stickerSheets[15].src, "./assets/stickers/world-15-v1.webp");
     const music = getLevelAssets(levels.find((level) => level.id === "16-1")!);

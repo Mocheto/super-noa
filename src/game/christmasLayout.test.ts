@@ -21,7 +21,7 @@ for (const level of levels.filter((l) => l.world === 13)) {
 }
 
 test("los atlas propios de la aldea tienen transparencia y dos zonas de terreno separadas", () => {
-  for (const name of ["winter-village-terrain-v1", "winter-village-enemies-v1"]) {
+  for (const name of ["winter-village-terrain-v1", "winter-village-enemies-v2"]) {
     const {width,height,pixels} = readRgbaImage(`./assets/atlases/${name}.webp`);
     assert.ok(width >= 768 && height >= 256);
     let transparent = 0, opaque = 0;

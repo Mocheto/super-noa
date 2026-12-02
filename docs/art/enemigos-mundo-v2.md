@@ -4,8 +4,8 @@ Los atlas de enemigos de los mundos de Papá Noel (aldea, taller y almacén), de
 
 ## Estado
 
-- **Recorte arreglado** (2-12-2026). Antes el juego cortaba cada atlas en tercios exactos, pero los dibujos no cabían en sus tercios: al escarabajo le entraba el hocico del fénec, y salían motas rojas y sueltas del fondo. `prototypes/tools/enemigos-mundo-recorte.py --actuales` ha reescrito los cinco `*-enemies-v1.webp`: tres casillas de 256 px, una criatura por casilla, centrada y con los pies a 248 px. `rendering.ts` deja ese hueco bajo los pies (`MARGEN_PIES_CASILLA`).
-- **Falta el arte en pixel art:** cinco láminas, una por atlas, con los prompts de abajo.
+- **Montados** (2-12-2026). Las cinco láminas originales están en `../super-noa-arte-original/enemigos-mundo-v2/` (`aldea`, `taller`, `almacen`, `desierto` y `tren`). `prototypes/tools/enemigos-mundo-recorte.py` las deja en `atlases/<atlas>-v2.webp`: tres casillas de 256 px, una criatura por casilla, centrada, con los pies a 248 px, sin el verde del fondo y escalada sin suavizar. `rendering.ts` deja ese hueco bajo los pies (`MARGEN_PIES_CASILLA`). Las v1 pintadas se han borrado.
+- Antes de esto el juego cortaba cada atlas pintado en tercios exactos y los dibujos no cabían en sus tercios: al escarabajo le entraba el hocico del fénec, y salían motas sueltas del fondo.
 
 ## Cómo trabajar
 
@@ -14,7 +14,7 @@ Los atlas de enemigos de los mundos de Papá Noel (aldea, taller y almacén), de
 3. Va sobre **verde plano `#00FF00`**. Yo la recorto y la monto.
 4. Lo más delicado: que las tres queden **separadas**, sin tocarse, sin nada suelto alrededor (sin chispas, notas ni nieve) y mirando a la derecha. Si una se sale de su sitio o toca a otra, repite. Tras tres intentos fallidos, cambia de modelo.
 5. Guarda las originales fuera del repositorio, en `../super-noa-arte-original/enemigos-mundo-v2/`, con los nombres `aldea`, `taller`, `almacen`, `desierto` y `tren` (cualquier extensión).
-6. Montaje: `uv run --with pillow --with numpy --with scipy python prototypes/tools/enemigos-mundo-recorte.py ../super-noa-arte-original/enemigos-mundo-v2`. Escribe `atlases/<atlas>-v2.webp` de las que estén y luego hay que cambiar la ruta en `assets.ts` (y en `assets.test.ts`) y borrar la v1.
+6. Montaje: `uv run --with pillow --with numpy --with scipy python prototypes/tools/enemigos-mundo-recorte.py ../super-noa-arte-original/enemigos-mundo-v2`. Escribe `atlases/<atlas>-v2.webp` de las que estén.
 
 | # | Lámina | Adjuntar | Archivo final |
 |---|---|---|---|

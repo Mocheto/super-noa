@@ -3,13 +3,10 @@
 Cada atlas sale con tres casillas cuadradas de 256 px en una fila, una criatura por casilla, centrada, con los pies a
 248 px y sin nada de las vecinas: `rendering.ts` dibuja cada casilla entera (un tercio del atlas).
 
-Dos usos:
-  - Arte nuevo en pixel art, tal como sale del generador sobre verde plano (`<nombre>.*` en CARPETA_ORIGEN, con
-    `<nombre>` = aldea, taller, almacen, desierto o tren): escribe `<atlas>-v2.webp` escalando sin suavizar.
-    uv run --with pillow --with numpy --with scipy python prototypes/tools/enemigos-mundo-recorte.py CARPETA_ORIGEN
-  - Limpiar los atlas pintados de hoy (`--actuales`): los reescribe en su sitio (`<atlas>-v1.webp`) con el mismo
-    reparto, sin trozos de la criatura de al lado ni motas sueltas.
-    uv run --with pillow --with numpy --with scipy python prototypes/tools/enemigos-mundo-recorte.py --actuales
+Entrada: las láminas en pixel art tal como salen del generador sobre verde plano (`<nombre>.*` en CARPETA_ORIGEN, con
+`<nombre>` = aldea, taller, almacen, desierto o tren). Salida: `<atlas>-v2.webp`, escalado sin suavizar.
+
+Uso: uv run --with pillow --with numpy --with scipy python prototypes/tools/enemigos-mundo-recorte.py CARPETA_ORIGEN
 """
 import importlib.util
 import sys
@@ -25,7 +22,7 @@ _spec.loader.exec_module(casa)
 
 ATLASES = casa.ROOT / "public/assets/atlases"
 CELDA = 256
-PIES = 248  # fila de los pies dentro de la casilla (rendering.ts: PIES_CASILLA_ENEMIGO)
+PIES = 248  # fila de los pies dentro de la casilla (rendering.ts: MARGEN_PIES_CASILLA)
 CABE = 236  # lado más largo de cada criatura
 
 # nombre del original → atlas; las criaturas van de izquierda a derecha como en rendering.ts.
@@ -38,21 +35,14 @@ LAMINAS = {
 }
 
 
-def opaco(rgba, umbral=128):
-    """Alfa binario: fuera los halos semitransparentes que dejó el fondo de las hojas pintadas."""
-    rgba = rgba.copy()
-    rgba[..., 3] = np.where(rgba[..., 3] >= umbral, 255, 0).astype(np.uint8)
-    return rgba
-
-
-def atlas(rgba, suavizar):
+def atlas(rgba):
     piezas = sorted(casa.poses(rgba, 3, min_area=4000), key=lambda p: p["cuerpo"][0])
     hoja = Image.new("RGBA", (CELDA * 3, CELDA))
     for i, pieza in enumerate(piezas):
         img = casa.recorte(rgba, pieza)
         factor = CABE / max(img.width, img.height)
         size = (max(1, round(img.width * factor)), max(1, round(img.height * factor)))
-        img = casa.escalar(img, factor) if suavizar else img.resize(size, Image.NEAREST)
+        img = img.resize(size, Image.NEAREST)
         hoja.alpha_composite(img, (i * CELDA + (CELDA - img.width) // 2, PIES - img.height))
     return hoja
 
@@ -63,20 +53,16 @@ def guardar(hoja, salida):
 
 
 def main():
-    if sys.argv[1:] == ["--actuales"]:
-        for nombre in LAMINAS.values():
-            ruta = ATLASES / f"{nombre}-v1.webp"
-            rgba = opaco(np.array(Image.open(ruta).convert("RGBA")))
-            guardar(atlas(rgba, suavizar=True), ruta)
-        return
     folder = Path(sys.argv[1])
     for stem, nombre in LAMINAS.items():
         if not any(folder.glob(f"{stem}.*")):
-            print(f"sin {stem}: se queda {nombre}-v1")
+            print(f"sin {stem}: no se toca {nombre}-v2")
             continue
         rgba = casa.key_out(casa.load(folder, stem))
-        rgba[..., 3] = ndimage.binary_opening(rgba[..., 3] > 0, iterations=1) * 255
-        guardar(atlas(rgba, suavizar=False), ATLASES / f"{nombre}-v2.webp")
+        r, g, b = (rgba[..., i].astype(int) for i in range(3))
+        verde = (g > 150) & (g > r + 60) & (g > b + 60)  # restos del fondo pegados al contorno
+        rgba[..., 3] = ndimage.binary_opening((rgba[..., 3] > 0) & ~verde, iterations=1) * 255
+        guardar(atlas(rgba), ATLASES / f"{nombre}-v2.webp")
 
 
 if __name__ == "__main__":

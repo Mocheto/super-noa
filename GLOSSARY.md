@@ -215,6 +215,14 @@ _Avoid_: Ala, habitación nueva, estancia
 El hogar de los dos conejos de la casa, en la ampliación del jardín: un montículo por fuera y, bajo tierra, unos túneles que se ven en corte al bajar con la flecha. No es una estancia: los gatitos no entran.
 _Avoid_: Conejera, jaula, cueva
 
+**Cueva nueva de la madriguera**:
+Cada uno de los dos sitios sin excavar de la madriguera, que Noa toca para que los conejos lo caven: la bodega de flores (izquierda) y el cuarto de juguetes (derecha). No se decoran.
+_Avoid_: Estancia, sala
+
+**Tesoro enterrado**:
+Cosa que los conejos huelen bajo la tierra de la pradera (semilla brillante, flor rara, piedra de colores, pluma de colores o moneda de oro) y que Noa descubre cavando con tres toques; queda en una colección y de adorno.
+_Avoid_: Premio (son los regalos de la casa), regalo, comida
+
 **Conejos**:
 Las dos mascotas de la madriguera: Canela, marrón claro, de orejas tiesas e inquieto, y Algodón, blanco, con una oreja caída, tranquilo y glotón. Noa les da zanahoria y los acaricia; no tienen necesidades y de noche duermen.
 _Avoid_: Copito (es el gatito de Navidad), visitantes, amigos

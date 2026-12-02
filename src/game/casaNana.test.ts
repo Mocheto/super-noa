@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { hzDeMidi, NANA_BAJO, NANA_BPM, NANA_MELODIA, NANA_VOLUMEN, notasDelPulso, PULSOS_POR_COMPAS, pulsosNana, segundosPorPulso, volumenLluvia } from "./casaNana.ts";
+import { hzDeMidi, NANA_BAJO, NANA_BPM, NANA_MELODIA, NANA_VOLUMEN, notasDelPulso, PULSOS_POR_COMPAS, pulsosNana, segundosPorPulso, volumenLluvia, volumenNana } from "./casaNana.ts";
 
 test("la nana tiene ocho compases de tres pulsos con su bajo, y empieza cada compás con nota", () => {
   assert.equal(NANA_MELODIA.length, 8);
@@ -32,4 +32,12 @@ test("de noche va más lenta y más bajita", () => {
 test("la lluvia suena bajita, por debajo de la nana, y solo cuando llueve", () => {
   assert.equal(volumenLluvia(false), 0);
   assert.ok(volumenLluvia(true) > 0 && volumenLluvia(true) <= 0.5);
+});
+
+test("la nana suena a la mitad en el baño, más bajita tras las buenas noches y callada en el bosque", () => {
+  const nada = { bano: false, buenasNoches: false, enBosque: false };
+  assert.equal(volumenNana(80, nada), 0.8);
+  assert.equal(volumenNana(80, { ...nada, bano: true }), 0.4);
+  assert.ok(Math.abs(volumenNana(100, { ...nada, bano: true, buenasNoches: true }) - 0.2) < 1e-9);
+  assert.equal(volumenNana(100, { ...nada, enBosque: true }), 0);
 });

@@ -134,3 +134,11 @@ export function crearNana(inicial: Ajustes) {
   };
 }
 export type Nana = ReturnType<typeof crearNana>;
+
+/**
+ * El volumen de la nana (0–1) con el de la música del juego (0–100): a la mitad durante el baño, para que se oigan el
+ * agua y el secador; más bajita tras «¡BUENAS NOCHES!», y callada en el bosque, que tiene su propia música.
+ */
+export function volumenNana(musica: number, { bano, buenasNoches, enBosque }: { bano: boolean; buenasNoches: boolean; enBosque: boolean }): number {
+  return (musica / 100) * (bano ? 0.5 : 1) * (buenasNoches ? 0.4 : 1) * (enBosque ? 0 : 1);
+}

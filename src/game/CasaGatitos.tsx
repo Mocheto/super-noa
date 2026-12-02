@@ -5,8 +5,7 @@ import {
   aEscena, ANCHO_VERTICAL_CASA, autodeslizar, centrarEn, CUIDADO_DE, ESCENA_CASA, escalaCasa, HERRAMIENTAS, huellaEn, limitarVista, VISTA_MINIMA_HABITACION,
   MOVER_PARA_COGER, relojCasa, SITIOS_CASA, type Herramienta,
 } from "./casaInteraccion";
-import { crearSonidoCasa, sonidoDelBano, type SonidoCasa } from "./casaSonido";
-import { crearNana, type Nana } from "./casaNana";
+import { sonidoDelBano } from "./casaSonido";
 import { ANIMACIONES_GATO, cuadroDe, hojaDeGatito, hojaDePelota, modeloDibujado, type AnimacionGato } from "./casaGatoArte";
 import { andando, avanzarAndante, decidir, gatitoBajo, ir, nuevoAndante, parar, VELOCIDAD_GATITO, type Andante } from "./casaDeambular";
 import { aterrizar, escalaEnSuelo, HABITACION_CASA, sobreElArmario, sobreElEscondite, sobreLaBanera } from "./casaHabitacion";
@@ -40,6 +39,7 @@ import { t, tClave } from "../textos/index.ts";
 import { CaraConejo, CaraHamster, celdaDeMueble, FlechaMadriguera, Muestra, MUEBLES_DE_LAMINA, MuestraCueva, OBJETO_DE, PARTE_DE_PREMIO, ZONAS_DE_DECORAR } from "./casaMuestras";
 import { nombreDe, nombreDeAmigo } from "./casaNombres";
 import { TableroGatitos, type ModoCasa } from "./TableroGatitos";
+import { useSonidoCasa } from "./useSonidoCasa";
 import { conNecesidadesDePrueba, conRegaloDePrueba, pruebasDeCasa } from "./casaPruebas";
 import { VisitanteJardin, type Visita } from "./VisitanteJardin";
 import { GatitoEnEscena, PIES_GATITO, type AspectoGatito } from "./GatitoEnEscena";
@@ -345,7 +345,7 @@ export function CasaGatitos({ casa: guardada, levelStats, reduceMotion, muted, e
   const casaRef = useRef(casa);
   const deslizRef = useRef<Desliz | null>(null);
   const autoRef = useRef<-1 | 0 | 1>(0);
-  const sonidoRef = useRef<SonidoCasa | null>(null);
+  const { sonidoRef, despertar } = useSonidoCasa({ muted, effectsVolume, musicVolume, bano: bano !== null, buenasNoches: buenasNoches !== "no", enBosque: enBosque !== null, noche, lluvia: clima === "lluvia" });
   /** El último toque de Noa sobre la pecera (en px de su dibujo) y cuántos van. */
   const [toquePecera, setToquePecera] = useState<ToquePecera | null>(null);
   const toquesPeceraRef = useRef(0);
@@ -357,28 +357,6 @@ export function CasaGatitos({ casa: guardada, levelStats, reduceMotion, muted, e
   const [pistaHamster, setPistaHamster] = useState<EsconditeId | null>(null);
   const [avisoHamster, ponerAvisoHamster] = useEfimero<{ aviso: "escapa" | "vuelve" }>(temporizadores);
   useEffect(() => { casaRef.current = casa; }, [casa]);
-
-  // Sonido: se crea al entrar, sigue el silencio y el volumen del juego y se cierra al salir.
-  useEffect(() => {
-    const sonido = crearSonidoCasa({ silencio: muted, volumen: effectsVolume / 100 });
-    sonidoRef.current = sonido;
-    return () => { sonido.cerrar(); sonidoRef.current = null; };
-    // Solo al montar: los cambios de volumen van por `ajustar`.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-  useEffect(() => { sonidoRef.current?.ajustar({ silencio: muted, volumen: effectsVolume / 100 }); }, [muted, effectsVolume]);
-
-  // Música de fondo: la nana de la casa, que empieza con el primer toque, sigue la noche y para al salir.
-  const nanaRef = useRef<Nana | null>(null);
-  useEffect(() => {
-    const nana = crearNana({ silencio: muted, volumen: musicVolume / 100, noche: esDeNoche(new Date()), lluvia: clima === "lluvia" });
-    nanaRef.current = nana;
-    return () => { nana.cerrar(); nanaRef.current = null; };
-    // Solo al montar: los cambios van por `ajustar`.
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
-  // Durante el baño, la nana suena a la mitad para que se oigan el agua y el secador.
-  // Tras «¡BUENAS NOCHES!», más bajita todavía.
-  useEffect(() => { nanaRef.current?.ajustar({ silencio: muted, volumen: (musicVolume / 100) * (bano !== null ? 0.5 : 1) * (buenasNoches !== "no" ? 0.4 : 1) * (enBosque ? 0 : 1), noche, lluvia: clima === "lluvia" && !enBosque }); }, [muted, musicVolume, noche, bano, buenasNoches, clima, enBosque]);
 
   // Anuncios del bosque en el jardín: cada 40 a 90 s asoma un lobo o se oye un aullido o un ululato.
   const hayAnuncios = portilloAbierto && enJardin && fase === "casa" && !bajoTierra && !enBosque;
@@ -671,7 +649,7 @@ export function CasaGatitos({ casa: guardada, levelStats, reduceMotion, muted, e
       setVisita((actual) => actual?.fase === "llama" ? { ...actual, llamadas: actual.llamadas + 1 } : actual);
     }, TOC_CADA_MS);
     return () => window.clearInterval(reloj);
-  }, [llamando]);
+  }, [llamando, sonidoRef]);
   // Cuando el visitante ha entrado en el jardín, los gatitos de allí se acercan a olerlo y luego siguen a lo suyo.
   const visitanteDentro = enJardin && visita?.fase === "dentro";
   useEffect(() => {
@@ -876,7 +854,7 @@ export function CasaGatitos({ casa: guardada, levelStats, reduceMotion, muted, e
       temporizadores.despues(RESPUESTA_MS, () => sonido?.ronronear(false));
     }
     responder({ gatito: indice, tipo: resultado.respuesta, cuidado, corazon: resultado.corazon, desde: performance.now() }, RESPUESTA_MS);
-  }, [gatitos, guardar, pararGatito, responder, temporizadores]);
+  }, [gatitos, guardar, pararGatito, responder, temporizadores, sonidoRef]);
 
   /** El gatito se mete en el mueble y las puertas se cierran. Se queda apuntado delante, para cuando salga. */
   const meterEnElMueble = (mundo: number, momento: number) => {
@@ -960,7 +938,7 @@ export function CasaGatitos({ casa: guardada, levelStats, reduceMotion, muted, e
       if (resultado.sale !== null) salirRef.current(resultado.sale, momento, true);
     }, PASO_ESCONDITE_MS);
     return () => window.clearInterval(reloj);
-  }, [ocupado, enJardin, ponerEscondite]);
+  }, [ocupado, enJardin, ponerEscondite, sonidoRef]);
 
   // Mandado de paseo desde «EN CASA»: deja el mueble vacío.
   useEffect(() => {
@@ -1036,7 +1014,7 @@ export function CasaGatitos({ casa: guardada, levelStats, reduceMotion, muted, e
       if (estado === "cantar" && estadosRef.current[mundo] !== "cantar") sonidoRef.current?.cantar(mundo);
       if (estado) estadosRef.current[mundo] = estado;
     });
-  }, [andantes, fase, gatitos, casa, noche]);
+  }, [andantes, fase, gatitos, casa, noche, sonidoRef]);
 
   // Reloj de las animaciones de la hoja del gato.
   useEffect(() => {
@@ -1389,7 +1367,7 @@ export function CasaGatitos({ casa: guardada, levelStats, reduceMotion, muted, e
     };
     fotograma = requestAnimationFrame(paso);
     return () => { cancelAnimationFrame(fotograma); plumaRef.current = null; };
-  }, [conPluma, gatitos, reduceMotion]);
+  }, [conPluma, gatitos, reduceMotion, sonidoRef]);
 
   // Con un objeto cerca del borde de la vista, la habitación se desliza sola hacia ese lado.
   const arrastrando = arrastre !== null || llevaHamster || cogido !== null;
@@ -1845,8 +1823,8 @@ export function CasaGatitos({ casa: guardada, levelStats, reduceMotion, muted, e
   };
   /** Sonidos de la pecera: burbujas, ñam, chapoteo, el globo y la luz. */
   /** Sonidos de la madriguera: bajar y subir, zanahoria, caricia, juegos y los de «Buscar a los conejos». */
-  const sonarConejos = useCallback((sonido: SonidoConejos) => sonidoRef.current?.conejos(sonido), []);
-  const sonarPecera = useCallback((sonido: SonidoPecera) => sonidoRef.current?.pecera(sonido), []);
+  const sonarConejos = useCallback((sonido: SonidoConejos) => sonidoRef.current?.conejos(sonido), [sonidoRef]);
+  const sonarPecera = useCallback((sonido: SonidoPecera) => sonidoRef.current?.pecera(sonido), [sonidoRef]);
   /** «¡LISTO!» en el vestidor: se queda con lo que lleva y, de vuelta en la habitación, ronronea (sin corazón). */
   const salirDelVestidor = (ropa: Ropa) => {
     const mundo = vestidor;
@@ -1863,7 +1841,7 @@ export function CasaGatitos({ casa: guardada, levelStats, reduceMotion, muted, e
     if (indice >= 0) atender(indice, "esponja");
   };
 
-  return <section ref={seccionRef} onPointerDownCapture={() => { sonidoRef.current?.despertar(); nanaRef.current?.empezar(); }} className={`casa-gatitos${reduceMotion ? " is-quieta" : ""}${arrastre ? " is-arrastrando" : ""}${medidas.vertical ? " is-vertical" : " is-lado"}`} aria-label={t("casa.titulo.oculto")}>
+  return <section ref={seccionRef} onPointerDownCapture={despertar} className={`casa-gatitos${reduceMotion ? " is-quieta" : ""}${arrastre ? " is-arrastrando" : ""}${medidas.vertical ? " is-vertical" : " is-lado"}`} aria-label={t("casa.titulo.oculto")}>
     {enBosque && <BosqueCasa casa={casa} onCambiar={guardarBosque} levelStats={levelStats} noche={noche} acostando={acostando} puedeDormir={horaDeDormir}
       clima={clima} reduceMotion={reduceMotion} muted={muted} musicVolume={musicVolume} medidas={medidas} estiloMarco={estiloMarco} irA={enBosque.irA} vistaInicial={enBosque.vista}
       hora={() => relojCasa(ajustes)} regalos={regalos} onDormir={() => empezarADormir(true)} onSalir={salirDelBosque}

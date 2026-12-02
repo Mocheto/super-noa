@@ -7,7 +7,7 @@ import {
 } from "./casaInteraccion";
 import { crearSonidoCasa, sonidoDelBano, type SonidoCasa } from "./casaSonido";
 import { crearNana, type Nana } from "./casaNana";
-import { ANIMACIONES_GATO, COLUMNAS_GATO, CUADRO_GATO, cuadroDe, FILAS_GATO, FILAS_PELOTA, hojaDeGatito, hojaDePelota, modeloDibujado, type AnimacionGato } from "./casaGatoArte";
+import { ANIMACIONES_GATO, cuadroDe, hojaDeGatito, hojaDePelota, modeloDibujado, type AnimacionGato } from "./casaGatoArte";
 import { andando, avanzarAndante, decidir, gatitoBajo, ir, nuevoAndante, parar, VELOCIDAD_GATITO, type Andante } from "./casaDeambular";
 import { aterrizar, escalaEnSuelo, HABITACION_CASA, sobreElArmario, sobreElEscondite, sobreLaBanera } from "./casaHabitacion";
 import { enLaPecera, PECERA, zonaDe, type SonidoPecera } from "./casaPecera";
@@ -16,7 +16,7 @@ import { PeceraCasa, type ToquePecera } from "./PeceraCasa";
 import { JaulaHamsters, type MandosJaula } from "./JaulaHamsters";
 import { ARTE_JAULA } from "./casaHamstersArte";
 import { ESCONDITES, SITIO_JAULA, type EsconditeId, type HamstersProgress, type SonidoJaula } from "./casaHamsters";
-import { apuntarVisita, comidaFavoritaDe, OLER_TRAS_ENTRAR_MS, SITIOS_PARA_OLER, cuerpoDelVisitante, darDeComerAlVisitante, DESPEDIDA_MS, elegirVisitante, HOJA_COMIDAS_AMIGOS, LLAMA_A_LOS_MS, SE_VA_SIN_COMER_MS, SE_VA_TRAS_COMER_MS, TOC_CADA_MS, tocaVisita, TOQUE_VISITANTE, VISITANTE_ASOMA, VISITANTE_SITIO } from "./casaVisitante";
+import { apuntarVisita, OLER_TRAS_ENTRAR_MS, SITIOS_PARA_OLER, cuerpoDelVisitante, darDeComerAlVisitante, DESPEDIDA_MS, elegirVisitante, HOJA_COMIDAS_AMIGOS, LLAMA_A_LOS_MS, SE_VA_SIN_COMER_MS, SE_VA_TRAS_COMER_MS, TOC_CADA_MS, tocaVisita, TOQUE_VISITANTE, VISITANTE_ASOMA, VISITANTE_SITIO } from "./casaVisitante";
 import { DibujoAmigo } from "./DibujoAmigo";
 import { friendCatalog, type FriendFood } from "./friends";
 import { AMPLIACION_JARDIN, CORTE, NODOS_TUNEL, type SonidoConejos } from "./casaConejos";
@@ -27,11 +27,9 @@ import { ARTE_MEJORAS, FLECHA_BAJAR, FLECHA_SUBIR, FONDO_CORTE, FONDO_PRADERA, H
 import { BAJA_EN, BOTA_EN, botar, BOTAR_MS, BOTES, cambiaSolo, celdaDeMacetero, CELDAS_MACETEROS, HOJA_MACETEROS, jardinDe, luciernagasDelJardin, maceteroBajo, maceteroPorRegar, regar, REGADERA, dondeSePosa, estanciaDe, JARDIN, jugarDeUnaVez, llevarA, MARIPOSAS, mariposaBajo, masCercano, POSARSE_MS, posicionPosada, vueloDeMariposa, type Posada, sobreLaColchoneta, puertaDe, sobreLaPuerta, todosALaHabitacion, zonaPuertaDe, type Estancia } from "./casaJardin";
 import { ropaDe, vestir, type Ropa } from "./casaRopa";
 import { VestidorGatito } from "./VestidorGatito";
-import { piezasEnCuadro } from "./casaVestidorArte";
 import { conComplemento } from "./casaComplementos";
-import { PiezaAccesorio } from "./PiezaAccesorio";
 import { arropadosDe, arropar, puedeDormir, todosArropados } from "./casaDormir";
-import { arropadoDe, CUADROS_ARROPADO, HOJA_MANTITA } from "./casaDormirArte";
+import { arropadoDe, HOJA_MANTITA } from "./casaDormirArte";
 import { guardarFoto, type FotoCasa } from "./casaFoto";
 import { cajasDe, cambiarMueble, esMuebleMagico, JUEGOS_TUBOS, muebleEn, MUEBLES_CASA, PARED_HASTA, type MuebleId, type Version } from "./casaDecoracion";
 import { fondoConPared } from "./casaDecoracionArte";
@@ -42,6 +40,8 @@ import { t, tClave } from "../textos/index.ts";
 import { CaraConejo, CaraHamster, celdaDeMueble, FlechaMadriguera, Muestra, MUEBLES_DE_LAMINA, MuestraCueva, OBJETO_DE, PARTE_DE_PREMIO, ZONAS_DE_DECORAR } from "./casaMuestras";
 import { nombreDe, nombreDeAmigo } from "./casaNombres";
 import { TableroGatitos, type ModoCasa } from "./TableroGatitos";
+import { VisitanteJardin, type Visita } from "./VisitanteJardin";
+import { GatitoEnEscena, PIES_GATITO, type AspectoGatito } from "./GatitoEnEscena";
 import { BandejaCuidar, BandejaDecorar, BandejaDormir, BandejaJaula, BandejaMadriguera } from "./BandejasCasa";
 import { VentanaBuenasNoches, VentanaEnCasa, VentanaLlegada } from "./VentanasCasa";
 import { BotonControl, Pictograma, Texto } from "../textos/Texto";
@@ -88,8 +88,6 @@ const PUERTA_X = HABITACION.sitios.puerta.x;
 const VENTANA = HABITACION.ventanaNoche;
 /** Cada cuánto se redibujan las animaciones de los gatitos. */
 const PASO_ANIMACION_MS = 100;
-/** Fila de los pies dentro del cuadro de 160 × 160 de la hoja del gato. */
-const PIES_GATITO = 152;
 /** Cuánto brilla la bandeja tras la primera llegada. */
 const BRILLO_BANDEJA_MS = 3000;
 /** Duración de la llegada: la puerta se abre y los gatitos entran hasta su sitio. */
@@ -300,7 +298,7 @@ export function CasaGatitos({ casa: guardada, levelStats, reduceMotion, muted, e
   /** El último riego: a qué macetero y qué ha pasado (crece, brillitos en flor, o ya regado hoy). */
   const [riego, ponerRiego] = useEfimero<{ indice: number; efecto: "crece" | "brilla" | "espera" }>(temporizadores);
   /** El visitante de hoy (mapa «Visitas de los amigos a la casa»): llamando a la puerta o ya en el jardín. */
-  const [visita, setVisita] = useState<{ animal: string; fase: "llama" | "dentro" | "seva"; llamadas: number; comio?: boolean; corazon?: boolean } | null>(null);
+  const [visita, setVisita] = useState<Visita | null>(null);
   /** Reacción del visitante: saludo (bocadillo con su comida favorita) o comida (con su favorita, «¡ÑAM!» y corazón). */
   const [reaccion, ponerReaccion] = useEfimero<{ tipo: "saluda" | "come" | "favorita"; corazon: boolean }>(temporizadores);
   const [abanicoAmigos, setAbanicoAmigos] = useState(false);
@@ -1748,7 +1746,7 @@ export function CasaGatitos({ casa: guardada, levelStats, reduceMotion, muted, e
   const mirandoLaNieve = clima === "nieve" && !enJardin && ventanaSitio
     ? lista.findIndex((andante) => !andando(andante) && andante.pose === "sentarse" && Math.hypot(andante.x - ventanaSitio.x, andante.y - ventanaSitio.y) < 6) : -1;
   // Cómo se ve cada gatito en casa ahora mismo: lo usan el dibujo y las fotos.
-  const aspectos = gatitos.map((mundo, indice) => {
+  const aspectos = gatitos.map((mundo, indice): AspectoGatito => {
     const quieto = lista[indice];
     const enBrazos = cogido?.indice === indice;
     const andante = enBrazos ? { ...quieto, x: cogido!.x, y: cogido!.y + COGIDO_PIES, destino: null } : quieto;
@@ -1975,15 +1973,7 @@ export function CasaGatitos({ casa: guardada, levelStats, reduceMotion, muted, e
           {enJardin && riego && riego.efecto !== "espera" && <i key={`destello-${riego.id}`} className="casa-destello" aria-hidden="true"
             style={{ left: JARDIN.maceteros[riego.indice].left + JARDIN.maceteros[riego.indice].width / 2, top: JARDIN.maceteros[riego.indice].top + 30 }} />}
           {/* El visitante: en el jardín, asomando por la valla o dentro; en la habitación, su bocadillo sobre la puerta. */}
-          {enJardin && visita && <div className={`casa-visitante is-${visita.fase}${reaccion ? ` is-${reaccion.tipo}` : ""}${arrastre?.herramienta === "plato" ? " is-espera" : ""}`} role="img" aria-label={t(visita.fase === "llama" ? "casa.visitante.llama.oculto" : "casa.visitante.dentro.oculto", { nombre: nombreDeAmigo(visita.animal) })}
-            style={{ left: piesVisitante.x, top: piesVisitante.y, zIndex: 900 }}>
-            <DibujoAmigo animal={visita.animal} size={200} className="casa-visitante-dibujo" />
-            {visita.fase === "llama" && <span key={visita.llamadas} className="casa-toc texto-noa" aria-hidden="true"><Texto clave="casa.visitante.toc.rotulo" /></span>}
-            {reaccion?.tipo === "saluda" && <span key={reaccion.id} className="casa-bocadillo casa-bocadillo-visitante" aria-hidden="true"><i className={`casa-comida-amigo is-${comidaFavoritaDe(visita.animal)}`} /></span>}
-            {reaccion?.tipo === "favorita" && <span key={reaccion.id} className="casa-nam texto-noa" aria-hidden="true"><Texto clave="casa.comida.nam.rotulo" /></span>}
-            {reaccion?.corazon && <span key={`c${reaccion.id}`} className="casa-corazon" aria-hidden="true" />}
-            {visita.fase === "seva" && <span className="casa-toc texto-noa" aria-hidden="true"><Texto clave="casa.visitante.adios.rotulo" /></span>}
-          </div>}
+          {enJardin && visita && <VisitanteJardin visita={visita} reaccion={reaccion} espera={arrastre?.herramienta === "plato"} pies={piesVisitante} />}
           {!enJardin && !mostrarTablero && cabeElToc && visita?.fase === "llama" && <div key={visita.llamadas} className="casa-toc-puerta" role="img" aria-label={t("casa.visitante.llama.oculto", { nombre: nombreDeAmigo(visita.animal) })}
             style={{ left: xToc, top: zonaPuertaDe("habitacion").arriba + 30 }}>
             <DibujoAmigo animal={visita.animal} size={150} />
@@ -1996,33 +1986,12 @@ export function CasaGatitos({ casa: guardada, levelStats, reduceMotion, muted, e
             className={`casa-mariposa${mariposa.quieta ? " is-posada" : ""}${indice % 2 ? " is-otra" : ""}`} style={{ left: mariposa.x, top: mariposa.y }}
             data-indice={indice} onClick={mariposaConTeclado} />)}
           {!enJardin && casa.huellas.map((huella, indice) => <i key={`${huella.x}-${indice}`} className={`casa-objeto casa-huella is-${indice % 2 ? "huella-2" : "huella"}`} style={{ left: porcentajeX(huella.x), top: porcentajeY(ESCENA_CASA.suelo + 22 + (indice % 2) * 18) }} />)}
-          {aspectos.map(({ mundo, enBrazos, andante, llegando, pide, respuesta, jugando, tapado, dormido, animacion, fila, cuadro, hoja, mira, escala, deJuego, hojaJuego }) => {
-            // Arropado: su pose propia (cabeza fuera, mantita de su color); mientras se pinta, la de dormir.
-            const arropado = tapado ? arropadoHoja(mundo) : undefined;
-            const dibujo = arropado
-              ? { backgroundImage: `url("${arropado}")`, backgroundSize: `${CUADROS_ARROPADO * CUADRO_GATO}px ${CUADRO_GATO}px`, backgroundPosition: `${-(cuadro % CUADROS_ARROPADO) * CUADRO_GATO}px 0` }
-              : deJuego ? { backgroundImage: `url("${hojaJuego}")`, backgroundSize: `${COLUMNAS_GATO * CUADRO_GATO}px ${FILAS_PELOTA.length * CUADRO_GATO}px`, backgroundPosition: `${-deJuego.cuadro * CUADRO_GATO}px ${-FILAS_PELOTA.indexOf(deJuego.hoja) * CUADRO_GATO}px` }
-              : { backgroundImage: hoja ? `url("${hoja}")` : undefined, backgroundSize: `${COLUMNAS_GATO * CUADRO_GATO}px ${FILAS_GATO * CUADRO_GATO}px`, backgroundPosition: `${-cuadro * CUADRO_GATO}px ${-fila * CUADRO_GATO}px` };
-            return <div key={mundo} role="img" aria-label={t("casa.gatito.oculto", { nombre: nombreDe(mundo) })}
-              className={`casa-gatito${enBrazos ? " is-cogido" : ""}${llegando ? " is-llegando" : ""}${respuesta && !jugando ? ` is-${respuesta.tipo}` : ""}${jugando === "salta" ? " is-salta-pelota" : ""}${respuesta?.favorita ? " is-favorita" : ""}${dormido ? " is-dormido" : ""}${botando.includes(mundo) ? " is-botando" : ""}${animacion === "andar" ? " is-andando" : ""}${ropaDe(casa, mundo).alas ? " con-alas" : ""}${delEscondite?.mundo === mundo ? " is-del-escondite" : ""}${conMenu?.mundo === mundo ? " is-con-menu" : ""}${saludo?.mundo === mundo && !dormido ? " is-saluda" : ""}`}
-              style={{ left: andante.x, top: andante.y - PIES_GATITO, zIndex: enBrazos ? 1500 : Math.round(andante.y), "--escala": escala, "--bote": `${BOTAR_MS / BOTES}ms`,
-                ...(delEscondite?.mundo === mundo ? { "--dx": `${HUECO_ESCONDITE.x - andante.x}px`, "--dy": `${HUECO_ESCONDITE.y - andante.y}px` } : {}) } as CSSProperties}>
-              <span className="casa-gatito-dibujo" style={{ transform: mira < 0 ? "scaleX(-1)" : undefined }}>
-                {/* Sus accesorios, en su sitio en este cuadro (alas y capa detrás de él); arropado, no se ven. */}
-                {(() => {
-                  const piezas = tapado ? [] : piezasEnCuadro(conComplemento(ropaDe(casa, mundo), mundo), animacion, cuadro, modeloDibujado(mundo), deJuego);
-                  const pintar = ({ tipo, pieza, caja }: (typeof piezas)[number]) => <PiezaAccesorio key={tipo} tipo={tipo} pieza={pieza} caja={caja} />;
-                  return <>{piezas.filter((pieza) => pieza.detras).map(pintar)}<b className="casa-gatito-cuerpo" style={dibujo} />{piezas.filter((pieza) => !pieza.detras).map(pintar)}</>;
-                })()}
-              </span>
-              {/* Quien queda fuera de la vista no pinta bocadillo (sale el aviso del borde); junto al borde derecho, hacia el otro lado. */}
-              {pide && !respuesta && !jugando && !dormido && conMenu?.mundo !== mundo && !fueraDeVista(andante.x) &&
-                <span className={`casa-bocadillo${conBocadillo.has(mundo) ? "" : " is-pequeno"}${andante.x + FIN_BOCADILLO * escala > vistaX + anchoVisible ? " is-izquierda" : ""}`} aria-hidden="true">{pide === "comer" && favoritaDescubierta(casa, mundo)
-                  ? <i className={`casa-comida is-${favoritaDescubierta(casa, mundo)}`} /> : <i className={`casa-objeto is-${OBJETO_DE[pide]}`} />}</span>}
-              {respuesta?.favorita && <span className="casa-nam texto-noa" aria-hidden="true"><Texto clave="casa.comida.nam.rotulo" /></span>}
-              {respuesta?.corazon && <span className="casa-corazon" aria-hidden="true" />}
-            </div>;
-          })}
+          {aspectos.map((aspecto) => <GatitoEnEscena key={aspecto.mundo} aspecto={aspecto} ropa={ropaDe(casa, aspecto.mundo)} favorita={favoritaDescubierta(casa, aspecto.mundo)}
+            arropado={aspecto.tapado ? arropadoHoja(aspecto.mundo) : undefined} botando={botando.includes(aspecto.mundo)} delEscondite={delEscondite?.mundo === aspecto.mundo} hueco={HUECO_ESCONDITE}
+            conMenu={conMenu?.mundo === aspecto.mundo} saluda={saludo?.mundo === aspecto.mundo}
+            // Quien queda fuera de la vista no pinta bocadillo (sale el aviso del borde); junto al borde derecho, hacia el otro lado.
+            bocadillo={conMenu?.mundo === aspecto.mundo || fueraDeVista(aspecto.andante.x) ? null : conBocadillo.has(aspecto.mundo) ? "grande" : "pequeno"}
+            bocadilloIzquierda={aspecto.andante.x + FIN_BOCADILLO * aspecto.escala > vistaX + anchoVisible} />)}
           <div className="casa-luz-noche" aria-hidden="true" />
           {noche && !enJardin && <button type="button" className={`casa-lampara${lamparaApagada ? " is-apagada" : ""}`} aria-pressed={!lamparaApagada}
             aria-label={t("casa.dormir.lampara.oculto")} style={{ left: LAMPARA.x, top: LAMPARA.y, width: LAMPARA.ancho, height: LAMPARA.alto }}

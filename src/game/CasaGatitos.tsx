@@ -7,6 +7,8 @@ import {
 } from "./casaInteraccion";
 import { sonidoDelBano } from "./casaSonido";
 import { ANIMACIONES_GATO, cuadroDe, modeloDibujado, type AnimacionGato } from "./casaGatoArte";
+import { useCerrarAlTocarFuera } from "./useCerrarAlTocarFuera";
+import { useMenuGatito } from "./useMenuGatito";
 import { PASO_ANIMACION_MS, useArteGatitos, useFondoPared, useRelojAnimacion } from "./useArteCasa";
 import { andando, avanzarAndante, decidir, gatitoBajo, ir, nuevoAndante, parar, VELOCIDAD_GATITO, type Andante } from "./casaDeambular";
 import { aterrizar, escalaEnSuelo, HABITACION_CASA, sobreElArmario, sobreElEscondite, sobreLaBanera } from "./casaHabitacion";
@@ -218,19 +220,7 @@ export function CasaGatitos({ casa: guardada, levelStats, reduceMotion, muted, e
   const [arrastre, setArrastre] = useState<Arrastre | null>(null);
   const { respuestas, responder } = useRespuestas<Respuesta>(temporizadores);
   /** Gatito (por mundo) con el menú abierto: se abre con un toque y se queda quieto hasta cerrarlo. */
-  const [menu, setMenu] = useState<number | null>(null);
-  const menuRef = useRef<number | null>(null);
-  useEffect(() => { menuRef.current = menu; }, [menu]);
-  // El menú se cierra al tocar fuera de él.
-  useEffect(() => {
-    if (menu === null) return;
-    const cerrar = (event: PointerEvent) => {
-      if ((event.target as Element | null)?.closest?.(".casa-menu")) return;
-      setMenu(null);
-    };
-    document.addEventListener("pointerdown", cerrar, true);
-    return () => document.removeEventListener("pointerdown", cerrar, true);
-  }, [menu]);
+  const { menu, menuRef, setMenu } = useMenuGatito();
   const [cogido, setCogido] = useState<Cogido | null>(null);
   const cogidoRef = useRef<Cogido | null>(null);
   /** Dedo apoyado en un gatito: si se mueve, lo coge; si se levanta sin moverse, abre su menú. */
@@ -278,17 +268,10 @@ export function CasaGatitos({ casa: guardada, levelStats, reduceMotion, muted, e
   const [reaccion, ponerReaccion] = useEfimero<{ tipo: "saluda" | "come" | "favorita"; corazon: boolean }>(temporizadores);
   const [abanicoAmigos, setAbanicoAmigos] = useState(false);
   // El abanico abierto se cierra al tocar fuera de él o de su cuenco, por ejemplo otro botón de la bandeja (issue 330).
-  useEffect(() => {
-    if (!abanico && !abanicoAmigos) return;
-    const cerrar = (event: PointerEvent) => {
-      const tocado = event.target as Element | null;
-      if (tocado?.closest?.(".casa-abanico, .casa-bandeja-objeto[aria-expanded]")) return;
-      setAbanico(false);
-      setAbanicoAmigos(false);
-    };
-    document.addEventListener("pointerdown", cerrar, true);
-    return () => document.removeEventListener("pointerdown", cerrar, true);
-  }, [abanico, abanicoAmigos]);
+  useCerrarAlTocarFuera(abanico || abanicoAmigos, ".casa-abanico, .casa-bandeja-objeto[aria-expanded]", () => {
+    setAbanico(false);
+    setAbanicoAmigos(false);
+  });
   const visitaPensadaRef = useRef(false);
   const [toqueMariposa, setToqueMariposa] = useState<{ punto: { x: number; y: number }; ms: number } | null>(null);
   const [posadas, setPosadas] = useState<(Posada | null)[]>(() => Array.from({ length: MARIPOSAS }, () => null));

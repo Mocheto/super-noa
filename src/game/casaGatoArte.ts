@@ -9,7 +9,10 @@ export const CUADRO_GATO = 160;
 export const COLUMNAS_GATO = 4;
 
 // Las poses viven en `casaProgreso.ts` porque las fotos las guardan.
-import { ANIMACIONES_GATO, type AnimacionGato } from "./casaProgreso.ts";
+import { ANIMACIONES_GATO, type AnimacionGato, type CasaProgress } from "./casaProgreso.ts";
+import { esMejorAmigo, estadoDe } from "./casa.ts";
+import { conComplemento } from "./casaComplementos.ts";
+import { ropaDe } from "./casaRopa.ts";
 
 export { ANIMACIONES_GATO };
 export type { AnimacionGato };
@@ -95,6 +98,19 @@ export const MARCAS_GATITOS: Readonly<Record<number, MarcasGatito>> = {
 
 export const LAZO_DORADO: Rgb = hex("#F5C542");
 export type VarianteGatito = { sucio: boolean; mejorAmigo: boolean };
+
+/**
+ * Cómo hay que pintar a cada gatito de la casa (también los de paseo), ordenados por mundo: con barro si el baño no
+ * está bien y con lazo de mejor amigo. Con algo en la cabeza (accesorio o complemento) el lazo queda debajo, así que
+ * su hoja se pinta sin él (`lazo`); arropado, sin sombrero, sí se ve (`mejorAmigo`).
+ */
+export function variantesDe(casa: CasaProgress) {
+  return Object.keys(casa.gatitos).map(Number).sort((a, b) => a - b).map((mundo) => {
+    const gatito = casa.gatitos[mundo];
+    const mejorAmigo = esMejorAmigo(gatito);
+    return { mundo, sucio: estadoDe(gatito.necesidades.bano) !== "bien", mejorAmigo, lazo: mejorAmigo && !conComplemento(ropaDe(casa, mundo), mundo).sombrero };
+  });
+}
 
 const claveRgb = (rgb: Rgb) => (rgb[0] << 16) | (rgb[1] << 8) | rgb[2];
 

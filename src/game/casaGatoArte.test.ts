@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { existsSync } from "node:fs";
-import { ANIMACIONES_GATO, CLAVES_GATO, COLUMNAS_GATO, cuadroDe, FILAS_GATO, HOJA_REFERENCIAS, LAZO_DORADO, MARCAS_GATITOS, MODELO_DE_GATITO, MODELOS_GATITO, PALETAS_GATITOS, recolorear, tablaDeColores } from "./casaGatoArte.ts";
+import { ANIMACIONES_GATO, CLAVES_GATO, COLUMNAS_GATO, cuadroDe, FILAS_GATO, HOJA_REFERENCIAS, LAZO_DORADO, MARCAS_GATITOS, MODELO_DE_GATITO, MODELOS_GATITO, PALETAS_GATITOS, recolorear, tablaDeColores, variantesDe } from "./casaGatoArte.ts";
+import { asegurarGatitos, casaVacia, CORAZONES_MEJOR_AMIGO } from "./casa.ts";
+import { vestir } from "./casaRopa.ts";
 import { MUNDOS_CASA } from "./casaRescate.ts";
 
 const asset = (path: string) => existsSync(new URL(`../../public/assets/${path}`, import.meta.url));
@@ -60,4 +62,19 @@ test("las marcas de puntas y manchas se pintan con su color o, si el gatito no l
   assert.deepEqual([...recolorear(pixel(CLAVES_GATO.puntas), perla)], [...MARCAS_GATITOS[8].puntas!, 255]);
   assert.deepEqual([...recolorear(pixel(CLAVES_GATO.manchas), perla)], [...PALETAS_GATITOS[8].pelo, 255]);
   assert.ok(existsSync(`public/${HOJA_REFERENCIAS.slice(2)}`), "falta la lámina de referencias");
+});
+
+test("variantesDe: barro sin baño y lazo de mejor amigo, que se pinta solo sin nada en la cabeza", () => {
+  const ahora = new Date(2026, 11, 3, 12);
+  let casa = asegurarGatitos(casaVacia(ahora), [3, 1, 4], ahora);
+  const amigo = (mundo: number) => ({ ...casa.gatitos[mundo], corazones: CORAZONES_MEJOR_AMIGO });
+  casa = { ...casa, gatitos: { ...casa.gatitos, 1: { ...amigo(1), necesidades: { ...casa.gatitos[1].necesidades, bano: 1 } }, 3: amigo(3), 4: amigo(4) } };
+  casa = vestir(casa, 3, { sombrero: "paja" });
+  assert.deepEqual(variantesDe(casa), [
+    { mundo: 1, sucio: true, mejorAmigo: true, lazo: true },
+    // Con sombrero, el lazo queda debajo: su hoja va sin él, pero arropado sí se ve.
+    { mundo: 3, sucio: false, mejorAmigo: true, lazo: false },
+    // El gorrito de bellota de su mundo también tapa el lazo.
+    { mundo: 4, sucio: false, mejorAmigo: true, lazo: false },
+  ]);
 });

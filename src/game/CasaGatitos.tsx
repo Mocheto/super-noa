@@ -1,12 +1,13 @@
 import "../textos/zonas/casa";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent } from "react";
-import { avanzar, barrer, bocadilloDe, LANZAMIENTOS_PARA_JUGAR, casaLimpia, cuidar, decoracionDe, dejarHuella, dePaseoDe, enCasaDe, esDeNoche, llegadasDePaseo, mandarDePaseo, traerACasa, esMejorAmigo, estadoDe, llegadasPendientes, NECESIDADES, prepararCasa, presentar, type CasaProgress, type Cuidado, type EstadoVida, type RespuestaCuidado } from "./casa";
+import { avanzar, barrer, bocadilloDe, LANZAMIENTOS_PARA_JUGAR, casaLimpia, cuidar, decoracionDe, dejarHuella, dePaseoDe, enCasaDe, esDeNoche, llegadasDePaseo, mandarDePaseo, traerACasa, estadoDe, llegadasPendientes, NECESIDADES, prepararCasa, presentar, type CasaProgress, type Cuidado, type EstadoVida, type RespuestaCuidado } from "./casa";
 import {
   aEscena, ANCHO_VERTICAL_CASA, autodeslizar, centrarEn, CUIDADO_DE, ESCENA_CASA, escalaCasa, HERRAMIENTAS, huellaEn, limitarVista, VISTA_MINIMA_HABITACION,
   MOVER_PARA_COGER, relojCasa, SITIOS_CASA, type Herramienta,
 } from "./casaInteraccion";
 import { sonidoDelBano } from "./casaSonido";
-import { ANIMACIONES_GATO, cuadroDe, hojaDeGatito, hojaDePelota, modeloDibujado, type AnimacionGato } from "./casaGatoArte";
+import { ANIMACIONES_GATO, cuadroDe, modeloDibujado, type AnimacionGato } from "./casaGatoArte";
+import { PASO_ANIMACION_MS, useArteGatitos, useFondoPared, useRelojAnimacion } from "./useArteCasa";
 import { andando, avanzarAndante, decidir, gatitoBajo, ir, nuevoAndante, parar, VELOCIDAD_GATITO, type Andante } from "./casaDeambular";
 import { aterrizar, escalaEnSuelo, HABITACION_CASA, sobreElArmario, sobreElEscondite, sobreLaBanera } from "./casaHabitacion";
 import { enLaPecera, PECERA, zonaDe, type SonidoPecera } from "./casaPecera";
@@ -26,12 +27,10 @@ import { ARTE_MEJORAS, FLECHA_BAJAR, FLECHA_SUBIR, FONDO_CORTE, FONDO_PRADERA, H
 import { BAJA_EN, BOTA_EN, botar, BOTAR_MS, BOTES, cambiaSolo, celdaDeMacetero, CELDAS_MACETEROS, HOJA_MACETEROS, jardinDe, luciernagasDelJardin, maceteroBajo, maceteroPorRegar, regar, REGADERA, dondeSePosa, estanciaDe, JARDIN, jugarDeUnaVez, llevarA, MARIPOSAS, mariposaBajo, masCercano, POSARSE_MS, posicionPosada, vueloDeMariposa, type Posada, sobreLaColchoneta, puertaDe, sobreLaPuerta, todosALaHabitacion, zonaPuertaDe, type Estancia } from "./casaJardin";
 import { ropaDe, vestir, type Ropa } from "./casaRopa";
 import { VestidorGatito } from "./VestidorGatito";
-import { conComplemento } from "./casaComplementos";
 import { arropadosDe, arropar, puedeDormir, todosArropados } from "./casaDormir";
-import { arropadoDe, HOJA_MANTITA } from "./casaDormirArte";
+import { HOJA_MANTITA } from "./casaDormirArte";
 import { guardarFoto, type FotoCasa } from "./casaFoto";
 import { cajasDe, cambiarMueble, esMuebleMagico, JUEGOS_TUBOS, muebleEn, MUEBLES_CASA, PARED_HASTA, type MuebleId, type Version } from "./casaDecoracion";
-import { fondoConPared } from "./casaDecoracionArte";
 import { useDibujoDeColor } from "./useDibujoDeColor";
 import { cssAssetUrl } from "./assets";
 import { BanoGatito } from "./BanoGatito";
@@ -88,7 +87,6 @@ const PUERTA_X = HABITACION.sitios.puerta.x;
 /** Ventana de la habitación dibujada, donde se pone la ventana de noche. */
 const VENTANA = HABITACION.ventanaNoche;
 /** Cada cuánto se redibujan las animaciones de los gatitos. */
-const PASO_ANIMACION_MS = 100;
 /** Cuánto brilla la bandeja tras la primera llegada. */
 const BRILLO_BANDEJA_MS = 3000;
 /** Duración de la llegada: la puerta se abre y los gatitos entran hasta su sitio. */
@@ -217,8 +215,6 @@ export function CasaGatitos({ casa: guardada, levelStats, reduceMotion, muted, e
   // mirar cada minuto); de noche, sin arcoíris.
   const clima = climaQueSeVe(climaForzado ?? climaDeAhora(fechaCasa), noche);
   const arropados = noche ? arropadosDe(casa, fechaCasa) : [];
-  // Pose «arropado» de cada gatito, con su paleta y la mantita del color de su collar.
-  const [poseArropado, setPoseArropado] = useState<Record<string, string>>({});
   const [arrastre, setArrastre] = useState<Arrastre | null>(null);
   const { respuestas, responder } = useRespuestas<Respuesta>(temporizadores);
   /** Gatito (por mundo) con el menú abierto: se abre con un toque y se queda quieto hasta cerrarlo. */
@@ -311,9 +307,7 @@ export function CasaGatitos({ casa: guardada, levelStats, reduceMotion, muted, e
   const [medidas, setMedidas] = useState<Medidas>({ escala: 0.75, anchoVisor: 600, vertical: false, retrato: false, medido: false });
   const [vista, setVista] = useState<number | null>(null);
   const [andantes, setAndantes] = useState<Record<number, Andante>>({});
-  const [hojas, setHojas] = useState<Record<string, string>>({});
-  const [hojasPelota, setHojasPelota] = useState<Record<string, string>>({});
-  const [ahora, setAhora] = useState(() => performance.now());
+  const ahora = useRelojAnimacion(reduceMotion);
   // Decorar: la bandeja cambia a los muebles; `elegido` es el mueble tocado, cuyas versiones salen en la bandeja.
   const [decorando, setDecorando] = useState(false);
   // El regalo (mapa «Ganar decoraciones de la casa»): lo que se tiene, lo que acaba de salir y su confeti.
@@ -327,7 +321,6 @@ export function CasaGatitos({ casa: guardada, levelStats, reduceMotion, muted, e
   // Tocar una ficha del tablero: el gatito maúlla y da un saltito; si estaba en la otra estancia, se va allí y luego a él.
   const [saludo, ponerSaludo] = useEfimero<{ mundo: number }>(temporizadores);
   const [irConGatito, setIrConGatito] = useState<number | null>(null);
-  const [fondo, setFondo] = useState(HABITACION.fondo);
   // Ventana de quién está en casa, y el parpadeo de las huellas cuando ya no cabe nadie más.
   // Orden de las fichas, fijado al abrir (en casa primero, luego de paseo) para que no salten al tocarlas.
   const [eligiendo, setEligiendo] = useState<{ orden: number[]; antes: number[] } | null>(null);
@@ -462,11 +455,7 @@ export function CasaGatitos({ casa: guardada, levelStats, reduceMotion, muted, e
   const dibujoPecera = useDibujoDeColor(PECERA.fondo, "mueblePecera", decoracion.mueblePecera);
   const dibujoPuertas = useDibujoDeColor(PECERA.escondite.puertas, "mueblePecera", decoracion.mueblePecera);
   const dibujoJaula = useDibujoDeColor(ARTE_JAULA.jaula, "baseJaula", decoracion.baseJaula);
-  useEffect(() => {
-    let vivo = true;
-    void fondoConPared(HABITACION.fondo, decoracion.pared).then((url) => { if (vivo) setFondo(url); });
-    return () => { vivo = false; };
-  }, [decoracion.pared]);
+  const fondo = useFondoPared(HABITACION.fondo, decoracion.pared);
 
   // La primera vez se guarda enseguida lo que lleva puesto: así no lo pierde al cambiarlo.
   useEffect(() => { if (regalos && !regalosGuardados) onGuardarRegalos?.(regalos); }, [regalos, regalosGuardados, onGuardarRegalos]);
@@ -1016,56 +1005,8 @@ export function CasaGatitos({ casa: guardada, levelStats, reduceMotion, muted, e
     });
   }, [andantes, fase, gatitos, casa, noche, sonidoRef]);
 
-  // Reloj de las animaciones de la hoja del gato.
-  useEffect(() => {
-    if (reduceMotion) return;
-    const reloj = window.setInterval(() => setAhora(performance.now()), PASO_ANIMACION_MS);
-    return () => window.clearInterval(reloj);
-  }, [reduceMotion]);
-
   // Hoja pintada de cada gatito, con su barro y su lazo de mejor amigo.
-  // Hojas de todos los gatitos de la casa (también los de paseo, para la ventana de quién está en casa).
-  // Con algo en la cabeza (accesorio o complemento), el lazo queda debajo: la hoja se pinta sin él (`lazo`); arropado,
-  // sin sombrero, sí se ve.
-  const variantes = Object.keys(casa.gatitos).map(Number).sort((a, b) => a - b).map((mundo) => {
-    const gatito = casa.gatitos[mundo];
-    const mejorAmigo = esMejorAmigo(gatito);
-    return { mundo, sucio: estadoDe(gatito.necesidades.bano) !== "bien", mejorAmigo, lazo: mejorAmigo && !conComplemento(ropaDe(casa, mundo), mundo).sombrero };
-  });
-  const claveVariantes = variantes.map((v) => `${v.mundo}-${v.sucio}-${v.mejorAmigo}`).join(",");
-  const claveHojas = variantes.map((v) => `${v.mundo}-${v.sucio}-${v.lazo}`).join(",");
-  useEffect(() => {
-    let vivo = true;
-    for (const clave of claveVariantes.split(",").filter(Boolean)) {
-      const [mundo, sucio, mejorAmigo] = clave.split("-");
-      void arropadoDe(Number(mundo), { sucio: sucio === "true", mejorAmigo: mejorAmigo === "true" })
-        .then((url) => { if (vivo) setPoseArropado((actuales) => actuales[clave] === url ? actuales : { ...actuales, [clave]: url }); });
-    }
-    return () => { vivo = false; };
-  }, [claveVariantes]);
-  const arropadoHoja = (mundo: number) => {
-    const variante = variantes.find((v) => v.mundo === mundo);
-    return variante && poseArropado[`${variante.mundo}-${variante.sucio}-${variante.mejorAmigo}`];
-  };
-  const hojaDe = (mundo: number) => {
-    const variante = variantes.find((v) => v.mundo === mundo);
-    return variante && hojas[`${variante.mundo}-${variante.sucio}-${variante.lazo}`];
-  };
-  const hojaPelotaDe = (mundo: number) => {
-    const variante = variantes.find((v) => v.mundo === mundo);
-    return variante && hojasPelota[`${variante.mundo}-${variante.sucio}-${variante.lazo}`];
-  };
-  useEffect(() => {
-    let vivo = true;
-    for (const clave of claveHojas.split(",").filter(Boolean)) {
-      const [mundo, sucio, lazo] = clave.split("-");
-      void hojaDeGatito(Number(mundo), { sucio: sucio === "true", mejorAmigo: lazo === "true" })
-        .then((url) => { if (vivo) setHojas((actuales) => actuales[clave] === url ? actuales : { ...actuales, [clave]: url }); });
-      void hojaDePelota(Number(mundo), { sucio: sucio === "true", mejorAmigo: lazo === "true" })
-        .then((url) => { if (vivo) setHojasPelota((actuales) => actuales[clave] === url ? actuales : { ...actuales, [clave]: url }); });
-    }
-    return () => { vivo = false; };
-  }, [claveHojas]);
+  const { variantes, hojaDe, hojaPelotaDe, arropadoHoja } = useArteGatitos(casa);
 
   // El portillo del jardín: cerrado con hiedra o abierto, con el lobo asomando cuando toca.
   const asoma = anuncio?.tipo === "lobo" ? 1 : 0;

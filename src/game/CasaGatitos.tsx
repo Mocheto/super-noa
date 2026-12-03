@@ -750,7 +750,7 @@ export function CasaGatitos({ casa: guardada, levelStats, reduceMotion, muted, e
     deslizarVista(hacia);
   };
   // Mirando la madriguera, la bandeja ofrece lo suyo.
-  const mirandoMadriguera = enJardin && (bajoTierra || vistaX <= -AMPLIACION_JARDIN / 2);
+  const mirandoMadriguera = MIRANDO.madriguera(mirada);
 
   // Un gatito sentado delante de la pecera mira los peces, y los peces se juntan a mirarlo (x del dibujo de la pecera).
   const sitioPecera = HABITACION.sitios.pecera;

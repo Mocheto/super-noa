@@ -3,6 +3,7 @@
  * cualquiera de ellos. Cada rincón conoce sus zonas y dice si un toque era suyo; el orden en que se le ofrece está en
  * `queSeToca` (`casaInteraccion.ts`). Lo propio de cada uno (rellenar, dar de comer…) va aparte, en sus mandos.
  */
+import { AMPLIACION_JARDIN } from "./casaConejos.ts";
 import { SITIO_JAULA } from "./casaHamsters.ts";
 
 type Punto = { x: number; y: number };
@@ -22,7 +23,7 @@ export type RinconArrastrable = {
 /** Un rincón con partes que se decoran: al cambiar una, alguien va a estrenarla. */
 export type RinconEstrenable<Parte> = { estrenar: (parte: Parte) => void };
 
-export type RinconId = "jaula";
+export type RinconId = "jaula" | "madriguera";
 
 /** Dónde está la vista: la estancia, si se ha bajado a la madriguera y el trozo de escena que se ve. */
 export type Mirada = { enJardin: boolean; bajoTierra: boolean; vistaX: number; anchoVisible: number };
@@ -30,4 +31,5 @@ export type Mirada = { enJardin: boolean; bajoTierra: boolean; vistaX: number; a
 /** ¿Está Noa mirando el rincón? Con ello la casa elige la bandeja. */
 export const MIRANDO: Readonly<Record<RinconId, (mirada: Mirada) => boolean>> = {
   jaula: ({ enJardin, vistaX, anchoVisible }) => !enJardin && vistaX + anchoVisible / 2 < SITIO_JAULA.zona.hasta,
+  madriguera: ({ enJardin, bajoTierra, vistaX }) => enJardin && (bajoTierra || vistaX <= -AMPLIACION_JARDIN / 2),
 };

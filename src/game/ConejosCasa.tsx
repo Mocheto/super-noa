@@ -20,17 +20,14 @@ import { useEstadoRef } from "./useEstadoRef";
 import { cssAssetUrl } from "./assets";
 import { tClave } from "../textos/index.ts";
 import { Texto } from "../textos/Texto";
+import type { MandosRincon, RinconEstrenable } from "./rincones";
 
-/** Lo que la casa les pide; los puntos van en px de la escena del jardín. */
-export type MandosConejos = {
-  /** Un toque sin mover el dedo: conejo, agujero, cueva o escondite. `false` si ahí no hay nada. */
-  tocar: (punto: Punto) => boolean;
+/** Lo que la casa les pide: el contrato de los rincones y lo suyo. Los puntos van en px de la escena del jardín. */
+export type MandosConejos = MandosRincon & RinconEstrenable<ParteCueva> & {
   /** Una comida soltada en un punto (la de la bandeja). */
   comida: (punto: Punto, comida: ComidaConejo) => void;
   /** Con teclado, la comida va al conejo más cercano a `x`. */
   comidaAlCercano: (x: number, comida: ComidaConejo) => void;
-  /** Al cambiar una parte de las cuevas, un conejo va a estrenarla. */
-  estrenar: (parte: ParteCueva) => void;
   /** Mientras se meten para jugar, la vista no se cambia a mano: bajará sola. */
   entrando: () => boolean;
 };

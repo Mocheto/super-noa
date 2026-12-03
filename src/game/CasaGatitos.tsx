@@ -17,6 +17,8 @@ import { useClimaCasa, usePortillo } from "./useClimaCasa";
 import { useRegalosCasa } from "./useRegalosCasa";
 import { PASO_ANIMACION_MS, useArteGatitos, useFondoPared, useRelojAnimacion } from "./useArteCasa";
 import { useAutodeslizar, useVistaCasa } from "./useVistaCasa";
+import { useBosqueEnCasa } from "./useBosqueEnCasa";
+import { useFocoFlechaMadriguera, useMadrigueraVista } from "./useMadrigueraVista";
 import { andando, avanzarAndante, decidir, gatitoBajo, ir, nuevoAndante, parar, VELOCIDAD_GATITO, type Andante } from "./casaDeambular";
 import { aterrizar, escalaEnSuelo, HABITACION_CASA, sobreElArmario, sobreElEscondite, sobreLaBanera } from "./casaHabitacion";
 import { enLaPecera, PECERA, zonaDe, type SonidoPecera } from "./casaPecera";
@@ -29,9 +31,8 @@ import { apuntarVisita, OLER_TRAS_ENTRAR_MS, SITIOS_PARA_OLER, cuerpoDelVisitant
 import { DibujoAmigo } from "./DibujoAmigo";
 import { friendCatalog, type FriendFood } from "./friends";
 import { AMPLIACION_JARDIN, NODOS_TUNEL, type SonidoConejos } from "./casaConejos";
-import { COMIDA_ICONO, ConejosCasa, type MandosConejos } from "./ConejosCasa";
+import { COMIDA_ICONO, ConejosCasa } from "./ConejosCasa";
 import { cambiarDecoracion, decoracionDe as decoracionCuevasDe, type ComidaConejo } from "./casaMadrigueraMejoras";
-import type { ParteCueva } from "./casaProgreso";
 import { ARTE_MEJORAS, FLECHA_BAJAR, FLECHA_SUBIR, FONDO_CORTE, FONDO_PRADERA, HOJA_ZANAHORIA, sobreFlecha } from "./casaMadrigueraArte";
 import { BAJA_EN, BOTA_EN, botar, BOTAR_MS, BOTES, cambiaSolo, celdaDeMacetero, CELDAS_MACETEROS, HOJA_MACETEROS, jardinDe, luciernagasDelJardin, maceteroBajo, maceteroPorRegar, regar, REGADERA, dondeSePosa, estanciaDe, JARDIN, jugarDeUnaVez, llevarA, MARIPOSAS, mariposaBajo, masCercano, POSARSE_MS, posicionPosada, vueloDeMariposa, type Posada, sobreLaColchoneta, puertaDe, sobreLaPuerta, todosALaHabitacion, zonaPuertaDe, type Estancia } from "./casaJardin";
 import { ropaDe, vestir, type Ropa } from "./casaRopa";
@@ -65,7 +66,7 @@ import { CajaRegalo, ConfetiRegalo, enLaCajaDeRegalo, TarjetaRegalo } from "./Re
 import { ALTO_ABRAZO, mirarPelota, poseDeJuego, quienJuega } from "./casaPelota";
 import { useJuegoPelota } from "./useJuegoPelota";
 import { BosqueCasa } from "./BosqueCasa";
-import { anunciar, ASOMA_MS, bosqueAbierto, presentesEnBosque, quienPide, nidoDe, cambiarNido, type BosqueProgress, type IdAnimalBosque, type Nido, type Anuncio } from "./casaBosque.ts";
+import { bosqueAbierto, presentesEnBosque, quienPide, nidoDe, cambiarNido, type BosqueProgress, type IdAnimalBosque, type Nido } from "./casaBosque.ts";
 import { AMPLIACION_PORTILLO, PORTILLO } from "./casaBosqueArte.ts";
 import { IconoNido, RetratoAnimal } from "./casaBosqueDibujos.tsx";
 import { esDeLaCueva, esDelNido } from "./regalos";
@@ -131,13 +132,6 @@ const MEDIO_TOC = 120;
 const AVISO_HAMSTER_MS = 2200;
 /** Centro de la jaula de hámsters, para llevar la vista allí. */
 const CENTRO_JAULA = (SITIO_JAULA.zona.desde + SITIO_JAULA.zona.hasta) / 2;
-/** Cuánto se ve el aullido o el ululato del jardín. */
-const ANUNCIO_MS = 2400;
-
-
-
-/** Lo que tarda la vista en bajar o subir (o el fundido, con movimiento tranquilo). */
-const PASO_MADRIGUERA_MS = 600;
 const MENEO_MS = 500;
 /** Los ajustes de prueba de la dirección (`casaPruebas.ts`). */
 const pruebas = pruebasDeCasa(window.location.search, import.meta.env.DEV);
@@ -213,18 +207,19 @@ export function CasaGatitos({ casa: guardada, levelStats, reduceMotion, muted, e
   const enJardin = estancia === "jardin";
   /** El bosque (mapa «El bosque de la casa»): abierto con el mundo 3; `enBosque` es la visita en curso. */
   const portilloAbierto = verBosque || bosqueAbierto(levelStats);
-  const [enBosque, setEnBosque] = useState<{ irA?: IdAnimalBosque | null; vista?: "claro" | "copas" } | null>(() => verBosque || verCopas ? { vista: verCopas ? "copas" : "claro" } : null);
-  const [anuncio, ponerAnuncio, quitarAnuncio] = useEfimero<{ tipo: Anuncio }>(temporizadores);
+  // La madriguera (mapa «La madriguera de los conejos»): si se está viendo bajo tierra, y el paso entre una vista y otra.
+  const {
+    bajoTierra, setBajoTierra, paso, marcarPaso, mirar, bajarConEllos, subir, conejosRef,
+    abanicoConejos, setAbanicoConejos, decorandoCuevas, setDecorandoCuevas, parteCueva, setParteCueva,
+  } = useMadrigueraVista(temporizadores, () => { setAbanico(false); setAbanicoAmigos(false); });
+  // Anuncios del bosque en el jardín: cada 40 a 90 s asoma un lobo o se oye un aullido o un ululato.
+  const { enBosque, anuncio, quitarAnuncio, entrar: entrarEnElBosque, salir: salirDelBosqueYa } = useBosqueEnCasa({
+    temporizadores, inicial: verBosque || verCopas ? { vista: verCopas ? "copas" : "claro" } : null,
+    hayAnuncios: portilloAbierto && enJardin && fase === "casa" && !bajoTierra, nocheRef,
+    sonar: (tipo) => sonidoRef.current?.bosque(tipo === "buho" ? "ulu" : "aullido"),
+  });
   // El clima (mapa «Idea: clima en la ventana»), pintado en su lienzo sobre el fondo.
   const { clima, lienzoRef: climaLienzoRef, miranFueraRef } = useClimaCasa({ forzado: climaForzado, fecha: fechaCasa, noche, enJardin, enBosque: enBosque !== null, reduceMotion });
-  // La madriguera (mapa «La madriguera de los conejos»): si se está viendo bajo tierra, y el paso entre una vista y otra.
-  const [bajoTierra, setBajoTierra] = useState(false);
-  const [paso, ponerPaso] = useEfimero<{ visto: true }>(temporizadores);
-  const conejosRef = useRef<MandosConejos | null>(null);
-  /** El abanico de comidas de los conejos y el modo de decorar las cuevas (con la parte elegida). */
-  const [abanicoConejos, setAbanicoConejos] = useState(false);
-  const [decorandoCuevas, setDecorandoCuevas] = useState(false);
-  const [parteCueva, setParteCueva] = useState<ParteCueva>("cama");
   /** Gatitos que van solos hacia la puerta para cambiar de estancia. */
   const seVanRef = useRef(new Set<number>());
   /** Gatitos que botan en la colchoneta del jardín ahora mismo. */
@@ -304,28 +299,6 @@ export function CasaGatitos({ casa: guardada, levelStats, reduceMotion, muted, e
   const [avisoHamster, ponerAvisoHamster] = useEfimero<{ aviso: "escapa" | "vuelve" }>(temporizadores);
   useEffect(() => { casaRef.current = casa; }, [casa]);
 
-  // Anuncios del bosque en el jardín: cada 40 a 90 s asoma un lobo o se oye un aullido o un ululato.
-  const hayAnuncios = portilloAbierto && enJardin && fase === "casa" && !bajoTierra && !enBosque;
-  const sonarAnuncioRef = useRef<(tipo: Anuncio) => void>(() => {});
-  useEffect(() => {
-    sonarAnuncioRef.current = (tipo) => {
-      ponerAnuncio({ tipo }, tipo === "lobo" ? ASOMA_MS : ANUNCIO_MS);
-      sonidoRef.current?.bosque(tipo === "buho" ? "ulu" : "aullido");
-    };
-  });
-  /** Cuántos anuncios van: cada uno programa el siguiente. */
-  const [turnoAnuncio, setTurnoAnuncio] = useState(0);
-  const proximoAnuncioRef = useRef<number | null>(null);
-  useEffect(() => {
-    if (!hayAnuncios) return;
-    const espera = window.setTimeout(() => {
-      const nuevo = anunciar(Math.random, nocheRef.current);
-      proximoAnuncioRef.current = nuevo.esperaMs;
-      sonarAnuncioRef.current(nuevo.tipo);
-      setTurnoAnuncio((turno) => turno + 1);
-    }, proximoAnuncioRef.current ?? anunciar(Math.random, nocheRef.current).esperaMs / 4);
-    return () => window.clearTimeout(espera);
-  }, [hayAnuncios, turnoAnuncio]);
 
   // Las mariposas revolotean por el jardín de día; de noche, las luciérnagas.
   const mariposasVisibles = enJardin && !noche && fase === "casa" && clima !== "lluvia" && clima !== "nieve";
@@ -453,15 +426,14 @@ export function CasaGatitos({ casa: guardada, levelStats, reduceMotion, muted, e
   /** Entrar en el bosque por el portillo (con la vista en el animal que pide, si se viene de su aviso). */
   const entrarAlBosque = (irA: IdAnimalBosque | null = null) => {
     if (!portilloAbierto || fase !== "casa") return;
-    quitarAnuncio();
     setAbanico(false);
     setAbanicoAmigos(false);
     setArrastre(null);
     setMenu(null);
-    setEnBosque({ irA });
+    entrarEnElBosque(irA);
   };
   const salirDelBosque = () => {
-    setEnBosque(null);
+    salirDelBosqueYa();
     // De vuelta, el jardín se mira junto al portillo.
     if (enJardin) centrar(PORTILLO.x, vistaMin, vistaMax);
     else { setEstancia("jardin"); centrar(PORTILLO.x, -AMPLIACION_JARDIN, ESCENA_CASA.ancho + AMPLIACION_PORTILLO); }
@@ -1054,46 +1026,26 @@ export function CasaGatitos({ casa: guardada, levelStats, reduceMotion, muted, e
     return () => { window.clearInterval(huellas); window.clearInterval(reloj); };
   }, [fase, gatitos, sitios, guardar, pestanaVisible]);
 
-  /** Los conejos ya escondidos: la vista baja con ellos. */
-  const bajarConEllos = useCallback(() => {
-    setBajoTierra(true);
-    setAbanicoConejos(false);
-    setDecorandoCuevas(false);
-    setAbanico(false);
-    setAbanicoAmigos(false);
-    ponerPaso({ visto: true }, PASO_MADRIGUERA_MS);
-  }, [ponerPaso]);
   /** La flecha: baja a ver la madriguera en corte o vuelve arriba. */
   const mirarMadriguera = (abajo: boolean) => {
     if (fase !== "casa" || abajo === bajoTierra || arrastre || conejosRef.current?.entrando()) return;
-    setBajoTierra(abajo);
-    setAbanicoConejos(false);
-    setDecorandoCuevas(false);
-    setAbanico(false);
-    setAbanicoAmigos(false);
+    mirar(abajo);
     setMenu(null);
-    ponerPaso({ visto: true }, PASO_MADRIGUERA_MS);
   };
-  // Con teclado, el foco pasa a la flecha de la vista a la que se llega.
-  const flechaRef = useRef(bajoTierra);
-  useEffect(() => {
-    if (flechaRef.current === bajoTierra) return;
-    flechaRef.current = bajoTierra;
-    seccionRef.current?.querySelector<HTMLButtonElement>(".casa-flecha-madriguera")?.focus({ preventScroll: true });
-  }, [bajoTierra, seccionRef]);
+  useFocoFlechaMadriguera(bajoTierra, seccionRef);
 
   useEffect(() => {
     // El «atrás» (Escape en el teclado) vuelve al mapa guardando la casa, salvo con la ventana de llegada abierta.
     const alPulsar = (event: KeyboardEvent) => {
       if (event.key !== "Escape" || fase === "hola") return;
       // Bajo tierra, «atrás» sube.
-      if (bajoTierra) { setBajoTierra(false); ponerPaso({ visto: true }, PASO_MADRIGUERA_MS); return; }
+      if (bajoTierra) { subir(); return; }
       onGuardar(casaRef.current);
       onSalir();
     };
     window.addEventListener("keydown", alPulsar);
     return () => window.removeEventListener("keydown", alPulsar);
-  }, [fase, onGuardar, onSalir, bajoTierra, ponerPaso]);
+  }, [fase, onGuardar, onSalir, bajoTierra, subir]);
 
   /** La pelota cae donde se suelta, con el impulso del dedo, y va a por ella un gatito despierto. */
   const lanzar = (x: number, y: number, dedo = { vx: 0, vy: 0 }) => {
@@ -1476,7 +1428,7 @@ export function CasaGatitos({ casa: guardada, levelStats, reduceMotion, muted, e
   const pistaLado = pistaX === null ? null : pistaX < vistaX + 40 ? "izquierda" : pistaX > vistaX + anchoVisible - 40 ? "derecha" : null;
   /** La flecha del borde: la vista pasa a lo siguiente, deslizándose. */
   const deslizar = (hacia: -1 | 1) => {
-    ponerPaso({ visto: true }, PASO_MADRIGUERA_MS);
+    marcarPaso();
     deslizarVista(hacia);
   };
   // Mirando la madriguera, la bandeja ofrece lo suyo.

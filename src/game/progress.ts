@@ -13,7 +13,7 @@ import { normalizeTraje, type TrajeId } from "./trajes.ts";
 export { completeSecretShop, visitSecretShop } from "./secretShopProgress.ts";
 
 export const STORAGE_KEY = "super-noa-progress-v1";
-const SAVE_VERSION = 2;
+export const SAVE_VERSION = 2;
 const campaignLevelCount = campaignLevels.length;
 const knownLevelIds = new Set(levels.map((level) => level.id));
 

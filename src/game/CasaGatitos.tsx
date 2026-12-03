@@ -4,7 +4,7 @@
 /* eslint-disable react-hooks/refs, react-hooks/purity, react-hooks/preserve-manual-memoization, react-hooks/set-state-in-effect, react-hooks/immutability */
 import "../textos/zonas/casa";
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent } from "react";
-import { avanzar, barrer, bocadilloDe, LANZAMIENTOS_PARA_JUGAR, casaLimpia, cuidar, decoracionDe, dejarHuella, dePaseoDe, enCasaDe, esDeNoche, llegadasDePaseo, mandarDePaseo, traerACasa, estadoDe, llegadasPendientes, NECESIDADES, prepararCasa, presentar, type CasaProgress, type Cuidado, type EstadoVida, type RespuestaCuidado } from "./casa";
+import { avanzar, barrer, bocadilloDe, LANZAMIENTOS_PARA_JUGAR, casaLimpia, cuidar, decoracionDe, dejarHuella, dePaseoDe, enCasaDe, llegadasDePaseo, mandarDePaseo, traerACasa, estadoDe, llegadasPendientes, NECESIDADES, prepararCasa, presentar, type CasaProgress, type Cuidado, type EstadoVida, type RespuestaCuidado } from "./casa";
 import {
   aEscena, ANCHO_VERTICAL_CASA, centrarEn, CUIDADO_DE, ESCENA_CASA, HERRAMIENTAS, huellaEn, limitarVista,
   MOVER_PARA_COGER, relojCasa, SITIOS_CASA, type Herramienta,
@@ -19,6 +19,7 @@ import { PASO_ANIMACION_MS, useArteGatitos, useFondoPared, useRelojAnimacion } f
 import { useAutodeslizar, useVistaCasa } from "./useVistaCasa";
 import { useBosqueEnCasa } from "./useBosqueEnCasa";
 import { useFocoFlechaMadriguera, useMadrigueraVista } from "./useMadrigueraVista";
+import { useHoraDeDormir, usePestanaVisible, useRelojCasa } from "./useRelojCasa";
 import { andando, avanzarAndante, decidir, gatitoBajo, ir, nuevoAndante, parar, VELOCIDAD_GATITO, type Andante } from "./casaDeambular";
 import { aterrizar, escalaEnSuelo, HABITACION_CASA, sobreElArmario, sobreElEscondite, sobreLaBanera } from "./casaHabitacion";
 import { enLaPecera, PECERA, zonaDe, type SonidoPecera } from "./casaPecera";
@@ -37,7 +38,7 @@ import { ARTE_MEJORAS, FLECHA_BAJAR, FLECHA_SUBIR, FONDO_CORTE, FONDO_PRADERA, H
 import { BAJA_EN, BOTA_EN, botar, BOTAR_MS, BOTES, cambiaSolo, celdaDeMacetero, CELDAS_MACETEROS, HOJA_MACETEROS, jardinDe, luciernagasDelJardin, maceteroBajo, maceteroPorRegar, regar, REGADERA, dondeSePosa, estanciaDe, JARDIN, jugarDeUnaVez, llevarA, MARIPOSAS, mariposaBajo, masCercano, POSARSE_MS, posicionPosada, vueloDeMariposa, type Posada, sobreLaColchoneta, puertaDe, sobreLaPuerta, todosALaHabitacion, zonaPuertaDe, type Estancia } from "./casaJardin";
 import { ropaDe, vestir, type Ropa } from "./casaRopa";
 import { VestidorGatito } from "./VestidorGatito";
-import { arropadosDe, arropar, puedeDormir, todosArropados } from "./casaDormir";
+import { arropadosDe, arropar } from "./casaDormir";
 import { HOJA_MANTITA } from "./casaDormirArte";
 import { guardarFoto, type FotoCasa } from "./casaFoto";
 import { cajasDe, cambiarMueble, esMuebleMagico, JUEGOS_TUBOS, muebleEn, MUEBLES_CASA, PARED_HASTA, type MuebleId, type Version } from "./casaDecoracion";
@@ -101,9 +102,8 @@ const BRILLO_BANDEJA_MS = 3000;
 const LLEGADA_MS = 2000;
 /** Lo reciente del dedo que cuenta como impulso al lanzar la pelota. */
 const IMPULSO_MS = 100;
-/** Cada cuánto deja huella un gatito sucio y cada cuánto pasa el tiempo de la casa. */
+/** Cada cuánto deja huella un gatito sucio. */
 const HUELLA_CADA_MS = 6000;
-const TIEMPO_CADA_MS = 60_000;
 /** Cuánto se ve la respuesta del gatito a un cuidado. */
 const RESPUESTA_MS = 1400;
 /** Lo que dura el destello al cambiar un mueble, y lo que se queda el gatito oliéndolo. */
@@ -176,19 +176,26 @@ export function CasaGatitos({ casa: guardada, levelStats, reduceMotion, muted, e
   const temporizadores = useTemporizadores();
   const [brilla, ponerBrillo] = useEfimero<{ bandeja: true }>(temporizadores);
   const [fase, setFase] = useState<"entrando" | "hola" | "casa">(llegan.length ? "entrando" : "casa");
-  const [nocheReloj, setNocheReloj] = useState(() => esDeNoche(relojCasa(ajustes)));
-  // Hora de dormir: desde las 19 h la bandeja enseña la estrella; al pulsarla, la habitación se pone de noche, los
-  // gatitos van a dormir y la bandeja da la mantita. La lámpara se apaga tocándola.
-  const [horaDeDormir, setHoraDeDormir] = useState(() => puedeDormir(relojCasa(ajustes)));
-  const [acostando, setAcostando] = useState(false);
-  const [lamparaApagada, setLamparaApagada] = useState(false);
-  const [buenasNoches, setBuenasNoches] = useState<"no" | "ventana" | "vista">("no");
+  // El tiempo sigue pasando con la casa abierta y se nota si se hace de noche; con la pestaña oculta se para y, al volver,
+  // `avanzar` pone las necesidades al día desde `calculadoEn`.
+  const casaRef = useRef(casa);
+  const guardar = useCallback((nueva: CasaProgress) => {
+    casaRef.current = nueva;
+    setCasa(nueva);
+    onGuardar(nueva);
+  }, [onGuardar]);
+  const pestanaVisible = usePestanaVisible();
+  const { nocheReloj, horaDeDormir, fechaCasa } = useRelojCasa({
+    ajustes, activo: fase === "casa", pestanaVisible, alPasar: () => guardar(avanzar(casaRef.current, new Date())), alAmanecer: () => encenderLampara(),
+  });
+  const {
+    acostando, empezar: acostar, terminar: terminarDeDormir, lamparaApagada, cambiarLampara, encenderLampara, alArropar, buenasNoches, cerrarBuenasNoches,
+  } = useHoraDeDormir({ ajustes, casaRef, nocheReloj });
   // Foto recién hecha: destello y miniatura que vuela a la bandeja.
   const [flash, setFlash] = useState(0);
   const noche = nocheReloj || acostando;
   const nocheRef = useRef(noche);
   useEffect(() => { nocheRef.current = noche; }, [noche]);
-  const [fechaCasa, setFechaCasa] = useState(() => relojCasa(ajustes));
   const arropados = noche ? arropadosDe(casa, fechaCasa) : [];
   const [arrastre, setArrastre] = useState<Arrastre | null>(null);
   const { respuestas, responder } = useRespuestas<Respuesta>(temporizadores);
@@ -202,6 +209,8 @@ export function CasaGatitos({ casa: guardada, levelStats, reduceMotion, muted, e
   const [bano, setBano] = useState<number | null>(null);
   // Abanico de comidas sobre el cuenco de la bandeja (se abre al tocarlo).
   const [abanico, setAbanico] = useState(false);
+  // Y el de las comidas de los amigos, sobre el plato, con un visitante en el jardín.
+  const [abanicoAmigos, setAbanicoAmigos] = useState(false);
   /** Estancia que se ve: la habitación o el jardín (mapa «Jardín de la casa»). */
   const [estancia, setEstancia] = useState<Estancia>("habitacion");
   const enJardin = estancia === "jardin";
@@ -241,7 +250,6 @@ export function CasaGatitos({ casa: guardada, levelStats, reduceMotion, muted, e
   const [visita, setVisita] = useState<Visita | null>(null);
   /** Reacción del visitante: saludo (bocadillo con su comida favorita) o comida (con su favorita, «¡ÑAM!» y corazón). */
   const [reaccion, ponerReaccion] = useEfimero<{ tipo: "saluda" | "come" | "favorita"; corazon: boolean }>(temporizadores);
-  const [abanicoAmigos, setAbanicoAmigos] = useState(false);
   // El abanico abierto se cierra al tocar fuera de él o de su cuenco, por ejemplo otro botón de la bandeja (issue 330).
   useCerrarAlTocarFuera(abanico || abanicoAmigos, ".casa-abanico, .casa-bandeja-objeto[aria-expanded]", () => {
     setAbanico(false);
@@ -285,7 +293,6 @@ export function CasaGatitos({ casa: guardada, levelStats, reduceMotion, muted, e
   const rapidosRef = useRef(new Set<number>());
   useEffect(() => { saliendoRef.current = saliendo; }, [saliendo]);
   const [llena, setLlena] = useState(0);
-  const casaRef = useRef(casa);
   const { sonidoRef, despertar } = useSonidoCasa({ muted, effectsVolume, musicVolume, bano: bano !== null, buenasNoches: buenasNoches !== "no", enBosque: enBosque !== null, noche, lluvia: clima === "lluvia" });
   /** El último toque de Noa sobre la pecera (en px de su dibujo) y cuántos van. */
   const [toquePecera, setToquePecera] = useState<ToquePecera | null>(null);
@@ -332,12 +339,6 @@ export function CasaGatitos({ casa: guardada, levelStats, reduceMotion, muted, e
     const pide = gatitos.findIndex((mundo) => bocadilloDe(casaRef.current.gatitos[mundo]));
     setVista(centrarEn(verJaula ? CENTRO_JAULA : pide >= 0 ? sitios[pide] : SITIOS_CASA[1], anchoVisible, vistaMin));
   }, [vista, medidas, gatitos, sitios, anchoVisible, vistaMin, setVista]);
-
-  const guardar = useCallback((nueva: CasaProgress) => {
-    casaRef.current = nueva;
-    setCasa(nueva);
-    onGuardar(nueva);
-  }, [onGuardar]);
 
   const guardarHamsters = (hamsters: HamstersProgress) => guardar({ ...casaRef.current, hamsters });
   const guardarBosque = useCallback((bosque: BosqueProgress) => guardar({ ...casaRef.current, bosque }), [guardar]);
@@ -616,30 +617,12 @@ export function CasaGatitos({ casa: guardada, levelStats, reduceMotion, muted, e
       // Desde la madriguera, la vista no se queda en la ampliación: en la habitación ahí está la pecera.
       if (enJardin) setVista((actual) => actual === null ? actual : Math.max(0, actual));
     }
-    setAcostando(true);
+    acostar();
     setDecorando(false);
     setElegido(null);
     const momento = performance.now();
     setAndantes((actuales) => Object.fromEntries(Object.entries(actuales).map(([mundo, andante]) =>
       [mundo, ir({ ...andante, destino: null }, sitioNocheEnCasa(Number(mundo)), "dormir", 30, momento)])));
-  };
-  /** Con todos los de casa arropados y la lámpara apagada, una vez: «¡BUENAS NOCHES!». */
-  const comprobarBuenasNoches = (actual: CasaProgress, apagada: boolean) => {
-    if (acostando && apagada && buenasNoches === "no" && todosArropados(actual, relojCasa(ajustes))) setBuenasNoches("ventana");
-  };
-  const cambiarLampara = () => {
-    const apagada = !lamparaApagada;
-    setLamparaApagada(apagada);
-    comprobarBuenasNoches(casaRef.current, apagada);
-  };
-  /**
-   * Salir de la hora de dormir. Si por el reloj sigue siendo de noche, la lámpara se queda como estaba (apagada tras
-   * «¡BUENAS NOCHES!») y la ventana no vuelve a salir esta vez; de día, la lámpara vuelve a estar encendida.
-   */
-  const terminarDeDormir = () => {
-    setAcostando(false);
-    if (!nocheReloj) setLamparaApagada(false);
-    setBuenasNoches((actual) => actual === "no" ? "no" : "vista");
   };
   /** Soltar la mantita sobre un gatito: queda arropado esta noche y, si toca, gana su corazón. */
   const taparGatito = (indice: number) => {
@@ -650,7 +633,7 @@ export function CasaGatitos({ casa: guardada, levelStats, reduceMotion, muted, e
     pararGatito(indice);
     guardar(resultado.casa);
     sonidoRef.current?.golpeBano("campanita");
-    comprobarBuenasNoches(resultado.casa, lamparaApagada);
+    alArropar(resultado.casa);
     const momento = performance.now();
     setAndantes((actuales) => actuales[mundo] ? { ...actuales, [mundo]: { ...actuales[mundo], destino: null, pose: "dormir", desde: momento, hasta: momento + 60_000 } } : actuales);
     if (resultado.corazon) {
@@ -992,38 +975,15 @@ export function CasaGatitos({ casa: guardada, levelStats, reduceMotion, muted, e
     return () => window.clearTimeout(espera);
   }, [fase, reduceMotion]);
 
-  // El tiempo sigue pasando con la casa abierta, un gatito sucio va dejando huellas y se nota si se hace de noche.
-  // Con la pestaña oculta el reloj y las huellas se paran, para que una casa olvidada no guarde sola cada minuto encima
-  // de lo jugado en otra pestaña; al volver, `avanzar` pone las necesidades al día desde `calculadoEn`.
-  const [pestanaVisible, setPestanaVisible] = useState(() => typeof document === "undefined" || document.visibilityState !== "hidden");
+  // Un gatito sucio va dejando huellas mientras la casa está abierta (y la pestaña se ve).
   useEffect(() => {
-    const cambiar = () => setPestanaVisible(document.visibilityState !== "hidden");
-    document.addEventListener("visibilitychange", cambiar);
-    return () => document.removeEventListener("visibilitychange", cambiar);
-  }, []);
-  const estuvoOcultaRef = useRef(false);
-  useEffect(() => {
-    if (!pestanaVisible) estuvoOcultaRef.current = true;
     if (fase !== "casa" || !pestanaVisible) return;
-    const pasarElTiempo = () => {
-      guardar(avanzar(casaRef.current, new Date()));
-      setNocheReloj(esDeNoche(relojCasa(ajustes)));
-      setHoraDeDormir(puedeDormir(relojCasa(ajustes)));
-      // Por la mañana la lámpara vuelve a estar encendida para la noche siguiente.
-      if (!puedeDormir(relojCasa(ajustes))) setLamparaApagada(false);
-      setFechaCasa(relojCasa(ajustes));
-    };
-    if (estuvoOcultaRef.current) {
-      estuvoOcultaRef.current = false;
-      pasarElTiempo();
-    }
     const huellas = window.setInterval(() => {
       let siguiente = casaRef.current;
       gatitos.forEach((mundo, indice) => { siguiente = dejarHuella(siguiente, mundo, sitios[indice] + (Math.random() - 0.5) * 240); });
       if (siguiente !== casaRef.current) guardar(siguiente);
     }, HUELLA_CADA_MS);
-    const reloj = window.setInterval(pasarElTiempo, TIEMPO_CADA_MS);
-    return () => { window.clearInterval(huellas); window.clearInterval(reloj); };
+    return () => window.clearInterval(huellas);
   }, [fase, gatitos, sitios, guardar, pestanaVisible]);
 
   /** La flecha: baja a ver la madriguera en corte o vuelve arriba. */
@@ -1752,7 +1712,7 @@ export function CasaGatitos({ casa: guardada, levelStats, reduceMotion, muted, e
       variante={variantes.find((v) => v.mundo === vestidor) ?? { sucio: false, mejorAmigo: false }}
       onToque={() => sonidoRef.current?.golpeBano("campanita")} onListo={salirDelVestidor} />}
     {bano !== null && <BanoGatito nombre={nombreDe(bano)} hoja={hojaBano} reduceMotion={reduceMotion} onSalir={() => { sonidoRef.current?.bucleBano(null); setBano(null); }} onTerminar={terminarBano} onSonido={sonarBano} />}
-    {buenasNoches === "ventana" && <VentanaBuenasNoches onCerrar={() => setBuenasNoches("vista")} />}
+    {buenasNoches === "ventana" && <VentanaBuenasNoches onCerrar={cerrarBuenasNoches} />}
     {eligiendo && <VentanaEnCasa casa={casa} orden={eligiendo.orden} llena={llena} hojaDe={hojaDe} onCambiar={cambiarDeSitio} onCerrar={cerrarEleccion} />}
     {premio && <TarjetaRegalo nombre={tClave(`casa.decorar.mueble.${premio.mueble}.oculto`)} que={`casa.regalo.que.${premio.mueble}.rotulo`} onClose={ponerPremio}>
       {esDeLaCueva(premio.mueble)

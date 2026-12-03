@@ -69,7 +69,7 @@ test("la vista de la habitación llega hasta la ampliación de la izquierda y la
   assert.equal(centrarEn(-780, 720, VISTA_MINIMA_HABITACION), -1140, "la jaula de hámsters llega al borde izquierdo");
 });
 
-test("un toque lo recibe lo que se dibuja delante, y el conejo deja pasar el toque si no hay ninguno", () => {
+test("un toque lo recibe lo que se dibuja delante, y un rincón deja pasar el toque si no es suyo", () => {
   const habitacion = { bajoTierra: false, enJardin: false, decorando: false, noche: false };
   const jardin = { ...habitacion, enJardin: true };
   // Bajo tierra: la flecha o los conejos, aunque haya algo más debajo.
@@ -86,13 +86,14 @@ test("un toque lo recibe lo que se dibuja delante, y el conejo deja pasar el toq
   // La lámpara solo de noche y en la habitación; la pecera y la jaula, solo en la habitación.
   assert.deepEqual(queSeToca({ lampara: true, pecera: true }, habitacion), ["pecera"]);
   assert.deepEqual(queSeToca({ lampara: true, pecera: true }, { ...habitacion, noche: true }), ["lampara"]);
-  assert.deepEqual(queSeToca({ pecera: true, jaula: true, puerta: true }, jardin), ["conejo", "puerta"]);
-  assert.deepEqual(queSeToca({ jaula: true, visitante: true }, habitacion), ["jaula"]);
+  assert.deepEqual(queSeToca({ pecera: true, puerta: true }, jardin), ["conejo", "puerta"]);
+  // En la habitación se ofrece a la jaula antes que a lo demás.
+  assert.deepEqual(queSeToca({ visitante: true }, habitacion), ["jaula", "visitante"]);
   // Luego el visitante, la mariposa y la puerta, en ese orden.
-  assert.deepEqual(queSeToca({ visitante: true, mariposa: true, puerta: true }, habitacion), ["visitante"]);
-  assert.deepEqual(queSeToca({ mariposa: true, puerta: true }, habitacion), ["mariposa"]);
-  assert.deepEqual(queSeToca({ puerta: true }, habitacion), ["puerta"]);
-  assert.deepEqual(queSeToca({}, habitacion), []);
+  assert.deepEqual(queSeToca({ visitante: true, mariposa: true, puerta: true }, habitacion), ["jaula", "visitante"]);
+  assert.deepEqual(queSeToca({ mariposa: true, puerta: true }, habitacion), ["jaula", "mariposa"]);
+  assert.deepEqual(queSeToca({ puerta: true }, habitacion), ["jaula", "puerta"]);
+  assert.deepEqual(queSeToca({}, habitacion), ["jaula"]);
 });
 
 test("un gatito soltado va a la puerta, la colchoneta, el mueble, la bañera, el armario o el suelo", () => {

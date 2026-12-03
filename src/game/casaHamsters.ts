@@ -18,6 +18,8 @@ export type Punto = { x: number; y: number };
 export const DIBUJO = { x: 30, y: 30, ancho: 896, alto: 495 } as const;
 /** Dónde va en la escena: al 80 %, en los 720 px de x = -1140 a -420. */
 export const SITIO_JAULA = { left: -1138, top: 54, escala: 0.8, zona: { desde: -1140, hasta: -420 } } as const;
+/** ¿Cae el punto de la escena en la zona de la jaula? */
+export const enLaZonaDeLaJaula = (punto: { x: number }) => punto.x < SITIO_JAULA.zona.hasta;
 export const JAULA_EN_ESCENA = {
   izquierda: SITIO_JAULA.left,
   derecha: SITIO_JAULA.left + DIBUJO.ancho * SITIO_JAULA.escala,

@@ -2,7 +2,7 @@ import "../textos/zonas/casa";
 import { memo, useEffect, useImperativeHandle, useRef, useState, type Ref } from "react";
 import {
   abrirPuerta, arrastrar, asomoEnCasita, avanzar, CAMINOS, coger, COSAS, crearJaula, CUBOS, DIBUJO, ESCONDITES, estrenar, fugadoEn, GRACIA_MS, guardadoDe, NODOS, parado, pista, PUERTA_JAULA,
-  queHayEn, RACIONES, rellenar, REPISA, SITIO_JAULA, soltar, tocarCosa, tocarHamster, tocarTubo,
+  queHayEn, enLaZonaDeLaJaula, RACIONES, rellenar, REPISA, SITIO_JAULA, soltar, tocarCosa, tocarHamster, tocarTubo,
   type Cosa, type EsconditeId, type Hamster, type HamsterId, type HamstersProgress, type Jaula, type Punto, type Salida, type SonidoJaula,
 } from "./casaHamsters";
 import {
@@ -12,18 +12,11 @@ import {
 import { HABITACION_CASA } from "./casaHabitacion";
 import type { ColoresTubos, Version } from "./casaDecoracion";
 import { tClave } from "../textos/index.ts";
+import type { MandosRincon, RinconArrastrable, RinconEstrenable } from "./rincones";
 
-/** Lo que la casa le pide a la jaula; los puntos van en px de escena. */
-export type MandosJaula = {
-  /** Un toque sin mover el dedo. */
-  tocar: (punto: Punto) => void;
-  /** Coge al hámster escapado que haya bajo el dedo; `false` si no hay ninguno. */
-  coger: (punto: Punto) => boolean;
-  mover: (punto: Punto) => void;
-  soltar: () => void;
+/** Lo que la casa le pide a la jaula: el contrato de los rincones y lo suyo. Los puntos van en px de escena. */
+export type MandosJaula = MandosRincon & RinconArrastrable & RinconEstrenable<"casita" | "baseJaula" | "tubos"> & {
   rellenar: (cual: "comida" | "agua") => void;
-  /** Se ha cambiado una parte al decorar: un hámster va a verla. */
-  estrenar: (parte: "casita" | "baseJaula" | "tubos") => void;
 };
 
 type Props = {
@@ -261,9 +254,11 @@ export function JaulaHamsters({ ref, guardado, visible, reduceMotion, onGuardar,
   useImperativeHandle(ref, () => ({
     tocar: (punto) => {
       const momento = performance.now();
+      if (!enLaZonaDeLaJaula(punto)) return false;
       const actual = jaulaRef.current;
       const tocado = queHayEn(actual, punto);
-      if (!tocado) return;
+      // Toda su zona es suya, aunque ahí no haya nada.
+      if (!tocado) return true;
       if (tocado.tipo === "puerta") meterRef.current(abrirPuerta(actual, momento, Math.random));
       else if (tocado.tipo === "cosa") meterRef.current(tocarCosa(actual, tocado.cosa, momento, Math.random));
       else if (tocado.tipo === "tubo") meterRef.current(tocarTubo(actual, tocado.indice, momento, Math.random));
@@ -271,6 +266,7 @@ export function JaulaHamsters({ ref, guardado, visible, reduceMotion, onGuardar,
         setNombrado({ id: tocado.id, hasta: momento + NOMBRE_MS });
         meterRef.current(tocarHamster(actual, tocado.id, momento));
       }
+      return true;
     },
     coger: (punto) => {
       const id = fugadoEn(jaulaRef.current, punto);

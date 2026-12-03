@@ -135,32 +135,25 @@ export type Toque = "subir" | "conejo" | "bajar" | "portillo" | "caja" | "mueble
 /**
  * Qué recibe un toque, por orden: lo que se dibuja delante gana. `sitio` dice sobre qué cae el toque (cada sitio, con
  * su propia medida) y `modo`, dónde está la vista. Devuelve los candidatos en orden: se prueba uno tras otro hasta que
- * alguno lo atiende. Solo el conejo puede no atenderlo (si no hay ninguno bajo el dedo), y entonces sigue el siguiente.
+ * alguno lo atiende. Los rincones (la jaula y los conejos) conocen sus zonas: si el toque no es suyo, sigue el siguiente.
  */
 export function queSeToca(
-  sitio: Partial<Record<Exclude<Toque, "conejo" | "mueble">, boolean>>,
+  sitio: Partial<Record<Exclude<Toque, "conejo" | "jaula" | "mueble">, boolean>>,
   modo: { bajoTierra: boolean; enJardin: boolean; decorando: boolean; noche: boolean },
 ): Toque[] {
   // Bajo tierra: la flecha de subir o los conejos, nada más.
   if (modo.bajoTierra) return [sitio.subir ? "subir" : "conejo"];
-  const candidatos: Toque[] = [];
+  const resto: Toque[] = sitio.visitante ? ["visitante"] : sitio.mariposa ? ["mariposa"] : sitio.puerta ? ["puerta"] : [];
+  const delante: Toque | null = sitio.caja ? "caja" : modo.decorando ? "mueble" : null;
   if (modo.enJardin) {
     if (sitio.bajar) return ["bajar"];
     if (sitio.portillo) return ["portillo"];
-    candidatos.push("conejo");
+    return ["conejo", ...(delante ? [delante] : resto)];
   }
-  const primero = (
-    sitio.caja ? "caja"
-      : modo.decorando ? "mueble"
-        : modo.noche && !modo.enJardin && sitio.lampara ? "lampara"
-          : !modo.enJardin && sitio.pecera ? "pecera"
-            : !modo.enJardin && sitio.jaula ? "jaula"
-              : sitio.visitante ? "visitante"
-                : sitio.mariposa ? "mariposa"
-                  : sitio.puerta ? "puerta"
-                    : null
-  ) satisfies Toque | null;
-  return primero ? [...candidatos, primero] : candidatos;
+  if (delante) return [delante];
+  if (modo.noche && sitio.lampara) return ["lampara"];
+  if (sitio.pecera) return ["pecera"];
+  return ["jaula", ...resto];
 }
 
 /** Dónde se suelta un gatito cogido. */

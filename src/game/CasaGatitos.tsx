@@ -33,6 +33,7 @@ import { enLaPecera, PECERA, zonaDe, type SonidoPecera } from "./casaPecera";
 import { PeceraCasa, type ToquePecera } from "./PeceraCasa";
 import { JaulaHamsters, type MandosJaula } from "./JaulaHamsters";
 import { ARTE_JAULA } from "./casaHamstersArte";
+import { MIRANDO } from "./rincones";
 import { ESCONDITES, SITIO_JAULA, type EsconditeId, type HamstersProgress, type SonidoJaula } from "./casaHamsters";
 import { SITIOS_PARA_OLER, HOJA_COMIDAS_AMIGOS, VISITANTE_ASOMA } from "./casaVisitante";
 import { DibujoAmigo } from "./DibujoAmigo";
@@ -627,7 +628,7 @@ export function CasaGatitos({ casa: guardada, levelStats, reduceMotion, muted, e
     const sitio = {
       subir: sobreFlecha(FLECHA_SUBIR, toque), bajar: sobreFlecha(FLECHA_BAJAR, toque), portillo: sobrePortillo(toque),
       caja: hayCaja && enLaCajaDeRegalo(toque), lampara: enLaLampara(toque), pecera: enLaPecera(toque.x, toque.y) !== null,
-      jaula: toque.x < SITIO_JAULA.zona.hasta, visitante: sobreVisitante(toque),
+      visitante: sobreVisitante(toque),
       mariposa: mariposasVisibles && mariposaBajo(toque, mariposasEn(momento).map((m) => m.activa ? null : m)) >= 0,
       puerta: sobreLaPuerta(estancia, toque.x, toque.y),
     };
@@ -645,12 +646,12 @@ export function CasaGatitos({ casa: guardada, levelStats, reduceMotion, muted, e
         toquesPeceraRef.current += 1;
         setToquePecera({ id: toquesPeceraRef.current, ...enElDibujo });
       },
-      jaula: () => jaulaRef.current?.tocar(toque),
+      jaula: () => Boolean(jaulaRef.current?.tocar(toque)),
       visitante: () => tocarVisitante(),
       mariposa: () => tocarMariposaLuego(toque, momento),
       puerta: () => cruzarPuerta(),
     };
-    // Cada candidato lo atiende, salvo el conejo si no hay ninguno bajo el dedo: entonces, el siguiente.
+    // Cada candidato lo atiende, salvo un rincón si el toque no es suyo: entonces, el siguiente.
     for (const candidato of queSeToca(sitio, { bajoTierra, enJardin, decorando, noche })) if (hacer[candidato]() !== false) return;
   };
   const { cogerObjeto, empezarDedo, moverDedo, acabarDedo } = useDedoCasa({
@@ -738,7 +739,8 @@ export function CasaGatitos({ casa: guardada, levelStats, reduceMotion, muted, e
     return lado ? { mundo, lado, objeto: OBJETO_DE[pide] } : null;
   }).filter((aviso): aviso is { mundo: number; lado: "izquierda" | "derecha"; objeto: Herramienta | "mano" } => aviso !== null) : [];
   // Mirando la jaula de hámsters, la bandeja ofrece lo suyo.
-  const mirandoJaula = !enJardin && vistaX + anchoVisible / 2 < SITIO_JAULA.zona.hasta;
+  const mirada = { enJardin, bajoTierra, vistaX, anchoVisible };
+  const mirandoJaula = MIRANDO.jaula(mirada);
   // La pista del hámster escondido: sobre su escondite o, si no se ve, en el borde.
   const pistaX = pistaHamster && !enJardin ? ESCONDITES[pistaHamster].x : null;
   const pistaLado = pistaX === null ? null : pistaX < vistaX + 40 ? "izquierda" : pistaX > vistaX + anchoVisible - 40 ? "derecha" : null;

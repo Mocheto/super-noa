@@ -6,7 +6,8 @@
  * los gatitos pidiendo o con pistas).
  */
 import type { Cuidado } from "./casa.ts";
-import { HABITACION_CASA } from "./casaHabitacion.ts";
+import { HABITACION_CASA, sobreElArmario, sobreElEscondite, sobreLaBanera } from "./casaHabitacion.ts";
+import { sobreLaColchoneta, sobreLaPuerta, type Estancia } from "./casaJardin.ts";
 
 /** La habitación mide 1280 × 540 y se desliza con el dedo («La habitación de la casa»). */
 export const ESCENA_CASA = { ancho: HABITACION_CASA.ancho, alto: HABITACION_CASA.alto, suelo: HABITACION_CASA.sitiosDia[0].y } as const;
@@ -126,4 +127,59 @@ export function relojCasa(ajustes: AjustesCasa, ahora = new Date()): Date {
   const fingida = new Date(ahora);
   fingida.setHours(ajustes.hora);
   return fingida;
+}
+
+/** Lo que puede recibir un toque sin mover el dedo en la escena (fuera de los gatitos, que tienen su menú). */
+export type Toque = "subir" | "conejo" | "bajar" | "portillo" | "caja" | "mueble" | "lampara" | "pecera" | "jaula" | "visitante" | "mariposa" | "puerta";
+
+/**
+ * Qué recibe un toque, por orden: lo que se dibuja delante gana. `sitio` dice sobre qué cae el toque (cada sitio, con
+ * su propia medida) y `modo`, dónde está la vista. Devuelve los candidatos en orden: se prueba uno tras otro hasta que
+ * alguno lo atiende. Solo el conejo puede no atenderlo (si no hay ninguno bajo el dedo), y entonces sigue el siguiente.
+ */
+export function queSeToca(
+  sitio: Partial<Record<Exclude<Toque, "conejo" | "mueble">, boolean>>,
+  modo: { bajoTierra: boolean; enJardin: boolean; decorando: boolean; noche: boolean },
+): Toque[] {
+  // Bajo tierra: la flecha de subir o los conejos, nada más.
+  if (modo.bajoTierra) return [sitio.subir ? "subir" : "conejo"];
+  const candidatos: Toque[] = [];
+  if (modo.enJardin) {
+    if (sitio.bajar) return ["bajar"];
+    if (sitio.portillo) return ["portillo"];
+    candidatos.push("conejo");
+  }
+  const primero = (
+    sitio.caja ? "caja"
+      : modo.decorando ? "mueble"
+        : modo.noche && !modo.enJardin && sitio.lampara ? "lampara"
+          : !modo.enJardin && sitio.pecera ? "pecera"
+            : !modo.enJardin && sitio.jaula ? "jaula"
+              : sitio.visitante ? "visitante"
+                : sitio.mariposa ? "mariposa"
+                  : sitio.puerta ? "puerta"
+                    : null
+  ) satisfies Toque | null;
+  return primero ? [...candidatos, primero] : candidatos;
+}
+
+/** Dónde se suelta un gatito cogido. */
+export type Suelta = "puerta" | "colchoneta" | "escondite" | "banera" | "armario" | "suelo";
+
+/**
+ * Dónde cae un gatito soltado con el dedo en `dedo` y los pies en `pies`, por orden: la puerta (salvo a la hora de
+ * dormir), la colchoneta del jardín, el mueble de la pecera (el dedo o los pies encima, si cabe), la bañera, el
+ * armario o, si no, el suelo.
+ */
+export function dondeSeSuelta(
+  dedo: { x: number; y: number },
+  pies: { x: number; y: number },
+  { estancia, acostando, cabeEnElMueble }: { estancia: Estancia; acostando: boolean; cabeEnElMueble: boolean },
+): Suelta {
+  if (!acostando && sobreLaPuerta(estancia, pies.x, pies.y)) return "puerta";
+  if (estancia === "jardin") return sobreLaColchoneta(pies.x, pies.y) ? "colchoneta" : "suelo";
+  if (cabeEnElMueble && (sobreElEscondite(HABITACION_CASA, pies.x, pies.y) || sobreElEscondite(HABITACION_CASA, dedo.x, dedo.y))) return "escondite";
+  if (sobreLaBanera(HABITACION_CASA, pies.x, pies.y)) return "banera";
+  if (sobreElArmario(HABITACION_CASA, pies.x, pies.y)) return "armario";
+  return "suelo";
 }

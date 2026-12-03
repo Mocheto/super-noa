@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { aEscena, AJUSTES_CASA, autodeslizar, centrarEn, ESCALA_MINIMA, escalaCasa, gatitoEn, gatitoMasCerca, huellaEn, leerAjustesCasa, limitarVista, SITIOS_CASA, VISTA_MINIMA_HABITACION } from "./casaInteraccion.ts";
+import { aEscena, AJUSTES_CASA, autodeslizar, centrarEn, ESCALA_MINIMA, escalaCasa, gatitoEn, gatitoMasCerca, huellaEn, leerAjustesCasa, limitarVista, queSeToca, SITIOS_CASA, VISTA_MINIMA_HABITACION, dondeSeSuelta } from "./casaInteraccion.ts";
+import { HABITACION_CASA } from "./casaHabitacion.ts";
+import { JARDIN } from "./casaJardin.ts";
 
 test("los ajustes del prototipo se leen de la URL dentro de unos límites", () => {
   assert.deepEqual(leerAjustesCasa(null), AJUSTES_CASA);
@@ -65,4 +67,51 @@ test("la vista de la habitación llega hasta la ampliación de la izquierda y la
   assert.equal(limitarVista(5000, 600, VISTA_MINIMA_HABITACION), 1280 - 600);
   assert.equal(centrarEn(-215, 600, VISTA_MINIMA_HABITACION), -515, "la pecera se puede centrar");
   assert.equal(centrarEn(-780, 720, VISTA_MINIMA_HABITACION), -1140, "la jaula de hámsters llega al borde izquierdo");
+});
+
+test("un toque lo recibe lo que se dibuja delante, y el conejo deja pasar el toque si no hay ninguno", () => {
+  const habitacion = { bajoTierra: false, enJardin: false, decorando: false, noche: false };
+  const jardin = { ...habitacion, enJardin: true };
+  // Bajo tierra: la flecha o los conejos, aunque haya algo más debajo.
+  assert.deepEqual(queSeToca({ subir: true, puerta: true }, { ...habitacion, bajoTierra: true }), ["subir"]);
+  assert.deepEqual(queSeToca({ puerta: true }, { ...habitacion, bajoTierra: true }), ["conejo"]);
+  // En el jardín: la flecha y el portillo ganan; luego el conejo y, si no lo atiende, lo siguiente.
+  assert.deepEqual(queSeToca({ bajar: true, portillo: true }, jardin), ["bajar"]);
+  assert.deepEqual(queSeToca({ portillo: true, caja: true }, jardin), ["portillo"]);
+  assert.deepEqual(queSeToca({ visitante: true, mariposa: true }, jardin), ["conejo", "visitante"]);
+  assert.deepEqual(queSeToca({}, jardin), ["conejo"]);
+  // La caja del regalo, delante de todo; decorando, el mueble.
+  assert.deepEqual(queSeToca({ caja: true, pecera: true }, { ...habitacion, decorando: true }), ["caja"]);
+  assert.deepEqual(queSeToca({ pecera: true, puerta: true }, { ...habitacion, decorando: true }), ["mueble"]);
+  // La lámpara solo de noche y en la habitación; la pecera y la jaula, solo en la habitación.
+  assert.deepEqual(queSeToca({ lampara: true, pecera: true }, habitacion), ["pecera"]);
+  assert.deepEqual(queSeToca({ lampara: true, pecera: true }, { ...habitacion, noche: true }), ["lampara"]);
+  assert.deepEqual(queSeToca({ pecera: true, jaula: true, puerta: true }, jardin), ["conejo", "puerta"]);
+  assert.deepEqual(queSeToca({ jaula: true, visitante: true }, habitacion), ["jaula"]);
+  // Luego el visitante, la mariposa y la puerta, en ese orden.
+  assert.deepEqual(queSeToca({ visitante: true, mariposa: true, puerta: true }, habitacion), ["visitante"]);
+  assert.deepEqual(queSeToca({ mariposa: true, puerta: true }, habitacion), ["mariposa"]);
+  assert.deepEqual(queSeToca({ puerta: true }, habitacion), ["puerta"]);
+  assert.deepEqual(queSeToca({}, habitacion), []);
+});
+
+test("un gatito soltado va a la puerta, la colchoneta, el mueble, la bañera, el armario o el suelo", () => {
+  const centro = (zona: { izquierda: number; derecha: number; arriba: number; abajo: number }) => ({ x: (zona.izquierda + zona.derecha) / 2, y: (zona.arriba + zona.abajo) / 2 });
+  const habitacion = { estancia: "habitacion" as const, acostando: false, cabeEnElMueble: true };
+  const lejos = { x: 600, y: 0 };
+  const puerta = HABITACION_CASA.sitios.puerta;
+  assert.equal(dondeSeSuelta(lejos, puerta, habitacion), "puerta");
+  // A la hora de dormir no se cruza la puerta.
+  assert.equal(dondeSeSuelta(lejos, puerta, { ...habitacion, acostando: true }), "suelo");
+  assert.equal(dondeSeSuelta(lejos, centro(JARDIN.zonaColchoneta), { ...habitacion, estancia: "jardin" }), "colchoneta");
+  // El mueble de la pecera vale con los pies o con el dedo encima, si cabe.
+  const mueble = centro(HABITACION_CASA.zonaEscondite);
+  assert.equal(dondeSeSuelta(lejos, mueble, habitacion), "escondite");
+  assert.equal(dondeSeSuelta(mueble, { x: 600, y: 500 }, habitacion), "escondite");
+  assert.equal(dondeSeSuelta(lejos, mueble, { ...habitacion, cabeEnElMueble: false }), "suelo");
+  assert.equal(dondeSeSuelta(lejos, centro(HABITACION_CASA.zonaBanera), habitacion), "banera");
+  assert.equal(dondeSeSuelta(lejos, { x: 900, y: 380 }, habitacion), "armario");
+  assert.equal(dondeSeSuelta(lejos, { x: 600, y: 500 }, habitacion), "suelo");
+  // En el jardín no hay mueble, bañera ni armario.
+  assert.equal(dondeSeSuelta(lejos, centro(HABITACION_CASA.zonaBanera), { ...habitacion, estancia: "jardin" }), "suelo");
 });

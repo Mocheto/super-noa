@@ -3,11 +3,11 @@
 // (issue 573); se apagan aquí, a la vista, hasta que los cortes siguientes saquen ese código a sus hooks.
 /* eslint-disable react-hooks/refs, react-hooks/purity, react-hooks/preserve-manual-memoization */
 import "../textos/zonas/casa";
-import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { avanzar, barrer, bocadilloDe, cuidar, decoracionDe, dejarHuella, dePaseoDe, enCasaDe, llegadasDePaseo, estadoDe, llegadasPendientes, NECESIDADES, prepararCasa, presentar, type CasaProgress, type Cuidado, type EstadoVida, type RespuestaCuidado } from "./casa";
 import {
-  aEscena, ANCHO_VERTICAL_CASA, centrarEn, CUIDADO_DE, ESCENA_CASA, HERRAMIENTAS, huellaEn, limitarVista,
-  MOVER_PARA_COGER, relojCasa, SITIOS_CASA, type Herramienta,
+  ANCHO_VERTICAL_CASA, centrarEn, CUIDADO_DE, ESCENA_CASA, HERRAMIENTAS, huellaEn, limitarVista,
+  dondeSeSuelta, queSeToca, relojCasa, SITIOS_CASA, type Herramienta, type Toque,
 } from "./casaInteraccion";
 import { sonidoDelBano } from "./casaSonido";
 import { ANIMACIONES_GATO, cuadroDe, type AnimacionGato } from "./casaGatoArte";
@@ -17,8 +17,9 @@ import { useClimaCasa, usePortillo } from "./useClimaCasa";
 import { useRegalosCasa } from "./useRegalosCasa";
 import { useArteGatitos, useFondoPared, useRelojAnimacion } from "./useArteCasa";
 import { useAndantes, type Mando } from "./useAndantes";
+import { COGIDO_PIES, useDedoCasa, useEstadoDedo, type Arrastre, type Cogido } from "./useDedoCasa";
 import { useEscondite, useEstadoEscondite } from "./useEscondite";
-import { useAutodeslizar, useVistaCasa } from "./useVistaCasa";
+import { useVistaCasa } from "./useVistaCasa";
 import { useDecorar } from "./useDecorar";
 import { useJardin } from "./useJardin";
 import { useQuienEnCasa } from "./useQuienEnCasa";
@@ -26,8 +27,8 @@ import { useVisitante } from "./useVisitante";
 import { useBosqueEnCasa } from "./useBosqueEnCasa";
 import { useFocoFlechaMadriguera, useMadrigueraVista } from "./useMadrigueraVista";
 import { useHoraDeDormir, usePestanaVisible, useRelojCasa } from "./useRelojCasa";
-import { andando, gatitoBajo, ir, nuevoAndante, type Andante } from "./casaDeambular";
-import { aterrizar, escalaEnSuelo, HABITACION_CASA, sobreElArmario, sobreElEscondite, sobreLaBanera } from "./casaHabitacion";
+import { andando, gatitoBajo, ir, nuevoAndante, type Andante, type Punto } from "./casaDeambular";
+import { aterrizar, escalaEnSuelo, HABITACION_CASA } from "./casaHabitacion";
 import { enLaPecera, PECERA, zonaDe, type SonidoPecera } from "./casaPecera";
 import { PeceraCasa, type ToquePecera } from "./PeceraCasa";
 import { JaulaHamsters, type MandosJaula } from "./JaulaHamsters";
@@ -35,12 +36,11 @@ import { ARTE_JAULA } from "./casaHamstersArte";
 import { ESCONDITES, SITIO_JAULA, type EsconditeId, type HamstersProgress, type SonidoJaula } from "./casaHamsters";
 import { SITIOS_PARA_OLER, HOJA_COMIDAS_AMIGOS, VISITANTE_ASOMA } from "./casaVisitante";
 import { DibujoAmigo } from "./DibujoAmigo";
-import { type FriendFood } from "./friends";
 import { AMPLIACION_JARDIN, NODOS_TUNEL, type SonidoConejos } from "./casaConejos";
 import { COMIDA_ICONO, ConejosCasa } from "./ConejosCasa";
-import { cambiarDecoracion, decoracionDe as decoracionCuevasDe, type ComidaConejo } from "./casaMadrigueraMejoras";
+import { cambiarDecoracion, decoracionDe as decoracionCuevasDe } from "./casaMadrigueraMejoras";
 import { ARTE_MEJORAS, FLECHA_BAJAR, FLECHA_SUBIR, FONDO_CORTE, FONDO_PRADERA, HOJA_ZANAHORIA, sobreFlecha } from "./casaMadrigueraArte";
-import { BOTAR_MS, BOTES, celdaDeMacetero, CELDAS_MACETEROS, HOJA_MACETEROS, jardinDe, luciernagasDelJardin, maceteroBajo, REGADERA, estanciaDe, JARDIN, mariposaBajo, sobreLaColchoneta, sobreLaPuerta, todosALaHabitacion, zonaPuertaDe, type Estancia } from "./casaJardin";
+import { BOTAR_MS, BOTES, celdaDeMacetero, CELDAS_MACETEROS, HOJA_MACETEROS, jardinDe, luciernagasDelJardin, maceteroBajo, REGADERA, estanciaDe, JARDIN, mariposaBajo, sobreLaPuerta, todosALaHabitacion, zonaPuertaDe, type Estancia } from "./casaJardin";
 import { ropaDe, vestir, type Ropa } from "./casaRopa";
 import { VestidorGatito } from "./VestidorGatito";
 import { arropadosDe, arropar } from "./casaDormir";
@@ -136,11 +136,6 @@ const sobrePortillo = ({ x, y }: { x: number; y: number }) =>
 const porcentajeX = (x: number) => `${(x / ESCENA_CASA.ancho) * 100}%`;
 const porcentajeY = (y: number) => `${(y / ESCENA_CASA.alto) * 100}%`;
 
-type Arrastre = { herramienta: Herramienta | "mantita" | "regadera" | "plato" | "pluma" | "zanahoria"; /** Con la comida de los conejos: la elegida en su abanico. */ comidaConejo?: ComidaConejo; /** Con el plato: la comida de los amigos elegida. */ comidaAmigo?: FriendFood; x: number; y: number; /** Con el cuenco: la comida elegida en el abanico. */ comida?: Comida };
-/** Gatito cogido con el dedo: cuelga del dedo (`x`, `y` en la escena) hasta que se suelta. */
-type Cogido = { indice: number; x: number; y: number };
-/** Distancia del dedo a los pies del gatito que cuelga. */
-const COGIDO_PIES = 130;
 type Respuesta = { gatito: number; tipo: RespuestaCuidado; cuidado: Cuidado; corazon: boolean; id: number; desde: number; dormido?: boolean; /** Comió su comida favorita: «¡ÑAM!». */ favorita?: boolean };
 
 /** Animación de la hoja para la respuesta a un cuidado. */
@@ -191,14 +186,12 @@ export function CasaGatitos({ casa: guardada, levelStats, reduceMotion, muted, e
   const nocheRef = useRef(noche);
   useEffect(() => { nocheRef.current = noche; }, [noche]);
   const arropados = noche ? arropadosDe(casa, fechaCasa) : [];
-  const [arrastre, setArrastre] = useState<Arrastre | null>(null);
+  // Lo que lleva el dedo: un objeto de la bandeja, un gatito (o a punto de cogerlo) o un hámster escapado.
+  const estadoDedo = useEstadoDedo();
+  const { arrastre, setArrastre, cogido, cogidoRef, pendienteRef } = estadoDedo;
   const { respuestas, responder } = useRespuestas<Respuesta>(temporizadores);
   /** Gatito (por mundo) con el menú abierto: se abre con un toque y se queda quieto hasta cerrarlo. */
   const { menu, menuRef, setMenu } = useMenuGatito();
-  const [cogido, setCogido] = useState<Cogido | null>(null);
-  const cogidoRef = useRef<Cogido | null>(null);
-  /** Dedo apoyado en un gatito: si se mueve, lo coge; si se levanta sin moverse, abre su menú. */
-  const pendienteRef = useRef<{ clienteX: number; clienteY: number; indice: number } | null>(null);
   /** Gatito que está en la pantalla de baño, o `null`. */
   const [bano, setBano] = useState<number | null>(null);
   // Abanico de comidas sobre el cuenco de la bandeja (se abre al tocarlo).
@@ -266,8 +259,6 @@ export function CasaGatitos({ casa: guardada, levelStats, reduceMotion, muted, e
   const toquesPeceraRef = useRef(0);
   // La jaula de hámsters: lleva su propio estado; aquí van sus mandos, el hámster cogido, la pista y el rótulo.
   const jaulaRef = useRef<MandosJaula>(null);
-  const llevaHamsterRef = useRef<{ clienteX: number; clienteY: number } | null>(null);
-  const [llevaHamster, setLlevaHamster] = useState(false);
   const [pistaHamster, setPistaHamster] = useState<EsconditeId | null>(null);
   const [avisoHamster, ponerAvisoHamster] = useEfimero<{ aviso: "escapa" | "vuelve" }>(temporizadores);
   useEffect(() => { casaRef.current = casa; }, [casa]);
@@ -574,79 +565,37 @@ export function CasaGatitos({ casa: guardada, levelStats, reduceMotion, muted, e
     return () => window.removeEventListener("keydown", alPulsar);
   }, [fase, onGuardar, onSalir, bajoTierra, subir]);
 
-  // Con un objeto cerca del borde de la vista, la habitación se desliza sola hacia ese lado.
-  const arrastrando = arrastre !== null || llevaHamster || cogido !== null;
-  /** Dónde está en pantalla el dedo que lleva a un gatito. */
-  const dedoCogidoRef = useRef<{ clienteX: number; clienteY: number } | null>(null);
-  useAutodeslizar({ activo: arrastrando, autoRef, setVista, anchoVisible, vistaMin, enJardin, alDeslizar: () => {
-    // Con un hámster en el dedo quieto en el borde, sigue bajo el dedo mientras la habitación se desliza.
-    const dedo = llevaHamsterRef.current;
-    const caja = escenaRef.current?.getBoundingClientRect();
-    if (dedo && caja) jaulaRef.current?.mover(aEscena(dedo.clienteX, dedo.clienteY, caja));
-    // Y lo mismo con un gatito cogido, para poder llevarlo hasta el mueble de la pecera o el armario.
-    const conGatito = dedoCogidoRef.current;
-    if (conGatito && cogidoRef.current && caja) llevar({ ...cogidoRef.current, ...aEscena(conGatito.clienteX, conGatito.clienteY, caja) });
-  } });
-
-  // Arrastrar un objeto de la bandeja: se sigue al dedo por toda la pantalla, aunque salga de la escena.
-  useEffect(() => {
-    if (!arrastre) return;
-    const mover = (event: PointerEvent) => {
-      autoEn(event.clientX);
-      const punto = enEscena(event);
-      if (!punto) return;
-      setArrastre((actual) => actual && { ...actual, ...punto });
-      if (arrastre.herramienta === "pelota") pelota.arrastrar(punto, event.timeStamp);
-      if (arrastre.herramienta === "escoba") {
-        const huella = huellaEn(punto.x, punto.y, casaRef.current.huellas);
-        if (huella >= 0) guardar(barrer(casaRef.current, huella));
+  /** Llevar un objeto de la bandeja: la pelota toma impulso y la escoba barre las huellas por las que pasa. */
+  const arrastrarObjeto = (objeto: Arrastre, punto: Punto, momento: number) => {
+    if (objeto.herramienta === "pelota") pelota.arrastrar(punto, momento);
+    if (objeto.herramienta === "escoba") {
+      const huella = huellaEn(punto.x, punto.y, casaRef.current.huellas);
+      if (huella >= 0) guardar(barrer(casaRef.current, huella));
+    }
+  };
+  /** Soltar un objeto de la bandeja en la escena: cada uno, a lo suyo. */
+  const soltarObjeto = (objeto: Arrastre, punto: Punto, momento: number) => {
+    if (objeto.herramienta === "mantita") {
+      const indice = tocar(punto);
+      if (indice >= 0) taparGatito(indice);
+    } else if (objeto.herramienta === "cuenco") {
+      setAbanico(false);
+      const indice = tocar(punto);
+      if (indice >= 0) {
+        if (objeto.comida) atenderComida(indice, objeto.comida);
+        else atender(indice, "comer");
       }
-    };
-    const soltar = (event: PointerEvent) => {
-      const punto = enEscena(event);
-      const caja = visorRef.current?.getBoundingClientRect();
-      const dentro = Boolean(caja && event.clientX >= caja.left && event.clientX <= caja.right && event.clientY >= caja.top && event.clientY <= caja.bottom);
-      autoRef.current = 0;
-      setArrastre(null);
-      if (!punto || !dentro) return;
-      if (arrastre.herramienta === "mantita") {
-        const indice = tocar(punto);
-        if (indice >= 0) taparGatito(indice);
-      } else if (arrastre.herramienta === "cuenco") {
-        setAbanico(false);
-        const indice = tocar(punto);
-        if (indice >= 0) {
-          if (arrastre.comida) atenderComida(indice, arrastre.comida);
-          else atender(indice, "comer");
-        }
-      } else if (arrastre.herramienta === "pelota") {
-        pelota.soltar(punto, event.timeStamp);
-      } else if (arrastre.herramienta === "plato") {
-        setAbanicoAmigos(false);
-        if (arrastre.comidaAmigo && sobreVisitante(punto)) darleDeComer(arrastre.comidaAmigo);
-      } else if (arrastre.herramienta === "zanahoria") {
-        conejosRef.current?.comida(punto, arrastre.comidaConejo ?? "zanahoria");
-      } else if (arrastre.herramienta === "regadera") {
-        const indice = maceteroBajo(punto.x, punto.y);
-        if (indice !== null) regarMacetero(indice);
-      }
-    };
-    window.addEventListener("pointermove", mover);
-    window.addEventListener("pointerup", soltar);
-    window.addEventListener("pointercancel", soltar);
-    return () => {
-      window.removeEventListener("pointermove", mover);
-      window.removeEventListener("pointerup", soltar);
-      window.removeEventListener("pointercancel", soltar);
-    };
-  });
-
-  const cogerObjeto = (herramienta: Arrastre["herramienta"], comida?: Comida, comidaAmigo?: FriendFood, comidaConejo?: ComidaConejo) => (event: ReactPointerEvent<HTMLButtonElement>) => {
-    if (fase !== "casa" || event.button !== 0) return;
-    event.preventDefault();
-    const punto = enEscena(event) ?? { x: 0, y: 0 };
-    pelota.coger();
-    setArrastre({ herramienta, ...punto, ...(comida ? { comida } : {}), ...(comidaAmigo ? { comidaAmigo } : {}), ...(comidaConejo ? { comidaConejo } : {}) });
+    } else if (objeto.herramienta === "pelota") {
+      pelota.soltar(punto, momento);
+    } else if (objeto.herramienta === "plato") {
+      setAbanicoAmigos(false);
+      if (objeto.comidaAmigo && sobreVisitante(punto)) darleDeComer(objeto.comidaAmigo);
+    } else if (objeto.herramienta === "zanahoria") {
+      conejosRef.current?.comida(punto, objeto.comidaConejo ?? "zanahoria");
+    } else if (objeto.herramienta === "regadera") {
+      const indice = maceteroBajo(punto.x, punto.y);
+      if (indice !== null) regarMacetero(indice);
+    }
   };
 
   /** Con el teclado (o un lector de pantalla), el objeto va al gatito que lo pide, o al primero. */
@@ -662,117 +611,56 @@ export function CasaGatitos({ casa: guardada, levelStats, reduceMotion, muted, e
     else atender(indice, cuidado);
   };
 
-  // Con el dedo y sin objeto: sobre un gatito, tocar (menú) o mover (coger); fuera de los gatitos, deslizar la habitación.
-  const empezarDedo = (event: ReactPointerEvent<HTMLDivElement>) => {
-    if (fase !== "casa" || arrastre || event.button !== 0) return;
-    const punto = enEscena(event);
-    if (!punto) return;
-    // Bajo tierra no se desliza: solo se toca.
-    if (bajoTierra) {
-      desliz.empezar(event.clientX, punto);
-      return;
-    }
-    // Un hámster escapado se coge al momento, antes que nada.
-    if (!decorando && !enJardin && jaulaRef.current?.coger(punto)) {
-      try { event.currentTarget.setPointerCapture(event.pointerId); } catch { /* sin captura, el arrastre sigue dentro de la escena */ }
-      llevaHamsterRef.current = { clienteX: event.clientX, clienteY: event.clientY };
-      setLlevaHamster(true);
-      return;
-    }
-    if (decorando) {
-      // Decorando, el dedo no toca a los gatitos: desliza la habitación o, si no se mueve, elige el mueble.
-      try { event.currentTarget.setPointerCapture(event.pointerId); } catch { /* sin captura, el toque sigue funcionando */ }
-      desliz.empezar(event.clientX, punto);
-      return;
-    }
+  /** El gatito que recibe el dedo: una mariposa, la caja del regalo o el visitante, delante de él, se lo quitan. */
+  const gatitoEn = (punto: Punto, momento: number) => {
     // Una mariposa delante de un gatito se toca antes que el gatito.
-    const sobreMariposa = mariposasVisibles && mariposaBajo(punto, mariposasEn(event.timeStamp).map((m) => m.activa ? null : m)) >= 0;
+    const sobreMariposa = mariposasVisibles && mariposaBajo(punto, mariposasEn(momento).map((m) => m.activa ? null : m)) >= 0;
     // La caja del regalo se dibuja delante de todos: lo que se ve encima es lo que recibe el toque.
     const sobreCaja = hayCaja && enLaCajaDeRegalo(punto);
     const indice = sobreMariposa || sobreCaja || sobreVisitante(punto) ? -1 : tocar(punto);
     if (indice >= 0) pararGatito(indice);
-    try { event.currentTarget.setPointerCapture(event.pointerId); } catch { /* sin captura, el deslizar sigue funcionando dentro de la escena */ }
-    if (indice < 0) {
-      desliz.empezar(event.clientX, punto);
-      return;
-    }
-    pendienteRef.current = { clienteX: event.clientX, clienteY: event.clientY, indice };
+    return indice;
   };
-  /** Pone al gatito en el dedo (o lo mueve): la referencia va al momento, para que soltar enseguida no se pierda. */
-  const llevar = (nuevo: Cogido) => {
-    cogidoRef.current = nuevo;
-    setCogido(nuevo);
-  };
-  const moverDedo = (event: ReactPointerEvent<HTMLDivElement>) => {
-    if (arrastre) return;
-    if (llevaHamsterRef.current) {
-      llevaHamsterRef.current = { clienteX: event.clientX, clienteY: event.clientY };
-      autoEn(event.clientX);
-      const punto = enEscena(event);
-      if (punto) jaulaRef.current?.mover(punto);
-      return;
-    }
-    const enBrazos = cogidoRef.current;
-    if (enBrazos) {
-      autoEn(event.clientX);
-      dedoCogidoRef.current = { clienteX: event.clientX, clienteY: event.clientY };
-      const punto = enEscena(event);
-      if (punto) llevar({ ...enBrazos, ...punto });
-      return;
-    }
-    const pendiente = pendienteRef.current;
-    if (pendiente) {
-      if (Math.hypot(event.clientX - pendiente.clienteX, event.clientY - pendiente.clienteY) < MOVER_PARA_COGER) return;
-      const punto = enEscena(event);
-      if (!punto) return;
-      pendienteRef.current = null;
-      llevar({ indice: pendiente.indice, ...punto });
-      return;
-    }
-    desliz.mover(event.clientX);
-  };
-  const acabarDedo = (event: ReactPointerEvent<HTMLDivElement>) => {
-    if (llevaHamsterRef.current) {
-      llevaHamsterRef.current = null;
-      autoRef.current = 0;
-      setLlevaHamster(false);
-      jaulaRef.current?.soltar();
-      return;
-    }
-    const toque = desliz.acabar();
-    if (bajoTierra) {
-      if (toque && sobreFlecha(FLECHA_SUBIR, toque)) mirarMadriguera(false);
-      else if (toque) conejosRef.current?.tocar(toque);
-    }
-    else if (enJardin && toque && sobreFlecha(FLECHA_BAJAR, toque)) mirarMadriguera(true);
-    else if (enJardin && toque && sobrePortillo(toque)) { if (asoma) quitarAnuncio(); else entrarAlBosque(); }
-    else if (enJardin && toque && conejosRef.current?.tocar(toque)) { /* Un conejo, y nada más. */ }
-    else if (hayCaja && toque && enLaCajaDeRegalo(toque)) abrirCaja();
-    else if (decorando && toque) setElegido(muebleEn(toque.x, toque.y));
-    else if (noche && !enJardin && toque && enLaLampara(toque)) cambiarLampara();
-    else if (!enJardin && toque && enLaPecera(toque.x, toque.y)) {
-      const enElDibujo = enLaPecera(toque.x, toque.y)!;
-      if (zonaDe(enElDibujo.x, enElDibujo.y) === "puertas") abrirOCerrar(event.timeStamp);
-      else {
+  /** Un toque sin mover el dedo: lo recibe lo que se dibuja delante (`queSeToca`). */
+  const alTocar = (toque: Punto | null | undefined, momento: number) => {
+    if (!toque) return;
+    const sitio = {
+      subir: sobreFlecha(FLECHA_SUBIR, toque), bajar: sobreFlecha(FLECHA_BAJAR, toque), portillo: sobrePortillo(toque),
+      caja: hayCaja && enLaCajaDeRegalo(toque), lampara: enLaLampara(toque), pecera: enLaPecera(toque.x, toque.y) !== null,
+      jaula: toque.x < SITIO_JAULA.zona.hasta, visitante: sobreVisitante(toque),
+      mariposa: mariposasVisibles && mariposaBajo(toque, mariposasEn(momento).map((m) => m.activa ? null : m)) >= 0,
+      puerta: sobreLaPuerta(estancia, toque.x, toque.y),
+    };
+    const hacer: Record<Toque, () => boolean | void> = {
+      subir: () => mirarMadriguera(false),
+      bajar: () => mirarMadriguera(true),
+      conejo: () => Boolean(conejosRef.current?.tocar(toque)),
+      portillo: () => { if (asoma) quitarAnuncio(); else entrarAlBosque(); },
+      caja: () => abrirCaja(),
+      mueble: () => setElegido(muebleEn(toque.x, toque.y)),
+      lampara: () => cambiarLampara(),
+      pecera: () => {
+        const enElDibujo = enLaPecera(toque.x, toque.y)!;
+        if (zonaDe(enElDibujo.x, enElDibujo.y) === "puertas") { abrirOCerrar(momento); return; }
         toquesPeceraRef.current += 1;
         setToquePecera({ id: toquesPeceraRef.current, ...enElDibujo });
-      }
-    }
-    else if (!enJardin && toque && toque.x < SITIO_JAULA.zona.hasta) jaulaRef.current?.tocar(toque);
-    else if (toque && sobreVisitante(toque)) tocarVisitante();
-    else if (mariposasVisibles && toque && mariposaBajo(toque, mariposasEn(event.timeStamp).map((m) => m.activa ? null : m)) >= 0) tocarMariposaLuego(toque, event.timeStamp);
-    else if (toque && sobreLaPuerta(estancia, toque.x, toque.y)) cruzarPuerta();
-    // Un toque sin mover abre el menú del gatito, si está despierto (y no si el sistema cancela el toque).
-    const tocadoGatito = pendienteRef.current;
-    pendienteRef.current = null;
-    if (tocadoGatito && event.type === "pointerup") abrirMenu(tocadoGatito.indice);
-    const suelto = cogidoRef.current;
-    if (suelto) {
-      autoRef.current = 0;
-      dedoCogidoRef.current = null;
-      soltarGatito(suelto, event.timeStamp);
-    }
+      },
+      jaula: () => jaulaRef.current?.tocar(toque),
+      visitante: () => tocarVisitante(),
+      mariposa: () => tocarMariposaLuego(toque, momento),
+      puerta: () => cruzarPuerta(),
+    };
+    // Cada candidato lo atiende, salvo el conejo si no hay ninguno bajo el dedo: entonces, el siguiente.
+    for (const candidato of queSeToca(sitio, { bajoTierra, enJardin, decorando, noche })) if (hacer[candidato]() !== false) return;
   };
+  const { cogerObjeto, empezarDedo, moverDedo, acabarDedo } = useDedoCasa({
+    estado: estadoDedo, activo: fase === "casa", bajoTierra, decorando, enJardin, enEscena, autoEn, autoRef, desliz, visorRef, escenaRef, setVista, anchoVisible, vistaMin,
+    cogerHamster: (punto) => !enJardin && Boolean(jaulaRef.current?.coger(punto)),
+    moverHamster: (punto) => jaulaRef.current?.mover(punto),
+    soltarHamster: () => jaulaRef.current?.soltar(),
+    gatitoEn, alTocar, abrirMenu: (indice) => abrirMenu(indice), soltarGatito: (suelto, momento) => soltarGatito(suelto, momento),
+    alCogerObjeto: () => pelota.coger(), alArrastrarObjeto: arrastrarObjeto, alSoltarObjeto: soltarObjeto,
+  });
 
   /** El menú no se abre con un gatito dormido o arropado, ni con uno que bota o está entrando o saliendo. */
   const abrirMenu = (indice: number) => {
@@ -789,31 +677,22 @@ export function CasaGatitos({ casa: guardada, levelStats, reduceMotion, muted, e
 
   /** Suelta al gatito cogido: en la bañera, si está sucio, se abre su baño; en el armario, el vestidor; si no, aterriza en el suelo. */
   const soltarGatito = (suelto: Cogido, momento: number) => {
-    cogidoRef.current = null;
-    setCogido(null);
     const mundo = gatitos[suelto.indice];
     if (mundo === undefined) return;
-    // Soltado en la puerta (y fuera de la hora de dormir): se va a la otra estancia.
-    if (!acostando && sobreLaPuerta(estancia, suelto.x, suelto.y + COGIDO_PIES)) {
-      cambiarDeEstancia(mundo, momento);
-      return;
-    }
-    if (enJardin && sobreLaColchoneta(suelto.x, suelto.y + COGIDO_PIES)) { empezarABotar(mundo, momento); return; }
-    // Soltado en el mueble de la pecera (el dedo o los pies encima): se esconde dentro, si cabe.
-    if (!enJardin && (sobreElEscondite(HABITACION, suelto.x, suelto.y + COGIDO_PIES) || sobreElEscondite(HABITACION, suelto.x, suelto.y)) && cabeEnElMueble(mundo)) {
-      meterEnElMueble(mundo, momento);
-      return;
-    }
-    const enBanera = !enJardin && sobreLaBanera(HABITACION, suelto.x, suelto.y + COGIDO_PIES);
-    const enArmario = !enJardin && !enBanera && sobreElArmario(HABITACION, suelto.x, suelto.y + COGIDO_PIES);
+    const pies = { x: suelto.x, y: suelto.y + COGIDO_PIES };
+    const donde = dondeSeSuelta(suelto, pies, { estancia, acostando, cabeEnElMueble: !enJardin && cabeEnElMueble(mundo) });
+    // En la puerta, se va a la otra estancia; en la colchoneta, bota; en el mueble de la pecera, se esconde dentro.
+    if (donde === "puerta") { cambiarDeEstancia(mundo, momento); return; }
+    if (donde === "colchoneta") { empezarABotar(mundo, momento); return; }
+    if (donde === "escondite") { meterEnElMueble(mundo, momento); return; }
     const sucio = estadoDe(casaRef.current.gatitos[mundo].necesidades.bano) !== "bien";
-    const dondeCae = enBanera ? aterrizar(HABITACION, HABITACION.zonaBanera.izquierda - 40, HABITACION.suelo.delante - 20)
-      : enArmario ? aterrizar(HABITACION, HABITACION.armario.left + HABITACION.armario.width / 2, HABITACION.suelo.fondo + 30)
-        : aterrizar(enJardin ? JARDIN : HABITACION, suelto.x, suelto.y + COGIDO_PIES);
+    const dondeCae = donde === "banera" ? aterrizar(HABITACION, HABITACION.zonaBanera.izquierda - 40, HABITACION.suelo.delante - 20)
+      : donde === "armario" ? aterrizar(HABITACION, HABITACION.armario.left + HABITACION.armario.width / 2, HABITACION.suelo.fondo + 30)
+        : aterrizar(enJardin ? JARDIN : HABITACION, pies.x, pies.y);
     colocar(mundo, dondeCae, "sentarse", momento, momento + 1500);
     // En el armario, cualquiera (también sucio) va al vestidor.
-    if (enArmario) { setVestidor(mundo); return; }
-    if (!enBanera) return;
+    if (donde === "armario") { setVestidor(mundo); return; }
+    if (donde !== "banera") return;
     if (sucio) setBano(mundo);
     // Limpio: hace su «ahora no», se sacude y salta fuera.
     else atender(suelto.indice, "esponja");

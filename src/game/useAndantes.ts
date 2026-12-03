@@ -1,16 +1,29 @@
 /**
  * Los gatitos que andan por la casa: quién está a la vista, dónde está cada uno, sus sitios de día y de noche, y las
- * órdenes con que la casa los mueve. El bucle que los hace andar solos sigue en `CasaGatitos.tsx` y usa `todos`.
+ * órdenes con que la casa los mueve, y el bucle que los hace andar solos: cada paso, los que andan avanzan hacia su
+ * destino y los que acaban lo que hacían deciden otra cosa (andar a un punto libre, ir a un sitio de interés, pedir…, o
+ * irse solos a la otra estancia). Lo que manda sobre un gatito por encima de eso (el dedo, la pelota, la pluma) lo dice
+ * la casa con `mandar`.
  */
-import { useCallback, useMemo, useRef, useState } from "react";
-import { enCasaDe, type CasaProgress, type EstadoVida } from "./casa";
-import { andando, ir as irA, nuevoAndante, parar as pararAndante, type Andante, type Punto } from "./casaDeambular";
+import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from "react";
+import { bocadilloDe, casaLimpia, enCasaDe, type CasaProgress, type EstadoVida } from "./casa";
+import { andando, avanzarAndante, decidir, ir as irA, nuevoAndante, parar as pararAndante, type Andante, type Punto } from "./casaDeambular";
 import { HABITACION_CASA as HABITACION } from "./casaHabitacion";
-import { estanciaDe, JARDIN, type Estancia } from "./casaJardin";
+import { cambiaSolo, estanciaDe, JARDIN, puertaDe, type Estancia } from "./casaJardin";
+import { PASO_ANIMACION_MS } from "./useArteCasa";
+import { RAPIDO_PUERTA } from "./useQuienEnCasa";
 
 type Andantes = Record<number, Andante>;
 
-export function useAndantes({ casa, estancia, esperando, saliendo, escondido, llegan, entrando }: {
+/**
+ * Lo que la casa manda sobre un gatito en este paso, antes de que ande solo: `suyo`, lo mueve otro (el juego de la
+ * pelota) y no se toca; `queda`, se queda así este paso; `sigue`, así (por ejemplo, mirando a la pluma) y anda solo.
+ */
+export type Mando = "suyo" | { queda: Andante } | { sigue: Andante };
+
+export function useAndantes({
+  casa, estancia, esperando, saliendo, escondido, llegan, entrando, activo, noche, reduceMotion, casaRef, saliendoRef, miranFueraRef, mandar, alLlegarALaPuerta,
+}: {
   casa: CasaProgress;
   /** La estancia que se ve. */
   estancia: Estancia;
@@ -22,6 +35,18 @@ export function useAndantes({ casa, estancia, esperando, saliendo, escondido, ll
   /** Los recién rescatados, que entran por la puerta mientras `entrando`. */
   llegan: readonly number[];
   entrando: boolean;
+  /** La casa está a la vista (no en la llegada): solo entonces deciden qué hacer. */
+  activo: boolean;
+  noche: boolean;
+  reduceMotion: boolean;
+  casaRef: RefObject<CasaProgress>;
+  saliendoRef: RefObject<readonly number[]>;
+  /** Con lluvia o nieve, los gatitos van más a la ventana. */
+  miranFueraRef: RefObject<boolean>;
+  /** Lo que manda sobre el gatito `mundo` (en `indice`) en este paso, o nada. */
+  mandar: (mundo: number, indice: number, andante: Andante, momento: number, ms: number) => Mando | null;
+  /** Uno que se iba solo ha llegado a la puerta: pasa a la otra estancia. */
+  alLlegarALaPuerta: (mundo: number) => void;
 }) {
   const [andantes, setAndantes] = useState<Andantes>({});
   /** Gatitos que van solos hacia la puerta para cambiar de estancia. */
@@ -84,8 +109,68 @@ export function useAndantes({ casa, estancia, esperando, saliendo, escondido, ll
   const todosADormir = (momento: number) => setAndantes((actuales) => Object.fromEntries(Object.entries(actuales).map(([mundo, andante]) =>
     [mundo, irA({ ...andante, destino: null }, sitioNocheEnCasa(Number(mundo)), "dormir", 30, momento)])));
 
+  // Deambular: el bucle de cada paso.
+  const avisosRef = useRef({ mandar, alLlegarALaPuerta, sitioDia, sitioNoche });
+  useEffect(() => { avisosRef.current = { mandar, alLlegarALaPuerta, sitioDia, sitioNoche }; });
+  useEffect(() => {
+    let anterior = performance.now();
+    const paso = window.setInterval(() => {
+      const momento = performance.now();
+      const ms = reduceMotion ? 60_000 : momento - anterior;
+      anterior = momento;
+      const actual = casaRef.current;
+      const alguienPide = gatitos.some((mundo) => bocadilloDe(actual.gatitos[mundo]));
+      const { mandar: mandarAhora, sitioDia: diaDe, sitioNoche: nocheDe } = avisosRef.current;
+      setAndantes((previos) => {
+        const siguientes = { ...previos };
+        gatitos.forEach((mundo, indice) => {
+          let andante = siguientes[mundo];
+          if (!andante) {
+            // Primera vez: los recién rescatados entran por la puerta; los demás están en su sitio.
+            andante = llegan.includes(mundo) && entrando
+              ? irA(nuevoAndante(HABITACION.sitios.puerta, momento), diaDe(mundo), "sentarse", 2, momento)
+              : nuevoAndante(noche ? nocheDe(mundo) : diaDe(mundo), momento, noche ? "dormir" : "sentarse");
+          }
+          const mando = mandarAhora(mundo, indice, andante, momento, ms);
+          if (mando === "suyo") return;
+          if (mando && "queda" in mando) { siguientes[mundo] = mando.queda; return; }
+          if (mando) andante = mando.sigue;
+          andante = avanzarAndante(andante, rapidosRef.current.has(mundo) ? ms * RAPIDO_PUERTA : ms, momento);
+          if (activo && !andando(andante) && momento >= andante.hasta && !saliendoRef.current.includes(mundo)) {
+            const otros = gatitos.filter((otro) => otro !== mundo).map((otro) => siguientes[otro]).filter((otro): otro is Andante => Boolean(otro));
+            // De vez en cuando, uno se va solo a la otra estancia: anda hasta la puerta y sale.
+            if (!seVanRef.current.has(mundo) && cambiaSolo(Math.random, noche)) {
+              seVanRef.current.add(mundo);
+              siguientes[mundo] = irA(andante, puertaDe(enJardin ? "jardin" : "habitacion", HABITACION), "sentarse", 0.2, momento);
+              return;
+            }
+            if (seVanRef.current.has(mundo)) { siguientes[mundo] = andante; return; }
+            andante = decidir(andante, actual.gatitos[mundo], otros, {
+              habitacion: enJardin ? JARDIN : HABITACION, noche, casaLimpia: casaLimpia(actual), alguienPide, sitioNoche: nocheDe(mundo), azar: Math.random, ahora: momento,
+              miranFuera: miranFueraRef.current,
+            });
+          }
+          siguientes[mundo] = andante;
+        });
+        return siguientes;
+      });
+    }, PASO_ANIMACION_MS);
+    return () => window.clearInterval(paso);
+    // `llegan` no cambia durante la visita; lo demás se lee de referencias.
+  }, [activo, entrando, gatitos, noche, reduceMotion, enJardin]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Los que se iban solos, al llegar a la puerta, pasan a la otra estancia.
+  useEffect(() => {
+    for (const mundo of seVanRef.current) {
+      const andante = andantes[mundo];
+      if (!andante || andando(andante) || !gatitos.includes(mundo)) continue;
+      seVanRef.current.delete(mundo);
+      avisosRef.current.alLlegarALaPuerta(mundo);
+    }
+  }, [andantes, gatitos]);
+
   return {
     andantes, gatitos, lista, sitios, sitioDia, sitioNoche, seVanRef, rapidosRef, estadosRef,
-    parar, poner, cambiar, colocar, ir, quitar, acercar, todosADormir, todos: setAndantes,
+    parar, poner, cambiar, colocar, ir, quitar, acercar, todosADormir,
   };
 }

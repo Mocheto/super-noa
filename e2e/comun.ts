@@ -71,6 +71,7 @@ export async function irALaCasa(page: Page) {
 /** Cierra la ventana de llegada («¡HOLA!») si sale. */
 export async function cerrarLlegada(page: Page) {
   const sigue = boton(page, "SIGUE");
-  if (await sigue.isVisible({ timeout: 3_000 }).catch(() => false)) await sigue.click();
+  // La ventana puede tardar (el bosque se descarga al abrirlo) y `isVisible` no espera.
+  if (await sigue.waitFor({ state: "visible", timeout: 3_000 }).then(() => true, () => false)) await sigue.click();
   await expect(sigue).toBeHidden();
 }

@@ -1,7 +1,7 @@
 // Las reglas del compilador de React no miraban este componente: una función con nombre dentro del efecto del clima
 // (ya en `useClimaCasa.ts`) hacía que se lo saltaran entero. Lo que encuentran ya estaba antes de partirlo
 // (issue 573); se apagan aquí, a la vista, hasta que los cortes siguientes saquen ese código a sus hooks.
-/* eslint-disable react-hooks/refs, react-hooks/purity, react-hooks/preserve-manual-memoization, react-hooks/set-state-in-effect, react-hooks/immutability */
+/* eslint-disable react-hooks/refs, react-hooks/purity, react-hooks/preserve-manual-memoization, react-hooks/set-state-in-effect */
 import "../textos/zonas/casa";
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent } from "react";
 import { avanzar, barrer, bocadilloDe, LANZAMIENTOS_PARA_JUGAR, casaLimpia, cuidar, decoracionDe, dejarHuella, dePaseoDe, enCasaDe, llegadasDePaseo, mandarDePaseo, traerACasa, estadoDe, llegadasPendientes, NECESIDADES, prepararCasa, presentar, type CasaProgress, type Cuidado, type EstadoVida, type RespuestaCuidado } from "./casa";
@@ -17,6 +17,7 @@ import { useClimaCasa, usePortillo } from "./useClimaCasa";
 import { useRegalosCasa } from "./useRegalosCasa";
 import { PASO_ANIMACION_MS, useArteGatitos, useFondoPared, useRelojAnimacion } from "./useArteCasa";
 import { useAndantes } from "./useAndantes";
+import { useEscondite, useEstadoEscondite } from "./useEscondite";
 import { useAutodeslizar, useVistaCasa } from "./useVistaCasa";
 import { useBosqueEnCasa } from "./useBosqueEnCasa";
 import { useFocoFlechaMadriguera, useMadrigueraVista } from "./useMadrigueraVista";
@@ -24,7 +25,6 @@ import { useHoraDeDormir, usePestanaVisible, useRelojCasa } from "./useRelojCasa
 import { andando, avanzarAndante, decidir, gatitoBajo, ir, nuevoAndante, VELOCIDAD_GATITO, type Andante } from "./casaDeambular";
 import { aterrizar, escalaEnSuelo, HABITACION_CASA, sobreElArmario, sobreElEscondite, sobreLaBanera } from "./casaHabitacion";
 import { enLaPecera, PECERA, zonaDe, type SonidoPecera } from "./casaPecera";
-import { cuandoSeCuela, ENTRADA_ESCONDITE, esconder, esconditeVacio, pasarRato, puedeEsconderse, sacar, tocarPuertas, type Escondite } from "./casaEscondite";
 import { PeceraCasa, type ToquePecera } from "./PeceraCasa";
 import { JaulaHamsters, type MandosJaula } from "./JaulaHamsters";
 import { ARTE_JAULA } from "./casaHamstersArte";
@@ -113,10 +113,6 @@ const OLER_S = 4;
 /** Al salir de paseo y volver: cada cuánto sale o entra uno, y cuánto más deprisa anda que al deambular. */
 const PASO_PUERTA_MS = 900;
 const RAPIDO_PUERTA = 3;
-/** Cada cuánto mira la casa el escondite (maullidos y el minuto), cuánto dura el salto al salir y «¡CUCU!». */
-const PASO_ESCONDITE_MS = 250;
-const SALTO_ESCONDITE_MS = 700;
-const CUCU_MS = 1600;
 /** Hueco del mueble de la pecera (pies del gatito que salta desde dentro) y su centro, en px de escena. */
 const HUECO_ESCONDITE = { x: PECERA.left + (PECERA.puertas.izquierda + PECERA.puertas.derecha) / 2, y: PECERA.top + PECERA.puertas.abajo };
 /** Marco caramelo neutro de la casa, color miel. */
@@ -233,14 +229,8 @@ export function CasaGatitos({ casa: guardada, levelStats, reduceMotion, muted, e
   /** Gatitos que botan en la colchoneta del jardín ahora mismo. */
   const [botando, setBotando] = useState<number[]>([]);
   // El escondite del mueble de la pecera (issue 436): no se guarda, cada visita empieza vacío.
-  const [escondite, setEscondite] = useState<Escondite>(esconditeVacio);
-  const esconditeRef = useRef(escondite);
-  const ponerEscondite = useCallback((nuevo: Escondite) => { esconditeRef.current = nuevo; setEscondite(nuevo); }, []);
-  const [cucu, ponerCucu] = useEfimero<{ visto: true }>(temporizadores);
-  /** Gatito que acaba de salir del mueble (salta o aparece). */
-  const [delEscondite, ponerDelEscondite] = useEfimero<{ mundo: number }>(temporizadores);
-  /** Gatito que anda hacia el mueble para colarse él solo. */
-  const colandoRef = useRef<number | null>(null);
+  const estadoEscondite = useEstadoEscondite();
+  const { escondite } = estadoEscondite;
   const botandoRef = useRef<number[]>([]);
   /** Mariposas del jardín que Noa ha hecho posarse junto a un gatito. */
   /** El último riego: a qué macetero y qué ha pasado (crece, brillitos en flor, o ya regado hoy). */
@@ -685,139 +675,19 @@ export function CasaGatitos({ casa: guardada, levelStats, reduceMotion, muted, e
     responder({ gatito: indice, tipo: resultado.respuesta, cuidado, corazon: resultado.corazon, desde: performance.now() }, RESPUESTA_MS);
   }, [gatitos, guardar, pararGatito, responder, temporizadores, sonidoRef]);
 
-  /** El gatito se mete en el mueble y las puertas se cierran. Se queda apuntado delante, para cuando salga. */
-  const meterEnElMueble = (mundo: number, momento: number) => {
-    colandoRef.current = null;
-    seVanRef.current.delete(mundo);
-    rapidosRef.current.delete(mundo);
-    if (menuRef.current === mundo) setMenu(null);
-    ponerEscondite(esconder(esconditeRef.current, mundo, momento));
-    ponerAndante(mundo, { ...nuevoAndante(HABITACION.salidaEscondite, momento), mira: 1 });
-    sonidoRef.current?.escondite("cierra");
-  };
-  /**
-   * Salta fuera el que estaba dentro. Jugando (Noa abre o se le acaba el minuto), con «¡CUCU!» y, si tenía ganas, cuenta
-   * como una pelota atrapada; a la hora de dormir sale sin más.
-   */
-  const salirDelMueble = (mundo: number, momento: number, jugando: boolean) => {
-    ponerDelEscondite({ mundo }, SALTO_ESCONDITE_MS);
-    ponerAndante(mundo, { ...nuevoAndante(HABITACION.salidaEscondite, momento), hasta: momento + 2500 });
-    if (!jugando) return;
-    ponerCucu({ visto: true }, CUCU_MS);
-    sonidoRef.current?.maullar(mundo, "gracias");
-    const gatito = casaRef.current.gatitos[mundo];
-    if (!gatito || estadoDe(gatito.necesidades.jugar) === "bien") return;
-    const resultado = cuidar(casaRef.current, mundo, "pelota", new Date());
-    guardar(resultado.casa);
-    if (enJardin) return;
-    // Su sitio en la lista cuando vuelva a verse.
-    const indice = [...gatitos.filter((otro) => otro !== mundo), mundo].sort((a, b) => a - b).indexOf(mundo);
-    responder({ gatito: indice, tipo: resultado.respuesta, cuidado: "pelota", corazon: resultado.corazon, desde: momento }, RESPUESTA_MS);
-  };
-  const abrirOCerrar = (momento: number) => {
-    if (fase !== "casa" || decorando) return;
-    const resultado = tocarPuertas(esconditeRef.current);
-    ponerEscondite(resultado.escondite);
-    sonidoRef.current?.escondite(resultado.escondite.abierto ? "abre" : "cierra");
-    if (resultado.sale !== null) salirDelMueble(resultado.sale, momento, true);
-  };
-  /** A la hora de dormir, el escondido sale (y nadie se cuela ya). */
-  const sacarADormir = (momento: number) => {
-    if (colandoRef.current !== null) rapidosRef.current.delete(colandoRef.current);
-    colandoRef.current = null;
-    const resultado = sacar(esconditeRef.current);
-    if (resultado.sale === null) return;
-    ponerEscondite(resultado.escondite);
-    sonidoRef.current?.escondite("abre");
-    salirDelMueble(resultado.sale, momento, false);
-  };
-  /** ¿Cabe en el mueble el gatito `mundo`? Nunca dormido ni arropado. */
-  const cabeEnElMueble = (mundo: number) => puedeEsconderse(esconditeRef.current, {
-    dormido: andantes[mundo] !== undefined && !andando(andantes[mundo]) && andantes[mundo].pose === "dormir",
-    arropado: arropados.includes(mundo),
-    horaDeDormir: acostando,
+  const { cucu, delEscondite, meter: meterEnElMueble, abrirOCerrar, sacarADormir, cabe: cabeEnElMueble, esconderConTeclado, olvidarColarse } = useEscondite({
+    estado: estadoEscondite, temporizadores, sonidoRef, casa, casaRef, guardar, responder: (respuesta) => responder(respuesta, RESPUESTA_MS),
+    activo: fase === "casa", decorando, enJardin, noche, nocheReloj, acostando, arropados, gatitos, andantes, botando, saliendo,
+    ocupadoConElDedo: () => Boolean(cogidoRef.current || pendienteRef.current), cogidoRef, seVanRef, rapidosRef,
+    alMeter: (mundo) => { if (menuRef.current === mundo) setMenu(null); },
+    estaLibre: (mundo) => menu !== mundo && bano !== mundo && vestidor !== mundo && jugada?.mundo !== mundo,
+    ponerAndante, irGatito,
   });
-  /** Con el teclado, se esconde el primer gatito despierto que haya en la habitación. */
-  const esconderConTeclado = () => {
-    if (fase !== "casa" || decorando) return;
-    const mundo = gatitos.find((candidato) => cabeEnElMueble(candidato) && !botando.includes(candidato) && !saliendo.includes(candidato));
-    if (mundo !== undefined) meterEnElMueble(mundo, performance.now());
-  };
   /** El foco del teclado en el mueble lleva allí la vista (y deshace el desplazamiento propio del navegador). */
   const verElMueble = () => {
     if (visorRef.current) visorRef.current.scrollLeft = 0;
     centrar(PECERA.left + PECERA.ancho / 2);
   };
-
-  // El escondite: maúlla de vez en cuando y al minuto sale solo (no mientras Noa tiene un gatito en el dedo).
-  const salirRef = useRef(salirDelMueble);
-  useEffect(() => { salirRef.current = salirDelMueble; });
-  const ocupado = escondite.gatito !== null;
-  useEffect(() => {
-    if (!ocupado) return;
-    const reloj = window.setInterval(() => {
-      const momento = performance.now();
-      const rato = pasarRato(esconditeRef.current, momento, Math.random);
-      esconditeRef.current = rato.escondite;
-      if (rato.maulla && !enJardin && document.visibilityState !== "hidden") sonidoRef.current?.escondite("miau", rato.escondite.gatito!);
-      if (!rato.seAcabo || cogidoRef.current || pendienteRef.current) return;
-      const resultado = sacar(rato.escondite);
-      ponerEscondite(resultado.escondite);
-      if (!enJardin) sonidoRef.current?.escondite("abre");
-      if (resultado.sale !== null) salirRef.current(resultado.sale, momento, true);
-    }, PASO_ESCONDITE_MS);
-    return () => window.clearInterval(reloj);
-  }, [ocupado, enJardin, ponerEscondite, sonidoRef]);
-
-  // Mandado de paseo desde «EN CASA»: deja el mueble vacío.
-  useEffect(() => {
-    if (escondite.gatito !== null && !enCasaDe(casa).includes(escondite.gatito)) ponerEscondite({ ...esconditeVacio(), abierto: escondite.abierto });
-  }, [casa, escondite, ponerEscondite]);
-
-  // A veces, una vez por visita y de día, uno se cuela solo: anda hasta el mueble y se mete.
-  const [esperaColarse] = useState(() => cuandoSeCuela(Math.random));
-  const colarseRef = useRef<() => boolean>(() => false);
-  useEffect(() => {
-    colarseRef.current = () => {
-      if (noche || acostando) return true; // De noche no pasa: la ocasión se pierde.
-      if (esconditeRef.current.gatito !== null) return true;
-      if (enJardin || decorando || esconditeRef.current.abierto || cogidoRef.current || document.visibilityState === "hidden") return false;
-      const candidatos = gatitos.filter((mundo) => andantes[mundo] && cabeEnElMueble(mundo) && menu !== mundo && bano !== mundo && vestidor !== mundo
-        && !botando.includes(mundo) && !saliendo.includes(mundo) && !seVanRef.current.has(mundo) && jugada?.mundo !== mundo);
-      const mundo = candidatos[Math.floor(Math.random() * candidatos.length)];
-      if (mundo === undefined) return false;
-      colandoRef.current = mundo;
-      rapidosRef.current.add(mundo);
-      const momento = performance.now();
-      irGatito(mundo, ENTRADA_ESCONDITE, "sentarse", 30, momento);
-      return true;
-    };
-  });
-  useEffect(() => {
-    if (fase !== "casa" || esperaColarse === null) return;
-    let reintento: number | undefined;
-    const espera = window.setTimeout(() => {
-      // Si ahora no puede (Noa está en otra cosa), se mira otra vez un poco más tarde.
-      if (colarseRef.current()) return;
-      reintento = window.setInterval(() => { if (colarseRef.current()) window.clearInterval(reintento); }, 5000);
-    }, esperaColarse);
-    return () => { window.clearTimeout(espera); window.clearInterval(reintento); };
-  }, [fase, esperaColarse]);
-  // Al llegar al mueble se mete; si Noa lo para o lo coge por el camino, se le quita la idea.
-  useEffect(() => {
-    const mundo = colandoRef.current;
-    if (mundo === null) return;
-    const andante = andantes[mundo];
-    if (!andante || andando(andante)) return;
-    colandoRef.current = null;
-    rapidosRef.current.delete(mundo);
-    if (Math.hypot(andante.x - ENTRADA_ESCONDITE.x, andante.y - ENTRADA_ESCONDITE.y) < 2 && !noche && gatitos.includes(mundo) && cogidoRef.current === null) meterEnElMueble(mundo, performance.now());
-  }, [andantes]); // eslint-disable-line react-hooks/exhaustive-deps
-
-  // Si se hace de noche con la casa abierta, el escondido sale y va a dormir.
-  useEffect(() => {
-    if (nocheReloj) sacarADormir(performance.now());
-  }, [nocheReloj]); // eslint-disable-line react-hooks/exhaustive-deps
 
   /** Darle una comida del abanico: como el cuenco de siempre y, si es su favorita con hambre, «¡ÑAM!» (y queda descubierta). */
   const atenderComida = (indice: number, comida: Comida) => {
@@ -995,7 +865,7 @@ export function CasaGatitos({ casa: guardada, levelStats, reduceMotion, muted, e
         // Se le olvida adonde iba: ahora va a por la pelota.
         seVanRef.current.delete(quien);
         rapidosRef.current.delete(quien);
-        if (colandoRef.current === quien) colandoRef.current = null;
+        olvidarColarse(quien);
         return lista[gatitos.indexOf(quien)];
       },
     });

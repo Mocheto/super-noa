@@ -188,6 +188,10 @@ _Avoid_: Accesorio (son los del armario), pañuelo (a secas)
 Cada sitio de la casa por el que andan los gatitos: la habitación y el jardín. Cada gatito en casa está en una de las dos.
 _Avoid_: Sala, cuarto, nivel
 
+**Rincón**:
+Pieza con vida propia metida dentro de una estancia, que Noa toca sin salir de ella: la pecera, la jaula de hámsters y la madriguera.
+_Avoid_: Estancia, mueble, zona
+
 **Jardín**:
 Estancia al aire libre de la casa, con mariposas, maceteros y la colchoneta. De noche tiene luciérnagas y, a la hora de dormir, todos vuelven a la habitación.
 _Avoid_: Patio, exterior
@@ -212,7 +216,7 @@ Trozo añadido a un lado de una estancia, al que se llega deslizando la vista y 
 _Avoid_: Ala, habitación nueva, estancia
 
 **Madriguera**:
-El hogar de los dos conejos de la casa, en la ampliación del jardín: un montículo por fuera y, bajo tierra, unos túneles que se ven en corte al bajar con la flecha. No es una estancia: los gatitos no entran.
+El hogar de los dos conejos de la casa, en la ampliación del jardín: un montículo por fuera y, bajo tierra, unos túneles que se ven en corte al bajar con la flecha. Es un rincón, no una estancia: los gatitos no entran.
 _Avoid_: Conejera, jaula, cueva
 
 **Cueva nueva de la madriguera**:
@@ -232,8 +236,8 @@ Juego que empieza Noa tocando el agujero: los dos conejos se meten, cada uno se 
 _Avoid_: Escondite (es el del mueble de la pecera)
 
 **Bosque**:
-Tercera estancia de la casa, a la que se pasa por el portillo de la ampliación derecha del jardín (abierto al completar el mundo 3). Tiene dos vistas: el claro, donde viven los lobitos y los zorritos, y las copas, a las que se sube con la flecha del roble. Los gatitos no entran.
-_Avoid_: Mundo del bosque (es el mundo 3 de la campaña), ampliación
+Sitio de la casa, aparte de la habitación y el jardín, al que se pasa por el portillo de la ampliación derecha del jardín (abierto al completar el mundo 3). Tiene dos vistas: el claro, donde viven los lobitos y los zorritos, y las copas, a las que se sube con la flecha del roble. No es una estancia: los gatitos no entran.
+_Avoid_: Mundo del bosque (es el mundo 3 de la campaña), ampliación, estancia
 
 **Portillo**:
 La puerta de madera de la valla, en la ampliación derecha del jardín, por la que se entra al bosque. Cerrado con hiedra hasta completar el mundo 3; a veces asoma un lobo entre sus pinos.

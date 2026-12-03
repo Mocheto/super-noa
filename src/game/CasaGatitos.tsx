@@ -1,10 +1,10 @@
 // Las reglas del compilador de React no miraban este componente: una función con nombre dentro del efecto del clima
 // (ya en `useClimaCasa.ts`) hacía que se lo saltaran entero. Lo que encuentran ya estaba antes de partirlo
 // (issue 573); se apagan aquí, a la vista, hasta que los cortes siguientes saquen ese código a sus hooks.
-/* eslint-disable react-hooks/refs, react-hooks/purity, react-hooks/preserve-manual-memoization, react-hooks/set-state-in-effect */
+/* eslint-disable react-hooks/refs, react-hooks/purity, react-hooks/preserve-manual-memoization */
 import "../textos/zonas/casa";
-import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent } from "react";
-import { avanzar, barrer, bocadilloDe, LANZAMIENTOS_PARA_JUGAR, casaLimpia, cuidar, decoracionDe, dejarHuella, dePaseoDe, enCasaDe, llegadasDePaseo, mandarDePaseo, traerACasa, estadoDe, llegadasPendientes, NECESIDADES, prepararCasa, presentar, type CasaProgress, type Cuidado, type EstadoVida, type RespuestaCuidado } from "./casa";
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from "react";
+import { avanzar, barrer, bocadilloDe, LANZAMIENTOS_PARA_JUGAR, casaLimpia, cuidar, decoracionDe, dejarHuella, dePaseoDe, enCasaDe, llegadasDePaseo, estadoDe, llegadasPendientes, NECESIDADES, prepararCasa, presentar, type CasaProgress, type Cuidado, type EstadoVida, type RespuestaCuidado } from "./casa";
 import {
   aEscena, ANCHO_VERTICAL_CASA, centrarEn, CUIDADO_DE, ESCENA_CASA, HERRAMIENTAS, huellaEn, limitarVista,
   MOVER_PARA_COGER, relojCasa, SITIOS_CASA, type Herramienta,
@@ -19,11 +19,14 @@ import { PASO_ANIMACION_MS, useArteGatitos, useFondoPared, useRelojAnimacion } f
 import { useAndantes } from "./useAndantes";
 import { useEscondite, useEstadoEscondite } from "./useEscondite";
 import { useAutodeslizar, useVistaCasa } from "./useVistaCasa";
+import { useDecorar } from "./useDecorar";
+import { useJardin } from "./useJardin";
+import { RAPIDO_PUERTA, useQuienEnCasa } from "./useQuienEnCasa";
 import { useVisitante } from "./useVisitante";
 import { useBosqueEnCasa } from "./useBosqueEnCasa";
 import { useFocoFlechaMadriguera, useMadrigueraVista } from "./useMadrigueraVista";
 import { useHoraDeDormir, usePestanaVisible, useRelojCasa } from "./useRelojCasa";
-import { andando, avanzarAndante, decidir, gatitoBajo, ir, nuevoAndante, VELOCIDAD_GATITO, type Andante } from "./casaDeambular";
+import { andando, avanzarAndante, decidir, gatitoBajo, ir, nuevoAndante, type Andante } from "./casaDeambular";
 import { aterrizar, escalaEnSuelo, HABITACION_CASA, sobreElArmario, sobreElEscondite, sobreLaBanera } from "./casaHabitacion";
 import { enLaPecera, PECERA, zonaDe, type SonidoPecera } from "./casaPecera";
 import { PeceraCasa, type ToquePecera } from "./PeceraCasa";
@@ -37,13 +40,13 @@ import { AMPLIACION_JARDIN, NODOS_TUNEL, type SonidoConejos } from "./casaConejo
 import { COMIDA_ICONO, ConejosCasa } from "./ConejosCasa";
 import { cambiarDecoracion, decoracionDe as decoracionCuevasDe, type ComidaConejo } from "./casaMadrigueraMejoras";
 import { ARTE_MEJORAS, FLECHA_BAJAR, FLECHA_SUBIR, FONDO_CORTE, FONDO_PRADERA, HOJA_ZANAHORIA, sobreFlecha } from "./casaMadrigueraArte";
-import { BAJA_EN, BOTA_EN, botar, BOTAR_MS, BOTES, cambiaSolo, celdaDeMacetero, CELDAS_MACETEROS, HOJA_MACETEROS, jardinDe, luciernagasDelJardin, maceteroBajo, maceteroPorRegar, regar, REGADERA, dondeSePosa, estanciaDe, JARDIN, jugarDeUnaVez, llevarA, MARIPOSAS, mariposaBajo, masCercano, POSARSE_MS, posicionPosada, vueloDeMariposa, type Posada, sobreLaColchoneta, puertaDe, sobreLaPuerta, todosALaHabitacion, zonaPuertaDe, type Estancia } from "./casaJardin";
+import { BOTAR_MS, BOTES, cambiaSolo, celdaDeMacetero, CELDAS_MACETEROS, HOJA_MACETEROS, jardinDe, luciernagasDelJardin, maceteroBajo, REGADERA, estanciaDe, JARDIN, mariposaBajo, sobreLaColchoneta, puertaDe, sobreLaPuerta, todosALaHabitacion, zonaPuertaDe, type Estancia } from "./casaJardin";
 import { ropaDe, vestir, type Ropa } from "./casaRopa";
 import { VestidorGatito } from "./VestidorGatito";
 import { arropadosDe, arropar } from "./casaDormir";
 import { HOJA_MANTITA } from "./casaDormirArte";
 import { guardarFoto, type FotoCasa } from "./casaFoto";
-import { cajasDe, cambiarMueble, esMuebleMagico, JUEGOS_TUBOS, muebleEn, MUEBLES_CASA, PARED_HASTA, type MuebleId, type Version } from "./casaDecoracion";
+import { cajasDe, esMuebleMagico, JUEGOS_TUBOS, muebleEn, MUEBLES_CASA, PARED_HASTA } from "./casaDecoracion";
 import { useDibujoDeColor } from "./useDibujoDeColor";
 import { cssAssetUrl } from "./assets";
 import { BanoGatito } from "./BanoGatito";
@@ -108,18 +111,12 @@ const IMPULSO_MS = 100;
 const HUELLA_CADA_MS = 6000;
 /** Cuánto se ve la respuesta del gatito a un cuidado. */
 const RESPUESTA_MS = 1400;
-/** Lo que dura el destello al cambiar un mueble, y lo que se queda el gatito oliéndolo. */
-const DESTELLO_MS = 900;
+/** Lo que se queda un gatito oliendo a un visitante o un mueble nuevo. */
 const OLER_S = 4;
-/** Al salir de paseo y volver: cada cuánto sale o entra uno, y cuánto más deprisa anda que al deambular. */
-const PASO_PUERTA_MS = 900;
-const RAPIDO_PUERTA = 3;
 /** Hueco del mueble de la pecera (pies del gatito que salta desde dentro) y su centro, en px de escena. */
 const HUECO_ESCONDITE = { x: PECERA.left + (PECERA.puertas.izquierda + PECERA.puertas.derecha) / 2, y: PECERA.top + PECERA.puertas.abajo };
 /** Marco caramelo neutro de la casa, color miel. */
 const ACENTO_CASA = { "--acento": "#e0a452", "--acento-oscuro": "#a8693a", "--acento-claro": "#f6d08f" };
-/** Lo que dura el saltito del gatito al tocar su ficha. */
-const SALUDO_MS = 900;
 /** Bocadillos grandes que se ven a la vez en la habitación. */
 const MAX_BOCADILLOS = 2;
 /** Hasta dónde llega el bocadillo a la derecha de los pies, y media anchura del «TOC TOC» con su punta (px de escena). */
@@ -227,23 +224,14 @@ export function CasaGatitos({ casa: guardada, levelStats, reduceMotion, muted, e
   });
   // El clima (mapa «Idea: clima en la ventana»), pintado en su lienzo sobre el fondo.
   const { clima, lienzoRef: climaLienzoRef, miranFueraRef } = useClimaCasa({ forzado: climaForzado, fecha: fechaCasa, noche, enJardin, enBosque: enBosque !== null, reduceMotion });
-  /** Gatitos que botan en la colchoneta del jardín ahora mismo. */
-  const [botando, setBotando] = useState<number[]>([]);
   // El escondite del mueble de la pecera (issue 436): no se guarda, cada visita empieza vacío.
   const estadoEscondite = useEstadoEscondite();
   const { escondite } = estadoEscondite;
-  const botandoRef = useRef<number[]>([]);
-  /** Mariposas del jardín que Noa ha hecho posarse junto a un gatito. */
-  /** El último riego: a qué macetero y qué ha pasado (crece, brillitos en flor, o ya regado hoy). */
-  const [riego, ponerRiego] = useEfimero<{ indice: number; efecto: "crece" | "brilla" | "espera" }>(temporizadores);
   // El abanico abierto se cierra al tocar fuera de él o de su cuenco, por ejemplo otro botón de la bandeja (issue 330).
   useCerrarAlTocarFuera(abanico || abanicoAmigos, ".casa-abanico, .casa-bandeja-objeto[aria-expanded]", () => {
     setAbanico(false);
     setAbanicoAmigos(false);
   });
-  const [toqueMariposa, setToqueMariposa] = useState<{ punto: { x: number; y: number }; ms: number } | null>(null);
-  const [posadas, setPosadas] = useState<(Posada | null)[]>(() => Array.from({ length: MARIPOSAS }, () => null));
-  useEffect(() => { botandoRef.current = botando; }, [botando]);
   // Gatito en el vestidor (se le lleva al armario).
   // En desarrollo, `?prueba=casa&vestidor=1` lo abre directamente con el gatito de ese mundo.
   const [vestidor, setVestidor] = useState<number | null>(() => import.meta.env.DEV ? Number(new URLSearchParams(window.location.search).get("vestidor")) || null : null);
@@ -257,25 +245,27 @@ export function CasaGatitos({ casa: guardada, levelStats, reduceMotion, muted, e
     fueraDeVista, enEscena, autoEn, autoRef, desliz, seccionRef, visorRef, escenaRef,
   } = useVistaCasa({ enJardin, bajoTierra });
   const ahora = useRelojAnimacion(reduceMotion);
-  // Decorar: la bandeja cambia a los muebles; `elegido` es el mueble tocado, cuyas versiones salen en la bandeja.
-  const [decorando, setDecorando] = useState(false);
-  /** La versión por ganar que acaba de tocar. */
-  const [meneo, ponerMeneo] = useEfimero<{ mueble: MuebleId; version: Version }>(temporizadores);
-  const [elegido, setElegido] = useState<MuebleId | null>(null);
-  const [destello, ponerDestello] = useEfimero<{ mueble: MuebleId }>(temporizadores);
-  // Tocar una ficha del tablero: el gatito maúlla y da un saltito; si estaba en la otra estancia, se va allí y luego a él.
-  const [saludo, ponerSaludo] = useEfimero<{ mundo: number }>(temporizadores);
-  const [irConGatito, setIrConGatito] = useState<number | null>(null);
-  // Ventana de quién está en casa, y el parpadeo de las huellas cuando ya no cabe nadie más.
-  // Orden de las fichas, fijado al abrir (en casa primero, luego de paseo) para que no salten al tocarlas.
-  const [eligiendo, setEligiendo] = useState<{ orden: number[]; antes: number[] } | null>(null);
-  // Al cerrar la ventana: los que se van andan hasta la puerta y salen; los que vuelven esperan su turno y entran.
-  const [saliendo, setSaliendo] = useState<number[]>([]);
-  const [esperando, setEsperando] = useState<number[]>([]);
-  const [luzPuerta, setLuzPuerta] = useState(0);
-  const saliendoRef = useRef<number[]>([]);
-  useEffect(() => { saliendoRef.current = saliendo; }, [saliendo]);
-  const [llena, setLlena] = useState(0);
+  // Quién está en casa (ventana «EN CASA»): los que salen de paseo andan deprisa hasta la puerta y los que vuelven entran.
+  const { eligiendo, saliendo, saliendoRef, esperando, llena, abrir: abrirEleccion, cambiarDeSitio, cerrar: cerrarEleccion } = useQuienEnCasa({
+    casaRef, guardar, temporizadores, reduceMotion, puerta: { x: PUERTA_X, y: HABITACION.sitios.puerta.y },
+    mover: {
+      irALaPuerta: (mundo, puerta) => {
+        const desde = andantes[mundo] ?? puerta;
+        rapidosRef.current.add(mundo);
+        cambiarAndante(mundo, (andante) => ir({ ...andante, destino: null }, puerta, "sentarse", 0, performance.now()));
+        return desde;
+      },
+      fuera: (mundo) => { rapidosRef.current.delete(mundo); quitarAndante(mundo); },
+      entrar: (mundo, puerta) => {
+        const destino = noche ? sitioNoche(mundo) : sitioDia(mundo);
+        rapidosRef.current.add(mundo);
+        ponerAndante(mundo, ir(nuevoAndante(puerta, performance.now()), destino, noche ? "dormir" : "sentarse", 2, performance.now()));
+        encenderPuerta();
+        return destino;
+      },
+      dentro: (mundo) => rapidosRef.current.delete(mundo),
+    },
+  });
   const { sonidoRef, despertar } = useSonidoCasa({ muted, effectsVolume, musicVolume, bano: bano !== null, buenasNoches: buenasNoches !== "no", enBosque: enBosque !== null, noche, lluvia: clima === "lluvia" });
   /** El último toque de Noa sobre la pecera (en px de su dibujo) y cuántos van. */
   const [toquePecera, setToquePecera] = useState<ToquePecera | null>(null);
@@ -296,6 +286,36 @@ export function CasaGatitos({ casa: guardada, levelStats, reduceMotion, muted, e
     andantes, gatitos, lista, sitios, sitioDia, sitioNoche, seVanRef, rapidosRef, estadosRef,
     parar: pararGatito, poner: ponerAndante, cambiar: cambiarAndante, colocar, ir: irGatito, quitar: quitarAndante, acercar, todosADormir, todos: setAndantes,
   } = useAndantes({ casa, estancia, esperando, saliendo, escondido: escondite.gatito, llegan, entrando: fase === "entrando" });
+  // El jardín y la puerta del corazón, la colchoneta, las mariposas, los maceteros y las fichas del tablero.
+  const {
+    botando, botandoRef, riego, luzPuerta, encenderPuerta, saludo, cambiarDeEstancia, empezarABotar, cruzarPuerta,
+    mariposasEn, tocarMariposaLuego, mariposaConTeclado, regarMacetero, regarConTeclado, tocarFicha,
+  } = useJardin({
+    estancia, setEstancia, temporizadores, casaRef, guardar, sonidoRef, responder: (respuesta) => responder(respuesta, RESPUESTA_MS), reduceMotion, acostando,
+    gatitos, lista, sitioDia, pararGatito, colocar, cambiarAndante, ponerAndante, centrar,
+    alCruzar: (otra) => {
+      // Si llamaba un visitante, al abrir pasa al jardín.
+      if (otra === "jardin") abrirAlVisitante();
+      setBajoTierra(false);
+      // El jardín se abre mirando a los gatitos que hay (o a la colchoneta y el árbol), no a la pared junto a la puerta.
+      const enElJardin = enCasaDe(casaRef.current).filter((mundo) => estanciaDe(casaRef.current, mundo) === "jardin").map((mundo) => sitioDia(mundo, "jardin").x);
+      const centro = enElJardin.length ? enElJardin.reduce((suma, x) => suma + x, 0) / enElJardin.length : (JARDIN.sitios.colchoneta.x + JARDIN.sitios.arbol.x) / 2;
+      if (otra === "habitacion") setVista(0); else centrar(centro, 0);
+      setAbanico(false);
+      setArrastre(null);
+    },
+  });
+  // Decorar: la bandeja cambia a los muebles. Al estrenar uno, en la jaula va un hámster (también de noche) y, de día,
+  // el gatito libre más cercano va a olerlo (de noche duermen, y los arropados llevan su mantita).
+  const { decorando, elegido, elegir: setElegido, meneo, menear, destello, alternar: cambiarDecorar, dejar: dejarDeDecorar, ponerVersion } = useDecorar({
+    temporizadores, casaRef, guardar, sonidoRef, alCambiarModo: () => setArrastre(null),
+    alEstrenar: (mueble, oler, momento) => {
+      if (mueble === "casita" || mueble === "baseJaula" || mueble === "tubos") jaulaRef.current?.estrenar(mueble);
+      if (noche || !oler) return;
+      acercar((actuales) => gatitos.filter((mundo, indice) => actuales[mundo] && cogidoRef.current?.indice !== indice && bano !== mundo)
+        .sort((a, b) => Math.hypot(actuales[a].x - oler.x, actuales[a].y - oler.y) - Math.hypot(actuales[b].x - oler.x, actuales[b].y - oler.y)), [oler], OLER_S, momento);
+    },
+  });
   const escalaDe = (y: number) => escalaEnSuelo(HABITACION, y);
   const tocar = (punto: { x: number; y: number }) => gatitoBajo(punto, lista, escalaDe, ajustes.toque);
 
@@ -347,49 +367,7 @@ export function CasaGatitos({ casa: guardada, levelStats, reduceMotion, muted, e
     if (caja) centrar(caja.x + caja.ancho / 2);
   };
 
-  const cambiarDecorar = () => {
-    setDecorando((antes) => !antes);
-    setElegido(null);
-    setArrastre(null);
-  };
-  /** En la ventana de quién está en casa: tocar a un gatito lo manda de paseo o lo trae, si cabe. */
-  const cambiarDeSitio = (mundo: number) => {
-    const actual = casaRef.current;
-    if (enCasaDe(actual).includes(mundo)) { guardar(mandarDePaseo(actual, mundo)); return; }
-    const traida = traerACasa(actual, mundo);
-    if (traida === actual) { setLlena((veces) => veces + 1); return; }
-    guardar(traida);
-  };
 
-  /** Lleva a un gatito a la otra estancia: allí entra por la puerta, con su luz, y va hacia su sitio. */
-  const cambiarDeEstancia = (mundo: number, momento: number) => {
-    const actual = casaRef.current;
-    const otra: Estancia = estanciaDe(actual, mundo) === "jardin" ? "habitacion" : "jardin";
-    guardar(llevarA(actual, mundo, otra));
-    ponerAndante(mundo, ir(nuevoAndante(puertaDe(otra, HABITACION), momento), sitioDia(mundo, otra), "sentarse", 2, momento));
-    setLuzPuerta((veces) => veces + 1);
-  };
-  /**
-   * Soltado en la colchoneta: da unos botes y baja de un salto a la hierba de al lado. Al bajar cuenta como jugar: con
-   * ganas, contento y su corazón; sin ganas, ha botado igual.
-   */
-  const empezarABotar = (mundo: number, momento: number) => {
-    setBotando((antes) => [...antes, mundo]);
-    colocar(mundo, BOTA_EN, "sentarse", momento, momento + BOTAR_MS);
-    const duracion = reduceMotion ? 400 : BOTAR_MS;
-    Array.from({ length: BOTES }, (_, bote) => temporizadores.despues((duracion / BOTES) * (bote + 0.5), () => sonidoRef.current?.bote()));
-    temporizadores.despues(duracion, () => {
-      setBotando((antes) => antes.filter((otro) => otro !== mundo));
-      const resultado = botar(casaRef.current, mundo, new Date());
-      guardar(resultado.casa);
-      if (resultado.respuesta === "gracias") sonidoRef.current?.maullar(mundo, "gracias");
-      const ya = performance.now();
-      cambiarAndante(mundo, (andante) => ir({ ...andante, ...BOTA_EN, destino: null }, BAJA_EN, "sentarse", 2, ya));
-      const indice = gatitos.indexOf(mundo);
-      if (indice < 0) return;
-      responder({ gatito: indice, tipo: resultado.respuesta, cuidado: "pelota", corazon: resultado.corazon, desde: ya }, RESPUESTA_MS);
-    });
-  };
   /** Entrar en el bosque por el portillo (con la vista en el animal que pide, si se viene de su aviso). */
   const entrarAlBosque = (irA: IdAnimalBosque | null = null) => {
     if (!portilloAbierto || fase !== "casa") return;
@@ -406,61 +384,7 @@ export function CasaGatitos({ casa: guardada, levelStats, reduceMotion, muted, e
     else { setEstancia("jardin"); centrar(PORTILLO.x, -AMPLIACION_JARDIN, ESCENA_CASA.ancho + AMPLIACION_PORTILLO); }
   };
 
-  /** Tocar la puerta del corazón: pasa a la otra estancia, con la vista junto a la puerta. */
-  const cruzarPuerta = () => {
-    // Mientras uno bota en la colchoneta, se espera a que baje.
-    if (acostando || botando.length) return;
-    // Si llamaba un visitante, al abrir pasa al jardín.
-    if (!enJardin) abrirAlVisitante();
-    setEstancia(enJardin ? "habitacion" : "jardin");
-    setBajoTierra(false);
-    // El jardín se abre mirando a los gatitos que hay (o a la colchoneta y el árbol), no a la pared junto a la puerta.
-    const enElJardin = enCasaDe(casaRef.current).filter((mundo) => estanciaDe(casaRef.current, mundo) === "jardin").map((mundo) => sitioDia(mundo, "jardin").x);
-    const centro = enElJardin.length ? enElJardin.reduce((suma, x) => suma + x, 0) / enElJardin.length : (JARDIN.sitios.colchoneta.x + JARDIN.sitios.arbol.x) / 2;
-    if (enJardin) setVista(0); else centrar(centro, 0);
-    setAbanico(false);
-    setArrastre(null);
-    setLuzPuerta((veces) => veces + 1);
-  };
 
-  /** Dónde se ve cada mariposa a los `ms` (`activa`: posada o volviendo, no se puede tocar). */
-  const mariposasEn = (ms: number) => Array.from({ length: MARIPOSAS }, (_, indice) => {
-    const vuelo = vueloDeMariposa(indice, reduceMotion ? indice * 9000 : ms);
-    const posada = posadas[indice];
-    const posicion = posada ? posicionPosada(posada, ms, vuelo) : null;
-    return posicion ? { ...posicion, activa: true } : { ...vuelo, quieta: false, activa: false };
-  });
-  /**
-   * Tocar una mariposa: se posa junto al gatito más cercano. Con ganas de jugar, el gatito salta a por ella (nunca la
-   * coge: se escapa) y cuenta como jugar; sin ganas, solo la mira. Devuelve si se ha tocado una.
-   */
-  const tocarMariposa = (punto: { x: number; y: number }, ms: number) => {
-    const ahoraMismo = mariposasEn(ms);
-    const indice = mariposaBajo(punto, ahoraMismo.map((m) => m.activa ? null : m));
-    if (indice < 0) return false;
-    const cercano = masCercano(ahoraMismo[indice], lista);
-    if (cercano < 0) return true;
-    const mundo = gatitos[cercano];
-    pararGatito(cercano);
-    setPosadas((antes) => antes.map((p, i) => i === indice ? { desde: ms, de: ahoraMismo[indice], a: dondeSePosa(lista[cercano]) } : p));
-    temporizadores.despues(reduceMotion ? 0 : POSARSE_MS, () => {
-      const gatito = casaRef.current.gatitos[mundo];
-      if (!gatito || estadoDe(gatito.necesidades.jugar) === "bien") return;
-      const resultado = jugarDeUnaVez(casaRef.current, mundo, new Date());
-      guardar(resultado.casa);
-      sonidoRef.current?.maullar(mundo, "gracias");
-      responder({ gatito: cercano, tipo: resultado.respuesta, cuidado: "pelota", corazon: resultado.corazon, desde: performance.now() }, RESPUESTA_MS);
-    });
-    return true;
-  };
-
-  // El toque a una mariposa se atiende fuera del manejador del dedo.
-  const toqueAtendidoRef = useRef(0);
-  useEffect(() => {
-    if (!toqueMariposa || toqueMariposa.ms === toqueAtendidoRef.current) return;
-    toqueAtendidoRef.current = toqueMariposa.ms;
-    tocarMariposa(toqueMariposa.punto, toqueMariposa.ms);
-  }, [toqueMariposa]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Los visitantes (mapa «Visitas de los amigos a la casa»): al entrar, los gatitos del jardín van a olerlo.
   const { visita, reaccion, llamando, pies: piesVisitante, sobreVisitante, abrir: abrirAlVisitante, tocarVisitante, darleDeComer, platoConTeclado } = useVisitante({
@@ -470,25 +394,6 @@ export function CasaGatitos({ casa: guardada, levelStats, reduceMotion, muted, e
       SITIOS_PARA_OLER, OLER_S, performance.now()),
   });
 
-  /** Con el teclado (o un lector de pantalla), la mariposa elegida se posa igual que al tocarla. */
-  const mariposaConTeclado = (event: ReactMouseEvent<HTMLButtonElement>) => {
-    if (event.detail !== 0) return;
-    const mariposa = mariposasEn(event.timeStamp)[Number(event.currentTarget.dataset.indice)];
-    if (mariposa) tocarMariposa(mariposa, event.timeStamp);
-  };
-
-  /** Regar un macetero: cae el agua y, una vez al día, crece; en flor, brillitos. */
-  const regarMacetero = (indice: number) => {
-    const resultado = regar(casaRef.current, indice, new Date());
-    if (resultado.casa !== casaRef.current) guardar(resultado.casa);
-    if (resultado.crecio || resultado.brillitos) sonidoRef.current?.golpeBano("campanita");
-    ponerRiego({ indice, efecto: resultado.crecio ? "crece" : resultado.brillitos ? "brilla" : "espera" }, 1400);
-  };
-  /** Con el teclado, la regadera riega el primer macetero que aún se puede regar hoy. */
-  const regarConTeclado = (event: ReactMouseEvent<HTMLButtonElement>) => {
-    if (event.detail !== 0) return;
-    regarMacetero(maceteroPorRegar(casaRef.current, new Date()));
-  };
 
 
   /** La estrella de la bandeja: empieza la hora de dormir y cada gatito en casa va a su sitio de noche a dormir. */
@@ -505,8 +410,7 @@ export function CasaGatitos({ casa: guardada, levelStats, reduceMotion, muted, e
       if (enJardin) setVista((actual) => actual === null ? actual : Math.max(0, actual));
     }
     acostar();
-    setDecorando(false);
-    setElegido(null);
+    dejarDeDecorar();
     const momento = performance.now();
     todosADormir(momento);
   };
@@ -527,59 +431,7 @@ export function CasaGatitos({ casa: guardada, levelStats, reduceMotion, muted, e
     }
   };
 
-  /**
-   * Al cerrar la ventana de quién está en casa: los que se han ido de paseo andan hasta la puerta y salen, uno tras
-   * otro; luego los que vuelven entran por la puerta, con su luz, y van a su sitio. Todo el camino lo hacen deprisa.
-   */
-  const cerrarEleccion = () => {
-    const antes = eligiendo?.antes ?? [];
-    setEligiendo(null);
-    const ahoraEnCasa = enCasaDe(casaRef.current);
-    const salen = antes.filter((mundo) => !ahoraEnCasa.includes(mundo));
-    const entran = ahoraEnCasa.filter((mundo) => !antes.includes(mundo));
-    if (!salen.length && !entran.length) return;
-    const puerta = { x: PUERTA_X, y: HABITACION.sitios.puerta.y };
-    const paso = reduceMotion ? 0 : PASO_PUERTA_MS;
-    const recorrido = (desde: { x: number; y: number }, hasta: { x: number; y: number }) =>
-      reduceMotion ? 0 : (Math.hypot(hasta.x - desde.x, hasta.y - desde.y) / (VELOCIDAD_GATITO * RAPIDO_PUERTA)) * 1000 + 300;
-    setSaliendo((actuales) => [...actuales, ...salen]);
-    setEsperando((actuales) => [...actuales, ...entran]);
-    salen.forEach((mundo, orden) => temporizadores.despues(orden * paso, () => {
-      const desde = andantes[mundo] ?? puerta;
-      rapidosRef.current.add(mundo);
-      cambiarAndante(mundo, (andante) => ir({ ...andante, destino: null }, puerta, "sentarse", 0, performance.now()));
-      temporizadores.despues(recorrido(desde, puerta), () => {
-        rapidosRef.current.delete(mundo);
-        setSaliendo((actuales) => actuales.filter((otro) => otro !== mundo));
-        quitarAndante(mundo);
-      });
-    }));
-    const empieza = salen.length ? salen.length * paso + (reduceMotion ? 0 : 1200) : 0;
-    entran.forEach((mundo, orden) => temporizadores.despues(empieza + orden * paso, () => {
-      const destino = noche ? sitioNoche(mundo) : sitioDia(mundo);
-      rapidosRef.current.add(mundo);
-      ponerAndante(mundo, ir(nuevoAndante(puerta, performance.now()), destino, noche ? "dormir" : "sentarse", 2, performance.now()));
-      setEsperando((actuales) => actuales.filter((otro) => otro !== mundo));
-      setLuzPuerta((veces) => veces + 1);
-      temporizadores.despues(recorrido(puerta, destino), () => rapidosRef.current.delete(mundo));
-    }));
-  };
 
-  /** Cambia el mueble elegido a `version` en el momento `momento` (el del toque): destello, campanita y, de día, el gatito más cercano va a olerlo. */
-  const ponerVersion = (mueble: MuebleId, version: Version, momento: number) => {
-    if (decoracionDe(casaRef.current)[mueble] === version) return;
-    guardar({ ...casaRef.current, decoracion: cambiarMueble(decoracionDe(casaRef.current), mueble, version) });
-    ponerDestello({ mueble }, DESTELLO_MS);
-    sonidoRef.current?.golpeBano("campanita");
-    // En la jaula va un hámster, también de noche.
-    if (mueble === "casita" || mueble === "baseJaula" || mueble === "tubos") jaulaRef.current?.estrenar(mueble);
-    const { oler } = MUEBLES_CASA[mueble];
-    // De noche duermen (y los arropados llevan su mantita): nadie se levanta a olerlo.
-    if (noche || !oler) return;
-    // El más cercano de los que están libres.
-    acercar((actuales) => gatitos.filter((mundo, indice) => actuales[mundo] && cogidoRef.current?.indice !== indice && bano !== mundo)
-      .sort((a, b) => Math.hypot(actuales[a].x - oler.x, actuales[a].y - oler.y) - Math.hypot(actuales[b].x - oler.x, actuales[b].y - oler.y)), [oler], OLER_S, momento);
-  };
 
   const atender = useCallback((indice: number, cuidado: Cuidado) => {
     const mundo = gatitos[indice];
@@ -1047,7 +899,7 @@ export function CasaGatitos({ casa: guardada, levelStats, reduceMotion, muted, e
     }
     else if (!enJardin && toque && toque.x < SITIO_JAULA.zona.hasta) jaulaRef.current?.tocar(toque);
     else if (toque && sobreVisitante(toque)) tocarVisitante();
-    else if (mariposasVisibles && toque && mariposaBajo(toque, mariposasEn(event.timeStamp).map((m) => m.activa ? null : m)) >= 0) setToqueMariposa({ punto: toque, ms: event.timeStamp });
+    else if (mariposasVisibles && toque && mariposaBajo(toque, mariposasEn(event.timeStamp).map((m) => m.activa ? null : m)) >= 0) tocarMariposaLuego(toque, event.timeStamp);
     else if (toque && sobreLaPuerta(estancia, toque.x, toque.y)) cruzarPuerta();
     // Un toque sin mover abre el menú del gatito, si está despierto (y no si el sistema cancela el toque).
     const tocadoGatito = pendienteRef.current;
@@ -1113,7 +965,7 @@ export function CasaGatitos({ casa: guardada, levelStats, reduceMotion, muted, e
     const fuera = llegadasDePaseo(casaRef.current, llegan);
     if (fuera.length) {
       const dentro = enCasaDe(casaRef.current);
-      setEligiendo({ orden: [...dentro, ...fuera, ...dePaseoDe(casaRef.current).filter((mundo) => !fuera.includes(mundo))], antes: dentro });
+      abrirEleccion([...dentro, ...fuera, ...dePaseoDe(casaRef.current).filter((mundo) => !fuera.includes(mundo))], dentro);
     }
     if (estreno) {
       ponerBrillo({ bandeja: true }, BRILLO_BANDEJA_MS);
@@ -1195,29 +1047,8 @@ export function CasaGatitos({ casa: guardada, levelStats, reduceMotion, muted, e
     return { mundo, indice, enBrazos, andante, llegando, pide, respuesta, jugando, tapado, dormido, animacion, fila, cuadro, hoja, mira, escala, deJuego, hojaJuego };
   });
 
-  /** La vista va hasta el gatito, que maúlla y da un saltito. */
-  const saludar = (mundo: number) => {
-    const indice = gatitos.indexOf(mundo);
-    if (indice < 0) return;
-    centrar(lista[indice].x);
-    sonidoRef.current?.maullar(mundo, "gracias");
-    ponerSaludo({ mundo }, SALUDO_MS);
-  };
-  /** Ficha del tablero: el gatito de esta estancia se saluda; el de la otra, se cruza la puerta y luego se le saluda. */
-  const tocarFicha = (mundo: number) => {
-    if (estanciaDe(casaRef.current, mundo) === estancia) { saludar(mundo); return; }
-    if (acostando || botando.length) return;
-    cruzarPuerta();
-    setIrConGatito(mundo);
-  };
-  useEffect(() => {
-    if (irConGatito === null || !gatitos.includes(irConGatito)) return;
-    setIrConGatito(null);
-    saludar(irConGatito);
-    // Solo cuando el gatito ya está en la estancia a la que se ha cruzado.
-  }, [irConGatito, gatitos]); // eslint-disable-line react-hooks/exhaustive-deps
   const mostrarTablero = medidas.retrato && fase === "casa";
-  const elegirQuien = () => setEligiendo({ orden: [...enCasaDe(casaRef.current), ...dePaseoDe(casaRef.current)], antes: enCasaDe(casaRef.current) });
+  const elegirQuien = () => abrirEleccion();
 
   // La caja espera en la habitación mientras no se decora ni se acuesta a nadie.
   const hayCaja = fase === "casa" && !enJardin && !decorando && !acostando && regaloEsperando(regalos);
@@ -1444,7 +1275,7 @@ export function CasaGatitos({ casa: guardada, levelStats, reduceMotion, muted, e
         {flash > 0 && <span key={flash} className="casa-flash" aria-hidden="true"><i className="casa-foto-vuela" /></span>}
       </div>
       {fase === "casa" && bano === null && decorando && <BandejaDecorar elegido={elegido} decoracion={decoracion} regalos={regalos} meneo={meneo}
-        onCuidar={cambiarDecorar} onMenear={(mueble, version) => ponerMeneo({ mueble, version }, MENEO_MS)} onVersion={ponerVersion} />}
+        onCuidar={cambiarDecorar} onMenear={(mueble, version) => menear({ mueble, version }, MENEO_MS)} onVersion={ponerVersion} />}
       {fase === "casa" && bano === null && !decorando && acostando && <BandejaDormir llevaMantita={arrastre?.herramienta === "mantita"} lamparaApagada={lamparaApagada}
         onSalir={terminarDeDormir} onFoto={hacerFoto} onCogerMantita={(event) => cogerObjeto("mantita")(event)} onLampara={cambiarLampara}
         onArroparSiguiente={() => {

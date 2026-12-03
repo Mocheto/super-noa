@@ -3,7 +3,7 @@
 // (issue 573); se apagan aquí, a la vista, hasta que los cortes siguientes saquen ese código a sus hooks.
 /* eslint-disable react-hooks/refs, react-hooks/purity, react-hooks/preserve-manual-memoization */
 import "../textos/zonas/casa";
-import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { avanzar, barrer, bocadilloDe, cuidar, decoracionDe, dejarHuella, dePaseoDe, enCasaDe, llegadasDePaseo, estadoDe, llegadasPendientes, NECESIDADES, prepararCasa, presentar, type CasaProgress, type Cuidado, type EstadoVida, type RespuestaCuidado } from "./casa";
 import {
   ANCHO_VERTICAL_CASA, centrarEn, CUIDADO_DE, ESCENA_CASA, HERRAMIENTAS, huellaEn, limitarVista,
@@ -43,14 +43,12 @@ import { cambiarDecoracion, decoracionDe as decoracionCuevasDe } from "./casaMad
 import { ARTE_MEJORAS, FLECHA_BAJAR, FLECHA_SUBIR, FONDO_CORTE, FONDO_PRADERA, HOJA_ZANAHORIA, sobreFlecha } from "./casaMadrigueraArte";
 import { BOTAR_MS, BOTES, celdaDeMacetero, CELDAS_MACETEROS, HOJA_MACETEROS, jardinDe, luciernagasDelJardin, maceteroBajo, REGADERA, estanciaDe, JARDIN, mariposaBajo, sobreLaPuerta, todosALaHabitacion, zonaPuertaDe, type Estancia } from "./casaJardin";
 import { ropaDe, vestir, type Ropa } from "./casaRopa";
-import { VestidorGatito } from "./VestidorGatito";
 import { arropadosDe, arropar } from "./casaDormir";
 import { HOJA_MANTITA } from "./casaDormirArte";
 import { guardarFoto, type FotoCasa } from "./casaFoto";
 import { cajasDe, esMuebleMagico, JUEGOS_TUBOS, muebleEn, MUEBLES_CASA, PARED_HASTA } from "./casaDecoracion";
 import { useDibujoDeColor } from "./useDibujoDeColor";
 import { cssAssetUrl } from "./assets";
-import { BanoGatito } from "./BanoGatito";
 import { t, tClave } from "../textos/index.ts";
 import { CaraConejo, CaraHamster, celdaDeMueble, FlechaMadriguera, Muestra, MUEBLES_DE_LAMINA, MuestraCueva, OBJETO_DE, PARTE_DE_PREMIO, ZONAS_DE_DECORAR } from "./casaMuestras";
 import { nombreDe, nombreDeAmigo } from "./casaNombres";
@@ -73,7 +71,6 @@ import { CajaRegalo, ConfetiRegalo, enLaCajaDeRegalo, TarjetaRegalo } from "./Re
 import { mirarPelota, poseDeJuego } from "./casaPelota";
 import { usePelotaCasa } from "./usePelotaCasa";
 import { usePluma } from "./usePluma";
-import { BosqueCasa } from "./BosqueCasa";
 import { bosqueAbierto, presentesEnBosque, quienPide, nidoDe, cambiarNido, type BosqueProgress, type IdAnimalBosque, type Nido } from "./casaBosque.ts";
 import { AMPLIACION_PORTILLO, PORTILLO } from "./casaBosqueArte.ts";
 import { IconoNido, RetratoAnimal } from "./casaBosqueDibujos.tsx";
@@ -97,6 +94,12 @@ type Props = {
   onAmistad?: (animal: string) => void;
   onSalir: () => void;
 };
+
+// El bosque, el vestidor y el baño solo se montan al abrirlos: se descargan entonces. Cada uno con su propio
+// `Suspense`, para que esperar no desmonte la casa.
+const BosqueCasa = lazy(() => import("./BosqueCasa").then((modulo) => ({ default: modulo.BosqueCasa })));
+const VestidorGatito = lazy(() => import("./VestidorGatito").then((modulo) => ({ default: modulo.VestidorGatito })));
+const BanoGatito = lazy(() => import("./BanoGatito").then((modulo) => ({ default: modulo.BanoGatito })));
 
 const HABITACION = HABITACION_CASA;
 const PUERTA_X = HABITACION.sitios.puerta.x;
@@ -872,13 +875,13 @@ export function CasaGatitos({ casa: guardada, levelStats, reduceMotion, muted, e
   };
 
   return <section ref={seccionRef} onPointerDownCapture={despertar} className={`casa-gatitos${reduceMotion ? " is-quieta" : ""}${arrastre ? " is-arrastrando" : ""}${medidas.vertical ? " is-vertical" : " is-lado"}`} aria-label={t("casa.titulo.oculto")}>
-    {enBosque && <BosqueCasa casa={casa} onCambiar={guardarBosque} levelStats={levelStats} noche={noche} acostando={acostando} puedeDormir={horaDeDormir}
+    {enBosque && <Suspense fallback={null}><BosqueCasa casa={casa} onCambiar={guardarBosque} levelStats={levelStats} noche={noche} acostando={acostando} puedeDormir={horaDeDormir}
       clima={clima} reduceMotion={reduceMotion} muted={muted} musicVolume={musicVolume} medidas={medidas} estiloMarco={estiloMarco} irA={enBosque.irA} vistaInicial={enBosque.vista}
       hora={() => relojCasa(ajustes)} regalos={regalos} onDormir={() => empezarADormir(true)} onSalir={salirDelBosque}
       sonar={(sonido) => { if (sonido === "campanita") sonidoRef.current?.golpeBano("campanita"); else if (sonido === "clic") sonidoRef.current?.clic(); else sonidoRef.current?.bosque(sonido); }}
       onFoto={(foto) => guardar(guardarFoto(casaRef.current, { ...foto, decoracion, gatitos: [], apagada: false }))}
       avisos={llamando && visita && <button type="button" className="casa-aviso casa-aviso-visita is-derecha" aria-label={t("casa.visitante.llama.oculto", { nombre: nombreDeAmigo(visita.animal) })}
-        onClick={salirDelBosque}><DibujoAmigo animal={visita.animal} size={64} /></button>} />}
+        onClick={salirDelBosque}><DibujoAmigo animal={visita.animal} size={64} /></button>} /></Suspense>}
     {/* Mientras Noa está en el bosque, la casa se oculta sin desmontarse: sus gatitos y hámsters siguen donde estaban. */}
     <div style={{ display: enBosque ? "none" : "contents" }}>
     <BotonControl className="casa-salir" pictograma="mapa" etiqueta="casa.salir.oculto" onClick={salir} disabled={fase === "hola"} />
@@ -1039,10 +1042,10 @@ export function CasaGatitos({ casa: guardada, levelStats, reduceMotion, muted, e
         coger={cogerObjeto} usarConTeclado={usarConTeclado} plumaConTeclado={plumaConTeclado} platoConTeclado={platoConTeclado} regarConTeclado={regarConTeclado} />}
     </div>
     </div>
-    {vestidor !== null && <VestidorGatito nombre={nombreDe(vestidor)} mundo={vestidor} reduceMotion={reduceMotion} ropa={ropaDe(casa, vestidor)}
+    {vestidor !== null && <Suspense fallback={null}><VestidorGatito nombre={nombreDe(vestidor)} mundo={vestidor} reduceMotion={reduceMotion} ropa={ropaDe(casa, vestidor)}
       variante={variantes.find((v) => v.mundo === vestidor) ?? { sucio: false, mejorAmigo: false }}
-      onToque={() => sonidoRef.current?.golpeBano("campanita")} onListo={salirDelVestidor} />}
-    {bano !== null && <BanoGatito nombre={nombreDe(bano)} hoja={hojaBano} reduceMotion={reduceMotion} onSalir={() => { sonidoRef.current?.bucleBano(null); setBano(null); }} onTerminar={terminarBano} onSonido={sonarBano} />}
+      onToque={() => sonidoRef.current?.golpeBano("campanita")} onListo={salirDelVestidor} /></Suspense>}
+    {bano !== null && <Suspense fallback={null}><BanoGatito nombre={nombreDe(bano)} hoja={hojaBano} reduceMotion={reduceMotion} onSalir={() => { sonidoRef.current?.bucleBano(null); setBano(null); }} onTerminar={terminarBano} onSonido={sonarBano} /></Suspense>}
     {buenasNoches === "ventana" && <VentanaBuenasNoches onCerrar={cerrarBuenasNoches} />}
     {eligiendo && <VentanaEnCasa casa={casa} orden={eligiendo.orden} llena={llena} hojaDe={hojaDe} onCambiar={cambiarDeSitio} onCerrar={cerrarEleccion} />}
     {premio && <TarjetaRegalo nombre={tClave(`casa.decorar.mueble.${premio.mueble}.oculto`)} que={`casa.regalo.que.${premio.mueble}.rotulo`} onClose={ponerPremio}>

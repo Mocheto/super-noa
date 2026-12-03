@@ -10,7 +10,7 @@
     "build": "npm run build:pages",
     "build:pages": "npm run typecheck && vite build --config vite.github.config.ts",
     "preview:pages": "vite preview --config vite.github.config.ts --outDir dist-pages",
-    "test": "npm run lint && npm run test:logic && npm run build:pages && npm run test:navegador",
+    "test": "npm run lint && npm run test:logic && npm run build:pages && npm run tamanos:trozos && npm run test:navegador",
     "typecheck": "tsc --noEmit",
     "test:logic": "node --experimental-strip-types --test src/game/*.test.ts src/textos/*.test.ts src/revision/*.test.ts server/*.test.mjs",
     "textos:json": "node --experimental-strip-types scripts/textos-json.ts",
@@ -18,7 +18,8 @@
     "niveles:indice": "node --experimental-strip-types scripts/niveles-indice.ts",
     "huella:partida": "ACTUALIZAR_HUELLA=1 node --experimental-strip-types --test src/game/partidaHuella.test.ts",
     "lint": "eslint .",
-    "test:navegador": "playwright test"
+    "test:navegador": "playwright test",
+    "tamanos:trozos": "node scripts/tamanos-trozos.mjs"
   },
   "dependencies": {
     "@fontsource/press-start-2p": "5.3.0",

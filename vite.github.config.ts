@@ -15,9 +15,13 @@ export default defineConfig({
         // React en su propio trozo: su nombre solo cambia al actualizar React, y la tableta no lo vuelve a bajar.
         // Los paquetes van listados a propósito, para no meter en el arranque una biblioteca que solo use algo diferido.
         codeSplitting: { groups: [{ name: "vendor", test: /[\\/]node_modules[\\/](react|react-dom|scheduler)[\\/]/ }] },
-        // El trozo común de las dos entradas (los textos del bloque principal) tomaría el nombre de su último módulo.
-        chunkFileNames: (trozo) =>
-          trozo.moduleIds.some((id) => /[\\/]src[\\/]textos[\\/]index\.ts$/.test(id)) ? "assets/textos-[hash].js" : "assets/[name]-[hash].js",
+        // Los trozos comunes tomarían el nombre de su último módulo, que cambia solo: el de las dos entradas (los textos
+        // del bloque principal) y el que comparten la casa y las fotos se nombran a mano, para su límite de tamaño.
+        chunkFileNames: (trozo) => {
+          const lleva = (modulo: string) => trozo.moduleIds.some((id) => id.replaceAll("\\", "/").endsWith(modulo));
+          const nombre = lleva("/src/textos/index.ts") ? "textos" : lleva("/src/game/casaGatoAnclas.ts") ? "casaArte" : "[name]";
+          return `assets/${nombre}-[hash].js`;
+        },
       },
     },
   },

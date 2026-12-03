@@ -1,0 +1,23 @@
+// Tamaño gzip de cada trozo JS publicado, con un límite por nombre (sin el hash): sale con 1 si alguno se pasa.
+// Se ejecuta tras `npm run build:pages`. Subir un límite es una decisión: dilo en el commit.
+import { readdirSync, readFileSync } from "node:fs";
+import { gzipSync } from "node:zlib";
+
+const carpeta = process.argv[2] ?? "dist-pages/assets";
+/** kB (de 1000 bytes) comprimidos, que es lo que viaja a la tableta. */
+const LIMITES = { vendor: 65, main: 45, textos: 22, CasaGatitos: 54, casaArte: 36, GameCanvas: 27, rendering: 25, levels: 24 };
+const POR_DEFECTO = 15;
+const nombreDe = (archivo) => archivo.replace(/-[\w-]{8}\.js$/, "");
+
+const archivos = readdirSync(carpeta).filter((archivo) => archivo.endsWith(".js")).sort();
+let pasados = 0;
+for (const archivo of archivos) {
+  const kb = gzipSync(readFileSync(`${carpeta}/${archivo}`), { level: 9 }).length / 1000;
+  const limite = LIMITES[nombreDe(archivo)] ?? POR_DEFECTO;
+  if (kb > limite) { pasados++; console.error(`✗ ${archivo}: ${kb.toFixed(1)} kB gzip, y su límite son ${limite} kB`); }
+}
+for (const nombre of Object.keys(LIMITES)) {
+  if (!archivos.some((archivo) => nombreDe(archivo) === nombre)) console.warn(`aviso: ningún trozo se llama «${nombre}»`);
+}
+if (pasados) process.exit(1);
+console.log(`${archivos.length} trozos dentro de su límite.`);

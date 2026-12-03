@@ -38,6 +38,8 @@ jobs:
         run: npm run test:logic
       - name: Comprobar tipos y generar sitio estático
         run: npm run build:pages
+      - name: Comprobar el tamaño de los trozos
+        run: npm run tamanos:trozos
       - name: Guardar en caché el navegador de las pruebas
         id: cache-playwright
         uses: actions/cache@v4

@@ -384,6 +384,12 @@ export function enLaPecera(xEscena: number, yEscena: number): { x: number; y: nu
   return x >= 0 && x <= PECERA.ancho && y >= 0 && y <= PECERA.alto ? { x, y } : null;
 }
 
+/** ¿Cae el punto de la escena sobre las puertas del mueble? */
+export function sobreLasPuertas(punto: { x: number; y: number }): boolean {
+  const dentro = enLaPecera(punto.x, punto.y);
+  return dentro !== null && zonaDe(dentro.x, dentro.y) === "puertas";
+}
+
 function termina(p: Pecera, indice: number, ahora: number, azar: () => number, sonidos: SonidoPecera[]): Pecera {
   const pez = p.peces[indice];
   const reposo = { accion: "nada" as const, desde: ahora, hasta: Infinity, salto: null, copo: null, destino: sitioLibre(azar), cambiaEn: ahora + 600 + azar() * 1800 };

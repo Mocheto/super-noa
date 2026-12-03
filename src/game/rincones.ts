@@ -23,7 +23,7 @@ export type RinconArrastrable = {
 /** Un rincón con partes que se decoran: al cambiar una, alguien va a estrenarla. */
 export type RinconEstrenable<Parte> = { estrenar: (parte: Parte) => void };
 
-export type RinconId = "jaula" | "madriguera";
+export type RinconId = "jaula" | "madriguera" | "pecera";
 
 /** Dónde está la vista: la estancia, si se ha bajado a la madriguera y el trozo de escena que se ve. */
 export type Mirada = { enJardin: boolean; bajoTierra: boolean; vistaX: number; anchoVisible: number };
@@ -32,4 +32,6 @@ export type Mirada = { enJardin: boolean; bajoTierra: boolean; vistaX: number; a
 export const MIRANDO: Readonly<Record<RinconId, (mirada: Mirada) => boolean>> = {
   jaula: ({ enJardin, vistaX, anchoVisible }) => !enJardin && vistaX + anchoVisible / 2 < SITIO_JAULA.zona.hasta,
   madriguera: ({ enJardin, bajoTierra, vistaX }) => enJardin && (bajoTierra || vistaX <= -AMPLIACION_JARDIN / 2),
+  // No tiene bandeja propia: mirarla no cambia nada.
+  pecera: () => false,
 };

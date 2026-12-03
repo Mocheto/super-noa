@@ -1,19 +1,22 @@
 import "../textos/zonas/casa";
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useImperativeHandle, useRef, useState, type CSSProperties, type Ref } from "react";
 import {
-  apagarLuz, aspectoDe, avanzar, cambiarLuz, crearPecera, encenderLuz, llamar, OBJETO, PECERA, pezEn, posicionDe, soltarComida, tocarPez, zonaDe,
+  apagarLuz, aspectoDe, avanzar, cambiarLuz, crearPecera, encenderLuz, enLaPecera, llamar, OBJETO, PECERA, pezEn, posicionDe, soltarComida, tocarPez, zonaDe,
   type Entorno, type Pecera, type SonidoPecera, type TipoEfecto,
 } from "./casaPecera";
 import { cssAssetUrl } from "./assets";
+import type { MandosRincon } from "./rincones";
 import { tClave } from "../textos/index.ts";
 import { hojaPintada, MODELOS_GATITO, modeloDibujado } from "./casaGatoArte";
 
-/** Un toque sobre la pecera, en px de su dibujo; `id` distingue dos toques seguidos en el mismo sitio. */
-export type ToquePecera = { id: number; x: number; y: number };
+/**
+ * Lo que la casa le pide a la pecera: el contrato de los rincones. Los puntos van en px de escena. Las puertas del
+ * mueble son del escondite y las atiende la casa antes.
+ */
+export type MandosPecera = MandosRincon;
 
 type Props = {
-  /** El último toque de Noa sobre la pecera (la casa decide si el toque cae en ella). */
-  toque: ToquePecera | null;
+  ref: Ref<MandosPecera>;
   /** De noche la pecera se apaga sola (duermen); Noa puede encender su luz y se ve brillar. */
   noche: boolean;
   /** Movimiento tranquilo: sin saltos ni volteretas. */
@@ -51,7 +54,7 @@ const objetoEn = (indice: number, lado: number): CSSProperties => ({
  * copos del bote, hacen su gracia al tocarlos y duermen con la luz apagada. Solo dibuja y lleva el reloj; las reglas
  * están en `casaPecera.ts`. Cada pez y cada efecto es un elemento propio para que se muevan con `transform`.
  */
-export function PeceraCasa({ toque, noche, reduceMotion, gatoMirando, onSonido, fondo, adorno, decorando, escondite, puertas, onPuertas, onEsconder, onFocoMueble }: Props) {
+export function PeceraCasa({ ref: mandos, noche, reduceMotion, gatoMirando, onSonido, fondo, adorno, decorando, escondite, puertas, onPuertas, onEsconder, onFocoMueble }: Props) {
   const [pecera, setPecera] = useState<Pecera>(() => crearPecera(performance.now()));
   const [ahora, setAhora] = useState(() => performance.now());
   const ref = useRef(pecera);
@@ -62,7 +65,6 @@ export function PeceraCasa({ toque, noche, reduceMotion, gatoMirando, onSonido, 
     entornoRef.current = { azar: Math.random, suave: reduceMotion, gatoMirando };
     sonidoRef.current = onSonido;
   }, [reduceMotion, gatoMirando, onSonido]);
-  const ultimoToque = useRef<number | null>(toque?.id ?? null);
 
   const meter = (salida: { pecera: Pecera; sonidos: SonidoPecera[] }) => {
     ref.current = salida.pecera;
@@ -91,19 +93,24 @@ export function PeceraCasa({ toque, noche, reduceMotion, gatoMirando, onSonido, 
     meter(noche ? apagarLuz(ref.current) : encenderLuz(ref.current, momento));
   }, [noche]);
 
-  // Un toque nuevo: el bote da comida, el interruptor cambia la luz, un pez hace su gracia y el agua llama a los peces.
-  useEffect(() => {
-    if (!toque || toque.id === ultimoToque.current) return;
-    ultimoToque.current = toque.id;
-    const momento = performance.now();
-    const actual = ref.current;
-    const zona = zonaDe(toque.x, toque.y);
-    if (zona === "bote") { meter(soltarComida(actual, momento, Math.random)); return; }
-    if (zona === "interruptor") { meter(cambiarLuz(actual, momento)); return; }
-    if (zona !== "agua") return;
-    const pez = pezEn(actual, toque.x, toque.y, momento);
-    meter(pez >= 0 ? tocarPez(actual, pez, momento, entornoRef.current) : llamar(actual, toque.x, toque.y, momento, Math.random));
-  }, [toque]);
+  // Un toque: el bote da comida, el interruptor cambia la luz, un pez hace su gracia y el agua llama a los peces.
+  useImperativeHandle(mandos, () => ({
+    tocar: (punto) => {
+      const dentro = enLaPecera(punto.x, punto.y);
+      if (!dentro) return false;
+      const momento = performance.now();
+      const actual = ref.current;
+      const zona = zonaDe(dentro.x, dentro.y);
+      if (zona === "bote") meter(soltarComida(actual, momento, Math.random));
+      else if (zona === "interruptor") meter(cambiarLuz(actual, momento));
+      else if (zona === "agua") {
+        const pez = pezEn(actual, dentro.x, dentro.y, momento);
+        meter(pez >= 0 ? tocarPez(actual, pez, momento, entornoRef.current) : llamar(actual, dentro.x, dentro.y, momento, Math.random));
+      }
+      // Todo su dibujo es suyo, aunque ahí no haya nada.
+      return true;
+    },
+  }));
 
   const abierto = pecera.luz && pecera.peces.every((pez) => pez.llenoHasta > ahora);
   const claseLuz = pecera.luz ? (noche ? " is-brilla" : "") : " is-apagada";

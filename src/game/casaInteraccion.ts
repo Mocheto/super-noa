@@ -130,15 +130,15 @@ export function relojCasa(ajustes: AjustesCasa, ahora = new Date()): Date {
 }
 
 /** Lo que puede recibir un toque sin mover el dedo en la escena (fuera de los gatitos, que tienen su menú). */
-export type Toque = "subir" | "conejo" | "bajar" | "portillo" | "caja" | "mueble" | "lampara" | "pecera" | "jaula" | "visitante" | "mariposa" | "puerta";
+export type Toque = "subir" | "conejo" | "bajar" | "portillo" | "caja" | "mueble" | "lampara" | "puertas" | "pecera" | "jaula" | "visitante" | "mariposa" | "puerta";
 
 /**
  * Qué recibe un toque, por orden: lo que se dibuja delante gana. `sitio` dice sobre qué cae el toque (cada sitio, con
  * su propia medida) y `modo`, dónde está la vista. Devuelve los candidatos en orden: se prueba uno tras otro hasta que
- * alguno lo atiende. Los rincones (la jaula y los conejos) conocen sus zonas: si el toque no es suyo, sigue el siguiente.
+ * alguno lo atiende. Los rincones (la pecera, la jaula y los conejos) conocen sus zonas: si el toque no es suyo, sigue el siguiente.
  */
 export function queSeToca(
-  sitio: Partial<Record<Exclude<Toque, "conejo" | "jaula" | "mueble">, boolean>>,
+  sitio: Partial<Record<Exclude<Toque, "conejo" | "pecera" | "jaula" | "mueble">, boolean>>,
   modo: { bajoTierra: boolean; enJardin: boolean; decorando: boolean; noche: boolean },
 ): Toque[] {
   // Bajo tierra: la flecha de subir o los conejos, nada más.
@@ -152,8 +152,9 @@ export function queSeToca(
   }
   if (delante) return [delante];
   if (modo.noche && sitio.lampara) return ["lampara"];
-  if (sitio.pecera) return ["pecera"];
-  return ["jaula", ...resto];
+  // Las puertas del mueble de la pecera son del escondite: van antes que la pecera.
+  if (sitio.puertas) return ["puertas"];
+  return ["pecera", "jaula", ...resto];
 }
 
 /** Dónde se suelta un gatito cogido. */

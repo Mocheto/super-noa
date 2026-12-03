@@ -29,8 +29,8 @@ import { useFocoFlechaMadriguera, useMadrigueraVista } from "./useMadrigueraVist
 import { useHoraDeDormir, usePestanaVisible, useRelojCasa } from "./useRelojCasa";
 import { andando, gatitoBajo, ir, nuevoAndante, type Andante, type Punto } from "./casaDeambular";
 import { aterrizar, escalaEnSuelo, HABITACION_CASA } from "./casaHabitacion";
-import { enLaPecera, PECERA, zonaDe, type SonidoPecera } from "./casaPecera";
-import { PeceraCasa, type ToquePecera } from "./PeceraCasa";
+import { PECERA, sobreLasPuertas, type SonidoPecera } from "./casaPecera";
+import { PeceraCasa, type MandosPecera } from "./PeceraCasa";
 import { JaulaHamsters, type MandosJaula } from "./JaulaHamsters";
 import { ARTE_JAULA } from "./casaHamstersArte";
 import { MIRANDO } from "./rincones";
@@ -255,9 +255,7 @@ export function CasaGatitos({ casa: guardada, levelStats, reduceMotion, muted, e
     },
   });
   const { sonidoRef, despertar } = useSonidoCasa({ muted, effectsVolume, musicVolume, bano: bano !== null, buenasNoches: buenasNoches !== "no", enBosque: enBosque !== null, noche, lluvia: clima === "lluvia" });
-  /** El último toque de Noa sobre la pecera (en px de su dibujo) y cuántos van. */
-  const [toquePecera, setToquePecera] = useState<ToquePecera | null>(null);
-  const toquesPeceraRef = useRef(0);
+  const peceraRef = useRef<MandosPecera>(null);
   // La jaula de hámsters: lleva su propio estado; aquí van sus mandos, el hámster cogido, la pista y el rótulo.
   const jaulaRef = useRef<MandosJaula>(null);
   const [pistaHamster, setPistaHamster] = useState<EsconditeId | null>(null);
@@ -627,7 +625,7 @@ export function CasaGatitos({ casa: guardada, levelStats, reduceMotion, muted, e
     if (!toque) return;
     const sitio = {
       subir: sobreFlecha(FLECHA_SUBIR, toque), bajar: sobreFlecha(FLECHA_BAJAR, toque), portillo: sobrePortillo(toque),
-      caja: hayCaja && enLaCajaDeRegalo(toque), lampara: enLaLampara(toque), pecera: enLaPecera(toque.x, toque.y) !== null,
+      caja: hayCaja && enLaCajaDeRegalo(toque), lampara: enLaLampara(toque), puertas: sobreLasPuertas(toque),
       visitante: sobreVisitante(toque),
       mariposa: mariposasVisibles && mariposaBajo(toque, mariposasEn(momento).map((m) => m.activa ? null : m)) >= 0,
       puerta: sobreLaPuerta(estancia, toque.x, toque.y),
@@ -640,12 +638,8 @@ export function CasaGatitos({ casa: guardada, levelStats, reduceMotion, muted, e
       caja: () => abrirCaja(),
       mueble: () => setElegido(muebleEn(toque.x, toque.y)),
       lampara: () => cambiarLampara(),
-      pecera: () => {
-        const enElDibujo = enLaPecera(toque.x, toque.y)!;
-        if (zonaDe(enElDibujo.x, enElDibujo.y) === "puertas") { abrirOCerrar(momento); return; }
-        toquesPeceraRef.current += 1;
-        setToquePecera({ id: toquesPeceraRef.current, ...enElDibujo });
-      },
+      puertas: () => abrirOCerrar(momento),
+      pecera: () => Boolean(peceraRef.current?.tocar(toque)),
       jaula: () => Boolean(jaulaRef.current?.tocar(toque)),
       visitante: () => tocarVisitante(),
       mariposa: () => tocarMariposaLuego(toque, momento),
@@ -926,7 +920,7 @@ export function CasaGatitos({ casa: guardada, levelStats, reduceMotion, muted, e
             return <i key={mueble} className={`casa-mueble${esMuebleMagico(mueble, decoracion[mueble]) ? " is-magica" : ""}`} aria-hidden="true"
               style={{ left: dibujo.x, top: dibujo.y, width: dibujo.ancho, height: dibujo.alto, ...celdaDeMueble(mueble, decoracion[mueble]) }} />;
           })}
-          <PeceraCasa toque={toquePecera} noche={noche} reduceMotion={reduceMotion} gatoMirando={mirandoLaPecera ? mirandoLaPecera.x - PECERA.left : null} onSonido={sonarPecera} fondo={dibujoPecera} adorno={PECERA.adornos[decoracion.adornoPecera]} decorando={decorando}
+          <PeceraCasa ref={peceraRef} noche={noche} reduceMotion={reduceMotion} gatoMirando={mirandoLaPecera ? mirandoLaPecera.x - PECERA.left : null} onSonido={sonarPecera} fondo={dibujoPecera} adorno={PECERA.adornos[decoracion.adornoPecera]} decorando={decorando}
             puertas={dibujoPuertas}
             escondite={{ abierto: escondite.abierto, gatito: escondite.gatito, sucio: variantes.some((v) => v.mundo === escondite.gatito && v.sucio), brilla: cogido !== null && gatitos[cogido.indice] !== undefined && cabeEnElMueble(gatitos[cogido.indice]) }}
             onPuertas={() => abrirOCerrar(performance.now())} onEsconder={fase === "casa" && !acostando ? esconderConTeclado : null} onFocoMueble={verElMueble} />

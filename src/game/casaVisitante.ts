@@ -89,3 +89,20 @@ export function darDeComerAlVisitante(animal: string, comida: FriendFood, yaGano
   const favorita = comidaFavoritaDe(animal) === comida;
   return { favorita, corazon: favorita && !yaGanoCorazon };
 }
+
+/** El visitante de hoy en la casa: llamando a la puerta (y cuántas veces), dentro del jardín o despidiéndose. */
+export type Visita = { animal: string; fase: "llama" | "dentro" | "seva"; llamadas: number; comio?: boolean; corazon?: boolean };
+
+/** Llama a la puerta por primera vez. */
+export const llamar = (animal: string): Visita => ({ animal, fase: "llama", llamadas: 1 });
+/** Mientras espera, vuelve a llamar. */
+export const otraLlamada = (visita: Visita | null): Visita | null => visita?.fase === "llama" ? { ...visita, llamadas: visita.llamadas + 1 } : visita;
+/** Noa le abre (por la puerta o tocándolo en la valla): entra en el jardín. */
+export const abrirAlVisitante = (visita: Visita): Visita => visita.fase === "llama" ? { ...visita, fase: "dentro" } : visita;
+/** Ha comido: se despide antes y, si ha ganado su corazón, ya no gana otro en esta visita. */
+export const haComido = (visita: Visita, corazon: boolean): Visita => ({ ...visita, comio: true, corazon: visita.corazon || corazon });
+/** Cuánto falta para el siguiente paso: la despedida dura lo suyo; dentro, 20 s tras comer o 3 min sin comer. */
+export const esperaDeVisita = (visita: Visita) => visita.fase === "seva" ? DESPEDIDA_MS : visita.comio ? SE_VA_TRAS_COMER_MS : SE_VA_SIN_COMER_MS;
+/** Pasado ese rato: si nadie le abrió, se va sin más; dentro, se despide; despidiéndose, ya no está. */
+export const pasaElRato = (visita: Visita | null): Visita | null => !visita || visita.fase !== "dentro" ? null : { ...visita, fase: "seva" };
+

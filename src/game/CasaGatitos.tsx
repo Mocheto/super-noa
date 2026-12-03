@@ -19,6 +19,7 @@ import { PASO_ANIMACION_MS, useArteGatitos, useFondoPared, useRelojAnimacion } f
 import { useAndantes } from "./useAndantes";
 import { useEscondite, useEstadoEscondite } from "./useEscondite";
 import { useAutodeslizar, useVistaCasa } from "./useVistaCasa";
+import { useVisitante } from "./useVisitante";
 import { useBosqueEnCasa } from "./useBosqueEnCasa";
 import { useFocoFlechaMadriguera, useMadrigueraVista } from "./useMadrigueraVista";
 import { useHoraDeDormir, usePestanaVisible, useRelojCasa } from "./useRelojCasa";
@@ -29,9 +30,9 @@ import { PeceraCasa, type ToquePecera } from "./PeceraCasa";
 import { JaulaHamsters, type MandosJaula } from "./JaulaHamsters";
 import { ARTE_JAULA } from "./casaHamstersArte";
 import { ESCONDITES, SITIO_JAULA, type EsconditeId, type HamstersProgress, type SonidoJaula } from "./casaHamsters";
-import { apuntarVisita, OLER_TRAS_ENTRAR_MS, SITIOS_PARA_OLER, cuerpoDelVisitante, darDeComerAlVisitante, DESPEDIDA_MS, elegirVisitante, HOJA_COMIDAS_AMIGOS, LLAMA_A_LOS_MS, SE_VA_SIN_COMER_MS, SE_VA_TRAS_COMER_MS, TOC_CADA_MS, tocaVisita, TOQUE_VISITANTE, VISITANTE_ASOMA, VISITANTE_SITIO } from "./casaVisitante";
+import { SITIOS_PARA_OLER, HOJA_COMIDAS_AMIGOS, VISITANTE_ASOMA } from "./casaVisitante";
 import { DibujoAmigo } from "./DibujoAmigo";
-import { friendCatalog, type FriendFood } from "./friends";
+import { type FriendFood } from "./friends";
 import { AMPLIACION_JARDIN, NODOS_TUNEL, type SonidoConejos } from "./casaConejos";
 import { COMIDA_ICONO, ConejosCasa } from "./ConejosCasa";
 import { cambiarDecoracion, decoracionDe as decoracionCuevasDe, type ComidaConejo } from "./casaMadrigueraMejoras";
@@ -52,7 +53,7 @@ import { nombreDe, nombreDeAmigo } from "./casaNombres";
 import { TableroGatitos, type ModoCasa } from "./TableroGatitos";
 import { useSonidoCasa } from "./useSonidoCasa";
 import { conNecesidadesDePrueba, pruebasDeCasa } from "./casaPruebas";
-import { VisitanteJardin, type Visita } from "./VisitanteJardin";
+import { VisitanteJardin } from "./VisitanteJardin";
 import { GatitoEnEscena, PIES_GATITO, type AspectoGatito } from "./GatitoEnEscena";
 import { BandejaCuidar, BandejaDecorar, BandejaDormir, BandejaJaula, BandejaMadriguera } from "./BandejasCasa";
 import { VentanaBuenasNoches, VentanaEnCasa, VentanaLlegada } from "./VentanasCasa";
@@ -235,16 +236,11 @@ export function CasaGatitos({ casa: guardada, levelStats, reduceMotion, muted, e
   /** Mariposas del jardín que Noa ha hecho posarse junto a un gatito. */
   /** El último riego: a qué macetero y qué ha pasado (crece, brillitos en flor, o ya regado hoy). */
   const [riego, ponerRiego] = useEfimero<{ indice: number; efecto: "crece" | "brilla" | "espera" }>(temporizadores);
-  /** El visitante de hoy (mapa «Visitas de los amigos a la casa»): llamando a la puerta o ya en el jardín. */
-  const [visita, setVisita] = useState<Visita | null>(null);
-  /** Reacción del visitante: saludo (bocadillo con su comida favorita) o comida (con su favorita, «¡ÑAM!» y corazón). */
-  const [reaccion, ponerReaccion] = useEfimero<{ tipo: "saluda" | "come" | "favorita"; corazon: boolean }>(temporizadores);
   // El abanico abierto se cierra al tocar fuera de él o de su cuenco, por ejemplo otro botón de la bandeja (issue 330).
   useCerrarAlTocarFuera(abanico || abanicoAmigos, ".casa-abanico, .casa-bandeja-objeto[aria-expanded]", () => {
     setAbanico(false);
     setAbanicoAmigos(false);
   });
-  const visitaPensadaRef = useRef(false);
   const [toqueMariposa, setToqueMariposa] = useState<{ punto: { x: number; y: number }; ms: number } | null>(null);
   const [posadas, setPosadas] = useState<(Posada | null)[]>(() => Array.from({ length: MARIPOSAS }, () => null));
   useEffect(() => { botandoRef.current = botando; }, [botando]);
@@ -415,7 +411,7 @@ export function CasaGatitos({ casa: guardada, levelStats, reduceMotion, muted, e
     // Mientras uno bota en la colchoneta, se espera a que baje.
     if (acostando || botando.length) return;
     // Si llamaba un visitante, al abrir pasa al jardín.
-    if (!enJardin && visita?.fase === "llama") setVisita({ ...visita, fase: "dentro" });
+    if (!enJardin) abrirAlVisitante();
     setEstancia(enJardin ? "habitacion" : "jardin");
     setBajoTierra(false);
     // El jardín se abre mirando a los gatitos que hay (o a la colchoneta y el árbol), no a la pared junto a la puerta.
@@ -466,58 +462,13 @@ export function CasaGatitos({ casa: guardada, levelStats, reduceMotion, muted, e
     tocarMariposa(toqueMariposa.punto, toqueMariposa.ms);
   }, [toqueMariposa]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Una vez por visita a la casa, a los pocos segundos: si toca, un amigo llama a la puerta (y queda apuntado hoy).
-  useEffect(() => {
-    if (fase !== "casa" || visitaPensadaRef.current) return;
-    const espera = window.setTimeout(() => {
-      // Solo se piensa una vez por visita a la casa (apuntado al vencer la espera, para que el modo estricto no la pierda).
-      if (visitaPensadaRef.current) return;
-      visitaPensadaRef.current = true;
-      const actual = casaRef.current;
-      const reloj = relojCasa(ajustes);
-      const forzada = ajustes.visita && friendCatalog.some((amigo) => amigo.kind === ajustes.visita) ? ajustes.visita : null;
-      if (!forzada && !tocaVisita(actual, reloj)) return;
-      const animal = forzada ?? elegirVisitante(actual, levelStats);
-      if (!animal) return;
-      guardar(apuntarVisita(actual, animal, reloj));
-      sonidoRef.current?.toc();
-      setVisita({ animal, fase: "llama", llamadas: 1 });
-    }, LLAMA_A_LOS_MS);
-    return () => window.clearTimeout(espera);
-  }, [fase]); // eslint-disable-line react-hooks/exhaustive-deps
-  // Mientras espera, vuelve a llamar cada 10 s.
-  const llamando = visita?.fase === "llama";
-  useEffect(() => {
-    if (!llamando) return;
-    const reloj = window.setInterval(() => {
-      sonidoRef.current?.toc();
-      setVisita((actual) => actual?.fase === "llama" ? { ...actual, llamadas: actual.llamadas + 1 } : actual);
-    }, TOC_CADA_MS);
-    return () => window.clearInterval(reloj);
-  }, [llamando, sonidoRef]);
-  // Cuando el visitante ha entrado en el jardín, los gatitos de allí se acercan a olerlo y luego siguen a lo suyo.
-  const visitanteDentro = enJardin && visita?.fase === "dentro";
-  useEffect(() => {
-    if (!visitanteDentro || noche) return;
-    const espera = window.setTimeout(() => {
-      const momento = performance.now();
-      acercar((actuales) => gatitos.filter((mundo, indice) => actuales[mundo] && cogidoRef.current?.indice !== indice && !botandoRef.current.includes(mundo)),
-        SITIOS_PARA_OLER, OLER_S, momento);
-    }, reduceMotion ? 0 : OLER_TRAS_ENTRAR_MS);
-    return () => window.clearTimeout(espera);
-  }, [visitanteDentro]); // eslint-disable-line react-hooks/exhaustive-deps
-  // Si nadie le abre o no come, a los 3 minutos se va (y vuelve otro día); 20 s después de comer, se despide.
-  // Al despedirse dice adiós, vuelve andando a la valla y se va.
-  useEffect(() => {
-    if (!visita) return;
-    if (visita.fase === "seva") {
-      const reloj = window.setTimeout(() => { setVisita(null); setAbanicoAmigos(false); }, DESPEDIDA_MS);
-      return () => window.clearTimeout(reloj);
-    }
-    const espera = visita.comio ? SE_VA_TRAS_COMER_MS : SE_VA_SIN_COMER_MS;
-    const reloj = window.setTimeout(() => setVisita((actual) => actual && (actual.fase === "llama" ? null : { ...actual, fase: "seva" })), espera);
-    return () => window.clearTimeout(reloj);
-  }, [visita?.animal, visita?.fase, visita?.comio]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Los visitantes (mapa «Visitas de los amigos a la casa»): al entrar, los gatitos del jardín van a olerlo.
+  const { visita, reaccion, llamando, pies: piesVisitante, sobreVisitante, abrir: abrirAlVisitante, tocarVisitante, darleDeComer, platoConTeclado } = useVisitante({
+    temporizadores, sonidoRef, casaRef, guardar, ajustes, levelStats, activo: fase === "casa", enJardin, noche, reduceMotion, onAmistad,
+    cerrarPlato: () => setAbanicoAmigos(false),
+    alEntrar: () => acercar((actuales) => gatitos.filter((mundo, indice) => actuales[mundo] && cogidoRef.current?.indice !== indice && !botandoRef.current.includes(mundo)),
+      SITIOS_PARA_OLER, OLER_S, performance.now()),
+  });
 
   /** Con el teclado (o un lector de pantalla), la mariposa elegida se posa igual que al tocarla. */
   const mariposaConTeclado = (event: ReactMouseEvent<HTMLButtonElement>) => {
@@ -539,35 +490,6 @@ export function CasaGatitos({ casa: guardada, levelStats, reduceMotion, muted, e
     regarMacetero(maceteroPorRegar(casaRef.current, new Date()));
   };
 
-  /** Dónde está el visitante en el jardín: asomando por la valla mientras llama, o dentro. */
-  const piesVisitante = visita?.fase === "dentro" ? VISITANTE_SITIO : VISITANTE_ASOMA;
-  const sobreVisitante = (punto: { x: number; y: number }) => {
-    if (!visita || !enJardin) return false;
-    const cuerpo = cuerpoDelVisitante(piesVisitante);
-    return Math.hypot(punto.x - cuerpo.x, punto.y - cuerpo.y) <= TOQUE_VISITANTE;
-  };
-  /** Tocar al visitante: si llamaba desde la valla, entra. */
-  const tocarVisitante = () => {
-    if (visita?.fase === "llama") { setVisita({ ...visita, fase: "dentro" }); return; }
-    if (visita?.fase !== "dentro") return;
-    // Saludo: da un saltito y enseña su comida favorita.
-    ponerReaccion({ tipo: "saluda", corazon: false }, 2200);
-  };
-  /** Darle una comida del plato: siempre se la come; con su favorita, «¡ÑAM!» y su corazón (uno por visita). */
-  const darleDeComer = (comida: FriendFood) => {
-    setAbanicoAmigos(false);
-    if (!visita || visita.fase !== "dentro") return;
-    const resultado = darDeComerAlVisitante(visita.animal, comida, Boolean(visita.corazon));
-    if (resultado.corazon) onAmistad?.(visita.animal);
-    if (resultado.favorita) sonidoRef.current?.golpeBano("campanita");
-    else sonidoRef.current?.bote();
-    setVisita({ ...visita, comio: true, corazon: visita.corazon || resultado.corazon });
-    ponerReaccion({ tipo: resultado.favorita ? "favorita" : "come", corazon: resultado.corazon }, 2200);
-  };
-  const platoConTeclado = (event: ReactMouseEvent<HTMLButtonElement>) => {
-    if (event.detail !== 0) return;
-    darleDeComer(event.currentTarget.dataset.comida as FriendFood);
-  };
 
   /** La estrella de la bandeja: empieza la hora de dormir y cada gatito en casa va a su sitio de noche a dormir. */
   const empezarADormir = (enElBosque = false) => {

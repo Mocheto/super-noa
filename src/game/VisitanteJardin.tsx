@@ -1,12 +1,12 @@
 /** El visitante en el jardín: asomando por la valla o dentro, con su «TOC TOC», su saludo, «¡ÑAM!», su corazón y «¡ADIOS!». */
 import "../textos/zonas/casa";
 import { nombreDeAmigo } from "./casaNombres";
-import { comidaFavoritaDe } from "./casaVisitante";
+import { comidaFavoritaDe, type Visita } from "./casaVisitante";
 import { DibujoAmigo } from "./DibujoAmigo";
 import { t } from "../textos/index.ts";
 import { Texto } from "../textos/Texto";
 
-export type Visita = { animal: string; fase: "llama" | "dentro" | "seva"; llamadas: number; comio?: boolean; corazon?: boolean };
+export type { Visita };
 export type ReaccionVisitante = { tipo: "saluda" | "come" | "favorita"; corazon: boolean; id: number };
 
 type Props = {

@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { asegurarGatitos, casaVacia, normalizeCasa } from "./casa.ts";
 import {
-  apuntarVisita, comidaFavoritaDe, COMIDAS_AMIGOS, darDeComerAlVisitante, elegirVisitante, tocaVisita, visitantesPosibles,
+  abrirAlVisitante, apuntarVisita, comidaFavoritaDe, COMIDAS_AMIGOS, darDeComerAlVisitante, DESPEDIDA_MS, elegirVisitante, esperaDeVisita, haComido,
+  llamar, otraLlamada, pasaElRato, SE_VA_SIN_COMER_MS, SE_VA_TRAS_COMER_MS, tocaVisita, visitantesPosibles,
 } from "./casaVisitante.ts";
 import { friendCatalog } from "./friends.ts";
 import { levels } from "./levels.ts";
@@ -78,4 +79,26 @@ test("una foto del jardín guarda al visitante y se lee de forma tolerante", asy
   assert.deepEqual(conVisitante.jardin?.visitante, { animal: "wolf", x: 840, y: 505 });
   const [rara] = normalizeFotos([{ ...base, jardin: { maceteros: [0, 0, 0], visitante: { animal: "<script>", x: 1, y: 1 } } }]);
   assert.equal(rara.jardin?.visitante, undefined);
+});
+
+test("la visita pasa de llamar a entrar, comer y despedirse", () => {
+  const llama = llamar("wolf");
+  assert.deepEqual(llama, { animal: "wolf", fase: "llama", llamadas: 1 });
+  assert.equal(otraLlamada(llama)?.llamadas, 2);
+  assert.equal(otraLlamada(null), null);
+  // Si nadie abre en 3 minutos, se va sin despedirse.
+  assert.equal(esperaDeVisita(llama), SE_VA_SIN_COMER_MS);
+  assert.equal(pasaElRato(llama), null);
+  const dentro = abrirAlVisitante(llama);
+  assert.equal(dentro.fase, "dentro");
+  assert.equal(otraLlamada(dentro), dentro, "dentro ya no llama");
+  assert.equal(abrirAlVisitante(dentro), dentro);
+  const comido = haComido(dentro, true);
+  assert.deepEqual([comido.comio, comido.corazon], [true, true]);
+  assert.equal(haComido(comido, false).corazon, true, "el corazón de la visita no se pierde");
+  assert.equal(esperaDeVisita(comido), SE_VA_TRAS_COMER_MS);
+  const seva = pasaElRato(comido)!;
+  assert.equal(seva.fase, "seva");
+  assert.equal(esperaDeVisita(seva), DESPEDIDA_MS);
+  assert.equal(pasaElRato(seva), null);
 });

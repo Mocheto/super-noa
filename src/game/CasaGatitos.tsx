@@ -4,13 +4,13 @@
 /* eslint-disable react-hooks/refs, react-hooks/purity, react-hooks/preserve-manual-memoization */
 import "../textos/zonas/casa";
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from "react";
-import { avanzar, barrer, bocadilloDe, LANZAMIENTOS_PARA_JUGAR, casaLimpia, cuidar, decoracionDe, dejarHuella, dePaseoDe, enCasaDe, llegadasDePaseo, estadoDe, llegadasPendientes, NECESIDADES, prepararCasa, presentar, type CasaProgress, type Cuidado, type EstadoVida, type RespuestaCuidado } from "./casa";
+import { avanzar, barrer, bocadilloDe, casaLimpia, cuidar, decoracionDe, dejarHuella, dePaseoDe, enCasaDe, llegadasDePaseo, estadoDe, llegadasPendientes, NECESIDADES, prepararCasa, presentar, type CasaProgress, type Cuidado, type EstadoVida, type RespuestaCuidado } from "./casa";
 import {
   aEscena, ANCHO_VERTICAL_CASA, centrarEn, CUIDADO_DE, ESCENA_CASA, HERRAMIENTAS, huellaEn, limitarVista,
   MOVER_PARA_COGER, relojCasa, SITIOS_CASA, type Herramienta,
 } from "./casaInteraccion";
 import { sonidoDelBano } from "./casaSonido";
-import { ANIMACIONES_GATO, cuadroDe, modeloDibujado, type AnimacionGato } from "./casaGatoArte";
+import { ANIMACIONES_GATO, cuadroDe, type AnimacionGato } from "./casaGatoArte";
 import { useCerrarAlTocarFuera } from "./useCerrarAlTocarFuera";
 import { useMenuGatito } from "./useMenuGatito";
 import { useClimaCasa, usePortillo } from "./useClimaCasa";
@@ -63,14 +63,15 @@ import { VentanaBuenasNoches, VentanaEnCasa, VentanaLlegada } from "./VentanasCa
 import { BotonControl, Pictograma, Texto } from "../textos/Texto";
 import { MenuGatito } from "./MenuGatito";
 import { darDeComer, favoritaDescubierta, HOJA_COMIDAS, type Comida } from "./casaComida";
-import { DESCANSO_MS, HUECO_PERSEGUIR, moverPluma, nuevaPluma, perseguir, plumaSoltada, puntaDeCana, quienAtrapa, quiereLaPluma, type Pluma } from "./casaPluma";
-import { CapaPluma, HOJA_PLUMA, pintarPluma } from "./casaPlumaArte";
+import { HUECO_PERSEGUIR, perseguir } from "./casaPluma";
+import { CapaPluma, HOJA_PLUMA } from "./casaPlumaArte";
 import { useEfimero, useRespuestas, useTemporizadores } from "./useTemporizadores";
 import { funciones } from "./funciones";
 import { regaloEsperando, type RegalosProgress } from "./regalos";
 import { CajaRegalo, ConfetiRegalo, enLaCajaDeRegalo, TarjetaRegalo } from "./RegaloCasa";
-import { ALTO_ABRAZO, mirarPelota, poseDeJuego, quienJuega } from "./casaPelota";
-import { useJuegoPelota } from "./useJuegoPelota";
+import { mirarPelota, poseDeJuego } from "./casaPelota";
+import { usePelotaCasa } from "./usePelotaCasa";
+import { usePluma } from "./usePluma";
 import { BosqueCasa } from "./BosqueCasa";
 import { bosqueAbierto, presentesEnBosque, quienPide, nidoDe, cambiarNido, type BosqueProgress, type IdAnimalBosque, type Nido } from "./casaBosque.ts";
 import { AMPLIACION_PORTILLO, PORTILLO } from "./casaBosqueArte.ts";
@@ -105,8 +106,6 @@ const VENTANA = HABITACION.ventanaNoche;
 const BRILLO_BANDEJA_MS = 3000;
 /** Duración de la llegada: la puerta se abre y los gatitos entran hasta su sitio. */
 const LLEGADA_MS = 2000;
-/** Lo reciente del dedo que cuenta como impulso al lanzar la pelota. */
-const IMPULSO_MS = 100;
 /** Cada cuánto deja huella un gatito sucio. */
 const HUELLA_CADA_MS = 6000;
 /** Cuánto se ve la respuesta del gatito a un cuidado. */
@@ -235,11 +234,6 @@ export function CasaGatitos({ casa: guardada, levelStats, reduceMotion, muted, e
   // Gatito en el vestidor (se le lleva al armario).
   // En desarrollo, `?prueba=casa&vestidor=1` lo abre directamente con el gatito de ese mundo.
   const [vestidor, setVestidor] = useState<number | null>(() => import.meta.env.DEV ? Number(new URLSearchParams(window.location.search).get("vestidor")) || null : null);
-  // La caña de pluma: la pluma vive en una referencia (la capa se mueve en cada cuadro sin volver a pintar la casa).
-  const plumaRef = useRef<Pluma | null>(null);
-  const capaPlumaRef = useRef<SVGSVGElement | null>(null);
-  /** Hasta cuándo descansa cada gatito (por mundo) tras atrapar la pluma. */
-  const descansoRef = useRef(new Map<number, number>());
   const {
     medidas, vista, setVista, vistaX, anchoVisible, vistaMin, vistaMax, camara, centrar, deslizar: deslizarVista, quedaIzquierda, quedaDerecha,
     fueraDeVista, enEscena, autoEn, autoRef, desliz, seccionRef, visorRef, escenaRef,
@@ -497,22 +491,26 @@ export function CasaGatitos({ casa: guardada, levelStats, reduceMotion, muted, e
   const portilloRef = usePortillo({ enJardin, abierto: portilloAbierto, asoma, enBosque: enBosque !== null });
 
   // La pelota: su juego mueve al gatito que va a por ella y pinta la pelota en su capa.
-  const pelotaCapaRef = useRef<HTMLDivElement>(null);
-  /** Lo último que hizo el dedo con la pelota, para su impulso. */
-  const dedoPelotaRef = useRef<{ x: number; y: number; t: number }[]>([]);
-  const atraparPelotaRef = useRef<(mundo: number) => void>(() => {});
-  const pelota = useJuegoPelota(pelotaCapaRef, {
-    reduceMotion,
-    seSigue: () => fase === "casa" && estancia === estanciaPelotaRef.current && !acostando && !decorando && !bajoTierra,
-    puede: (mundo) => gatitos.includes(mundo) && gatitos[cogidoRef.current?.indice ?? -1] !== mundo && menuRef.current !== mundo
+  const pelota = usePelotaCasa({
+    estancia, suelo: (enJardin ? JARDIN : HABITACION).suelo, vista: { x: vistaX, ancho: anchoVisible }, gatitos, lista, casaRef, sonidoRef, reduceMotion, escalaDe,
+    sigue: () => fase === "casa" && !acostando && !decorando && !bajoTierra,
+    puede: (mundo) => gatitos[cogidoRef.current?.indice ?? -1] !== mundo && menuRef.current !== mundo
       && bano !== mundo && vestidor !== mundo && !botandoRef.current.includes(mundo) && !saliendoRef.current.includes(mundo),
-    mover: ponerAndante,
-    atrapa: (mundo) => atraparPelotaRef.current(mundo),
-    bote: () => sonidoRef.current?.bote(),
-    escalaDe,
+    despierto: (mundo, indice) => !noche && !arropados.includes(mundo) && (andando(lista[indice]) || lista[indice].pose !== "dormir")
+      && menu !== mundo && !botando.includes(mundo) && !saliendo.includes(mundo),
+    ponerAndante, atender,
+    alIrAPorElla: (quien) => {
+      seVanRef.current.delete(quien);
+      rapidosRef.current.delete(quien);
+      olvidarColarse(quien);
+    },
   });
-  const { jugada, enMarchaRef: pelotaRef } = pelota;
-  const estanciaPelotaRef = useRef<Estancia>(estancia);
+  const { jugada, enMarchaRef: pelotaRef, capaRef: pelotaCapaRef, lanzar } = pelota;
+  // La caña de pluma: la pluma sigue al dedo y la persiguen los que tienen ganas de jugar.
+  const { plumaRef, capaPlumaRef, quierePerseguir, plumaConTeclado } = usePluma({
+    dedo: arrastre?.herramienta === "pluma" ? { x: arrastre.x, y: arrastre.y } : null,
+    gatitos, lista, sitios, casaRef, sonidoRef, reduceMotion, abierta: fase === "casa", centrar, atender,
+  });
 
   // Deambular: cada paso, los gatitos que andan avanzan hacia su destino y los que acaban lo que hacían deciden otra
   // cosa (andar a un punto libre, ir a un sitio de interés, pedir…). Al llegar, los recién rescatados entran por la puerta.
@@ -545,7 +543,7 @@ export function CasaGatitos({ casa: guardada, levelStats, reduceMotion, muted, e
           // Con la caña fuera, los que tienen ganas de jugar corren tras la pluma; los demás la miran.
           const pluma = plumaRef.current;
           if (pluma && fase === "casa" && !seVanRef.current.has(mundo) && !saliendoRef.current.includes(mundo)) {
-            if (quiereLaPluma(actual.gatitos[mundo]) && (descansoRef.current.get(mundo) ?? 0) <= momento) {
+            if (quierePerseguir(mundo, momento)) {
               siguientes[mundo] = perseguir(andante, pluma, (enJardin ? JARDIN : HABITACION).suelo, ms, momento, (indice - (gatitos.length - 1) / 2) * HUECO_PERSEGUIR);
               return;
             }
@@ -623,92 +621,6 @@ export function CasaGatitos({ casa: guardada, levelStats, reduceMotion, muted, e
     return () => window.removeEventListener("keydown", alPulsar);
   }, [fase, onGuardar, onSalir, bajoTierra, subir]);
 
-  /** La pelota cae donde se suelta, con el impulso del dedo, y va a por ella un gatito despierto. */
-  const lanzar = (x: number, y: number, dedo = { vx: 0, vy: 0 }) => {
-    const candidatos = gatitos.map((mundo, indice) => ({
-      clave: mundo, pies: lista[indice], ganas: quiereLaPluma(casaRef.current.gatitos[mundo]),
-      despierto: !noche && !arropados.includes(mundo) && (andando(lista[indice]) || lista[indice].pose !== "dormir")
-        && menu !== mundo && !botando.includes(mundo) && !saliendo.includes(mundo),
-    }));
-    const mundo = quienJuega({ x, y }, candidatos);
-    estanciaPelotaRef.current = estancia;
-    pelota.lanzar({
-      punto: { x, y }, dedo, mundo, suelo: (enJardin ? JARDIN : HABITACION).suelo, vista: { x: vistaX, ancho: anchoVisible },
-      abrazoDe: (quien) => ALTO_ABRAZO[modeloDibujado(quien)],
-      andanteDe: (quien) => {
-        // Se le olvida adonde iba: ahora va a por la pelota.
-        seVanRef.current.delete(quien);
-        rapidosRef.current.delete(quien);
-        olvidarColarse(quien);
-        return lista[gatitos.indexOf(quien)];
-      },
-    });
-  };
-
-  useEffect(() => {
-    atraparPelotaRef.current = (mundo) => {
-      const indice = gatitos.indexOf(mundo);
-      if (indice >= 0) atender(indice, "pelota");
-    };
-  });
-
-  /** Atrapar la pluma: salta (animación de la pelota), maúlla y cuenta como una pelota atrapada; luego descansa un poco. */
-  const atraparLaPluma = (indice: number, momento: number) => {
-    const mundo = gatitos[indice];
-    if (mundo === undefined) return;
-    descansoRef.current.set(mundo, momento + DESCANSO_MS);
-    // El maullido de «gracias» ya lo pone `atender` en la tercera; en las otras, uno aquí.
-    if ((casaRef.current.gatitos[mundo]?.lanzamientos ?? 0) + 1 < LANZAMIENTOS_PARA_JUGAR) sonidoRef.current?.maullar(mundo, "gracias");
-    atender(indice, "pelota");
-  };
-  /** Con el teclado, la caña juega con el primer gatito que tiene ganas (o el primero). */
-  const plumaConTeclado = () => {
-    if (fase !== "casa" || !gatitos.length) return;
-    const indice = Math.max(0, gatitos.findIndex((mundo) => quiereLaPluma(casaRef.current.gatitos[mundo])));
-    centrar(sitios[indice]);
-    atraparLaPluma(indice, performance.now());
-  };
-
-  // La caña de pluma, mientras se arrastra: la pluma sigue al dedo con su hilo (en cada cuadro, sin volver a pintar la
-  // casa), suena un «fiu» al moverla deprisa, y con la pluma quieta al alcance de un gatito que la persigue, la atrapa.
-  const conPluma = arrastre?.herramienta === "pluma";
-  const dedoPlumaRef = useRef<{ x: number; y: number } | null>(null);
-  useEffect(() => { dedoPlumaRef.current = conPluma && arrastre ? { x: arrastre.x, y: arrastre.y } : null; });
-  const atraparRef = useRef(atraparLaPluma);
-  useEffect(() => { atraparRef.current = atraparLaPluma; });
-  const listaRef = useRef(lista);
-  useEffect(() => { listaRef.current = lista; });
-  useEffect(() => {
-    if (!conPluma) { plumaRef.current = null; return; }
-    let anterior = performance.now();
-    let ultimoFiu = -Infinity;
-    let fotograma = 0;
-    const paso = () => {
-      const momento = performance.now();
-      const ms = momento - anterior;
-      anterior = momento;
-      const dedo = dedoPlumaRef.current;
-      if (dedo) {
-        const punta = puntaDeCana(dedo);
-        const antes = plumaRef.current;
-        const pluma = antes ? moverPluma(antes, punta, reduceMotion ? 10_000 : ms, momento) : nuevaPluma(punta, momento);
-        if (antes && ms > 0 && Math.hypot(pluma.x - antes.x, pluma.y - antes.y) / ms > 0.8 && momento - ultimoFiu > 350) {
-          ultimoFiu = momento;
-          sonidoRef.current?.fiu();
-        }
-        const candidatos = gatitos.flatMap((mundo, indice) => quiereLaPluma(casaRef.current.gatitos[mundo]) && (descansoRef.current.get(mundo) ?? 0) <= momento && listaRef.current[indice]
-          ? [{ clave: indice, pies: listaRef.current[indice] }] : []);
-        const atrapa = quienAtrapa(pluma, candidatos, momento);
-        plumaRef.current = atrapa === null ? pluma : plumaSoltada(pluma, momento);
-        if (atrapa !== null) atraparRef.current(atrapa, momento);
-        pintarPluma(capaPlumaRef.current, dedo, punta, plumaRef.current);
-      }
-      fotograma = requestAnimationFrame(paso);
-    };
-    fotograma = requestAnimationFrame(paso);
-    return () => { cancelAnimationFrame(fotograma); plumaRef.current = null; };
-  }, [conPluma, gatitos, reduceMotion, sonidoRef]);
-
   // Con un objeto cerca del borde de la vista, la habitación se desliza sola hacia ese lado.
   const arrastrando = arrastre !== null || llevaHamster || cogido !== null;
   /** Dónde está en pantalla el dedo que lleva a un gatito. */
@@ -731,9 +643,7 @@ export function CasaGatitos({ casa: guardada, levelStats, reduceMotion, muted, e
       const punto = enEscena(event);
       if (!punto) return;
       setArrastre((actual) => actual && { ...actual, ...punto });
-      if (arrastre.herramienta === "pelota") {
-        dedoPelotaRef.current = [...dedoPelotaRef.current.filter((antes) => event.timeStamp - antes.t < IMPULSO_MS), { ...punto, t: event.timeStamp }];
-      }
+      if (arrastre.herramienta === "pelota") pelota.arrastrar(punto, event.timeStamp);
       if (arrastre.herramienta === "escoba") {
         const huella = huellaEn(punto.x, punto.y, casaRef.current.huellas);
         if (huella >= 0) guardar(barrer(casaRef.current, huella));
@@ -757,9 +667,7 @@ export function CasaGatitos({ casa: guardada, levelStats, reduceMotion, muted, e
           else atender(indice, "comer");
         }
       } else if (arrastre.herramienta === "pelota") {
-        const antes = dedoPelotaRef.current.find((muestra) => event.timeStamp - muestra.t < IMPULSO_MS);
-        const s = antes ? Math.max(16, event.timeStamp - antes.t) / 1000 : 0;
-        lanzar(punto.x, punto.y, antes ? { vx: (punto.x - antes.x) / s, vy: (punto.y - antes.y) / s } : undefined);
+        pelota.soltar(punto, event.timeStamp);
       } else if (arrastre.herramienta === "plato") {
         setAbanicoAmigos(false);
         if (arrastre.comidaAmigo && sobreVisitante(punto)) darleDeComer(arrastre.comidaAmigo);
@@ -784,7 +692,7 @@ export function CasaGatitos({ casa: guardada, levelStats, reduceMotion, muted, e
     if (fase !== "casa" || event.button !== 0) return;
     event.preventDefault();
     const punto = enEscena(event) ?? { x: 0, y: 0 };
-    dedoPelotaRef.current = [];
+    pelota.coger();
     setArrastre({ herramienta, ...punto, ...(comida ? { comida } : {}), ...(comidaAmigo ? { comidaAmigo } : {}), ...(comidaConejo ? { comidaConejo } : {}) });
   };
 

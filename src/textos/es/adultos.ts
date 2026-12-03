@@ -121,6 +121,31 @@ export const adultos = {
     "no-disponible": "El tablón no está disponible ahora. Tu aventura sigue guardada aquí.",
     "fallo": "No pude hablar con el ranking.",
   },
+  /** La copia del progreso, en Ajustes tras la puerta para adultos. */
+  copia: {
+    titulo: "Copia del progreso",
+    ayuda: "Guarda lo jugado fuera de este dispositivo, por si se pierde o se borra el navegador.",
+    abrir: "Abrir la copia del progreso",
+    ultima: "Última copia: {fecha}.",
+    nunca: "Todavía no se ha guardado ninguna copia desde este dispositivo.",
+    guardar: "Guardar copia",
+    cargar: "Cargar copia",
+    deshacer: "Deshacer la última carga",
+    "la-copia": "La copia ({fecha})",
+    ahora: "Este dispositivo",
+    dato: { pantallas: "Pantallas superadas", manzanas: "Manzanas", pegatinas: "Pegatinas" },
+    sustituir: "Al cargarla, lo que hay en este dispositivo se sustituye por la copia. Se podrá deshacer.",
+    confirmar: "Sustituir por la copia",
+    aviso: {
+      guardada: "Copia preparada. Guárdala en un sitio seguro, fuera de este dispositivo.",
+      cargada: "Copia cargada.",
+      deshecha: "Vuelve a estar lo que había antes de cargar la copia.",
+      "no-es-copia": "Ese archivo no es una copia de Super Noa. No se ha cambiado nada.",
+      "mas-nueva": "Esa copia es de una versión más nueva del juego. Actualiza la página y vuelve a intentarlo.",
+      rota: "Esa copia está dañada y no se puede leer. No se ha cambiado nada.",
+      "sin-sitio": "El navegador no deja apartar lo que hay ahora, así que no se ha cargado nada.",
+    },
+  },
   /** El tablón opcional: el interruptor de Ajustes, la puerta para adultos, el alias y su revisión. */
   tablon: {
     ajuste: "Tablón mundial",

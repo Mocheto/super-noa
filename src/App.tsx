@@ -43,6 +43,7 @@ import { HudEsquinas } from "./game/HudEsquinas";
 import { PantallaInicio } from "./game/PantallaInicio";
 import { DueloDelGuardian } from "./game/DueloDelGuardian";
 import { VentanaAjustes } from "./game/VentanaAjustes";
+import type { Progress } from "./game/progress";
 import { useAjustes } from "./game/useAjustes";
 import { useProgreso } from "./game/useProgreso";
 import { useVentanas } from "./game/useVentanas";
@@ -357,6 +358,15 @@ export default function App() {
     setLives(MAX_LIVES);
   };
 
+  /** Al cargar una copia (o deshacerlo): el progreso cambia entero y el mapa vuelve a empezar desde él. */
+  const sustituirProgreso = (nuevo: Progress) => {
+    setMapReturnWorld(undefined);
+    setLevelRun(0);
+    acciones.sustituir(nuevo);
+    setActiveIndex(0);
+    setLives(MAX_LIVES);
+  };
+
   const toggleFullscreen = () => {
     if (document.fullscreenElement) void document.exitFullscreen();
     else void (playScreenRef.current ?? document.documentElement).requestFullscreen?.().catch(() => undefined);
@@ -516,7 +526,7 @@ export default function App() {
       {ventanas.ajustes && <VentanaAjustes musicVolume={musicVolume} effectsVolume={effectsVolume} reduceMotion={reduceMotionAjuste} touchControls={touchControls}
         tablonActivo={tablon.activo} onTablonActivo={(activo) => { if (activo) cerrar("ajustes"); tablon.activar(activo); }}
         onMusicVolume={(volumen) => ajustarVolumen("musica", volumen)} onEffectsVolume={(volumen) => ajustarVolumen("efectos", volumen)}
-        onReduceMotion={setReduceMotion} onTouchControls={setTouchControls} onClose={() => cerrar("ajustes")} />}
+        onReduceMotion={setReduceMotion} onTouchControls={setTouchControls} progress={progress} onSustituirProgreso={sustituirProgreso} onClose={() => cerrar("ajustes")} />}
 
       {ventanas.ayuda && (
         <Ventana id="help-title" titulo="inicio.ayuda.titulo.rotulo" className="ventana-ayuda" onClose={() => cerrar("ayuda")}

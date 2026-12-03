@@ -20,6 +20,12 @@ export function useProgreso(pantallaRef: RefObject<string>) {
   /** Cambia al adoptar una casa de otra pestaña con la casa abierta: vuelve a montarla con los datos nuevos. */
   const [casaVersion, setCasaVersion] = useState(0);
 
+  // Se pide al navegador que no borre lo guardado por falta de espacio. Chrome y Safari lo conceden o no sin preguntar;
+  // Firefox preguntaría, así que ahí no se pide.
+  useEffect(() => {
+    if (!/Firefox\//.test(navigator.userAgent)) void navigator.storage?.persist?.().catch(() => undefined);
+  }, []);
+
   useEffect(() => {
     progressRef.current = progress;
     const texto = serializeProgress(progress);

@@ -502,6 +502,18 @@ dialog.modal-backdrop::backdrop { background: transparent; }
 .settings-controls legend { padding-inline: 5px; color: #633977; font-weight: 900; }
 .settings-controls label { font-family: system-ui, sans-serif; cursor: pointer; }
 .settings-controls input { accent-color: #a84265; }
+/* La copia del progreso: texto de adultos, botones que se reparten en filas y el resumen antes de sustituir. */
+.copia-progreso { font-family: system-ui, sans-serif; min-width: 0; }
+.copia-progreso p { margin: 0; line-height: 1.4; }
+.copia-progreso .puerta-adultos { margin: 0; }
+.copia-botones { display: flex; flex-wrap: wrap; gap: 8px; }
+.settings-controls .copia-cargar { position: relative; display: flex; flex: 1 1 100%; align-items: center; justify-content: center; font-family: inherit; text-align: center; }
+.copia-botones .pixel-button { flex: 1 1 100%; justify-content: center; }
+.settings-controls .copia-cargar input { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; }
+.copia-cargar:focus-within { outline: 3px solid #2f6fd6; outline-offset: 2px; }
+.copia-resumen { width: 100%; border-collapse: collapse; }
+.copia-resumen th, .copia-resumen td { border-bottom: 2px solid #e0cfe6; padding: 6px 4px; text-align: left; }
+.copia-aviso { font-weight: 600; }
 .settings-help { border-left: 5px solid #e2b351; padding-left: 10px; line-height: 1.4; }
 .completion-medals { display: flex; flex-wrap: wrap; justify-content: center; gap: 7px; margin: 17px 0; }
 .completion-medals span { border: 2px solid #aaa0ae; padding: 6px 8px; color: #827887; background: #eee9e8; font-size: .76rem; font-weight: 900; }

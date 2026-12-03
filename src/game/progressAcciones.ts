@@ -104,4 +104,6 @@ export const accionesProgreso = {
   ponerTraje,
   amistad: (current: Progress, kind: string) => addHeart(current, kind),
   borrar: resetCampaignProgress,
+  /** Cargar una copia (o deshacerlo): el progreso entero es otro. */
+  sustituir: (_current: Progress, nuevo: Progress) => nuevo,
 };

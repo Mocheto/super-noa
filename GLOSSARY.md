@@ -708,6 +708,10 @@ _Avoid_: Alias genérico, anónimo, invitado
 Aprobación, rechazo u ocultación de alias por quien administra el tablón, después del filtro automático de palabras.
 _Avoid_: Moderación (demasiado amplio), censura
 
+**Copia del progreso**:
+Archivo con todo lo jugado que una persona adulta guarda fuera de la tableta y puede volver a cargar. No lleva los ajustes ni la identidad del tablón.
+_Avoid_: Copia de seguridad, exportación, guardado (es el que vive en el navegador)
+
 **Puerta para adultos**:
-Pregunta sencilla para una persona adulta y difícil para una niña de cinco años que protege acciones con datos: apuntarse al tablón o borrar la tarjeta.
+Pregunta sencilla para una persona adulta y difícil para una niña de cinco años que protege acciones con datos: apuntarse al tablón, borrar la tarjeta o abrir la copia del progreso.
 _Avoid_: Control parental, contraseña

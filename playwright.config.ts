@@ -24,7 +24,8 @@ export default defineConfig({
   },
   projects: [
     { name: "tableta", use: { viewport: { width: 800, height: 1280 } } },
-    { name: "movil-apaisado", use: { viewport: { width: 740, height: 340 } } },
+    // Abrir las 52 pantallas basta en un tamaño.
+    { name: "movil-apaisado", testIgnore: /pantallas\.spec/, use: { viewport: { width: 740, height: 340 } } },
   ],
   webServer: {
     command: `npx vite preview --config vite.github.config.ts --outDir dist-pages --port ${PUERTO} --strictPort`,

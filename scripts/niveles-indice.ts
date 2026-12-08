@@ -2,6 +2,7 @@
 // El índice lleva lo que la interfaz usa sin la geometría; nivelesIndice.test.ts comprueba que no se desfasa.
 import { writeFileSync } from "node:fs";
 import { levels, waterLevels } from "../src/game/levels.ts";
+import { muestrasDe } from "../src/game/amigosMuestra.ts";
 import { resumenDeNivel } from "../src/game/nivelesIndice.ts";
 
 export function codigoIndice(): string {
@@ -16,7 +17,20 @@ export function codigoIndice(): string {
   ].join("\n");
 }
 
+export function codigoMuestras(): string {
+  return [
+    "// Generado por `npm run niveles:indice` desde levels.ts. No se edita a mano.",
+    'import type { MuestraAmigo } from "./amigosMuestra.ts";',
+    "",
+    "export const datosMuestras: Record<string, MuestraAmigo> = {",
+    ...Object.entries(muestrasDe([...levels, ...waterLevels])).map(([tipo, muestra]) => `  ${JSON.stringify(tipo)}: ${JSON.stringify(muestra)},`),
+    "};",
+    "",
+  ].join("\n");
+}
+
 if (import.meta.url === `file://${process.argv[1]}`) {
   writeFileSync(new URL("../src/game/nivelesIndiceDatos.ts", import.meta.url), codigoIndice());
+  writeFileSync(new URL("../src/game/amigosMuestraDatos.ts", import.meta.url), codigoMuestras());
   console.log(`Índice: ${levels.length} pantallas de campaña y ${waterLevels.length} acuáticas.`);
 }

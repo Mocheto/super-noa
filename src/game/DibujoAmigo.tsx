@@ -1,16 +1,14 @@
 import { useEffect, useRef } from "react";
+import { pantallaDeMuestra } from "./amigosMuestra.ts";
+import { datosMuestras } from "./amigosMuestraDatos.ts";
 import { getLevelAssets } from "./assets";
 import { drawEnemy } from "./enemyRendering.ts";
 import { friendCatalog, type FriendEntry } from "./friends";
-import { levels, waterLevels } from "./levels";
 
-/** Nivel y enemigo de muestra de un amigo: dan el arte de su mundo y sus medidas. */
+/** Pantalla y enemigo de muestra de un amigo: dan el arte de su mundo y sus medidas. */
 export function sample(entry: FriendEntry) {
-  for (const level of [...levels, ...waterLevels]) {
-    const enemy = level.enemies.find((candidate) => candidate.kind === entry.kind);
-    if (enemy) return { level, enemy };
-  }
-  return null;
+  const muestra = datosMuestras[entry.kind];
+  return muestra ? { level: pantallaDeMuestra(muestra), enemy: muestra.enemy } : null;
 }
 
 /** Dibuja el amigo con el mismo arte del juego. Vuelve a pintar mientras cargan las imágenes. */

@@ -16,10 +16,10 @@ export default defineConfig({
         // Los paquetes van listados a propósito, para no meter en el arranque una biblioteca que solo use algo diferido.
         codeSplitting: { groups: [{ name: "vendor", test: /[\\/]node_modules[\\/](react|react-dom|scheduler)[\\/]/ }] },
         // Los trozos comunes tomarían el nombre de su último módulo, que cambia solo: el de las dos entradas (los textos
-        // del bloque principal) y el que comparten la casa y las fotos se nombran a mano, para su límite de tamaño.
+        // del bloque principal), el que comparten la casa y las fotos y el de la geometría de las pantallas se nombran a mano, para su límite de tamaño.
         chunkFileNames: (trozo) => {
           const lleva = (modulo: string) => trozo.moduleIds.some((id) => id.replaceAll("\\", "/").endsWith(modulo));
-          const nombre = lleva("/src/textos/index.ts") ? "textos" : lleva("/src/game/casaGatoAnclas.ts") ? "casaArte" : "[name]";
+          const nombre = lleva("/src/textos/index.ts") ? "textos" : lleva("/src/game/casaGatoAnclas.ts") ? "casaArte" : lleva("/src/game/levels.ts") ? "levels" : "[name]";
           return `assets/${nombre}-[hash].js`;
         },
       },

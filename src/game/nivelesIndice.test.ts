@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { codigoIndice } from "../../scripts/niveles-indice.ts";
+import { codigoIndice, codigoMuestras } from "../../scripts/niveles-indice.ts";
+import { datosMuestras } from "./amigosMuestraDatos.ts";
+import { friendCatalog } from "./friends.ts";
 import { levels, waterLevels } from "./levels.ts";
 import { nivelCompleto } from "./nivelCompleto.ts";
 import { nivelesAgua, nivelesCampana } from "./nivelesIndice.ts";
@@ -10,6 +12,11 @@ import { restStopResumenes } from "./restStops.ts";
 
 test("el índice de pantallas está al día con levels.ts (npm run niveles:indice)", () => {
   assert.equal(readFileSync(new URL("./nivelesIndiceDatos.ts", import.meta.url), "utf8"), codigoIndice());
+});
+
+test("las muestras de los amigos están al día con levels.ts (npm run niveles:indice)", () => {
+  assert.equal(readFileSync(new URL("./amigosMuestraDatos.ts", import.meta.url), "utf8"), codigoMuestras());
+  for (const { kind } of friendCatalog) assert.ok(datosMuestras[kind], kind);
 });
 
 test("cada resumen corresponde a su pantalla, en el mismo orden y con los mismos textos", () => {

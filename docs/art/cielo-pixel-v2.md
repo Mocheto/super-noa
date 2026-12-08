@@ -1,6 +1,6 @@
-# Mundo del cielo en pixel art (v2, pendiente de generar)
+# Mundo del cielo en pixel art (v2, integrado)
 
-Los personajes (`sky-kingdom-characters-v1`), las nubes (`sky-kingdom-terrain-v1`) y las pegatinas (`stickers/world-17-v1`) del mundo 17 son ilustración suave, no pixel art. Solo `sky-lift-v1` lo es: sirve de referencia de estilo.
+Los personajes (`sky-kingdom-characters-v1`), las nubes (`sky-kingdom-terrain-v1`) y las pegatinas (`stickers/world-17-v1`) del mundo 17 se rehicieron en pixel art con estos prompts, tomando de referencia de estilo `sky-lift-v1`. Se recortan con `prototypes/tools/cielo-pixel-recorte.py`.
 
 Cómo generarlo: una imagen por prompt. Adjunta **un solo recorte** del dibujo actual (para conservar el personaje) y **un solo recorte** de la palanca de `sky-lift-v1` (para el estilo), nunca hojas enteras.
 

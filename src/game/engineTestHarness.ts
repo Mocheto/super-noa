@@ -132,22 +132,19 @@ export function mountEngine(level: Level) {
     cancelAnimationFrame: (id: number) => pending.delete(id),
   });
   const inputContainer = { current: input };
-  const rendering = load("./rendering") as typeof import("./rendering");
-  const drawEnemy = rendering.drawEnemy;
-  const drawBackground = rendering.drawBackground;
-  rendering.drawBackground = (...args) => {
-    cameraX = args[2];
-    return drawBackground(...args);
+  // Se envuelve cada función en el módulo que la define: una reexportación es de solo lectura y no admite el cambio.
+  const envolver = <M, K extends keyof M>(modulo: string, nombre: K, antes: (args: M[K] extends (...a: infer A) => unknown ? A : never) => void) => {
+    const exportado = load(modulo) as Record<K, (...a: unknown[]) => unknown>;
+    const original = exportado[nombre];
+    exportado[nombre] = (...args) => {
+      antes(args as Parameters<typeof antes>[0]);
+      return original(...args);
+    };
   };
-  rendering.drawEnemy = (...args) => {
-    drawnEnemies.push({ enemy: { ...args[1] }, sleepPhase: args[5] ?? "awake" });
-    return drawEnemy(...args);
-  };
-  const drawChainGuardian = rendering.drawChainGuardian;
-  rendering.drawChainGuardian = (...args) => {
-    drawnGuardians.push({ ...args[1] });
-    return drawChainGuardian(...args);
-  };
+  type Dibujo = typeof import("./rendering");
+  envolver<Dibujo, "drawBackground">("./rendering", "drawBackground", (args) => { cameraX = args[2]; });
+  envolver<Dibujo, "drawEnemy">("./rendering", "drawEnemy", (args) => { drawnEnemies.push({ enemy: { ...args[1] }, sleepPhase: args[5] ?? "awake" }); });
+  envolver<Dibujo, "drawChainGuardian">("./rendering", "drawChainGuardian", (args) => { drawnGuardians.push({ ...args[1] }); });
   const { GameCanvas } = load("./GameCanvas") as { GameCanvas: (props: unknown) => unknown };
   const props = {
     level, running: true,

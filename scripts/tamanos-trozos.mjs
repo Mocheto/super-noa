@@ -5,7 +5,7 @@ import { gzipSync } from "node:zlib";
 
 const carpeta = process.argv[2] ?? "dist-pages/assets";
 /** kB (de 1000 bytes) comprimidos, que es lo que viaja a la tableta. */
-const LIMITES = { vendor: 65, main: 45, textos: 22, CasaGatitos: 54, casaArte: 36, GameCanvas: 27, rendering: 25, levels: 24 };
+const LIMITES = { vendor: 65, main: 45, textos: 22, CasaGatitos: 54, casaArte: 36, GameCanvas: 43, levels: 24 };
 const POR_DEFECTO = 15;
 const nombreDe = (archivo) => archivo.replace(/-[\w-]{8}\.js$/, "");
 

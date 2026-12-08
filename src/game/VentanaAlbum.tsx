@@ -11,7 +11,7 @@ import { worldArtwork, worldCatalog } from "./worldMapData";
 import { puntos, sinPictogramas, t } from "../textos";
 import { Boton, BotonControl, PalabraConDibujo, Texto } from "../textos/Texto";
 
-// La pestaña Amigos (que arrastra rendering.ts) y las fotos de la casa van en su propio bloque; se precargan en reposo
+// La pestaña Amigos (que arrastra el dibujo de los enemigos) y las fotos de la casa van en su propio bloque; se precargan en reposo
 // desde el mapa (`precargarAlbum`) para que el álbum las abra sin espera.
 const cargarFriendsTab = () => import("./FriendsTab");
 const cargarFotosCasa = () => import("./FotosCasa");

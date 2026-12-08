@@ -34,6 +34,6 @@ Use case: stylized-concept. Asset type: original transparent RGBA three-sprite h
 
 ## Integración y geometría
 
-Los recortes viven en `rendering.ts`; no se modifica el dibujo para añadir colisiones. Los fondos usan carga diferida por pantalla y paneles reflejados para evitar cortes al desplazarse. El encuadre interior deja los horizontes decorativos por debajo del suelo jugable.
+Los recortes viven en `terrainRendering.ts`; no se modifica el dibujo para añadir colisiones. Los fondos usan carga diferida por pantalla y paneles reflejados para evitar cortes al desplazarse. El encuadre interior deja los horizontes decorativos por debajo del suelo jugable.
 
 Las repisas y cintas se declaran dentro de un único tramo de suelo, con margen respecto a los precipicios. Las cajas dejan 162 píxeles entre su cara inferior física y el apoyo; esto permite dibujar a Noa completa y alcanzarlas con un salto. Las pruebas de geometría comprueban también solapamientos parciales, y las pruebas de motor golpean las seis cajas con un salto real.

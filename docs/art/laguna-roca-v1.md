@@ -16,7 +16,7 @@ Una lámina con **dos piezas** de la misma roca, para que la línea del agua que
 | Cima | Parte seca de la roca, la espuma donde corta el agua y un poco de roca mojada debajo | 180 × 60; la espuma, a 30 px del borde de arriba |
 | Cuerpo | Roca sumergida que se repite hacia abajo sin costura | 180 × 70, se repite en vertical |
 
-Archivo final: `sprites/roca-asoma-v1.webp` (cima arriba, cuerpo debajo), con fondo transparente. El recorte se registra en `rendering.ts`, y la roca se dibuja con la cima a su altura fija y el cuerpo repetido hasta el fondo.
+Archivo final: `sprites/roca-asoma-v1.webp` (cima arriba, cuerpo debajo), con fondo transparente. El recorte se registra en `terrainRendering.ts`, y la roca se dibuja con la cima a su altura fija y el cuerpo repetido hasta el fondo.
 
 ## Cómo trabajar
 

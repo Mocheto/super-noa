@@ -11,7 +11,8 @@ import { dibujoDeNoa, TRAJE_DE_SIEMPRE, type PoseNoa, type TrajeId } from "./tra
 import { drawCastleSprite, drawTinySparkle } from "./renderingShared.ts";
 import { drawEnemy } from "./enemyRendering.ts";
 import { drawAmbientForeground, drawBackground } from "./backgroundRendering.ts";
-import { drawApple, drawBloomBridge, drawBossGate, drawCannon, drawCannonball, drawCatPower, drawCaveEntrance, drawChainGuardian, drawCheckpoint, drawDeadlyWater, drawGoalCat, drawPlatform, drawRewardBlock, drawSecretBlock, drawSecretShopDoor, drawStarAura, drawAdventurePrecipices, drawLavaJet, drawSecretVine, drawSkyLift, drawSticker, drawUpdraft, drawWaterEntrance, drawWaterJumper, drawWindZone } from "./rendering";
+import { drawPlatform, drawAdventurePrecipices } from "./terrainRendering.ts";
+import { drawApple, drawBloomBridge, drawBossGate, drawCannon, drawCannonball, drawCatPower, drawCaveEntrance, drawChainGuardian, drawCheckpoint, drawDeadlyWater, drawGoalCat, drawRewardBlock, drawSecretBlock, drawSecretShopDoor, drawStarAura, drawLavaJet, drawSecretVine, drawSkyLift, drawSticker, drawUpdraft, drawWaterEntrance, drawWaterJumper, drawWindZone } from "./rendering";
 import { useGameInput } from "./input";
 import { firstConnectedGamepad, readGameplayPad } from "./gamepad";
 import { createGameLoop, type GameLoop } from "./gameLoop";

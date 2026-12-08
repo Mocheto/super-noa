@@ -90,6 +90,7 @@ test("los puentes, tablones y barcos conservan la superficie transitable en su r
 });
 
 const enemyRendering = engineModules()("./enemyRendering") as typeof import("./enemyRendering");
+const terrainRendering = engineModules()("./terrainRendering") as typeof import("./terrainRendering");
 const rendering = engineModules()("./rendering") as typeof import("./rendering");
 function drawing(loaded = true) {
   const images = Object.fromEntries(Object.entries(mechanicSpriteSheets).map(([key, sheet]) => [key, {
@@ -190,10 +191,10 @@ test("el agua del valle y del hielo usa sus propios recortes, sin depender del a
 test("barco, niebla, tablón, poza, lava y corrientes usan sus sprites cargados", () => {
   const { context, raster, calls, scales } = drawing();
   const platform = { x: 50, y: 300, width: 180, height: 20 };
-  rendering.drawPlatform(context, { ...platform, kind: "ship" }, 0, 5, 0, 0, raster);
+  terrainRendering.drawPlatform(context, { ...platform, kind: "ship" }, 0, 5, 0, 0, raster);
   assert.deepEqual(calls.at(-1)!.slice(5), [50, 300 - 144 + Math.round(Math.sin(50 * .015) * 4), 180, 224]);
-  rendering.drawPlatform(context, { ...platform, kind: "air-plank" }, 0, 5, 0, 0, raster);
-  rendering.drawPlatform(context, { ...platform, kind: "mist" }, 0, 2, 0, 0, raster);
+  terrainRendering.drawPlatform(context, { ...platform, kind: "air-plank" }, 0, 5, 0, 0, raster);
+  terrainRendering.drawPlatform(context, { ...platform, kind: "mist" }, 0, 2, 0, 0, raster);
   rendering.drawWaterEntrance(context, { x: 100, y: 470, width: 145, height: 110 }, 0, 0, raster);
   rendering.drawDeadlyWater(context, { x: 100, y: 456, width: 180, height: 100 }, 0, 0, raster, "dragon-volcano");
   rendering.drawUpdraft(context, { id: "up", x: 100, y: 100, width: 150, height: 270, strength: 1950, maxRiseSpeed: 140 }, 0, 0, raster);
@@ -208,8 +209,8 @@ test("el arte pendiente conserva los indicadores y los apoyos provisionales", ()
   const { context, raster, calls, marks } = drawing(false);
   rendering.drawBloomBridge(context, bridge, 0, 0, raster);
   rendering.drawLavaJet(context, jet, 0, .36, raster);
-  rendering.drawPlatform(context, { x: 50, y: 300, width: 180, height: 20, kind: "ship" }, 0, 5, 0, 0, raster);
-  rendering.drawPlatform(context, { x: 50, y: 300, width: 180, height: 20, kind: "mist" }, 0, 2, 0, 0, raster);
+  terrainRendering.drawPlatform(context, { x: 50, y: 300, width: 180, height: 20, kind: "ship" }, 0, 5, 0, 0, raster);
+  terrainRendering.drawPlatform(context, { x: 50, y: 300, width: 180, height: 20, kind: "mist" }, 0, 2, 0, 0, raster);
   rendering.drawWaterEntrance(context, { x: 100, y: 470, width: 145, height: 110 }, 0, 0, raster);
   assert.equal(calls.length, 0);
   assert.ok(marks.length > 10, "nunca se vuelven invisibles las flores, la lava ni las plataformas");

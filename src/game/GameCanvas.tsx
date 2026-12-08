@@ -8,12 +8,8 @@ import "./secretDoors.css";
 import { TouchControls } from "./TouchControls";
 import { cssAssetUrl, dibujarConMapas, fondoDeNivel, getImage, getLevelAssets, precargarPantalla, siluetaDorada } from "./assets";
 import { dibujoDeNoa, TRAJE_DE_SIEMPRE, type PoseNoa, type TrajeId } from "./trajes";
-import {
-  drawAmbientForeground, drawApple, drawBackground, drawBloomBridge, drawBossGate, drawCannon,
-  drawCannonball, drawCastleSprite, drawCatPower, drawCaveEntrance, drawChainGuardian, drawCheckpoint,
-  drawDeadlyWater, drawEnemy, drawGoalCat, drawPlatform, drawRewardBlock, drawSecretBlock, drawSecretShopDoor, drawStarAura,
-  drawAdventurePrecipices, drawLavaJet, drawSecretVine, drawSkyLift, drawSticker, drawTinySparkle, drawUpdraft, drawWaterEntrance, drawWaterJumper, drawWindZone,
-} from "./rendering";
+import { drawCastleSprite, drawTinySparkle } from "./renderingShared.ts";
+import { drawAmbientForeground, drawApple, drawBackground, drawBloomBridge, drawBossGate, drawCannon, drawCannonball, drawCatPower, drawCaveEntrance, drawChainGuardian, drawCheckpoint, drawDeadlyWater, drawEnemy, drawGoalCat, drawPlatform, drawRewardBlock, drawSecretBlock, drawSecretShopDoor, drawStarAura, drawAdventurePrecipices, drawLavaJet, drawSecretVine, drawSkyLift, drawSticker, drawUpdraft, drawWaterEntrance, drawWaterJumper, drawWindZone } from "./rendering";
 import { useGameInput } from "./input";
 import { firstConnectedGamepad, readGameplayPad } from "./gamepad";
 import { createGameLoop, type GameLoop } from "./gameLoop";

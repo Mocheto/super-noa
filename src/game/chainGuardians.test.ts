@@ -222,7 +222,7 @@ test("la ampliación de 6-1 permite cruzar el nuevo foso, usar el cuarto checkpo
 });
 
 test("el dibujo usa sprites de perro, eslabones y poste, avisa sin leer y mantiene sus patas en el suelo", () => {
-  const { drawChainGuardian } = engineModules()("./rendering") as typeof import("./rendering");
+  const { drawChainGuardian } = engineModules()("./playerFxRendering") as typeof import("./playerFxRendering");
   const calls: unknown[][] = [];
   const marks: number[][] = [];
   const scales: number[][] = [];

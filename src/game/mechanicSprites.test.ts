@@ -92,7 +92,7 @@ test("los puentes, tablones y barcos conservan la superficie transitable en su r
 const enemyRendering = engineModules()("./enemyRendering") as typeof import("./enemyRendering");
 const terrainRendering = engineModules()("./terrainRendering") as typeof import("./terrainRendering");
 const hazardRendering = engineModules()("./hazardRendering") as typeof import("./hazardRendering");
-const rendering = engineModules()("./rendering") as typeof import("./rendering");
+const playerFxRendering = engineModules()("./playerFxRendering") as typeof import("./playerFxRendering");
 function drawing(loaded = true) {
   const images = Object.fromEntries(Object.entries(mechanicSpriteSheets).map(([key, sheet]) => [key, {
     complete: loaded, naturalWidth: loaded ? sheet.frameWidth * sheet.columns : 0,
@@ -121,7 +121,7 @@ test("la entrada conserva su tamaño original y su apoyo en los tres estados", (
   const shop = { id: "shop-test", x: 300, y: 240, width: 64, height: 80 };
   for (const [used, nearby, frame] of [[false, false, 0], [false, true, 1], [true, false, 2]] as const) {
     const { context, raster, calls } = drawing();
-    rendering.drawSecretShopDoor(context, shop, 100, used, nearby, raster);
+    playerFxRendering.drawSecretShopDoor(context, shop, 100, used, nearby, raster);
     const [image, sx, , , , x, y, width, height] = calls[0] as [HTMLImageElement, number, number, number, number, number, number, number, number];
     assert.equal(image, raster.secretShopDoor);
     assert.equal(sx, frame * 64);
@@ -135,7 +135,7 @@ test("la entrada conserva su tamaño original y su apoyo en los tres estados", (
 test("las estrellas rodean la silueta completa de Noa, tanto de pie como al saltar", () => {
   for (const grounded of [true, false]) {
     const { context, raster, calls } = drawing();
-    rendering.drawStarAura(context, { x: 100, y: 398, width: 42, height: 58, grounded }, 0, 12, 12, 0, false, raster);
+    playerFxRendering.drawStarAura(context, { x: 100, y: 398, width: 42, height: 58, grounded }, 0, 12, 12, 0, false, raster);
     assert.deepEqual(calls[0].slice(5), [41, grounded ? 323 : 347, 160, 160]);
   }
 });

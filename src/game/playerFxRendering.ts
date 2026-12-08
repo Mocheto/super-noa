@@ -1,3 +1,5 @@
+/** Aura de la estrella, puerta de la tienda secreta y perrito encadenado. */
+
 import type { Rect, SecretShop } from "./types";
 import type { RasterAssets } from "./assets";
 import { VIEW_WIDTH } from "./constants";

@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 import { getLevelAssets } from "./assets";
-import { drawEnemy } from "./rendering";
+import { drawEnemy } from "./enemyRendering.ts";
 import { friendCatalog, type FriendEntry } from "./friends";
 import { levels, waterLevels } from "./levels";
 

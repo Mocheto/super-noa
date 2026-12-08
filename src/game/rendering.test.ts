@@ -5,7 +5,8 @@ import type { RasterAssets } from "./assets";
 import type { SkyLift } from "./types";
 import { engineModules } from "./engineTestHarness.ts";
 
-const { drawEnemy, drawSkyLift } = engineModules()("./rendering") as typeof import("./rendering");
+const { drawEnemy } = engineModules()("./enemyRendering") as typeof import("./enemyRendering");
+const { drawSkyLift } = engineModules()("./rendering") as typeof import("./rendering");
 const species: LiveEnemy["kind"][] = [
   "slime", "beetle", "cloud", "wolf", "boar", "bird", "pirate", "parrot", "bat", "sky-unicorn",
   "skeleton", "zombie", "ghost", "fish", "urchin", "baby-t-rex", "pterodactyl",

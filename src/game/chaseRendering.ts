@@ -2,7 +2,7 @@ import { getImage, type RasterAssets } from "./assets.ts";
 import { letraLienzo, tamanoLegible } from "./cartelLienzo";
 import { chaseTrail, runnerRect, type ChaseState } from "./chase.ts";
 import { vista } from "./vista.ts";
-import { drawEnemy } from "./rendering.ts";
+import { drawEnemy } from "./enemyRendering.ts";
 import type { Chase } from "./types";
 
 const YARN = "./assets/sprites/yarn-ball-v1.webp";

@@ -143,7 +143,7 @@ export function mountEngine(level: Level) {
   };
   type Dibujo = typeof import("./rendering");
   envolver<Dibujo, "drawBackground">("./rendering", "drawBackground", (args) => { cameraX = args[2]; });
-  envolver<Dibujo, "drawEnemy">("./rendering", "drawEnemy", (args) => { drawnEnemies.push({ enemy: { ...args[1] }, sleepPhase: args[5] ?? "awake" }); });
+  envolver<typeof import("./enemyRendering"), "drawEnemy">("./enemyRendering", "drawEnemy", (args) => { drawnEnemies.push({ enemy: { ...args[1] }, sleepPhase: args[5] ?? "awake" }); });
   envolver<Dibujo, "drawChainGuardian">("./rendering", "drawChainGuardian", (args) => { drawnGuardians.push({ ...args[1] }); });
   const { GameCanvas } = load("./GameCanvas") as { GameCanvas: (props: unknown) => unknown };
   const props = {

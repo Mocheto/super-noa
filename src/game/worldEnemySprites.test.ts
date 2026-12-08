@@ -9,7 +9,7 @@ import type { RasterAssets } from "./assets";
 import type { LiveEnemy } from "./gameState";
 import type { Enemy, Level } from "./types";
 
-const { drawEnemy } = engineModules()("./rendering") as typeof import("./rendering");
+const { drawEnemy } = engineModules()("./enemyRendering") as typeof import("./enemyRendering");
 type WorldSpecies = keyof typeof worldEnemySpriteSources;
 const worlds: Record<WorldSpecies, "volcano" | "giant-valley" | "ice-mountain"> = {
   "baby-dragon": "volcano", "fire-salamander": "volcano",

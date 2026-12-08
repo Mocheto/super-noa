@@ -89,6 +89,7 @@ test("los puentes, tablones y barcos conservan la superficie transitable en su r
   }
 });
 
+const enemyRendering = engineModules()("./enemyRendering") as typeof import("./enemyRendering");
 const rendering = engineModules()("./rendering") as typeof import("./rendering");
 function drawing(loaded = true) {
   const images = Object.fromEntries(Object.entries(mechanicSpriteSheets).map(([key, sheet]) => [key, {
@@ -142,9 +143,9 @@ const jet: LavaJet = { id: "jet", x: 100, baseY: 456, width: 34, height: 180, in
 test("el lobo usa dos poses de sueño y una pose diferente para despertar", () => {
   const { context, raster, calls, scales } = drawing();
   const enemy = { id: "wolf", kind: "wolf" as const, x: 100, y: 398, width: 64, height: 58, minX: 0, maxX: 300, speed: 40, vx: -40, phase: 0, active: true };
-  rendering.drawEnemy(context, enemy, 0, false, raster, "sleeping", 0);
-  rendering.drawEnemy(context, enemy, 0, false, raster, "sleeping", .8);
-  rendering.drawEnemy(context, enemy, 0, false, raster, "warning", .8);
+  enemyRendering.drawEnemy(context, enemy, 0, false, raster, "sleeping", 0);
+  enemyRendering.drawEnemy(context, enemy, 0, false, raster, "sleeping", .8);
+  enemyRendering.drawEnemy(context, enemy, 0, false, raster, "warning", .8);
   assert.deepEqual(calls.map((call) => [call[0], call[1]]), [[raster.sleepingWolf, 0], [raster.sleepingWolf, 128], [raster.sleepingWolf, 256]]);
   assert.ok(scales.every(([x, y]) => x === -1 && y === 1), "poses orientadas según el enemigo");
 });

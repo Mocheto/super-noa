@@ -75,7 +75,7 @@ test("el lobo duerme, avisa sin daño y despierta siguiendo su ciclo declarativo
 
 test("las señales de despertar, pétalos y corriente se dibujan también sin leer textos", () => {
   const { drawEnemy } = engineModules()("./enemyRendering") as typeof import("./enemyRendering");
-const { drawBloomBridge, drawUpdraft } = engineModules()("./rendering") as typeof import("./rendering");
+const { drawBloomBridge, drawUpdraft } = engineModules()("./hazardRendering") as typeof import("./hazardRendering");
   const pendingImage = { complete: false, naturalWidth: 0 } as HTMLImageElement;
   const raster = { sleepingWolf: pendingImage, bloomFlower: pendingImage, bloomBridge: pendingImage, updraft: pendingImage } as RasterAssets;
   const rectangles: { color: unknown; width: number; height: number }[] = [];

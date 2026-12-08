@@ -91,6 +91,7 @@ test("los puentes, tablones y barcos conservan la superficie transitable en su r
 
 const enemyRendering = engineModules()("./enemyRendering") as typeof import("./enemyRendering");
 const terrainRendering = engineModules()("./terrainRendering") as typeof import("./terrainRendering");
+const hazardRendering = engineModules()("./hazardRendering") as typeof import("./hazardRendering");
 const rendering = engineModules()("./rendering") as typeof import("./rendering");
 function drawing(loaded = true) {
   const images = Object.fromEntries(Object.entries(mechanicSpriteSheets).map(([key, sheet]) => [key, {
@@ -154,7 +155,7 @@ test("el lobo usa dos poses de sueño y una pose diferente para despertar", () =
 test("flor y puente muestran sus estados reales sin dibujar suelo durante el cierre", () => {
   for (const [elapsed, flowerFrame, bridgeFrame] of [[0, 2, 0], [1.2, 3, 1], [2.1, 0, null], [3.1, 1, null]] as const) {
     const { context, raster, calls } = drawing();
-    rendering.drawBloomBridge(context, bridge, 0, elapsed, raster);
+    hazardRendering.drawBloomBridge(context, bridge, 0, elapsed, raster);
     assert.equal(calls.filter((call) => call[0] === raster.bloomFlower).length, 2);
     assert.ok(calls.filter((call) => call[0] === raster.bloomFlower).every((call) => call[1] === flowerFrame * 96));
     const floor = calls.filter((call) => call[0] === raster.bloomBridge);
@@ -171,18 +172,18 @@ test("flor y puente muestran sus estados reales sin dibujar suelo durante el cie
 test("la lava respeta el rectángulo de daño y desaparece al acabar su ciclo", () => {
   const { context, raster, calls } = drawing();
   const elapsed = .36;
-  rendering.drawLavaJet(context, jet, 20, elapsed, raster);
+  hazardRendering.drawLavaJet(context, jet, 20, elapsed, raster);
   const { rect } = lavaJetState(jet, elapsed);
   assert.deepEqual(calls[0].slice(5), [rect.x - 20, rect.y, rect.width, rect.height]);
   calls.length = 0;
-  rendering.drawLavaJet(context, jet, 20, 3, raster);
+  hazardRendering.drawLavaJet(context, jet, 20, 3, raster);
   assert.equal(calls.length, 0);
 });
 
 test("el agua del valle y del hielo usa sus propios recortes, sin depender del atlas jurásico", () => {
   for (const [theme, expectedFrame] of [["giant-valley", 0], ["ice-mountain", 2]] as const) {
     const { context, raster, calls } = drawing();
-    rendering.drawDeadlyWater(context, { x: 100, y: 456, width: 180, height: 100 }, 0, 0, raster, theme);
+    hazardRendering.drawDeadlyWater(context, { x: 100, y: 456, width: 180, height: 100 }, 0, 0, raster, theme);
     assert.ok(calls.length > 0);
     assert.ok(calls.every((call) => call[0] === raster.waterSurface && call[1] === expectedFrame * 128));
   }
@@ -195,10 +196,10 @@ test("barco, niebla, tablón, poza, lava y corrientes usan sus sprites cargados"
   assert.deepEqual(calls.at(-1)!.slice(5), [50, 300 - 144 + Math.round(Math.sin(50 * .015) * 4), 180, 224]);
   terrainRendering.drawPlatform(context, { ...platform, kind: "air-plank" }, 0, 5, 0, 0, raster);
   terrainRendering.drawPlatform(context, { ...platform, kind: "mist" }, 0, 2, 0, 0, raster);
-  rendering.drawWaterEntrance(context, { x: 100, y: 470, width: 145, height: 110 }, 0, 0, raster);
-  rendering.drawDeadlyWater(context, { x: 100, y: 456, width: 180, height: 100 }, 0, 0, raster, "dragon-volcano");
-  rendering.drawUpdraft(context, { id: "up", x: 100, y: 100, width: 150, height: 270, strength: 1950, maxRiseSpeed: 140 }, 0, 0, raster);
-  rendering.drawWindZone(context, { id: "wind", x: 100, y: 0, width: 300, height: 400, direction: -1, strength: 260 }, 0, 0, raster);
+  hazardRendering.drawWaterEntrance(context, { x: 100, y: 470, width: 145, height: 110 }, 0, 0, raster);
+  hazardRendering.drawDeadlyWater(context, { x: 100, y: 456, width: 180, height: 100 }, 0, 0, raster, "dragon-volcano");
+  hazardRendering.drawUpdraft(context, { id: "up", x: 100, y: 100, width: 150, height: 270, strength: 1950, maxRiseSpeed: 140 }, 0, 0, raster);
+  hazardRendering.drawWindZone(context, { id: "wind", x: 100, y: 0, width: 300, height: 400, direction: -1, strength: 260 }, 0, 0, raster);
   for (const key of ["flyingShip", "airPlank", "mistPlatform", "waterEntrance", "lavaSurface", "updraft", "windGust"] as const) {
     assert.ok(calls.some((call) => call[0] === raster[key]), `sprite de ${key}`);
   }
@@ -207,11 +208,11 @@ test("barco, niebla, tablón, poza, lava y corrientes usan sus sprites cargados"
 
 test("el arte pendiente conserva los indicadores y los apoyos provisionales", () => {
   const { context, raster, calls, marks } = drawing(false);
-  rendering.drawBloomBridge(context, bridge, 0, 0, raster);
-  rendering.drawLavaJet(context, jet, 0, .36, raster);
+  hazardRendering.drawBloomBridge(context, bridge, 0, 0, raster);
+  hazardRendering.drawLavaJet(context, jet, 0, .36, raster);
   terrainRendering.drawPlatform(context, { x: 50, y: 300, width: 180, height: 20, kind: "ship" }, 0, 5, 0, 0, raster);
   terrainRendering.drawPlatform(context, { x: 50, y: 300, width: 180, height: 20, kind: "mist" }, 0, 2, 0, 0, raster);
-  rendering.drawWaterEntrance(context, { x: 100, y: 470, width: 145, height: 110 }, 0, 0, raster);
+  hazardRendering.drawWaterEntrance(context, { x: 100, y: 470, width: 145, height: 110 }, 0, 0, raster);
   assert.equal(calls.length, 0);
   assert.ok(marks.length > 10, "nunca se vuelven invisibles las flores, la lava ni las plataformas");
 });

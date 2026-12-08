@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import test from "node:test";
 import { cssAssetUrl, getImage, getLevelAssets } from "./assets.ts";
@@ -170,4 +171,28 @@ test("el arte que llega a la hoja de estilos por variables CSS se resuelve contr
     assert.doesNotMatch(source, /"--[a-z-]+":\s*['`]url\(/, `${file} pasa una url() relativa por una variable CSS`);
   }
   assert.equal(cssAssetUrl("./assets/sprites/noa-guarda-v1.webp"), 'url("./assets/sprites/noa-guarda-v1.webp")');
+});
+
+test("ningún dibujo de pegatinas, cielo o música invade la celda de al lado", () => {
+  const laminas = [
+    ...Array.from({ length: 17 }, (_, i) => ({ ruta: `./assets/stickers/world-${i + 1}-v1.webp`, columnas: 3, filas: 1 })),
+    ...["sky-kingdom", "music"].map((mundo) => ({ ruta: `./assets/atlases/${mundo}-characters-v1.webp`, columnas: 5, filas: 2 })),
+  ];
+  for (const { ruta, columnas, filas } of laminas) {
+    // Las pegatinas van con pérdida: se leen con dwebp sin exigir VP8L.
+    const pam = execFileSync("dwebp", ["-quiet", "-pam", new URL(`../../public/${ruta.slice(2)}`, import.meta.url).pathname, "-o", "-"], { maxBuffer: 1 << 30 });
+    const inicio = pam.indexOf("ENDHDR\n") + 7;
+    const cabecera = pam.toString("ascii", 0, inicio);
+    const width = Number(/WIDTH (\d+)/.exec(cabecera)![1]), height = Number(/HEIGHT (\d+)/.exec(cabecera)![1]);
+    const pixels = pam.subarray(inicio);
+    const visible = (x: number, y: number) => pixels[(y * width + x) * 4 + 3] > 16;
+    for (let columna = 1; columna < columnas; columna += 1) {
+      const x = Math.round((columna * width) / columnas);
+      for (let y = 0; y < height; y += 1) assert.ok(!visible(x, y), `${ruta}: cruza x=${x} en y=${y}`);
+    }
+    for (let fila = 1; fila < filas; fila += 1) {
+      const y = Math.round((fila * height) / filas);
+      for (let x = 0; x < width; x += 1) assert.ok(!visible(x, y), `${ruta}: cruza y=${y} en x=${x}`);
+    }
+  }
 });

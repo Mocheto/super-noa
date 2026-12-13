@@ -284,13 +284,16 @@ export const SUELO_BOSQUE = { arriba: 505, abajo: 535 } as const;
 
 export type Andarin = { x: number; y: number; destino: { x: number; y: number } | null; mira: 1 | -1; hasta: number };
 
+/** Los lobitos tienen cada uno su lado de la guarida, para que no anden siempre uno encima del otro. */
+const LADO_DE_LOBITO: Partial<Record<IdAnimalBosque, { x: number; y: number }>> = { nube: { x: 450, y: 475 }, carbon: { x: 830, y: 475 } };
+export const PASEO_DE_LOBITO = 110;
 /** La guarida de quien anda por el suelo. */
-export const guaridaDe = (id: IdAnimalBosque) => GUARIDAS[ANIMALES[id].especie as keyof typeof GUARIDAS] ?? GUARIDAS.lobo;
+export const guaridaDe = (id: IdAnimalBosque) => LADO_DE_LOBITO[id] ?? GUARIDAS[ANIMALES[id].especie as keyof typeof GUARIDAS] ?? GUARIDAS.lobo;
 /** Hasta dónde se separa Trébol de su madre. */
 export const JUNTO_A_MADRE = 110;
 
 export function nuevoAndarin(id: IdAnimalBosque, indice: number, momento: number): Andarin {
-  const x = guaridaDe(id).x + (indice % 2 ? 90 : -80);
+  const x = guaridaDe(id).x + (LADO_DE_LOBITO[id] ? 0 : indice % 2 ? 90 : -80);
   return { x, y: SUELO_BOSQUE.arriba + (indice % 2) * 20, destino: null, mira: indice % 2 ? -1 : 1, hasta: momento + 2000 + indice * 800 };
 }
 
@@ -307,7 +310,7 @@ export function pasear(id: IdAnimalBosque, andarin: Andarin, ms: number, momento
   const sigue = id === "trebol" ? madre : undefined;
   // Si la madre se ha ido lejos, no espera.
   if (momento < andarin.hasta && !(sigue && Math.abs(sigue.x - andarin.x) > JUNTO_A_MADRE * 1.5)) return andarin;
-  const radio = sigue ? JUNTO_A_MADRE : malTiempo ? PASEO_CON_MAL_TIEMPO : PASEO;
+  const radio = sigue ? JUNTO_A_MADRE : malTiempo ? PASEO_CON_MAL_TIEMPO : LADO_DE_LOBITO[id] ? PASEO_DE_LOBITO : PASEO;
   const destino = {
     x: Math.max(330, Math.min(950, (sigue?.x ?? guaridaDe(id).x) + (azar() * 2 - 1) * radio)),
     y: SUELO_BOSQUE.arriba + azar() * (SUELO_BOSQUE.abajo - SUELO_BOSQUE.arriba),

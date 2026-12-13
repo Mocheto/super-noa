@@ -4,7 +4,7 @@ import { avanzar } from "./casa.ts";
 import {
   ANIMALES, ANUNCIO_MAX_MS, ANUNCIO_MIN_MS, acariciarBosque, anunciar, bocadilloBosque, bosqueAbierto, cambiarNido, cestaDe, darDeComerBosque,
   devolver, estaListo, jugarBosque, llegadasBosque, meterAnimales, pasear, nuevoAndarin, PASEO_CON_MAL_TIEMPO, pistaDeComida, RECARGA_MS,
-  recoger, robar, SITIOS_BOSQUE, sitiosALaVista, uluDespierto, GUARIDAS, salidaAbierta, saltoDelAro, darMiel, rodar, type BosqueProgress,
+  recoger, robar, SITIOS_BOSQUE, sitiosALaVista, uluDespierto, salidaAbierta, guaridaDe, saltoDelAro, darMiel, rodar, type BosqueProgress,
 } from "./casaBosque.ts";
 import { conMundosCompletos } from "./casaRescate.ts";
 import { casaVacia, MAX_CESTA, normalizeBosque, normalizeCasa } from "./casaProgreso.ts";
@@ -119,7 +119,13 @@ test("los anuncios del jardín van cada 40 a 90 segundos y de noche ulula más",
 test("pasean cerca de su guarida y con mal tiempo, más cerca", () => {
   let a = nuevoAndarin("nube", 0, 0);
   a = pasear("nube", { ...a, hasta: 0 }, 100, 10_000, () => 1, true);
-  assert.equal(Math.abs(a.destino!.x - GUARIDAS.lobo.x) <= PASEO_CON_MAL_TIEMPO, true);
+  assert.equal(Math.abs(a.destino!.x - guaridaDe("nube").x) <= PASEO_CON_MAL_TIEMPO, true);
+});
+
+test("cada lobito pasea por su lado de la guarida, sin juntarse", () => {
+  const hasta = (id: "nube" | "carbon", tirada: number) =>
+    pasear(id, { ...nuevoAndarin(id, id === "nube" ? 0 : 1, 0), hasta: 0 }, 100, 10_000, () => tirada, false).destino!.x;
+  assert.ok(hasta("carbon", 0) - hasta("nube", 1) >= 150);
 });
 
 test("el bosque se guarda y se lee de forma tolerante", () => {

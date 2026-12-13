@@ -1,0 +1,115 @@
+# Más animales en el bosque de la casa
+
+Especificación del mapa [«Más animales y Noa dentro de la casa de los gatitos» (#583)](https://github.com/Mocheto/super-noa/issues/583). Las decisiones y su porqué están en sus issues (#584, #585 y #587 a #592). Amplía [el bosque](bosque.md): lo que aquí no cambia sigue como está. Noa en la casa va en [su especificación](noa.md). **Sin construir.**
+
+El boceto aceptado está en la rama `boceto/mas-animales` (`prototypes/casa-mas-animales-boceto.html?salidas=A`); sus fondos son recortes y sus dibujos, de relleno: vale la disposición, no el arte. Vocabulario en `GLOSSARY.md`, «Casa de los gatitos».
+
+Las medidas y los detalles marcados con † no se decidieron uno a uno: se fijan aquí y se pueden cambiar al construir.
+
+## Animales nuevos
+
+| Nombre | Id† | Especie | Favorita | Juego | Truco (2 corazones) | Llega al completar |
+|---|---|---|---|---|---|---|
+| Castaña | `castana` | cierva | piña | aro de flores | el gran salto | mundo 6 |
+| Trébol | `trebol` | cervatillo | seta | aro de flores | el gran salto | mundo 6 |
+| Mora | `mora` | osa | miel | tronco rodante | el baile | mundo 11 |
+| Turrón | `turron` | osezno | miel | tronco rodante | el baile | mundo 11 |
+
+Son animales del bosque como los que ya hay: comer, mimos y jugar con los mismos números, corazones, pañuelo y fiesta con 5, sin baño ni cogerlos.
+
+Reactivos, sin cuidados ni nada guardado: las dos **tortugas** del estanque, el **águila**, y la **Reina Melisa** con sus abejas.
+
+## El claro, ahora centro
+
+Se quedan el roble con la flecha a las copas, los sitios para recoger, el estanque y la cesta. La guarida y el tronco se van a sus pantallas.
+
+| Salida | Dónde† | Hasta que llegan |
+|---|---|---|
+| Lobitos | flecha con cara y «LOBITOS» en el borde izquierdo de la vista | abierta desde que se abre el portillo (mundo 3) |
+| Zorritos | flecha con cara y «ZORRITOS» en el borde derecho de la vista | tapada con hiedra hasta el mundo 12 |
+| Ciervos | hueco entre los árboles del fondo, hacia x = 440 | tapado con hiedra hasta el mundo 6 |
+| Osos | hueco entre los árboles del fondo, hacia x = 850 | tapado con hiedra hasta el mundo 11 |
+
+- Las dos flechas de los lados van fijas a la vista: se ven se haya deslizado donde se haya deslizado†.
+- Los sitios para recoger siguen donde están, aunque ya no haya guarida ni tronco al lado.
+- El portillo sigue llevando al claro. Cuando alguien acaba de llegar, su salida brilla; la ventana común de las llegadas sale la primera vez que se entra en su pantalla†.
+- El bocadillo de «pide» del portillo lleva directo a la pantalla del animal (el de Ulu, a las copas; los de la alcoba de Noa no tienen que ver).
+- Las partidas guardadas no cambian: llegadas, corazones y trucos se conservan; solo cambia dónde se ve a cada uno.
+
+## Las cuatro pantallas
+
+Cada una es una vista del bosque con su fondo de 1280 × 540, con todo lo que se toca en los 720 px del centro†, como las copas: en la tableta vertical no hace falta deslizar. Abajo a la izquierda, el botón para volver al claro.
+
+| Pantalla | En la escena | Bandeja (además de cesta, estrella y marco) |
+|---|---|---|
+| Lobitos | la guarida de piedra | palo y, hasta el mundo 12, lupa |
+| Zorritos | el tronco hueco y el montón de hojas | pelota (de día) y lupa |
+| Ciervos | prado con flores | aro de flores |
+| Osos | árbol con el panal, la Reina Melisa y el tronco rodante | — |
+
+La bandeja del claro se queda con la cesta, la estrella, el marco y la vuelta al jardín; de noche, además, la linterna. La de las copas no cambia.
+
+El **tablero de fichas** es el mismo en el claro, las copas y las pantallas: todos los animales que han llegado, tres por fila†. Al tocar una ficha se va a su pantalla y la vista a él.
+
+## Ciervos
+
+- Cuidados como los lobitos: caricia desde el menú y comida de la cesta.
+- **Aro de flores:** Noa lo arrastra desde la bandeja, lo deja en el prado y el ciervo con ganas de jugar lo atraviesa de un salto. Varias veces cuentan como un juego, como el palo†.
+- **Trébol** sigue a su madre y, si Noa toca a Castaña, la imita.
+- **Gran salto:** con estela de pétalos.
+- Duermen juntos de noche; mismo clima y fotos que los cachorros.
+- **Escenas:** carrera de saltos, una mariposa que se posa en el hocico de Trébol, siesta juntos y saludo al entrar Noa.
+
+## Osos
+
+- **Panal:** Noa lo toca y Melisa deja un tarrito. Noa lo arrastra a un oso. Uno cada vez, sin guardarse y sin ocupar sitio en la cesta†. Sin hambre dice «ahora no» y el tarrito se queda.
+- La miel es la favorita de los dos; con hambre, lo de la cesta también les vale†.
+- **Melisa** es la de «La abeja ninja». Al tocarla saluda y baila; no hay duelo en la casa.
+- **Tronco rodante:** está en la escena†. Noa lo empuja con el dedo y el oso se sube y camina haciendo equilibrio. No se cae ni se hace daño.
+- **Baile:** de pie, se balancean y dan una vuelta.
+- **Abrazo:** si Noa toca a Mora, Turrón corre a ella y se abrazan.
+- **Escenas:** rascarse la espalda en el árbol, las abejas en la nariz de Turrón hasta que estornuda (nunca pican), siesta juntos y saludo.
+
+## Lo que hacían lobitos y zorritos juntos
+
+- **Pilla-pilla mixto:** desaparece. El de los dos lobitos sigue en su pantalla.
+- **Escondite:** en la pantalla de los zorritos, con su lupa. Hasta el mundo 12 es cosa de los lobitos, en la suya. Cada pantalla usa sus escondites (tronco y montón de hojas, o cueva; más arbusto y árbol†).
+- **Coro de la luna:** hay luna en el claro, lobitos y zorritos. Aúllan los de esa pantalla; en el claro solo se oyen aullidos lejanos.
+- **Linterna:** sigue en el claro y las copas, y también en las pantallas de lobitos y zorritos para que un cachorro alumbrado abra un ojo†. Los animalitos de los ojos brillantes salen solo en el claro y las copas.
+- **Noche:** cada uno duerme en su pantalla. Ulu sigue bajando a la rama del claro.
+
+## Visita de un vecino
+
+- Como mucho una por visita al bosque: un animal de otra pantalla (menos Ulu) entra por el sendero, juega unos 20 s con quien vive allí y se vuelve.
+- Solo se mira, de día, y cuenta para «nunca dos cosas a la vez».
+- Las escenas de cada pantalla respetan las reglas de [los turnos](bosque.md#turnos-nunca-dos-cosas-a-la-vez).
+- En el claro no hay escenas nuevas entre ranas, tortugas y águila.
+
+## Tortugas
+
+- Dos en el estanque: una en la orilla (toma el sol y pasea despacio; ocupa el sitio que hoy tiene una rana, y las ranas se reparten los nenúfares) y otra en el agua (nada en círculos y a veces se zambulle dejando burbujas, con un chapoteo suave). No salen nunca.
+- Al tocarlas se esconden en el caparazón: la de la orilla asoma al rato; la de agua se hunde y sale cerca de los juncos. Con botón accesible y sin límite; no cuentan para «nunca dos cosas a la vez».
+- De noche (y con la estrella y el coro) duermen con «zzz»; con lluvia siguen igual; con nieve se esconden y asoma un ojo.
+- Sin nombre, rótulo, tablero ni linterna. En las fotos salen en una pose fija si están en el encuadre.
+
+## Águila
+
+- Desde el mundo 5. De día, cruza el cielo del claro y de las copas cada 20–40 s† y a veces se posa en la punta de un pino.
+- Al tocarla hace un rizo y deja caer una pluma que se va flotando. Los demás la saludan y Ulu la mira girando la cabeza. Nunca caza.
+
+## Teclado, fotos, música y web
+
+- Escape: de una pantalla o de las copas al claro, y del claro al jardín. Salidas, panal, tronco, aro, Melisa, tortugas y águila tienen su botón accesible.
+- El marco hace fotos de las cuatro pantallas; `FotoCasa` admite las vistas `lobitos`, `zorritos`, `ciervos` y `osos`†.
+- La música del bosque es la misma en todas. Sonidos nuevos por código: berrido de cervatillo, gruñido suave, zumbido, chapoteo y chillido del águila†.
+- En la web, `?prueba=casa&bosque=1&pantalla=osos` abre una pantalla†.
+
+## Lo que se guarda
+
+`casa.bosque.animales` y `fiestas` admiten `castana`, `trebol`, `mora` y `turron`. Nada más: ni el tarrito, ni el aro, ni las visitas. Sigue siendo opcional y tolerante a campos ausentes.
+
+## Fuera
+
+- Que los gatitos o Noa entren en el bosque.
+- Ciervos y osos en el escondite, la linterna o el vuelo de Ulu.
+- El arte y sus prompts: [Prompts del arte de los animales nuevos y Noa](https://github.com/Mocheto/super-noa/issues/602).

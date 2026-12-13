@@ -224,7 +224,7 @@ Animal amigo, de una pantalla que Noa ya ha completado, que llama a la puerta de
 _Avoid_: Visita (es la vista de la pestaña Amigos), invitado, mascota
 
 **Ampliación**:
-Trozo añadido a un lado de una estancia, al que se llega deslizando la vista y que sigue siendo parte de ella. La de la habitación, a la izquierda, tiene la pecera y la jaula de hámsters, y los gatitos andan por parte de ella; el jardín tiene la madriguera a la izquierda y el portillo del bosque a la derecha.
+Trozo añadido a un lado de una estancia, al que se llega deslizando la vista y que sigue siendo parte de ella. La habitación tiene a la izquierda la pecera y la jaula de hámsters (los gatitos andan por parte de ella) y a la derecha la alcoba de Noa; el jardín tiene la madriguera a la izquierda y el portillo del bosque a la derecha.
 _Avoid_: Ala, habitación nueva, estancia
 
 **Madriguera**:
@@ -248,12 +248,20 @@ Juego que empieza Noa tocando el agujero: los dos conejos se meten, cada uno se 
 _Avoid_: Escondite (es el del mueble de la pecera)
 
 **Bosque**:
-Sitio de la casa, aparte de la habitación y el jardín, al que se pasa por el portillo de la ampliación derecha del jardín (abierto al completar el mundo 3). Tiene dos vistas: el claro, donde viven los lobitos y los zorritos, y las copas, a las que se sube con la flecha del roble. No es una estancia: los gatitos no entran.
+Sitio de la casa, aparte de la habitación y el jardín, al que se pasa por el portillo de la ampliación derecha del jardín (abierto al completar el mundo 3). Sus vistas son el claro, que es el centro; las copas, a las que se sube con la flecha del roble; y las pantallas de los lobitos, zorritos, ciervos y osos, a las que se va por las salidas del claro. No es una estancia: los gatitos no entran.
 _Avoid_: Mundo del bosque (es el mundo 3 de la campaña), ampliación, estancia
 
 **Portillo**:
 La puerta de madera de la valla, en la ampliación derecha del jardín, por la que se entra al bosque. Cerrado con hiedra hasta completar el mundo 3; a veces asoma un lobo entre sus pinos.
 _Avoid_: Puerta (es la del corazón, entre la habitación y el jardín), verja
+
+**Salida del claro**:
+Cada uno de los cuatro caminos que van del claro a la pantalla de unos animales: una flecha a cada lado (lobitos y zorritos) y dos huecos entre los árboles del fondo (ciervos y osos). Tapada con hiedra hasta que llegan.
+_Avoid_: Puerta, portillo (es el del jardín)
+
+**Alcoba de Noa**:
+La ampliación derecha de la habitación, con la cama de Noa, su estantería de libros y una lamparita. No se decora.
+_Avoid_: Rincón (es la pecera, la jaula o la madriguera), dormitorio, habitación nueva
 
 **Copas**:
 La vista de arriba del bosque, sobre el roble del claro: el nido de Ulu, la rama de Avellana y los pajaritos. Se sube y se baja con una flecha, como la bajada a la madriguera.
@@ -280,7 +288,7 @@ Gracia que un animal del bosque aprende con dos corazones y Noa le pide cuando q
 _Avoid_: Habilidad, cuidado
 
 **Escondite del bosque**:
-Un zorrito (o un lobito, mientras no hayan llegado) se esconde en el claro, asomando la cola o las orejas, y Noa lo busca.
+Un zorrito (o un lobito, mientras no hayan llegado) se esconde en su pantalla, asomando la cola o las orejas, y Noa lo busca.
 _Avoid_: Escondite (a secas: es el del mueble de la pecera)
 
 **Linterna**:
@@ -292,7 +300,7 @@ Charca al fondo a la derecha del claro del bosque, con cuatro nenúfares, una or
 _Avoid_: Charca, lago, pecera (es otro mueble de la casa), animal del bosque (las ranas y las tortugas no se cuidan)
 
 **Ciervos**:
-Los dos animales del bosque que llegan al completar el mundo 6: Castaña, la cierva, y Trébol, su cervatillo, que la sigue y la imita. Viven tras la tercera salida del claro y juegan a saltar el aro de flores.
+Los dos animales del bosque que llegan al completar el mundo 6: Castaña, la cierva, y Trébol, su cervatillo, que la sigue y la imita. Viven tras una salida del fondo del claro y juegan a saltar el aro de flores.
 _Avoid_: Reno (es el juguete del mundo 13), visitante
 
 **Osos**:

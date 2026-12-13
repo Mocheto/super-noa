@@ -2,6 +2,8 @@
 
 Especificación del mapa [«El bosque de la casa: lobitos, zorritos y el búho de las copas» (#519)](https://github.com/Mocheto/super-noa/issues/519). Las decisiones y su porqué están en sus issues (#521, #522, #523, #524 y #525); aquí queda lo que hay que construir. El boceto está en la rama `boceto/bosque` (`prototypes/bosque-boceto.html?variante=A`); sus dibujos son provisionales. El vocabulario está en `GLOSSARY.md`, sección «Casa de los gatitos».
 
+La ampliación con ciervos, osos, tortugas y águila, que reparte a los animales en pantallas y deja el claro de centro, está en [`mas-animales.md`](mas-animales.md) (sin construir).
+
 ## Los animales del bosque
 
 | Nombre | Id | Especie | Color | Favorita | Juego | Llega al completar |

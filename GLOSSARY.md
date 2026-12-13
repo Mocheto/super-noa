@@ -252,7 +252,7 @@ La vista de arriba del bosque, sobre el roble del claro: el nido de Ulu, la rama
 _Avoid_: Zona de pájaros, árbol, cielo
 
 **Animal del bosque**:
-Lobito, zorrito, búho o ciervo que vive en el bosque de la casa y que Noa cuida como a un gatito (comer, mimos y jugar, con corazones), sin baño y sin cogerlo: Nube y Carbón (lobitos), Chispa y Mandarina (zorritos), Ulu (autillo) y Castaña y Trébol (ciervos).
+Lobito, zorrito, búho, ciervo u oso que vive en el bosque de la casa y que Noa cuida como a un gatito (comer, mimos y jugar, con corazones), sin baño y sin cogerlo: Nube y Carbón (lobitos), Chispa y Mandarina (zorritos), Ulu (autillo) Castaña y Trébol (ciervos) y Mora y Turrón (osos).
 _Avoid_: Gatito de la casa, amigo (son los animales de los mundos), visitante, mascota
 
 **Cesta**:
@@ -286,6 +286,17 @@ _Avoid_: Charca, lago, pecera (es otro mueble de la casa), animal del bosque (la
 **Ciervos**:
 Los dos animales del bosque que llegan al completar el mundo 6: Castaña, la cierva, y Trébol, su cervatillo, que la sigue y la imita. Viven tras la tercera salida del claro y juegan a saltar el aro de flores.
 _Avoid_: Reno (es el juguete del mundo 13), visitante
+
+**Osos**:
+Los dos animales del bosque que llegan al completar el mundo 11: Mora, la osa, y Turrón, su osezno. Viven en su propia pantalla, junto al árbol del panal, y su comida favorita es la miel.
+
+**Panal**:
+El panal del árbol de los osos, de la Reina Melisa y sus abejas, que no se cuidan. Al tocarlo, Melisa deja un tarrito de miel.
+_Avoid_: Colmena (es la pantalla del mundo 11)
+
+**Águila**:
+Ave que vuela de día por el cielo del claro y de las copas desde que se completa el mundo 5. Reactiva: no se cuida ni se guarda, y nunca caza.
+_Avoid_: Animal del bosque
 
 **Tortuga**:
 Las dos tortugas del estanque: una en la orilla tomando el sol y otra nadando en el agua. Reactiva como las ranas: sin necesidades, sin corazones ni ficha, y se esconde en el caparazón al tocarla. No se cuida ni se guarda.

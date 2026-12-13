@@ -33,6 +33,13 @@ export const ARTE_BOSQUE = {
   lobitos: `${MUNDOS}lobitos-v1.webp`,
   zorritos: `${MUNDOS}zorritos-v1.webp`,
   ciervos: `${MUNDOS}ciervos-v1.webp`,
+  osos: `${MUNDOS}osos-v1.webp`,
+  /** El tronco rodante (220 × 74) y las abejas (dos celdas de 48 × 48). */
+  tronco: `${SPRITES}tronco-v1.webp`,
+  abeja: `${SPRITES}abeja-v1.webp`,
+  /** La Reina Melisa de «La abeja ninja» (fila de abajo del atlas del mundo 11: cinco poses) y su miel. */
+  melisa: "./assets/atlases/giant-valley-characters-v1.webp",
+  miel: "./assets/sprites/tarro-miel-v1.webp",
   /** El aro de flores de los ciervos (182 × 220). */
   aro: `${SPRITES}aro-v1.webp`,
   /** Celdas de 128 × 200: dos cortinas altas (salidas de los lados) y dos en arco (huecos del fondo). */
@@ -44,6 +51,7 @@ export const ARTE_BOSQUE = {
     nube: `${SPRITES}nube-v1.webp`, carbon: `${SPRITES}carbon-v1.webp`, chispa: `${SPRITES}chispa-v1.webp`,
     mandarina: `${SPRITES}mandarina-v1.webp`, ulu: `${SPRITES}ulu-v1.webp`,
     castana: `${SPRITES}castana-v1.webp`, trebol: `${SPRITES}trebol-v1.webp`,
+    mora: `${SPRITES}mora-v1.webp`, turron: `${SPRITES}turron-v1.webp`,
   },
   ardilla: `${SPRITES}ardilla-v1.webp`,
   pajaritos: `${SPRITES}pajaritos-v1.webp`,
@@ -108,7 +116,7 @@ export const pintarCosa = (g: Lienzo, comida: ComidaBosque, x: number, y: number
 
 // --- Animales ---------------------------------------------------------------------------------------------------------
 
-export type AnimalDibujo = { id: IdAnimalBosque; x: number; y: number; pose: PoseBosque; mira: 1 | -1; /** Ulu: cabeza girada (-1 a 1). */ giro?: number; /** Ulu: ojos abiertos. */ despierto?: boolean; /** Ulu: esponjado por el mal tiempo. */ esponjado?: boolean; /** Lleva el palo en la boca. */ palo?: boolean; /** Con hojas encima. */ hojas?: boolean; /** Lo que está comiendo. */ comida?: ComidaBosque; /** Voltereta, de 0 a 1. */ voltereta?: number; /** Ulu en el aire. */ vuela?: boolean; /** Ulu planeando. */ planea?: boolean; /** Ulu en la rama baja del claro. */ rama?: boolean; /** Mejor amigo. */ panuelo?: boolean; /** Estrellitas del truco del mejor amigo. */ estrellas?: boolean; /** Dormido y alumbrado: abre un ojo. */ ojo?: boolean; /** Salto alto del ciervo, de 0 a 1. */ salto?: number; /** Con estela de pétalos (el gran salto). */ petalos?: boolean };
+export type AnimalDibujo = { id: IdAnimalBosque; x: number; y: number; pose: PoseBosque; mira: 1 | -1; /** Ulu: cabeza girada (-1 a 1). */ giro?: number; /** Ulu: ojos abiertos. */ despierto?: boolean; /** Ulu: esponjado por el mal tiempo. */ esponjado?: boolean; /** Lleva el palo en la boca. */ palo?: boolean; /** Con hojas encima. */ hojas?: boolean; /** Lo que está comiendo. */ comida?: ComidaBosque | "miel"; /** Voltereta, de 0 a 1. */ voltereta?: number; /** Ulu en el aire. */ vuela?: boolean; /** Ulu planeando. */ planea?: boolean; /** Ulu en la rama baja del claro. */ rama?: boolean; /** Mejor amigo. */ panuelo?: boolean; /** Estrellitas del truco del mejor amigo. */ estrellas?: boolean; /** Dormido y alumbrado: abre un ojo. */ ojo?: boolean; /** Salto alto del ciervo, de 0 a 1. */ salto?: number; /** Con estela de pétalos (el gran salto). */ petalos?: boolean; /** El baile del oso, de 0 a 1. */ baile?: number; /** Abrazando: sin botar. */ abrazo?: boolean };
 
 /** Celdas de 200 × 160 de lobitos y zorritos, con los pies en la fila 152. Miran a la izquierda. */
 function cuadroDeCachorro(pose: Exclude<PoseBosque, "pata">, t: number): number {
@@ -124,10 +132,13 @@ const CUELLOS: Readonly<Partial<Record<PoseBosque, readonly [number, number]>>> 
 /** Las hojas que no son de 200 × 160: celda y fila de los pies (`docs/art/casa-mas-animales-v1.md`). */
 const HOJAS: Readonly<Partial<Record<IdAnimalBosque, { ancho: number; alto: number; pies: number }>>> = {
   castana: { ancho: 200, alto: 192, pies: 186 }, trebol: { ancho: 160, alto: 144, pies: 138 },
+  mora: { ancho: 224, alto: 192, pies: 186 }, turron: { ancho: 160, alto: 144, pies: 138 },
 };
 const CUELLOS_PROPIOS: Readonly<Partial<Record<IdAnimalBosque, typeof CUELLOS>>> = {
   castana: { sentado: [-38, -68], andar: [-32, -91], jugar: [-38, -96], aullar: [-38, -96], feliz: [-35, -104] },
   trebol: { sentado: [-28, -45], andar: [-31, -65], jugar: [-39, -75], aullar: [-39, -75], feliz: [-26, -78] },
+  mora: { sentado: [-17, -101], andar: [-48, -76], jugar: [0, -104], aullar: [0, -104], feliz: [-48, -71] },
+  turron: { sentado: [-12, -68], andar: [-35, -45], jugar: [0, -65], aullar: [0, -65], feliz: [-35, -45] },
 };
 
 /** El salto alto: cuánto se desplaza en el momento `p`, en una lazada que vuelve a su sitio. */
@@ -151,7 +162,7 @@ function panuelo(g: Lienzo, x: number, y: number, color: string) {
   g.lineWidth = 4; g.lineJoin = "round"; g.strokeStyle = TINTA; g.stroke();
   for (const [dx, dy] of [[-8, 4], [4, 6], [-3, 13]]) elipse(g, x + dx, y + dy, 2.5, 2.5, "#fff8e9");
 }
-const PANUELOS: Readonly<Record<IdAnimalBosque, string>> = { nube: "#4f8fe0", carbon: "#e4485a", chispa: "#4fae5a", mandarina: "#8d64c9", ulu: "#e4485a", castana: "#4f8fe0", trebol: "#8d64c9" };
+const PANUELOS: Readonly<Record<IdAnimalBosque, string>> = { nube: "#4f8fe0", carbon: "#e4485a", chispa: "#4fae5a", mandarina: "#8d64c9", ulu: "#e4485a", castana: "#4f8fe0", trebol: "#8d64c9", mora: "#4fae5a", turron: "#4f8fe0" };
 
 function estrella(g: Lienzo, x: number, y: number, r: number) {
   g.beginPath();
@@ -170,12 +181,17 @@ const estrellitas = (g: Lienzo, y: number, t: number) => {
 
 function pintarCachorro(g: Lienzo, a: AnimalDibujo, t: number) {
   if (a.petalos && a.salto !== undefined) petalos(g, a.x, a.y, a.salto);
-  const salto = a.salto !== undefined ? 0 : a.pose === "jugar" && a.voltereta === undefined ? -Math.abs(Math.sin(t * 9)) * 34 : a.pose === "feliz" ? -Math.abs(Math.sin(t * 7)) * 12 : 0;
+  const salto = a.salto !== undefined || a.abrazo ? 0 : a.baile !== undefined ? -Math.abs(Math.sin(a.baile * Math.PI * 6)) * 14 : a.pose === "jugar" && a.voltereta === undefined ? -Math.abs(Math.sin(t * 9)) * 34 : a.pose === "feliz" ? -Math.abs(Math.sin(t * 7)) * 12 : 0;
   const bocado = a.pose === "comer" ? Math.abs(Math.sin(t * 11)) * 8 : 0;
   g.save();
   const alto = a.salto !== undefined ? enElSalto(a.salto) : { dx: 0, dy: 0 };
   g.translate(a.x + (a.petalos ? alto.dx : 0), a.y + salto + alto.dy);
   g.scale(a.mira > 0 ? -1 : 1, 1);
+  if (a.baile !== undefined) {
+    // El baile: se balancea y, a mitad, da una vuelta entera (el dibujo se estrecha y se voltea).
+    g.rotate(Math.sin(a.baile * Math.PI * 6) * 0.14);
+    if (a.baile > 0.4 && a.baile < 0.7) g.scale(Math.cos(((a.baile - 0.4) / 0.3) * Math.PI * 2), 1);
+  }
   if (a.voltereta !== undefined) {
     // La voltereta: el dibujo del salto da una vuelta entera en el aire.
     g.translate(0, -60 - Math.sin(a.voltereta * Math.PI) * 70);
@@ -192,7 +208,7 @@ function pintarCachorro(g: Lienzo, a: AnimalDibujo, t: number) {
   if (cuello) panuelo(g, cuello[0], cuello[1], PANUELOS[a.id]);
   if (a.ojo && a.pose === "dormir") { elipse(g, -36, -34, 8, 9, TINTA); elipse(g, -38, -37, 3, 3, "#fff8e9"); }
   if (a.palo) pintarObjeto(g, "palo", -52, -46, 76);
-  if (a.comida) { pintarCosa(g, a.comida, -62, -16, 1.1); migas(g, -62, -12, t); }
+  if (a.comida) { if (a.comida === "miel") pintarTarrito(g, -62, 8, 46); else pintarCosa(g, a.comida, -62, -16, 1.1); migas(g, -62, -12, t); }
   if (a.hojas) for (const [dx, dy, color] of [[-38, -104, "#e0a23a"], [2, -74, "#c9602a"], [34, -60, "#d98f2e"]] as const) {
     elipse(g, dx, dy, 11, 7, TINTA);
     elipse(g, dx, dy, 8, 5, color);
@@ -342,15 +358,16 @@ export type EscenaClaro = {
   estanque?: EstanqueEnEscena | null;
   confeti?: boolean;
   linterna?: LinternaEnEscena | null;
-  /** El sendero de los ciervos, ya sin hiedra. */
+  /** Los senderos del fondo, ya sin hiedra. */
   ciervos?: boolean;
+  osos?: boolean;
   /** Tiempo en segundos; `calma` deja quietas las partículas. */
   t: number; calma: boolean;
 };
 
 /** La pantalla de una pareja. */
 export type EscenaPantalla = {
-  vista: "lobitos" | "zorritos" | "ciervos";
+  vista: "lobitos" | "zorritos" | "ciervos" | "osos";
   noche: boolean; clima: Clima; animales: readonly AnimalDibujo[];
   /** Palo en el suelo, si se ha lanzado. */
   palo?: { x: number; y: number } | null;
@@ -359,6 +376,8 @@ export type EscenaPantalla = {
   /** Quien se ha escondido (`asoma` 0: solo el sitio), su rastro y la flecha de pista. */
   escondite?: (Escondite & { huellas: readonly Punto[]; pista: boolean }) | null;
   mariposa?: Punto | null;
+  /** La pantalla de los osos: el tronco (`rueda` en px girados), la pose de Melisa, el tarrito y las abejas en la nariz. */
+  osos?: { tronco: { x: number; rueda: number }; melisa: number | null; tarrito: boolean; nariz?: Punto | null };
   /** El aro de flores, apoyado en (x, y). */
   aro?: { x: number; y: number } | null;
   /** La pelota que los zorritos persiguen. */
@@ -641,6 +660,51 @@ function pintarAro(g: Lienzo, aro: { x: number; y: number }, delante: boolean) {
 /** El aro de la bandeja, en un cuadrado de `lado` px. */
 export const pintarAroSolo = (g: Lienzo, lado: number) => trozo(g, ARTE_BOSQUE.aro, 0, 0, 182, 220, lado * 0.09, 0, lado * 0.82, lado);
 
+// --- Los osos ---------------------------------------------------------------------------------------------------------
+
+/** El tarrito lleno (celda 4 de 188 × 240), apoyado en (x, y). */
+export const pintarTarrito = (g: Lienzo, x: number, y: number, alto: number) =>
+  trozo(g, ARTE_BOSQUE.miel, 4 * 188, 0, 188, 240, x - alto * 0.39, y - alto, alto * 0.783, alto);
+
+/** La Reina Melisa, centrada en (x, y): celdas de la fila de abajo de su atlas. */
+function pintarMelisa(g: Lienzo, pose: number, x: number, y: number, t: number) {
+  const { imagen } = pedir(ARTE_BOSQUE.melisa);
+  if (!imagen.complete || !imagen.naturalWidth) return;
+  const ancho = imagen.naturalWidth / 5;
+  const alto = imagen.naturalHeight / 2;
+  g.drawImage(imagen, pose * ancho, alto, ancho, alto, x - 75, y - 75 + Math.sin(t * 3) * 6, 150, 150);
+}
+
+/** El tronco de lado, con los pies del oso encima en `y - 66`; al rodar, la corteza da la vuelta. */
+function pintarTronco(g: Lienzo, x: number, y: number, rueda: number) {
+  elipse(g, x, y, 112, 10, "rgba(30, 40, 20, 0.25)");
+  trozo(g, ARTE_BOSQUE.tronco, 0, 0, 220, 74, x - 110, y - 72);
+  const vuelta = ((rueda % 60) + 60) % 60;
+  if (!vuelta) return;
+  // Solo el cuerpo (sin el corte ni el borde): la corteza se desliza hacia abajo y reaparece por arriba.
+  g.save();
+  g.beginPath(); g.rect(x - 102, y - 66, 186, 60); g.clip();
+  for (const dy of [vuelta, vuelta - 60]) trozo(g, ARTE_BOSQUE.tronco, 8, 6, 186, 60, x - 102, y - 66 + dy);
+  g.restore();
+}
+
+/** El tronco para el bocadillo, en un cuadrado de `lado` px. */
+export const pintarTroncoSolo = (g: Lienzo, lado: number) => trozo(g, ARTE_BOSQUE.tronco, 0, 0, 220, 74, 0, lado * 0.33, lado, lado * 0.336);
+
+/** Las abejas dan vueltas junto al panal o, en su escena, rondan la nariz de Turrón. */
+function pintarAbejas(g: Lienzo, t: number, nariz: Punto | null | undefined) {
+  const centro = nariz ?? ESCENA_BOSQUE.panal;
+  const radio = nariz ? 24 : 76;
+  for (let i = 0; i < 3; i++) {
+    const a = t * (nariz ? 4 : 1.3) + i * 2.1;
+    g.save();
+    g.translate(centro.x + Math.cos(a) * (radio + i * 8), centro.y + Math.sin(a * 1.7) * (radio * 0.5));
+    g.scale(Math.sin(a) > 0 ? 1 : -1, 1);
+    celda(g, ARTE_BOSQUE.abeja, Math.floor(t * 12 + i) % 2, 48, 48, -18, -18, 0.75);
+    g.restore();
+  }
+}
+
 /** El claro, el centro del bosque: el roble, lo que se recoge, el estanque y, si ha bajado, Ulu en su rama. */
 export function pintarClaro(g: Lienzo, e: EscenaClaro) {
   const t = e.calma ? 0 : e.t;
@@ -648,7 +712,7 @@ export function pintarClaro(g: Lienzo, e: EscenaClaro) {
   g.fillStyle = "#97d0ee"; g.fillRect(0, 0, ANCHO_CLARO, 540);
   trozo(g, ARTE_BOSQUE.claro, 0, 0, ANCHO_CLARO, 540, 0, 0);
   // Los huecos de ciervos y osos, tapados con hiedra hasta que se abren.
-  ESCENA_BOSQUE.huecos.forEach(({ x, y }, i) => { if (i > 0 || !e.ciervos) trozo(g, ARTE_BOSQUE.hiedra, (2 + i) * 128, 0, 128, 200, x - 42, y - 116, 84, 131); });
+  ESCENA_BOSQUE.huecos.forEach(({ x, y }, i) => { if (!(i === 0 ? e.ciervos : e.osos)) trozo(g, ARTE_BOSQUE.hiedra, (2 + i) * 128, 0, 128, 200, x - 42, y - 116, 84, 131); });
   oscurecer(g, noche, e.clima, ANCHO_CLARO);
   if (noche) estrellas(g, ANCHO_CLARO);
   astro(g, noche, e.clima);
@@ -678,7 +742,7 @@ export function pintarPantalla(g: Lienzo, e: EscenaPantalla) {
   oscurecer(g, noche, e.clima, ANCHO_COPAS);
   if (noche) estrellas(g, ANCHO_COPAS, false);
   astro(g, noche, e.clima, ESCENA_BOSQUE.lunaPantalla);
-  if (noche && e.vista !== "ciervos") luzCalida(g, e.vista === "lobitos" ? 660 : 440, e.vista === "lobitos" ? 440 : 385, 110);
+  if (noche && (e.vista === "lobitos" || e.vista === "zorritos")) luzCalida(g, e.vista === "lobitos" ? 660 : 440, e.vista === "lobitos" ? 440 : 385, 110);
   const { hojas } = ESCENA_BOSQUE;
   const escondite = e.escondite;
   if (escondite) {
@@ -686,7 +750,7 @@ export function pintarPantalla(g: Lienzo, e: EscenaPantalla) {
     pintarEscondido(g, escondite.id, escondite.parte, sitio.x, sitio.y, t);
   }
   // El arbusto tapa a quien se esconde detrás.
-  const delArbusto = e.vista === "ciervos" ? undefined : SITIOS_ESCONDITE.find((s) => s.id === "arbusto" && s.de === (e.vista === "lobitos" ? "lobo" : "zorro"));
+  const delArbusto = e.vista === "ciervos" || e.vista === "osos" ? undefined : SITIOS_ESCONDITE.find((s) => s.id === "arbusto" && s.de === (e.vista === "lobitos" ? "lobo" : "zorro"));
   if (delArbusto) arbusto(g, delArbusto.x, delArbusto.y + 36, noche);
   if (escondite) for (const p of escondite.huellas) huella(g, p.x, p.y, e.clima === "nieve" ? "#3f5a78" : "#4c6b3a");
   if (e.revuelo) {
@@ -699,11 +763,20 @@ export function pintarPantalla(g: Lienzo, e: EscenaPantalla) {
   }
   if (e.palo) pintarObjeto(g, "palo", e.palo.x, e.palo.y, 80);
   if (e.pelota?.detras) pintarPelota(g, e.pelota);
+  const { osos } = e;
+  if (osos) {
+    const { melisa, tronco } = ESCENA_BOSQUE;
+    if (osos.melisa !== null) pintarMelisa(g, osos.melisa, melisa.x, melisa.y, t);
+    pintarTronco(g, osos.tronco.x, tronco.y, osos.tronco.rueda);
+  }
   if (e.aro) pintarAro(g, e.aro, false);
   pintarAnimales(g, e.animales, t);
   if (e.aro) pintarAro(g, e.aro, true);
+  // El tarrito, por delante de los osos: es lo que se coge.
+  if (osos?.tarrito) pintarTarrito(g, ESCENA_BOSQUE.tarrito.x, ESCENA_BOSQUE.tarrito.y + 4, 62);
   if (e.pelota && !e.pelota.detras) pintarPelota(g, e.pelota);
   if (e.mariposa) pintarMariposa(g, e.mariposa.x, e.mariposa.y, t);
+  if (osos && !noche) pintarAbejas(g, t, osos.nariz);
   if (noche) luciernagas(g, t);
   pintarClima(g, noche && e.clima === "arcoiris" ? "sol" : e.clima, ZONA_PANTALLA, e.t, e.calma);
   if (escondite?.pista) { const sitio = sitioEscondite(escondite.id, escondite.sitio); flechaDePista(g, sitio.x, sitio.y - 80, t); }

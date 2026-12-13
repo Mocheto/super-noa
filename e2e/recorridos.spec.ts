@@ -76,6 +76,12 @@ test("el bosque y sus copas", async ({ page }) => {
   await cerrarLlegada(page);
   await boton(page, "Aro de flores para los ciervos").press("Enter");
   await boton(page, "Volver al claro").first().click();
+  await boton(page, "Ir con los osos").click();
+  await cerrarLlegada(page);
+  await boton(page, "El panal: tócalo").press("Enter");
+  await boton(page, "Tarrito de miel").press("Enter");
+  await boton(page, "Tronco rodante").press("Enter");
+  await boton(page, "Volver al claro").first().click();
   await pulsarEnEscena(page, "Subir a las copas");
   await cerrarLlegada(page);
   await expect(boton(page, "Pluma para Ulu")).toBeVisible();

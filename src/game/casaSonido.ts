@@ -38,7 +38,7 @@ const NOTA_BASE_HZ = 523.25; // do5
 export const notaHz = (mundo: number, semitonos: number) => NOTA_BASE_HZ * tonoDe(mundo) * 2 ** (semitonos / 12);
 
 /** Los sonidos del bosque (mapa «El bosque de la casa»): cortos y suaves, todos por código. */
-export type SonidoBosque = "aullido" | "ganido" | "ulu" | "ardilla" | "pop" | "hojas" | "pio" | "palo" | "nada" | "pasitos" | "aleteo" | "risita" | "erizo" | "rana" | "raton" | "brillo" | "bravo" | "croac" | "croacLejos" | "chapuzon" | "nam" | "berrido";
+export type SonidoBosque = "aullido" | "ganido" | "ulu" | "ardilla" | "pop" | "hojas" | "pio" | "palo" | "nada" | "pasitos" | "aleteo" | "risita" | "erizo" | "rana" | "raton" | "brillo" | "bravo" | "croac" | "croacLejos" | "chapuzon" | "nam" | "berrido" | "grunido" | "zumbido" | "estornudo";
 
 type Ajustes = { silencio: boolean; volumen: number };
 
@@ -132,6 +132,10 @@ export const NOTAS_BOSQUE: Readonly<Record<SonidoBosque, readonly NotaPecera[]>>
   nam: [nota("square", 420, 220, 0.05, 0.04), nota("square", 520, 300, 0.05, 0.04, 0.08)],
   // El berrido de cervatillo: dos balidos cortos y temblones.
   berrido: [nota("triangle", 620, 760, 0.1, 0.08), nota("triangle", 760, 540, 0.22, 0.07, 0.1), nota("triangle", 660, 520, 0.14, 0.05, 0.38)],
+  // Los osos: un gruñido suave, el zumbido de las abejas y el estornudo de Turrón.
+  grunido: [nota("sawtooth", 130, 95, 0.22, 0.05), nota("triangle", 180, 110, 0.3, 0.09, 0.12)],
+  zumbido: [0, 0.12, 0.24, 0.36].map((retraso, i) => nota("sawtooth", 230 + (i % 2) * 25, 250 - (i % 2) * 25, 0.13, 0.03, retraso)),
+  estornudo: [nota("triangle", 300, 620, 0.22, 0.07), nota("sawtooth", 900, 160, 0.14, 0.07, 0.3)],
 };
 
 /** Los sonidos de la madriguera (mapa «La madriguera de los conejos»): uno corto para cada cosa, todo por código. */

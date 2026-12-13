@@ -15,9 +15,9 @@ import { mundoCompleto } from "./casaRescate.ts";
 export { ANIMALES_BOSQUE, COMIDAS_BOSQUE, MAX_CESTA, NECESIDADES_BOSQUE, PARTES_NIDO } from "./casaProgreso.ts";
 export type { AnimalBosque, BosqueProgress, Cesta, ComidaBosque, IdAnimalBosque, NecesidadBosque, Nido, ParteNido } from "./casaProgreso.ts";
 
-export type Especie = "lobo" | "zorro" | "buho" | "ciervo";
+export type Especie = "lobo" | "zorro" | "buho" | "ciervo" | "oso";
 
-export const ANIMALES: Readonly<Record<IdAnimalBosque, { especie: Especie; favorita: ComidaBosque; mundo: number; color: string; claro: string }>> = {
+export const ANIMALES: Readonly<Record<IdAnimalBosque, { especie: Especie; favorita: ComidaBosque | "miel"; mundo: number; color: string; claro: string }>> = {
   nube: { especie: "lobo", favorita: "pina", mundo: 3, color: "#aeb6c6", claro: "#e3e7ef" },
   carbon: { especie: "lobo", favorita: "bellota", mundo: 3, color: "#5e6573", claro: "#c4c9d3" },
   chispa: { especie: "zorro", favorita: "seta", mundo: 12, color: "#e98a3c", claro: "#fff3e3" },
@@ -25,6 +25,8 @@ export const ANIMALES: Readonly<Record<IdAnimalBosque, { especie: Especie; favor
   ulu: { especie: "buho", favorita: "bellota", mundo: 4, color: "#a07a55", claro: "#e7d2b0" },
   castana: { especie: "ciervo", favorita: "pina", mundo: 6, color: "#b9733f", claro: "#f1d9b5" },
   trebol: { especie: "ciervo", favorita: "seta", mundo: 6, color: "#d08c4c", claro: "#fbe8c6" },
+  mora: { especie: "oso", favorita: "miel", mundo: 11, color: "#6e4128", claro: "#e8c9a0" },
+  turron: { especie: "oso", favorita: "miel", mundo: 11, color: "#d69a52", claro: "#ffe9c4" },
 };
 
 /** Los que andan por el suelo (todos menos Ulu, que vive en las copas). */
@@ -43,7 +45,7 @@ export const cestaDe = (bosque: BosqueProgress | undefined): Cesta => bosque?.ce
 export const nidoDe = (bosque: BosqueProgress | undefined): Nido => bosque?.nido ?? { ...NIDO_DE_SIEMPRE };
 
 /** Dónde vive cada especie: cada pareja en su pantalla y Ulu en las copas. */
-const CASA_DE: Readonly<Record<Especie, Vista>> = { lobo: "lobitos", zorro: "zorritos", buho: "copas", ciervo: "ciervos" };
+const CASA_DE: Readonly<Record<Especie, Vista>> = { lobo: "lobitos", zorro: "zorritos", buho: "copas", ciervo: "ciervos", oso: "osos" };
 export const vistaDe = (id: IdAnimalBosque): Vista => CASA_DE[ANIMALES[id].especie];
 export const delaVista = (vista: Vista, ids: readonly IdAnimalBosque[]) => ids.filter((id) => vistaDe(id) === vista);
 
@@ -53,7 +55,7 @@ export function llegadasBosque(bosque: BosqueProgress | undefined, levelStats: E
 }
 
 /** Los lobitos tienen la salida abierta con el portillo; las demás están tapadas con hiedra hasta que llegan. */
-export function salidaAbierta(bosque: BosqueProgress | undefined, levelStats: Estadisticas, vista: "lobitos" | "zorritos" | "ciervos"): boolean {
+export function salidaAbierta(bosque: BosqueProgress | undefined, levelStats: Estadisticas, vista: "lobitos" | "zorritos" | "ciervos" | "osos"): boolean {
   return vista === "lobitos" || delaVista(vista, ANIMALES_BOSQUE).some((id) => hayAnimal(bosque, id) || mundoCompleto(levelStats, ANIMALES[id].mundo));
 }
 
@@ -93,6 +95,17 @@ const conAnimal = (bosque: BosqueProgress, id: IdAnimalBosque, animal: AnimalBos
   ({ ...bosque, animales: { ...animalesDe(bosque), [id]: animal } });
 
 const nada = (bosque: BosqueProgress, respuesta: RespuestaBosque): ResultadoBosque => ({ bosque, respuesta, corazon: false, favorita: false });
+
+/**
+ * El tarrito del panal (solo los osos, su favorita): sin hambre, «ahora no» y el tarrito se queda; no está en la cesta.
+ */
+export function darMiel(bosque: BosqueProgress, id: IdAnimalBosque, ahora: Date): ResultadoBosque {
+  const actual = animalesDe(bosque)[id];
+  if (!actual || ANIMALES[id].favorita !== "miel" || estadoDe(actual.necesidades.comer) === "bien") return nada(bosque, "ahoraNo");
+  const { animal, corazon } = atender(bosque, id, "comer", ahora);
+  animal.favoritaDescubierta = true;
+  return { bosque: conAnimal(bosque, id, animal), respuesta: "gracias", corazon, favorita: true };
+}
 
 /**
  * Dar de comer algo de la cesta. Sin hambre, «ahora no» y no se gasta; con hambre, cualquier comida da su corazón y
@@ -143,13 +156,15 @@ export const ESCENA_BOSQUE = {
   roble: 640, flechaSubir: { x: 740, y: 330 }, flechaBajar: { x: 640, y: 495 }, volver: { x: 215, y: 455 },
   luna: { x: 1120, y: 70 }, hojas: { x: 905, y: 500 }, palo: { x: 450, y: 525 },
   /** La luna del claro y la de las pantallas de los cachorros (dentro de lo que se ve). */
-  lunaPantalla: { x: 890, y: 70 },
-  /** Los huecos del fondo: el de los ciervos y el de los osos (tapado hasta que se construya su pantalla). */
+  lunaPantalla: { x: 390, y: 70 },
+  /** Los huecos del fondo: el de los ciervos y el de los osos, tapados hasta que llegan. */
   huecos: [{ x: 315, y: 376 }, { x: 940, y: 376 }],
   /** Copas: el nido en la horquilla, la rama de Avellana y los pajaritos. */
   nido: { x: 640, y: 300 }, rama: { desde: 330, hasta: 950, y: 430 }, anchoCopas: 720,
   /** Dónde duermen. */
-  camas: { nube: { x: 560, y: 505 }, carbon: { x: 730, y: 515 }, chispa: { x: 450, y: 508 }, mandarina: { x: 640, y: 516 }, castana: { x: 570, y: 508 }, trebol: { x: 710, y: 520 } },
+  camas: { nube: { x: 560, y: 505 }, carbon: { x: 730, y: 515 }, chispa: { x: 450, y: 508 }, mandarina: { x: 640, y: 516 }, castana: { x: 570, y: 508 }, trebol: { x: 710, y: 520 }, mora: { x: 470, y: 514 }, turron: { x: 615, y: 522 } },
+  /** La pantalla de los osos: el panal pintado en el fondo, Melisa, el tarrito y el tronco rodante. */
+  panal: { x: 640, y: 250 }, melisa: { x: 430, y: 285 }, tarrito: { x: 640, y: 405 }, tronco: { x: 790, y: 534, desde: 420, hasta: 860 },
 } as const;
 export type SitioBosque = { id: string; comida: ComidaBosque; vista: Vista; x: number; y: number };
 
@@ -245,10 +260,23 @@ export function saltoDelAro(aro: { x: number; y: number }, x: number) {
   return { de: { x: aro.x + lado * CARRERILLA_ARO, y: aro.y + 4 }, a: { x: aro.x - lado * CARRERILLA_ARO, y: aro.y + 4 } };
 }
 
+// --- El tronco rodante -----------------------------------------------------------------------------------------------
+
+/** Lo que dura un paseo sobre el tronco y cuánto avanza. */
+export const RODAR_MS = 2400;
+export const RODADA = 220;
+/** A dónde va el tronco al empujarlo desde `x` hacia `dir`; en el tope, rueda al otro lado. */
+export function rodar(x: number, dir: 1 | -1) {
+  const { desde, hasta } = ESCENA_BOSQUE.tronco;
+  const tope = dir > 0 ? hasta : desde;
+  const hacia = Math.abs(tope - x) < 40 ? -dir : dir;
+  return Math.max(desde, Math.min(hasta, x + hacia * RODADA));
+}
+
 // --- Pasear por su pantalla ---------------------------------------------------------------------------------------------
 
 /** La casa de cada especie en su pantalla (x) y hasta dónde se alejan de ella; con lluvia o nieve, menos. */
-export const GUARIDAS = { lobo: { x: 640, y: 475 }, zorro: { x: 620, y: 490 }, ciervo: { x: 640, y: 485 } } as const;
+export const GUARIDAS = { lobo: { x: 640, y: 475 }, zorro: { x: 620, y: 490 }, ciervo: { x: 640, y: 485 }, oso: { x: 600, y: 490 } } as const;
 export const PASEO = 190;
 export const PASEO_CON_MAL_TIEMPO = 80;
 export const VELOCIDAD_BOSQUE = 55;

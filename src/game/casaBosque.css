@@ -43,6 +43,8 @@
 .bosque-nido-bandeja .bosque-partes { display: contents; }
 .bosque-tablero .bosque-cara canvas { width: 100%; height: 100%; object-fit: contain; }
 .bosque-tablero .casa-tablero-pide canvas { width: 80%; height: 80%; }
+/* Con tres filas, caras más pequeñas: la bandeja tiene que seguir a la vista en la tableta. */
+.bosque-tablero.is-lleno .casa-tablero-cara { width: 60px; height: 60px; }
 .bosque-llegada-dibujo { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; }
 .casa-version.is-por-ganar canvas { filter: brightness(0) opacity(.35); }
 @media (prefers-reduced-motion: reduce) { .bosque-flecha, .bosque-casita, .bosque-brilla, .bosque-salto { animation: none; } }

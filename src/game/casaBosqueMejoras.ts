@@ -16,8 +16,8 @@ const entre = (min: number, max: number, azar: number) => min + azar * (max - mi
 export const CORAZONES_TRUCO = 2;
 export const TRUCO_MS = 2000;
 export const FIESTA_MS = 6000;
-export type Truco = "pata" | "voltereta" | "loca" | "salto";
-const TRUCOS = { lobo: "pata", zorro: "voltereta", buho: "loca", ciervo: "salto" } as const;
+export type Truco = "pata" | "voltereta" | "loca" | "salto" | "baile";
+const TRUCOS = { lobo: "pata", zorro: "voltereta", buho: "loca", ciervo: "salto", oso: "baile" } as const;
 export const trucoDe = (id: IdAnimalBosque): Truco => TRUCOS[ANIMALES[id].especie];
 export const sabeTruco = (animal: AnimalBosque | undefined) => Boolean(animal && animal.corazones >= CORAZONES_TRUCO);
 
@@ -35,9 +35,9 @@ export const celebrar = (bosque: BosqueProgress, id: IdAnimalBosque): BosqueProg
 
 // --- Escenas entre ellos ---------------------------------------------------------------------------------------------
 
-export type TipoEscena = "pillapilla" | "mariposa" | "coro" | "siesta" | "saludo" | "saltos" | "hocico";
+export type TipoEscena = "pillapilla" | "mariposa" | "coro" | "siesta" | "saludo" | "saltos" | "hocico" | "rascar" | "abejas";
 export type Escena = { tipo: TipoEscena; quienes: IdAnimalBosque[] };
-export const DURA_ESCENA: Readonly<Record<TipoEscena, number>> = { pillapilla: 5000, mariposa: 5000, coro: 4000, siesta: 6000, saludo: 2500, saltos: 5000, hocico: 5000 };
+export const DURA_ESCENA: Readonly<Record<TipoEscena, number>> = { pillapilla: 5000, mariposa: 5000, coro: 4000, siesta: 6000, saludo: 2500, saltos: 5000, hocico: 5000, rascar: 5000, abejas: 6000 };
 export const PRIMERA_ESCENA_MS = 8000;
 export const esperaDeEscena = (azar: number) => Math.round(entre(20_000, 40_000, azar));
 
@@ -50,13 +50,17 @@ export function escenasPosibles(libres: readonly IdAnimalBosque[], malTiempo: bo
   const lobos = libres.filter((id) => ANIMALES[id].especie === "lobo");
   const zorros = libres.filter((id) => ANIMALES[id].especie === "zorro");
   const ciervos = libres.filter((id) => ANIMALES[id].especie === "ciervo");
+  const osos = libres.filter((id) => ANIMALES[id].especie === "oso");
   const parejas = [lobos, zorros, ciervos].filter((grupo) => grupo.length === 2);
   const lista: Escena[] = [];
   for (const pareja of parejas) lista.push({ tipo: pareja === ciervos ? "saltos" : "pillapilla", quienes: pareja });
   if (ciervos.includes("trebol") && !malTiempo) lista.push({ tipo: "hocico", quienes: ["trebol"] });
   if (zorros.length && !malTiempo) lista.push({ tipo: "mariposa", quienes: [elegir(zorros, azar())] });
   if (lobos.length === 2) lista.push({ tipo: "coro", quienes: lobos });
-  if (parejas.length) lista.push({ tipo: "siesta", quienes: elegir(parejas, azar()) });
+  if (osos.length) lista.push({ tipo: "rascar", quienes: [elegir(osos, azar())] });
+  if (osos.includes("turron") && !malTiempo) lista.push({ tipo: "abejas", quienes: ["turron"] });
+  const siestas = osos.length === 2 ? [...parejas, osos] : parejas;
+  if (siestas.length) lista.push({ tipo: "siesta", quienes: elegir(siestas, azar()) });
   return lista;
 }
 export function elegirEscena(libres: readonly IdAnimalBosque[], malTiempo: boolean, azar: () => number): Escena | null {
@@ -86,6 +90,17 @@ export function pasoDeEscena(escena: Escena, desde: readonly Punto[], indice: nu
   }
   // Quieto, mientras la mariposa se le posa en el hocico.
   if (escena.tipo === "hocico") return { ...origen, pose: p > 0.8 ? "feliz" : "sentado", mira: origen.x < 640 ? 1 : -1 };
+  // La espalda contra el tronco del árbol, de pie, arriba y abajo.
+  if (escena.tipo === "rascar") {
+    const llega = Math.min(1, p * 3);
+    const x = origen.x + (ARBOL_DEL_PANAL - origen.x) * llega + (llega < 1 ? 0 : Math.sin(p * 40) * 6);
+    return { x, y: origen.y, pose: llega < 1 ? "andar" : p > 0.9 ? "feliz" : "aullar", mira: llega < 1 ? 1 : -1 };
+  }
+  // Quieto mientras las abejas le rondan la nariz, hasta que estornuda.
+  if (escena.tipo === "abejas") {
+    const estornudo = p > 0.75 && p < 0.9;
+    return { x: origen.x + (estornudo ? Math.sin(p * 120) * 6 : 0), y: origen.y, pose: estornudo ? "feliz" : "sentado", mira: -1 };
+  }
   if (escena.tipo === "pillapilla") {
     // El primero huye hacia el centro del claro y el segundo va detrás, un pelín tarde.
     const hacia = desde[0].x < 640 ? 1 : -1;
@@ -106,7 +121,8 @@ export function pasoDeEscena(escena: Escena, desde: readonly Punto[], indice: nu
   if (escena.tipo === "siesta") {
     const medio = (desde[0].x + desde[1].x) / 2;
     const izquierda = origen.x <= desde[1 - indice].x;
-    const separacion = ANIMALES[escena.quienes[indice]].especie === "ciervo" ? 70 : 46;
+    const especie = ANIMALES[escena.quienes[indice]].especie;
+    const separacion = especie === "oso" ? 82 : especie === "ciervo" ? 70 : 46;
     const meta = medio + (izquierda ? -separacion : separacion);
     const llega = Math.min(1, p * 4);
     return { x: origen.x + (meta - origen.x) * llega, y: origen.y, pose: llega < 1 ? "andar" : "dormir", mira: llega < 1 ? (meta >= origen.x ? 1 : -1) : izquierda ? 1 : -1 };
@@ -124,6 +140,11 @@ export function mariposaEnHocico(trebol: PasoEscena, p: number): Punto {
   const lejos = p < 0.3 ? 1 - p / 0.3 : p > 0.75 ? (p - 0.75) / 0.25 : 0;
   return { x: trebol.x + trebol.mira * (58 + lejos * 140), y: trebol.y - 74 - lejos * 130 + Math.sin(p * 40) * 8 * lejos };
 }
+
+/** Donde se rascan los osos: junto al árbol del panal. */
+export const ARBOL_DEL_PANAL = 790;
+/** La nariz de Turrón sentado, adonde van las abejas. */
+export const narizDe = (oso: PasoEscena): Punto => ({ x: oso.x + oso.mira * 20, y: oso.y - 75 });
 
 // --- El escondite ----------------------------------------------------------------------------------------------------
 

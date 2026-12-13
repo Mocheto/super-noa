@@ -114,3 +114,9 @@ test("los ciervos tienen sus escenas y su truco, sin escondite", () => {
   assert.equal(trucoDe("castana"), "salto");
   assert.equal(esconder(["castana", "trebol"], 0, () => 0), null);
 });
+
+test("los osos se rascan, atraen abejas y duermen la siesta; su truco es el baile", () => {
+  assert.deepEqual(escenasPosibles(["mora", "turron"], false, () => 0).map((escena) => escena.tipo), ["rascar", "abejas", "siesta"]);
+  assert.equal(trucoDe("mora"), "baile");
+  assert.equal(esconder(["mora", "turron"], 0, () => 0), null);
+});

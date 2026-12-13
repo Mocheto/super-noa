@@ -4,7 +4,7 @@ import { avanzar } from "./casa.ts";
 import {
   ANIMALES, ANUNCIO_MAX_MS, ANUNCIO_MIN_MS, acariciarBosque, anunciar, bocadilloBosque, bosqueAbierto, cambiarNido, cestaDe, darDeComerBosque,
   devolver, estaListo, jugarBosque, llegadasBosque, meterAnimales, pasear, nuevoAndarin, PASEO_CON_MAL_TIEMPO, pistaDeComida, RECARGA_MS,
-  recoger, robar, SITIOS_BOSQUE, sitiosALaVista, uluDespierto, GUARIDAS, salidaAbierta, saltoDelAro, type BosqueProgress,
+  recoger, robar, SITIOS_BOSQUE, sitiosALaVista, uluDespierto, GUARIDAS, salidaAbierta, saltoDelAro, darMiel, rodar, type BosqueProgress,
 } from "./casaBosque.ts";
 import { conMundosCompletos } from "./casaRescate.ts";
 import { casaVacia, MAX_CESTA, normalizeBosque, normalizeCasa } from "./casaProgreso.ts";
@@ -154,4 +154,24 @@ test("Trébol pasea cerca de su madre y no la deja irse", () => {
   const lejos = { ...nuevoAndarin("trebol", 1, 0), x: 400, hasta: 10_000 };
   const paso = pasear("trebol", lejos, 80, 1, () => 0.5, false, { x: 850 });
   assert.equal(paso.destino?.x, 850);
+});
+
+test("los osos llegan con el mundo 11; la miel solo se gasta con hambre y no sale de la cesta", () => {
+  assert.equal(salidaAbierta(undefined, mundos(10), "osos"), false);
+  assert.deepEqual(llegadasBosque(undefined, mundos(11), "osos"), ["mora", "turron"]);
+  const bosque = meterAnimales(undefined, ["mora", "nube"], ahora);
+  assert.equal(darMiel(bosque, "mora", ahora).respuesta, "ahoraNo");
+  bosque.animales!.mora!.necesidades.comer = 1;
+  const come = darMiel(bosque, "mora", ahora);
+  assert.equal(come.respuesta, "gracias");
+  assert.equal(come.bosque.animales!.mora!.favoritaDescubierta, true);
+  assert.equal(come.bosque.cesta, undefined);
+  bosque.animales!.nube!.necesidades.comer = 1;
+  assert.equal(darMiel(bosque, "nube", ahora).respuesta, "ahoraNo");
+});
+
+test("el tronco rueda hacia donde se empuja y, en el tope, al otro lado", () => {
+  assert.equal(rodar(600, 1), 820);
+  assert.equal(rodar(600, -1), 420);
+  assert.equal(rodar(860, 1), 640);
 });

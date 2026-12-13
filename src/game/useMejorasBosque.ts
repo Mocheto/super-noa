@@ -7,7 +7,7 @@ import { useRef, type RefObject } from "react";
 import { animalesDe, ANIMALES, delaVista, esMejorAmigoBosque, presentesEnBosque, vistaDe, type Andarin, type Vista } from "./casaBosque.ts";
 import {
   alumbrar, apuntarAnimalito, BAJADA_MS, celebrar, DURA_ESCENA, elegirEscena, esconder, ESCONDITE_SOLO_MS, esperaDeBajada, esperaDeEscena, FIESTA_MS,
-  fiestaPendiente, hallazgosDeLaNoche, libresParaEscena, mariposaDe, mariposaEnHocico, pasoDeEscena, PISTA_ESCONDITE_MS, PRIMERA_ESCENA_MS, quienCopia, SALUDA_MS,
+  fiestaPendiente, hallazgosDeLaNoche, libresParaEscena, mariposaDe, mariposaEnHocico, narizDe, pasoDeEscena, PISTA_ESCONDITE_MS, PRIMERA_ESCENA_MS, quienCopia, SALUDA_MS,
   sabeTruco, seEsconden, sitioEscondite, TRUCO_MS, VUELO_MS,
   type AnimalitoBosque, type Escena, type Escondite, type Hallazgo, type IdSitio, type PasoEscena, type Punto, type Truco,
 } from "./casaBosqueMejoras.ts";
@@ -22,9 +22,9 @@ const SALE_SOLO_MS = 60_000;
 export const VOLTERETA_MS = 1100;
 
 /** La voz de cada especie. */
-export const VOCES = { lobo: "aullido", zorro: "ganido", buho: "ulu", ciervo: "berrido" } as const;
+export const VOCES = { lobo: "aullido", zorro: "ganido", buho: "ulu", ciervo: "berrido", oso: "grunido" } as const;
 
-export type EscenaEnMarcha = Escena & { inicio: number; desde: Punto[]; pasos: Partial<Record<IdAnimalBosque, PasoEscena>>; mariposa: Punto | null };
+export type EscenaEnMarcha = Escena & { inicio: number; desde: Punto[]; pasos: Partial<Record<IdAnimalBosque, PasoEscena>>; mariposa: Punto | null; estornudo?: boolean };
 export type TrucoEnMarcha = { desde: number; hasta: number };
 export type Cartel = { tipo: "donde" | "pillado" | "bravo" | "aprendido" | "amigo" | Truco | AnimalitoBosque; id?: IdAnimalBosque; hasta: number };
 
@@ -210,7 +210,9 @@ export function useMejorasBosque({ bosqueRef, cambiar, sonar, temporizadores, re
           if (a) andarines[id] = { ...a, x: suyo.x, y: suyo.y, mira: suyo.mira, destino: null, hasta: momento + 1200 };
         });
         const primero = pasos[actual.quienes[0]]!;
-        ponerEscena({ ...actual, pasos, mariposa: actual.tipo === "mariposa" ? mariposaDe(primero, p) : actual.tipo === "hocico" ? mariposaEnHocico(primero, p) : null });
+        ponerEscena({ ...actual, pasos, mariposa: actual.tipo === "mariposa" ? mariposaDe(primero, p) : actual.tipo === "hocico" ? mariposaEnHocico(primero, p) : actual.tipo === "abejas" ? narizDe(primero) : null });
+        // El estornudo de Turrón.
+        if (actual.tipo === "abejas" && p >= 0.75 && !actual.estornudo) { sonar("estornudo"); ponerEscena({ ...escenaRef.current!, estornudo: true }); }
       }
     }
 
@@ -265,7 +267,7 @@ export function useMejorasBosque({ bosqueRef, cambiar, sonar, temporizadores, re
     const desde = elegida.quienes.map((id) => ({ x: andarines[id]!.x, y: andarines[id]!.y }));
     ponerEscena({ ...elegida, inicio: momento, desde, pasos: {}, mariposa: null });
     const { tipo } = elegida;
-    sonar(tipo === "coro" ? "aullido" : tipo === "mariposa" ? "ganido" : tipo === "siesta" || tipo === "hocico" ? "brillo" : "pasitos");
+    sonar(tipo === "coro" ? "aullido" : tipo === "mariposa" ? "ganido" : tipo === "siesta" || tipo === "hocico" ? "brillo" : tipo === "abejas" ? "zumbido" : "pasitos");
     if (tipo === "coro") temporizadores.despues(2000, () => sonar("aullido"));
     if (tipo === "saludo") temporizadores.despues(900, () => sonar(VOCES[ANIMALES[elegida!.quienes[0]].especie]));
   };

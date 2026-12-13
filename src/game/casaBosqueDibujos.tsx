@@ -1,6 +1,6 @@
 import { useEffect, useRef, type CSSProperties } from "react";
 import { type ComidaBosque, type IdAnimalBosque, type Nido } from "./casaBosque.ts";
-import { cargarArteBosque, pintarAdornoNido, pintarAnimalBosque, pintarAnimalito, pintarLinternaSola, pintarPelotaSola, pintarNido, pintarObjeto, type Cosa } from "./casaBosqueArte.ts";
+import { cargarArteBosque, pintarAdornoNido, pintarAnimalBosque, pintarAnimalito, pintarLinternaSola, pintarPelotaSola, pintarAroSolo, pintarNido, pintarObjeto, type Cosa } from "./casaBosqueArte.ts";
 import type { AnimalitoBosque } from "./casaProgreso.ts";
 
 /** Un dibujo pequeño pintado en su lienzo (bandeja, bocadillos, fichas), con las mismas láminas que la escena. */
@@ -39,9 +39,11 @@ export const IconoPluma = ({ lado = 48 }: { lado?: number }) => <IconoObjeto cos
 export const RetratoAnimal = ({ id, lado = 80, despierto = true }: { id: IdAnimalBosque; lado?: number; despierto?: boolean }) =>
   <Lienzo clave={`${id}-${lado}-${despierto}`} ancho={lado} alto={lado} pintar={(g) => {
     const buho = id === "ulu";
+    // Los ciervos son más altos: su celda del retrato es mayor.
+    const caja = id === "castana" ? 190 : 160;
     g.save();
-    g.scale(lado / 160, lado / 160);
-    pintarAnimalBosque(g, { id, x: 80, y: buho ? 150 : 140, pose: "sentado", mira: -1, despierto }, 0);
+    g.scale(lado / caja, lado / caja);
+    pintarAnimalBosque(g, { id, x: caja / 2, y: buho ? 150 : id === "castana" ? 172 : 140, pose: "sentado", mira: -1, despierto }, 0);
     g.restore();
   }} />;
 
@@ -68,6 +70,9 @@ export const IconoAnimalito = ({ id, lado = 52 }: { id: AnimalitoBosque; lado?: 
 
 export const IconoPelota = ({ lado = 48 }: { lado?: number }) =>
   <Lienzo clave={`pelota-${lado}`} ancho={lado} alto={lado} pintar={(g) => pintarPelotaSola(g, lado)} />;
+
+export const IconoAro = ({ lado = 48 }: { lado?: number }) =>
+  <Lienzo clave={`aro-${lado}`} ancho={lado} alto={lado} pintar={(g) => pintarAroSolo(g, lado)} />;
 
 /** La lupa del escondite. */
 export const IconoLupa = ({ lado = 48 }: { lado?: number }) =>

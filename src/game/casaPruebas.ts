@@ -15,15 +15,15 @@ export type PruebasCasa = {
   /** `?prueba=casa&bosque=1` abre el claro del bosque y `&copas=1`, las copas. */
   verBosque: boolean;
   verCopas: boolean;
-  /** `&pantalla=lobitos|zorritos`, con `bosque=1`: abre esa pantalla. */
-  verPantalla: "lobitos" | "zorritos" | null;
+  /** `&pantalla=lobitos|zorritos|ciervos`, con `bosque=1`: abre esa pantalla. */
+  verPantalla: "lobitos" | "zorritos" | "ciervos" | null;
   /** `?prueba=casa&jaula=1` abre la casa mirando la jaula de hámsters. */
   verJaula: boolean;
   /** `?casaRegalo=1` deja un regalo esperando (con `funciones=regalos`). */
   regalo: boolean;
 };
 
-const PANTALLAS = ["lobitos", "zorritos"] as const;
+const PANTALLAS = ["lobitos", "zorritos", "ciervos"] as const;
 
 export function pruebasDeCasa(busqueda: string, desarrollo: boolean): PruebasCasa {
   const parametros = new URLSearchParams(busqueda);

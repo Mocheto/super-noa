@@ -7,7 +7,7 @@ import { useRef, type RefObject } from "react";
 import { animalesDe, ANIMALES, delaVista, esMejorAmigoBosque, presentesEnBosque, vistaDe, type Andarin, type Vista } from "./casaBosque.ts";
 import {
   alumbrar, apuntarAnimalito, BAJADA_MS, celebrar, DURA_ESCENA, elegirEscena, esconder, ESCONDITE_SOLO_MS, esperaDeBajada, esperaDeEscena, FIESTA_MS,
-  fiestaPendiente, hallazgosDeLaNoche, libresParaEscena, mariposaDe, pasoDeEscena, PISTA_ESCONDITE_MS, PRIMERA_ESCENA_MS, quienCopia, SALUDA_MS,
+  fiestaPendiente, hallazgosDeLaNoche, libresParaEscena, mariposaDe, mariposaEnHocico, pasoDeEscena, PISTA_ESCONDITE_MS, PRIMERA_ESCENA_MS, quienCopia, SALUDA_MS,
   sabeTruco, seEsconden, sitioEscondite, TRUCO_MS, VUELO_MS,
   type AnimalitoBosque, type Escena, type Escondite, type Hallazgo, type IdSitio, type PasoEscena, type Punto, type Truco,
 } from "./casaBosqueMejoras.ts";
@@ -20,6 +20,9 @@ import { useEstadoRef } from "./useEstadoRef.ts";
 const SALE_SOLO_MS = 60_000;
 /** La voltereta dura menos que el truco: luego celebra. */
 export const VOLTERETA_MS = 1100;
+
+/** La voz de cada especie. */
+export const VOCES = { lobo: "aullido", zorro: "ganido", buho: "ulu", ciervo: "berrido" } as const;
 
 export type EscenaEnMarcha = Escena & { inicio: number; desde: Punto[]; pasos: Partial<Record<IdAnimalBosque, PasoEscena>>; mariposa: Punto | null };
 export type TrucoEnMarcha = { desde: number; hasta: number };
@@ -89,8 +92,8 @@ export function useMejorasBosque({ bosqueRef, cambiar, sonar, temporizadores, re
     const nuevo = { desde: momento, hasta: momento + TRUCO_MS };
     ponerTrucos({ ...trucosRef.current, [id]: nuevo, ...(copia ? { [copia]: nuevo } : {}) });
     const especie = ANIMALES[id].especie;
-    sonar(especie === "lobo" ? "aullido" : especie === "zorro" ? "ganido" : "ulu");
-    if (copia) temporizadores.despues(250, () => sonar(especie === "lobo" ? "aullido" : "ganido"));
+    sonar(VOCES[especie]);
+    if (copia) temporizadores.despues(250, () => sonar(VOCES[especie]));
     if (esMejorAmigoBosque(animalesDe(bosque)[id]!)) sonar("brillo");
   };
 
@@ -206,7 +209,8 @@ export function useMejorasBosque({ bosqueRef, cambiar, sonar, temporizadores, re
           const a = andarines[id];
           if (a) andarines[id] = { ...a, x: suyo.x, y: suyo.y, mira: suyo.mira, destino: null, hasta: momento + 1200 };
         });
-        ponerEscena({ ...actual, pasos, mariposa: actual.tipo === "mariposa" ? mariposaDe(pasos[actual.quienes[0]]!, p) : null });
+        const primero = pasos[actual.quienes[0]]!;
+        ponerEscena({ ...actual, pasos, mariposa: actual.tipo === "mariposa" ? mariposaDe(primero, p) : actual.tipo === "hocico" ? mariposaEnHocico(primero, p) : null });
       }
     }
 
@@ -255,15 +259,15 @@ export function useMejorasBosque({ bosqueRef, cambiar, sonar, temporizadores, re
       visita.escena = momento + esperaDeEscena(azar());
       elegida = elegirEscena(libres, malTiempo, azar);
       // Con movimiento tranquilo, solo las que no van de un lado a otro.
-      if (reduceMotion && elegida && (elegida.tipo === "pillapilla" || elegida.tipo === "mariposa")) elegida = null;
+      if (reduceMotion && elegida && (elegida.tipo === "pillapilla" || elegida.tipo === "mariposa" || elegida.tipo === "saltos")) elegida = null;
     }
     if (!elegida) return;
     const desde = elegida.quienes.map((id) => ({ x: andarines[id]!.x, y: andarines[id]!.y }));
     ponerEscena({ ...elegida, inicio: momento, desde, pasos: {}, mariposa: null });
     const { tipo } = elegida;
-    sonar(tipo === "coro" ? "aullido" : tipo === "pillapilla" ? "pasitos" : tipo === "mariposa" ? "ganido" : tipo === "siesta" ? "brillo" : "pasitos");
+    sonar(tipo === "coro" ? "aullido" : tipo === "mariposa" ? "ganido" : tipo === "siesta" || tipo === "hocico" ? "brillo" : "pasitos");
     if (tipo === "coro") temporizadores.despues(2000, () => sonar("aullido"));
-    if (tipo === "saludo") temporizadores.despues(900, () => sonar(ANIMALES[elegida!.quienes[0]].especie === "zorro" ? "ganido" : "aullido"));
+    if (tipo === "saludo") temporizadores.despues(900, () => sonar(VOCES[ANIMALES[elegida!.quienes[0]].especie]));
   };
 
   return {

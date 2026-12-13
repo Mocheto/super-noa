@@ -16,8 +16,9 @@ const entre = (min: number, max: number, azar: number) => min + azar * (max - mi
 export const CORAZONES_TRUCO = 2;
 export const TRUCO_MS = 2000;
 export const FIESTA_MS = 6000;
-export type Truco = "pata" | "voltereta" | "loca";
-export const trucoDe = (id: IdAnimalBosque): Truco => ANIMALES[id].especie === "lobo" ? "pata" : ANIMALES[id].especie === "zorro" ? "voltereta" : "loca";
+export type Truco = "pata" | "voltereta" | "loca" | "salto";
+const TRUCOS = { lobo: "pata", zorro: "voltereta", buho: "loca", ciervo: "salto" } as const;
+export const trucoDe = (id: IdAnimalBosque): Truco => TRUCOS[ANIMALES[id].especie];
 export const sabeTruco = (animal: AnimalBosque | undefined) => Boolean(animal && animal.corazones >= CORAZONES_TRUCO);
 
 /** Una de cada tres veces, el otro de su especie lo copia (si también lo sabe y está libre). */
@@ -34,9 +35,9 @@ export const celebrar = (bosque: BosqueProgress, id: IdAnimalBosque): BosqueProg
 
 // --- Escenas entre ellos ---------------------------------------------------------------------------------------------
 
-export type TipoEscena = "pillapilla" | "mariposa" | "coro" | "siesta" | "saludo";
+export type TipoEscena = "pillapilla" | "mariposa" | "coro" | "siesta" | "saludo" | "saltos" | "hocico";
 export type Escena = { tipo: TipoEscena; quienes: IdAnimalBosque[] };
-export const DURA_ESCENA: Readonly<Record<TipoEscena, number>> = { pillapilla: 5000, mariposa: 5000, coro: 4000, siesta: 6000, saludo: 2500 };
+export const DURA_ESCENA: Readonly<Record<TipoEscena, number>> = { pillapilla: 5000, mariposa: 5000, coro: 4000, siesta: 6000, saludo: 2500, saltos: 5000, hocico: 5000 };
 export const PRIMERA_ESCENA_MS = 8000;
 export const esperaDeEscena = (azar: number) => Math.round(entre(20_000, 40_000, azar));
 
@@ -48,9 +49,11 @@ export const libresParaEscena = (bosque: BosqueProgress): IdAnimalBosque[] =>
 export function escenasPosibles(libres: readonly IdAnimalBosque[], malTiempo: boolean, azar: () => number): Escena[] {
   const lobos = libres.filter((id) => ANIMALES[id].especie === "lobo");
   const zorros = libres.filter((id) => ANIMALES[id].especie === "zorro");
-  const parejas = [lobos, zorros].filter((grupo) => grupo.length === 2);
+  const ciervos = libres.filter((id) => ANIMALES[id].especie === "ciervo");
+  const parejas = [lobos, zorros, ciervos].filter((grupo) => grupo.length === 2);
   const lista: Escena[] = [];
-  for (const pareja of parejas) lista.push({ tipo: "pillapilla", quienes: pareja });
+  for (const pareja of parejas) lista.push({ tipo: pareja === ciervos ? "saltos" : "pillapilla", quienes: pareja });
+  if (ciervos.includes("trebol") && !malTiempo) lista.push({ tipo: "hocico", quienes: ["trebol"] });
   if (zorros.length && !malTiempo) lista.push({ tipo: "mariposa", quienes: [elegir(zorros, azar())] });
   if (lobos.length === 2) lista.push({ tipo: "coro", quienes: lobos });
   if (parejas.length) lista.push({ tipo: "siesta", quienes: elegir(parejas, azar()) });
@@ -74,6 +77,15 @@ export function pasoDeEscena(escena: Escena, desde: readonly Punto[], indice: nu
   const origen = desde[indice];
   const lejos = malTiempo ? 80 : 190;
   const ida = (fase: number) => Math.sin(Math.max(0, fase) * Math.PI * 2);
+  if (escena.tipo === "saltos") {
+    // La carrera: los dos van y vuelven a brincos, el segundo un pelín tarde.
+    const hacia = desde[0].x < 640 ? 1 : -1;
+    const fase = Math.max(0, p - indice * 0.07);
+    const x = dentro(origen.x + hacia * ida(fase) * lejos);
+    return { x, y: origen.y, pose: p > 0.9 ? "sentado" : "jugar", mira: Math.cos(fase * Math.PI * 2) * hacia >= 0 ? 1 : -1 };
+  }
+  // Quieto, mientras la mariposa se le posa en el hocico.
+  if (escena.tipo === "hocico") return { ...origen, pose: p > 0.8 ? "feliz" : "sentado", mira: origen.x < 640 ? 1 : -1 };
   if (escena.tipo === "pillapilla") {
     // El primero huye hacia el centro del claro y el segundo va detrás, un pelín tarde.
     const hacia = desde[0].x < 640 ? 1 : -1;
@@ -94,7 +106,8 @@ export function pasoDeEscena(escena: Escena, desde: readonly Punto[], indice: nu
   if (escena.tipo === "siesta") {
     const medio = (desde[0].x + desde[1].x) / 2;
     const izquierda = origen.x <= desde[1 - indice].x;
-    const meta = medio + (izquierda ? -46 : 46);
+    const separacion = ANIMALES[escena.quienes[indice]].especie === "ciervo" ? 70 : 46;
+    const meta = medio + (izquierda ? -separacion : separacion);
     const llega = Math.min(1, p * 4);
     return { x: origen.x + (meta - origen.x) * llega, y: origen.y, pose: llega < 1 ? "andar" : "dormir", mira: llega < 1 ? (meta >= origen.x ? 1 : -1) : izquierda ? 1 : -1 };
   }
@@ -105,6 +118,12 @@ export function pasoDeEscena(escena: Escena, desde: readonly Punto[], indice: nu
 
 /** La mariposa que persigue el zorrito: un poco por delante y por encima de él. */
 export const mariposaDe = (zorro: PasoEscena, p: number): Punto => ({ x: zorro.x + zorro.mira * 70, y: zorro.y - 115 - Math.sin(p * 31) * 22 });
+
+/** La mariposa que baja al hocico de Trébol sentado, se queda y se va. */
+export function mariposaEnHocico(trebol: PasoEscena, p: number): Punto {
+  const lejos = p < 0.3 ? 1 - p / 0.3 : p > 0.75 ? (p - 0.75) / 0.25 : 0;
+  return { x: trebol.x + trebol.mira * (58 + lejos * 140), y: trebol.y - 74 - lejos * 130 + Math.sin(p * 40) * 8 * lejos };
+}
 
 // --- El escondite ----------------------------------------------------------------------------------------------------
 

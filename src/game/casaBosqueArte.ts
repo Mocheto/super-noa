@@ -32,6 +32,9 @@ export const ARTE_BOSQUE = {
   /** Las pantallas de los cachorros (`docs/art/casa-mas-animales-v1.md`). */
   lobitos: `${MUNDOS}lobitos-v1.webp`,
   zorritos: `${MUNDOS}zorritos-v1.webp`,
+  ciervos: `${MUNDOS}ciervos-v1.webp`,
+  /** El aro de flores de los ciervos (182 × 220). */
+  aro: `${SPRITES}aro-v1.webp`,
   /** Celdas de 128 × 200: dos cortinas altas (salidas de los lados) y dos en arco (huecos del fondo). */
   hiedra: `${SPRITES}hiedra-v1.webp`,
   copas: `${MUNDOS}copas-v1.webp`,
@@ -40,6 +43,7 @@ export const ARTE_BOSQUE = {
   animales: {
     nube: `${SPRITES}nube-v1.webp`, carbon: `${SPRITES}carbon-v1.webp`, chispa: `${SPRITES}chispa-v1.webp`,
     mandarina: `${SPRITES}mandarina-v1.webp`, ulu: `${SPRITES}ulu-v1.webp`,
+    castana: `${SPRITES}castana-v1.webp`, trebol: `${SPRITES}trebol-v1.webp`,
   },
   ardilla: `${SPRITES}ardilla-v1.webp`,
   pajaritos: `${SPRITES}pajaritos-v1.webp`,
@@ -104,7 +108,7 @@ export const pintarCosa = (g: Lienzo, comida: ComidaBosque, x: number, y: number
 
 // --- Animales ---------------------------------------------------------------------------------------------------------
 
-export type AnimalDibujo = { id: IdAnimalBosque; x: number; y: number; pose: PoseBosque; mira: 1 | -1; /** Ulu: cabeza girada (-1 a 1). */ giro?: number; /** Ulu: ojos abiertos. */ despierto?: boolean; /** Ulu: esponjado por el mal tiempo. */ esponjado?: boolean; /** Lleva el palo en la boca. */ palo?: boolean; /** Con hojas encima. */ hojas?: boolean; /** Lo que está comiendo. */ comida?: ComidaBosque; /** Voltereta, de 0 a 1. */ voltereta?: number; /** Ulu en el aire. */ vuela?: boolean; /** Ulu planeando. */ planea?: boolean; /** Ulu en la rama baja del claro. */ rama?: boolean; /** Mejor amigo. */ panuelo?: boolean; /** Estrellitas del truco del mejor amigo. */ estrellas?: boolean; /** Dormido y alumbrado: abre un ojo. */ ojo?: boolean };
+export type AnimalDibujo = { id: IdAnimalBosque; x: number; y: number; pose: PoseBosque; mira: 1 | -1; /** Ulu: cabeza girada (-1 a 1). */ giro?: number; /** Ulu: ojos abiertos. */ despierto?: boolean; /** Ulu: esponjado por el mal tiempo. */ esponjado?: boolean; /** Lleva el palo en la boca. */ palo?: boolean; /** Con hojas encima. */ hojas?: boolean; /** Lo que está comiendo. */ comida?: ComidaBosque; /** Voltereta, de 0 a 1. */ voltereta?: number; /** Ulu en el aire. */ vuela?: boolean; /** Ulu planeando. */ planea?: boolean; /** Ulu en la rama baja del claro. */ rama?: boolean; /** Mejor amigo. */ panuelo?: boolean; /** Estrellitas del truco del mejor amigo. */ estrellas?: boolean; /** Dormido y alumbrado: abre un ojo. */ ojo?: boolean; /** Salto alto del ciervo, de 0 a 1. */ salto?: number; /** Con estela de pétalos (el gran salto). */ petalos?: boolean };
 
 /** Celdas de 200 × 160 de lobitos y zorritos, con los pies en la fila 152. Miran a la izquierda. */
 function cuadroDeCachorro(pose: Exclude<PoseBosque, "pata">, t: number): number {
@@ -117,6 +121,27 @@ const CUELLOS: Readonly<Partial<Record<PoseBosque, readonly [number, number]>>> 
   sentado: [-19, -39], andar: [-18, -40], jugar: [-18, -46], aullar: [-32, -52], feliz: [-22, -39], pata: [-21, -47],
 };
 
+/** Las hojas que no son de 200 × 160: celda y fila de los pies (`docs/art/casa-mas-animales-v1.md`). */
+const HOJAS: Readonly<Partial<Record<IdAnimalBosque, { ancho: number; alto: number; pies: number }>>> = {
+  castana: { ancho: 200, alto: 192, pies: 186 }, trebol: { ancho: 160, alto: 144, pies: 138 },
+};
+const CUELLOS_PROPIOS: Readonly<Partial<Record<IdAnimalBosque, typeof CUELLOS>>> = {
+  castana: { sentado: [-38, -68], andar: [-32, -91], jugar: [-38, -96], aullar: [-38, -96], feliz: [-35, -104] },
+  trebol: { sentado: [-28, -45], andar: [-31, -65], jugar: [-39, -75], aullar: [-39, -75], feliz: [-26, -78] },
+};
+
+/** El salto alto: cuánto se desplaza en el momento `p`, en una lazada que vuelve a su sitio. */
+const enElSalto = (p: number) => ({ dx: Math.sin(p * Math.PI * 2) * 45, dy: -Math.sin(p * Math.PI) * 120 });
+function petalos(g: Lienzo, x: number, y: number, p: number) {
+  for (let i = 1; i <= 12; i++) {
+    const q = p - i * 0.045;
+    if (q <= 0) return;
+    const { dx, dy } = enElSalto(q);
+    elipse(g, x + dx + Math.sin(i * 2.3) * 18, y + dy - 50 + i * 4, 8, 5, TINTA);
+    elipse(g, x + dx + Math.sin(i * 2.3) * 18, y + dy - 50 + i * 4, 6, 3.5, ["#ff9ec4", "#ffd76a", "#fff8e9"][i % 3]);
+  }
+}
+
 /** El pañuelo del mejor amigo, de su color con lunares. */
 function panuelo(g: Lienzo, x: number, y: number, color: string) {
   g.beginPath();
@@ -126,7 +151,7 @@ function panuelo(g: Lienzo, x: number, y: number, color: string) {
   g.lineWidth = 4; g.lineJoin = "round"; g.strokeStyle = TINTA; g.stroke();
   for (const [dx, dy] of [[-8, 4], [4, 6], [-3, 13]]) elipse(g, x + dx, y + dy, 2.5, 2.5, "#fff8e9");
 }
-const PANUELOS: Readonly<Record<IdAnimalBosque, string>> = { nube: "#4f8fe0", carbon: "#e4485a", chispa: "#4fae5a", mandarina: "#8d64c9", ulu: "#e4485a" };
+const PANUELOS: Readonly<Record<IdAnimalBosque, string>> = { nube: "#4f8fe0", carbon: "#e4485a", chispa: "#4fae5a", mandarina: "#8d64c9", ulu: "#e4485a", castana: "#4f8fe0", trebol: "#8d64c9" };
 
 function estrella(g: Lienzo, x: number, y: number, r: number) {
   g.beginPath();
@@ -144,10 +169,12 @@ const estrellitas = (g: Lienzo, y: number, t: number) => {
 };
 
 function pintarCachorro(g: Lienzo, a: AnimalDibujo, t: number) {
-  const salto = a.pose === "jugar" && a.voltereta === undefined ? -Math.abs(Math.sin(t * 9)) * 34 : a.pose === "feliz" ? -Math.abs(Math.sin(t * 7)) * 12 : 0;
+  if (a.petalos && a.salto !== undefined) petalos(g, a.x, a.y, a.salto);
+  const salto = a.salto !== undefined ? 0 : a.pose === "jugar" && a.voltereta === undefined ? -Math.abs(Math.sin(t * 9)) * 34 : a.pose === "feliz" ? -Math.abs(Math.sin(t * 7)) * 12 : 0;
   const bocado = a.pose === "comer" ? Math.abs(Math.sin(t * 11)) * 8 : 0;
   g.save();
-  g.translate(a.x, a.y + salto);
+  const alto = a.salto !== undefined ? enElSalto(a.salto) : { dx: 0, dy: 0 };
+  g.translate(a.x + (a.petalos ? alto.dx : 0), a.y + salto + alto.dy);
   g.scale(a.mira > 0 ? -1 : 1, 1);
   if (a.voltereta !== undefined) {
     // La voltereta: el dibujo del salto da una vuelta entera en el aire.
@@ -157,8 +184,11 @@ function pintarCachorro(g: Lienzo, a: AnimalDibujo, t: number) {
   }
   const pata = a.pose === "pata" ? ARTE_BOSQUE.pata[a.id as keyof typeof ARTE_BOSQUE.pata] : undefined;
   if (pata) celda(g, pata, Math.floor(t * 2.5) % 2, 200, 160, -100, -152);
-  else celda(g, ARTE_BOSQUE.animales[a.id], cuadroDeCachorro(a.pose === "pata" ? "feliz" : a.pose, t), 200, 160, -100, -152 + bocado);
-  const cuello = a.panuelo ? CUELLOS[a.pose] : undefined;
+  else {
+    const { ancho, alto: altoCelda, pies } = HOJAS[a.id] ?? { ancho: 200, alto: 160, pies: 152 };
+    celda(g, ARTE_BOSQUE.animales[a.id], cuadroDeCachorro(a.pose === "pata" ? "feliz" : a.pose, t), ancho, altoCelda, -ancho / 2, -pies + bocado);
+  }
+  const cuello = a.panuelo ? (CUELLOS_PROPIOS[a.id] ?? CUELLOS)[a.pose] : undefined;
   if (cuello) panuelo(g, cuello[0], cuello[1], PANUELOS[a.id]);
   if (a.ojo && a.pose === "dormir") { elipse(g, -36, -34, 8, 9, TINTA); elipse(g, -38, -37, 3, 3, "#fff8e9"); }
   if (a.palo) pintarObjeto(g, "palo", -52, -46, 76);
@@ -312,13 +342,15 @@ export type EscenaClaro = {
   estanque?: EstanqueEnEscena | null;
   confeti?: boolean;
   linterna?: LinternaEnEscena | null;
+  /** El sendero de los ciervos, ya sin hiedra. */
+  ciervos?: boolean;
   /** Tiempo en segundos; `calma` deja quietas las partículas. */
   t: number; calma: boolean;
 };
 
-/** La pantalla de los lobitos o la de los zorritos. */
+/** La pantalla de una pareja. */
 export type EscenaPantalla = {
-  vista: "lobitos" | "zorritos";
+  vista: "lobitos" | "zorritos" | "ciervos";
   noche: boolean; clima: Clima; animales: readonly AnimalDibujo[];
   /** Palo en el suelo, si se ha lanzado. */
   palo?: { x: number; y: number } | null;
@@ -327,6 +359,8 @@ export type EscenaPantalla = {
   /** Quien se ha escondido (`asoma` 0: solo el sitio), su rastro y la flecha de pista. */
   escondite?: (Escondite & { huellas: readonly Punto[]; pista: boolean }) | null;
   mariposa?: Punto | null;
+  /** El aro de flores, apoyado en (x, y). */
+  aro?: { x: number; y: number } | null;
   /** La pelota que los zorritos persiguen. */
   pelota?: PelotaEnEscena | null;
   confeti?: boolean;
@@ -600,14 +634,21 @@ function pintarAnimales(g: Lienzo, animales: readonly AnimalDibujo[], t: number)
   for (const a of animales) if (a.pose === "dormir" && !a.ojo) pintarZetas(g, a.x + 10, a.y - 78, t);
 }
 
+/** El aro, de 182 × 220 apoyado en (x, y): la mitad de un lado detrás y la del otro delante de quien salta. */
+function pintarAro(g: Lienzo, aro: { x: number; y: number }, delante: boolean) {
+  trozo(g, ARTE_BOSQUE.aro, delante ? 0 : 91, 0, 91, 220, aro.x - (delante ? 91 : 0), aro.y - 214);
+}
+/** El aro de la bandeja, en un cuadrado de `lado` px. */
+export const pintarAroSolo = (g: Lienzo, lado: number) => trozo(g, ARTE_BOSQUE.aro, 0, 0, 182, 220, lado * 0.09, 0, lado * 0.82, lado);
+
 /** El claro, el centro del bosque: el roble, lo que se recoge, el estanque y, si ha bajado, Ulu en su rama. */
 export function pintarClaro(g: Lienzo, e: EscenaClaro) {
   const t = e.calma ? 0 : e.t;
   const { noche } = e;
   g.fillStyle = "#97d0ee"; g.fillRect(0, 0, ANCHO_CLARO, 540);
   trozo(g, ARTE_BOSQUE.claro, 0, 0, ANCHO_CLARO, 540, 0, 0);
-  // Los huecos de ciervos y osos, tapados con hiedra.
-  ESCENA_BOSQUE.huecos.forEach(({ x, y }, i) => trozo(g, ARTE_BOSQUE.hiedra, (2 + i) * 128, 0, 128, 200, x - 42, y - 116, 84, 131));
+  // Los huecos de ciervos y osos, tapados con hiedra hasta que se abren.
+  ESCENA_BOSQUE.huecos.forEach(({ x, y }, i) => { if (i > 0 || !e.ciervos) trozo(g, ARTE_BOSQUE.hiedra, (2 + i) * 128, 0, 128, 200, x - 42, y - 116, 84, 131); });
   oscurecer(g, noche, e.clima, ANCHO_CLARO);
   if (noche) estrellas(g, ANCHO_CLARO);
   astro(g, noche, e.clima);
@@ -628,7 +669,7 @@ export function pintarClaro(g: Lienzo, e: EscenaClaro) {
   if (e.linterna) pintarLinterna(g, e.linterna, e.t, ANCHO_CLARO);
 }
 
-/** La pantalla de una pareja de cachorros: su guarida, sus juegos y su escondite. */
+/** La pantalla de una pareja: su casa, sus juegos y su escondite. */
 export function pintarPantalla(g: Lienzo, e: EscenaPantalla) {
   const t = e.calma ? 0 : e.t;
   const { noche } = e;
@@ -637,7 +678,7 @@ export function pintarPantalla(g: Lienzo, e: EscenaPantalla) {
   oscurecer(g, noche, e.clima, ANCHO_COPAS);
   if (noche) estrellas(g, ANCHO_COPAS, false);
   astro(g, noche, e.clima, ESCENA_BOSQUE.lunaPantalla);
-  if (noche) luzCalida(g, e.vista === "lobitos" ? 660 : 440, e.vista === "lobitos" ? 440 : 385, 110);
+  if (noche && e.vista !== "ciervos") luzCalida(g, e.vista === "lobitos" ? 660 : 440, e.vista === "lobitos" ? 440 : 385, 110);
   const { hojas } = ESCENA_BOSQUE;
   const escondite = e.escondite;
   if (escondite) {
@@ -645,8 +686,8 @@ export function pintarPantalla(g: Lienzo, e: EscenaPantalla) {
     pintarEscondido(g, escondite.id, escondite.parte, sitio.x, sitio.y, t);
   }
   // El arbusto tapa a quien se esconde detrás.
-  const delArbusto = SITIOS_ESCONDITE.find((s) => s.id === "arbusto" && s.de === (e.vista === "lobitos" ? "lobo" : "zorro"))!;
-  arbusto(g, delArbusto.x, delArbusto.y + 36, noche);
+  const delArbusto = e.vista === "ciervos" ? undefined : SITIOS_ESCONDITE.find((s) => s.id === "arbusto" && s.de === (e.vista === "lobitos" ? "lobo" : "zorro"));
+  if (delArbusto) arbusto(g, delArbusto.x, delArbusto.y + 36, noche);
   if (escondite) for (const p of escondite.huellas) huella(g, p.x, p.y, e.clima === "nieve" ? "#3f5a78" : "#4c6b3a");
   if (e.revuelo) {
     for (let i = 0; i < 14; i++) {
@@ -658,7 +699,9 @@ export function pintarPantalla(g: Lienzo, e: EscenaPantalla) {
   }
   if (e.palo) pintarObjeto(g, "palo", e.palo.x, e.palo.y, 80);
   if (e.pelota?.detras) pintarPelota(g, e.pelota);
+  if (e.aro) pintarAro(g, e.aro, false);
   pintarAnimales(g, e.animales, t);
+  if (e.aro) pintarAro(g, e.aro, true);
   if (e.pelota && !e.pelota.detras) pintarPelota(g, e.pelota);
   if (e.mariposa) pintarMariposa(g, e.mariposa.x, e.mariposa.y, t);
   if (noche) luciernagas(g, t);

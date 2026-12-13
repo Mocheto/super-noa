@@ -3,17 +3,17 @@ import { useCallback, useEffect, useRef, useState, type CSSProperties, type Mous
 import { estadoDe, type CasaProgress } from "./casa";
 import {
   acariciarBosque, ANIMALES, animalesDe, ARDILLA_ESCAPA_MS, bocadilloBosque, cambiarNido, cestaDe, COMIDAS_BOSQUE, darDeComerBosque, DEL_CLARO, delaVista, salidaAbierta, vistaDe, DESPIERTO_MS,
-  devolver, ESCENA_BOSQUE, esMejorAmigoBosque, estaListo, GUARIDAS, jugarBosque, listosDe, llegadasBosque, MAX_CESTA, meterAnimales, nidoDe, nuevoAndarin,
-  pasear, pistaDeComida, presentesEnBosque, RECARGA_MS, recoger, robar, SITIOS_BOSQUE, sitiosALaVista, SUELO_BOSQUE, uluDespierto,
+  devolver, ESCENA_BOSQUE, esMejorAmigoBosque, estaListo, guaridaDe, jugarBosque, listosDe, llegadasBosque, MAX_CESTA, meterAnimales, nidoDe, nuevoAndarin,
+  pasear, pistaDeComida, saltoDelAro, SALTO_ARO_MS, presentesEnBosque, RECARGA_MS, recoger, robar, SITIOS_BOSQUE, sitiosALaVista, SUELO_BOSQUE, uluDespierto,
   type Andarin, type BosqueProgress, type ComidaBosque, type IdAnimalBosque, type NecesidadBosque, type Nido, type ParteNido, type Recogidos, type ResultadoBosque, type SitioBosque, type Vista,
 } from "./casaBosque.ts";
 import { ARTE_BOSQUE, DEJADO_EN, pintarClaro, pintarCopas, pintarPantalla, type AnimalDibujo, type CosaEnEscena, type LinternaEnEscena, type PoseBosque } from "./casaBosqueArte.ts";
-import { IconoAla, IconoAnimalito, IconoComida, IconoLinterna, IconoLupa, IconoNido, IconoPalo, IconoPelota, IconoPluma, RetratoAnimal } from "./casaBosqueDibujos.tsx";
+import { IconoAla, IconoAnimalito, IconoAro, IconoComida, IconoLinterna, IconoLupa, IconoNido, IconoPalo, IconoPelota, IconoPluma, RetratoAnimal } from "./casaBosqueDibujos.tsx";
 import {
   ANIMALITOS, CORAZONES_TRUCO, RADIO_LUZ, RAMA_BAJA, sabeTruco, seEsconden, sitiosDe, trayectoriaUlu, TRUCO_MS, trucoDe, VUELO_MS, huellasHacia,
   type IdSitio,
 } from "./casaBosqueMejoras.ts";
-import { useMejorasBosque, VOLTERETA_MS } from "./useMejorasBosque.ts";
+import { useMejorasBosque, VOCES, VOLTERETA_MS } from "./useMejorasBosque.ts";
 import { ANCHO_CLARO, ANCHO_COPAS, bichoVivo, estadoDeRana, estanqueNuevo, pasoEstanque, posicionBicho, tocarRana, ZONA_ESTANQUE, type Estanque } from "./casaEstanque.ts";
 import { useEstadoRef } from "./useEstadoRef.ts";
 import { limitesDe, nuevaBola, nuevoJuego, pasoJuego, quienJuega, type Juego } from "./casaPelota.ts";
@@ -72,8 +72,9 @@ const Zona = ({ etiqueta, x, y, ancho, alto, onUsar, clase = "" }: { etiqueta: s
 type Reaccion = { pose: PoseBosque; hasta: number; nam?: boolean; corazon?: boolean; ahoraNo?: boolean; comida?: ComidaBosque };
 type Palo = { de: { x: number; y: number }; a: { x: number; y: number }; id: IdAnimalBosque; fase: "va" | "vuelve" };
 type Hojas = { id: IdAnimalBosque; fase: "va" | "salta" };
+type Aro = { id: IdAnimalBosque; x: number; y: number; de: { x: number; y: number }; a: { x: number; y: number }; fase: "va" | "salta"; desde: number };
 type Ardilla = { x: number; fase: "viene" | "lleva"; lleva: ComidaBosque | null };
-type Arrastre = { tipo: ComidaBosque | "palo" | "pluma" | "linterna" | "pelota"; x: number; y: number };
+type Arrastre = { tipo: ComidaBosque | "palo" | "pluma" | "linterna" | "pelota" | "aro"; x: number; y: number };
 /** La linterna va un poco por encima del dedo, para que no la tape. */
 const SOBRE_EL_DEDO = 55;
 
@@ -111,12 +112,14 @@ const nombreDe = (id: IdAnimalBosque) => tClave(`casa.bosque.animal.${id}.rotulo
 /** Posición visible de los lobitos y zorritos cuando duermen o cantan al coro. */
 const camaDe = (id: IdAnimalBosque) => ESCENA_BOSQUE.camas[id as keyof typeof ESCENA_BOSQUE.camas];
 
-/** Las pantallas de los cachorros, a las que se sale desde el claro. */
+/** Las pantallas a las que se sale por los lados del claro, fijas en la vista. */
 const SALIDAS = [{ vista: "lobitos", cara: "nube", lado: "izquierda" }, { vista: "zorritos", cara: "chispa", lado: "derecha" }] as const;
+/** De quién es cada pantalla. */
+const ESPECIE_DE = { lobitos: "lobo", zorritos: "zorro", ciervos: "ciervo" } as const;
 
 /**
- * El bosque de la casa (mapa «El bosque de la casa»): el claro, centro del bosque, las pantallas de los lobitos y los
- * zorritos y, con la flecha del roble, las copas de Ulu. Las reglas son de `casaBosque.ts`; el dibujo, de `casaBosqueArte.ts`.
+ * El bosque de la casa (mapa «El bosque de la casa»): el claro, centro del bosque, las pantallas de los lobitos, los
+ * zorritos y los ciervos y, con la flecha del roble, las copas de Ulu. Las reglas son de `casaBosque.ts`; el dibujo, de `casaBosqueArte.ts`.
  */
 export function BosqueCasa({ casa, onCambiar, levelStats, noche, acostando, puedeDormir, clima, reduceMotion, muted, musicVolume, sonar, medidas, estiloMarco, irA, vistaInicial = "claro", hora, regalos, onDormir, onSalir, onFoto, avisos }: PropsBosque) {
   const temporizadores = useTemporizadores();
@@ -166,6 +169,8 @@ export function BosqueCasa({ casa, onCambiar, levelStats, noche, acostando, pued
   const [juegoHojas, setJuegoHojas] = useState<Hojas | null>(null);
   const hojasRef = useRef(juegoHojas);
   const ponerHojas = (nuevo: Hojas | null) => { hojasRef.current = nuevo; setJuegoHojas(nuevo); };
+  /** El aro de flores, puesto en el prado, y quien va a saltarlo. */
+  const [aro, ponerAro, aroRef] = useEstadoRef<Aro | null>(null);
   const [recogidos, setRecogidos] = useState<Recogidos>(recogidosDeLaSesion);
   /** Lo que salta a la cesta. */
   const [vuelo, setVuelo] = useState<{ comida: ComidaBosque; x: number; y: number; id: number } | null>(null);
@@ -190,10 +195,11 @@ export function BosqueCasa({ casa, onCambiar, levelStats, noche, acostando, pued
   const [llegando, setLlegando] = useState<IdAnimalBosque[]>(() => llegadasBosque(casa.bosque, levelStats, irA ? vistaDe(irA) : vistaInicial));
 
   const presentes = presentesEnBosque(bosque);
-  /** Los cachorros de la pantalla que se ve (en el claro y las copas, ninguno). */
+  /** Los de la pantalla que se ve (en el claro y las copas, ninguno). */
   const aqui = delaVista(vista, presentes).filter((id) => DEL_CLARO.includes(id));
-  const pantalla = vista === "lobitos" || vista === "zorritos" ? vista : null;
-  const especiePantalla = pantalla === "lobitos" ? "lobo" : "zorro";
+  const pantalla = vista === "lobitos" || vista === "zorritos" || vista === "ciervos" ? vista : null;
+  const especiePantalla = pantalla ? ESPECIE_DE[pantalla] : null;
+  const ciervosAbiertos = salidaAbierta(bosque, levelStats, "ciervos");
   const ranasEnEscena = estanque.ranas.map((r) => ({ id: r.id, ...estadoDeRana(r, ahora) }));
   const estanqueEnEscena = {
     ranas: ranasEnEscena,
@@ -226,7 +232,11 @@ export function BosqueCasa({ casa, onCambiar, levelStats, noche, acostando, pued
     setMenu(null);
     ponerPalo(null);
     ponerHojas(null);
+    ponerAro(null);
     ponerPelota(null);
+    setCoroHasta(0);
+    // En el prado de los ciervos no hay linterna.
+    if (nueva === "ciervos") { setLinternaFija(false); mejoras.apagar(); }
     setDecorando(false);
     setArrastre(null);
     const nuevas = llegadasDe(nueva);
@@ -234,7 +244,7 @@ export function BosqueCasa({ casa, onCambiar, levelStats, noche, acostando, pued
   };
   const recibir = () => {
     cambiar(meterAnimales(bosqueRef.current, llegando, hora()));
-    sonar(llegando.includes("ulu") ? "ulu" : llegando.includes("chispa") ? "ganido" : "aullido");
+    sonar(VOCES[ANIMALES[llegando[0]].especie]);
     setLlegando([]);
   };
 
@@ -254,6 +264,7 @@ export function BosqueCasa({ casa, onCambiar, levelStats, noche, acostando, pued
     const lleva = ahora - truco.desde;
     const estrellas = panueloDe(id);
     if (trucoDe(id) === "pata") return { pose: "pata", estrellas };
+    if (trucoDe(id) === "salto") return { pose: "aullar", salto: reduceMotion ? undefined : lleva / TRUCO_MS, petalos: true, estrellas };
     if (trucoDe(id) === "loca") return { giro: Math.sin((lleva / TRUCO_MS) * Math.PI * 6), despierto: true, estrellas };
     return lleva < VOLTERETA_MS ? { pose: "jugar", voltereta: reduceMotion ? undefined : lleva / VOLTERETA_MS, estrellas } : { pose: "feliz", estrellas };
   };
@@ -271,6 +282,7 @@ export function BosqueCasa({ casa, onCambiar, levelStats, noche, acostando, pued
     const enEscenaSuya = escena?.pasos[id];
     if (enEscenaSuya) return enEscenaSuya.pose;
     if (juegoHojas?.id === id && juegoHojas.fase === "salta") return "jugar";
+    if (aro?.id === id) return aro.fase === "salta" ? "jugar" : "andar";
     const andarin = andarines[id];
     return andarin?.destino ? "andar" : "sentado";
   };
@@ -285,7 +297,8 @@ export function BosqueCasa({ casa, onCambiar, levelStats, noche, acostando, pued
     return [{
       id, x: x + (ojo ? Math.sin(ahora / 70) * 2 : 0), y, pose: poseDe(id), mira: enCama ? (id === "carbon" || id === "mandarina" ? -1 : 1) : andarin.mira,
       palo: palo?.id === id && palo.fase === "vuelve", comida: reacciones[id] && reacciones[id]!.hasta > ahora ? reacciones[id]!.comida : undefined, hojas: juegoHojas?.id === id && juegoHojas.fase === "salta",
-      panuelo: panueloDe(id), ojo, ...conTruco(id),
+      panuelo: panueloDe(id), ojo,
+      salto: aro?.id === id && aro.fase === "salta" ? Math.min(1, (ahora - aro.desde) / SALTO_ARO_MS) : undefined, ...conTruco(id),
     }];
   });
   const enVuelo = vueloUlu !== null;
@@ -305,7 +318,7 @@ export function BosqueCasa({ casa, onCambiar, levelStats, noche, acostando, pued
   const enElSuelo = uluAbajo ? [...dibujos, uluAbajo] : dibujos;
   const posicion = (id: IdAnimalBosque) => id === "ulu"
     ? (uluEnRama ? RAMA_BAJA : { x: ESCENA_BOSQUE.nido.x, y: ESCENA_BOSQUE.nido.y + 20 })
-    : dibujos.find((d) => d.id === id) ?? { x: GUARIDAS.lobo.x, y: GUARIDAS.lobo.y };
+    : dibujos.find((d) => d.id === id) ?? guaridaDe(id);
   const linterna: LinternaEnEscena | null = luz ? {
     luz, hallazgos: hallazgos.filter((h) => h.vista === vista),
     saludan: ANIMALITOS.filter((id) => (saludan[id] ?? 0) > ahora),
@@ -340,10 +353,10 @@ export function BosqueCasa({ casa, onCambiar, levelStats, noche, acostando, pued
     const comun = { noche, clima, t: ahora / 1000, calma: reduceMotion };
     const confeti = enFiesta && !reduceMotion;
     if (vista === "claro") {
-      pintarClaro(g, { ...comun, animales: enElSuelo, cosas: cosasDe("claro"), confeti, linterna, estanque: estanqueEnEscena });
+      pintarClaro(g, { ...comun, animales: enElSuelo, cosas: cosasDe("claro"), confeti, linterna, estanque: estanqueEnEscena, ciervos: ciervosAbiertos });
     } else if (pantalla) {
       pintarPantalla(g, {
-        ...comun, vista: pantalla, animales: enElSuelo, palo: palo?.fase === "va" ? palo.a : null, revuelo: juegoHojas?.fase === "salta",
+        ...comun, vista: pantalla, animales: enElSuelo, palo: palo?.fase === "va" ? palo.a : null, revuelo: juegoHojas?.fase === "salta", aro: aro && { x: aro.x, y: aro.y },
         escondite: escondite && vistaDe(escondite.id) === pantalla ? { ...escondite, huellas: huellasHacia(escondite), pista: ahora >= mejoras.pista } : null,
         pelota: pelota ? { ...pelota.juego.bola, detras: pelota.juego.fase === "sujeta" } : null, mariposa: escena?.mariposa, confeti, linterna,
       });
@@ -358,7 +371,7 @@ export function BosqueCasa({ casa, onCambiar, levelStats, noche, acostando, pued
     setReacciones((antes) => ({ ...antes, [id]: { ...reaccion, hasta } }));
     reaccionesRef.current = { ...reaccionesRef.current, [id]: { ...reaccion, hasta } };
   };
-  const vozDe = (id: IdAnimalBosque): SonidoBosque => ANIMALES[id].especie === "lobo" ? "aullido" : ANIMALES[id].especie === "zorro" ? "ganido" : "ulu";
+  const vozDe = (id: IdAnimalBosque): SonidoBosque => VOCES[ANIMALES[id].especie];
   const aplicar = (id: IdAnimalBosque, resultado: ResultadoBosque, pose: PoseBosque) => {
     cambiar(resultado.bosque);
     const ahoraNo = resultado.respuesta === "ahoraNo" || resultado.respuesta === "noQueda";
@@ -402,6 +415,10 @@ export function BosqueCasa({ casa, onCambiar, levelStats, noche, acostando, pued
     if (id === "ulu" && enVuelo) return;
     mejoras.cortar();
     setMenu(id);
+    // Trébol imita a su madre: cuando Noa toca a Castaña, da un brinco detrás.
+    if (id === "castana" && aqui.includes("trebol") && aroRef.current?.id !== "trebol") {
+      temporizadores.despues(500, () => { reaccionar("trebol", { pose: "jugar" }, 900); sonar("berrido"); });
+    }
   };
   /** Los botones del menú además de la caricia: el vuelo de Ulu (en las copas) y el truco, si ya lo sabe. */
   const extrasDelMenu = (id: IdAnimalBosque) => [
@@ -459,6 +476,19 @@ export function BosqueCasa({ casa, onCambiar, levelStats, noche, acostando, pued
     const id = zorros.reduce((mejor, otro) => Math.abs(posicion(otro).x - ESCENA_BOSQUE.hojas.x) < Math.abs(posicion(mejor).x - ESCENA_BOSQUE.hojas.x) ? otro : mejor);
     setMenu(null);
     ponerHojas({ id, fase: "va" });
+  };
+  /** Soltar el aro en el prado: el ciervo con ganas de jugar (o, si no, el más cercano) va a saltarlo. */
+  const ponerElAro = (punto: { x: number; y: number }) => {
+    if (vista !== "ciervos" || noche || aroRef.current) return;
+    mejoras.cortar();
+    const ciervos = aqui.filter((id) => ANIMALES[id].especie === "ciervo");
+    if (!ciervos.length) return;
+    const conGanas = ciervos.filter((id) => estadoDe(animalesDe(bosque)[id]!.necesidades.jugar) !== "bien");
+    const id = (conGanas.length ? conGanas : ciervos).reduce((mejor, otro) => Math.abs(posicion(otro).x - punto.x) < Math.abs(posicion(mejor).x - punto.x) ? otro : mejor);
+    const en = { x: Math.max(470, Math.min(810, punto.x)), y: Math.max(505, Math.min(528, punto.y)) };
+    setMenu(null);
+    sonar("palo");
+    ponerAro({ id, ...en, ...saltoDelAro(en, posicion(id).x), fase: "va", desde: 0 });
   };
   /** Tocar una rana: salta al agua (o, con hielo, da un saltito) y croa. */
   const tocarLaRana = (id: number) => {
@@ -557,6 +587,7 @@ export function BosqueCasa({ casa, onCambiar, levelStats, noche, acostando, pued
         let andarin = actuales[id] ?? nuevoAndarin(id, indice, momento);
         const juega = paloRef.current?.id === id ? paloRef.current : null;
         const aLasHojas = hojasRef.current?.id === id ? hojasRef.current : null;
+        const alAro = aroRef.current?.id === id ? aroRef.current : null;
         if (juega) {
           const meta = juega.fase === "va" ? juega.a : juega.de;
           const dx = meta.x - andarin.x;
@@ -584,10 +615,26 @@ export function BosqueCasa({ casa, onCambiar, levelStats, noche, acostando, pued
               });
             } else andarin = { ...andarin, x: andarin.x + (dx / d) * avance, y: andarin.y + ((meta.y - andarin.y) / d) * avance, mira: dx > 0 ? 1 : -1, destino: meta };
           }
+        } else if (alAro) {
+          if (alAro.fase === "va") {
+            const dx = alAro.de.x - andarin.x;
+            const dy = alAro.de.y - andarin.y;
+            const d = Math.hypot(dx, dy);
+            const avance = (VELOCIDAD_PALO * ms) / 1000;
+            if (d <= avance || reduceMotion) {
+              andarin = { ...andarin, ...alAro.de, destino: null, mira: alAro.a.x > alAro.de.x ? 1 : -1 };
+              ponerAro({ ...alAro, fase: "salta", desde: momento });
+              sonar("pop");
+            } else andarin = { ...andarin, x: andarin.x + (dx / d) * avance, y: andarin.y + (dy / d) * avance, mira: dx > 0 ? 1 : -1, destino: alAro.de };
+          } else {
+            const p = Math.min(1, (momento - alAro.desde) / SALTO_ARO_MS);
+            andarin = { ...andarin, x: alAro.de.x + (alAro.a.x - alAro.de.x) * p, y: alAro.a.y, destino: null, hasta: momento + 2500 };
+            if (p >= 1) { ponerAro(null); terminarJuego(id, momento); }
+          }
         } else if (pelotaRef.current?.id === id) {
           // Va tras la pelota: lo lleva su juego (más abajo).
         } else if (!nocheRef.current && menuRef.current !== id && !(reaccionesRef.current[id] && reaccionesRef.current[id]!.hasta > momento) && !(trucosAhora[id] && trucosAhora[id]!.hasta > momento) && fiesta <= momento) {
-          andarin = pasear(id, andarin, reduceMotion ? 10_000 : ms, momento, Math.random, malTiempoRef.current);
+          andarin = pasear(id, andarin, reduceMotion ? 10_000 : ms, momento, Math.random, malTiempoRef.current, actuales.castana);
         }
         actuales[id] = andarin;
       });
@@ -619,7 +666,7 @@ export function BosqueCasa({ casa, onCambiar, levelStats, noche, acostando, pued
       }
       mejoras.paso({
         ms, momento, vista: vistaRef.current, noche: nocheRef.current, malTiempo: malTiempoRef.current, andarines: actuales,
-        quieto: Boolean(menuRef.current || arrastre || paloRef.current || hojasRef.current || pelotaRef.current || decorando || coro), llegando: llegando.length > 0,
+        quieto: Boolean(menuRef.current || arrastre || paloRef.current || hojasRef.current || aroRef.current || pelotaRef.current || decorando || coro), llegando: llegando.length > 0,
       });
       andarinesRef.current = actuales;
       setAndarines(actuales);
@@ -748,6 +795,7 @@ export function BosqueCasa({ casa, onCambiar, levelStats, noche, acostando, pued
       if (!caja || event.clientX < caja.left || event.clientX > caja.right || event.clientY < caja.top || event.clientY > caja.bottom) return;
       const punto = enEscena(event.clientX, event.clientY);
       if (arrastre.tipo === "palo") { lanzarPalo(punto); return; }
+      if (arrastre.tipo === "aro") { ponerElAro(punto); return; }
       if (arrastre.tipo === "pelota") {
         // El impulso es lo que se movía el dedo en los últimos instantes (px de escena por segundo).
         const rastro = rastroRef.current.filter((r) => instante() - r.t < 140);
@@ -781,7 +829,7 @@ export function BosqueCasa({ casa, onCambiar, levelStats, noche, acostando, pued
   const coger = (tipo: Arrastre["tipo"], event: ReactPointerEvent<HTMLButtonElement>) => {
     if (event.button !== 0) return;
     musicaRef.current?.empezar();
-    if (tipo !== "palo" && tipo !== "pluma" && tipo !== "linterna" && tipo !== "pelota" && cesta[tipo] <= 0) {
+    if (tipo !== "palo" && tipo !== "pluma" && tipo !== "linterna" && tipo !== "pelota" && tipo !== "aro" && cesta[tipo] <= 0) {
       // Sin ninguna: los sitios donde la hay brillan un rato.
       setPista({ comida: tipo, hasta: ahora + 3000 });
       if (vista !== "claro" && !listosDe(recogidos, tipo, reloj).some((s) => s.vista === vista)) irAVista("claro");
@@ -807,6 +855,7 @@ export function BosqueCasa({ casa, onCambiar, levelStats, noche, acostando, pued
     }
     if (tipo === "pelota") { lanzarPelota({ x: camX + anchoVisible / 2, y: 470 }, { vx: 0, vy: 0 }); return; }
     if (tipo === "palo") { lanzarPalo({ x: ESCENA_BOSQUE.palo.x, y: ESCENA_BOSQUE.palo.y }); return; }
+    if (tipo === "aro") { ponerElAro({ x: ESCENA_BOSQUE.roble, y: 515 }); return; }
     if (tipo === "pluma") { if (hayUlu && uluDespierta) { reaccionar("ulu", { pose: "jugar" }, 900); sonar("ulu"); terminarJuego("ulu", instante()); } return; }
     const candidatos: IdAnimalBosque[] = vista === "copas" ? (hayUlu ? ["ulu"] : []) : dormidos ? [] : enElSuelo.map((d) => d.id);
     const conHambre = candidatos.find((id) => estadoDe(animalesDe(bosque)[id]!.necesidades.comer) !== "bien") ?? candidatos[0];
@@ -864,7 +913,7 @@ export function BosqueCasa({ casa, onCambiar, levelStats, noche, acostando, pued
       vista: { x: Math.round(x), ancho: Math.round(anchoFoto) },
       noche,
       ...(clima !== "sol" ? { clima } : {}),
-      bosque: { vista, animales, nido },
+      bosque: { vista, animales, nido, ...(vista === "claro" && ciervosAbiertos ? { ciervos: true as const } : {}) },
     });
     sonar("clic");
     setFlash((veces) => veces + 1);
@@ -889,14 +938,14 @@ export function BosqueCasa({ casa, onCambiar, levelStats, noche, acostando, pued
   };
   const iconoDeNecesidad = (id: IdAnimalBosque, necesidad: NecesidadBosque) => {
     if (necesidad === "mimos") return <i className="casa-objeto is-mano" />;
-    if (necesidad === "jugar") return ANIMALES[id].especie === "lobo" ? <IconoPalo lado={44} /> : id === "ulu" ? <IconoPluma lado={44} /> : <i className="casa-objeto is-pelota" />;
+    if (necesidad === "jugar") return ANIMALES[id].especie === "ciervo" ? <IconoAro lado={44} /> : ANIMALES[id].especie === "lobo" ? <IconoPalo lado={44} /> : id === "ulu" ? <IconoPluma lado={44} /> : <i className="casa-objeto is-pelota" />;
     const animal = animalesDe(bosque)[id];
     return animal?.favoritaDescubierta ? <IconoComida comida={ANIMALES[id].favorita} lado={44} /> : <i className="casa-objeto is-cuenco" />;
   };
   const enPantalla = (x: number, y: number) => ({ left: (x - camX) * medidas.escala, top: y * medidas.escala });
   const llegadaTexto = llegando.length === 1 && llegando[0] === "ulu" ? "buho"
     : llegando.every((id) => ANIMALES[id].especie === "lobo") ? "lobos"
-      : "zorros";
+      : llegando.every((id) => ANIMALES[id].especie === "ciervo") ? "ciervos" : "zorros";
 
   const mostrarTablero = medidas.retrato;
 
@@ -931,10 +980,15 @@ export function BosqueCasa({ casa, onCambiar, levelStats, noche, acostando, pued
             {noche && <Zona etiqueta={t("casa.bosque.luna.oculto")} x={ESCENA_BOSQUE.luna.x} y={ESCENA_BOSQUE.luna.y} ancho={120} alto={120} onUsar={tocarLuna} />}
             {ranasEnEscena.filter((r) => !r.agua).map((r) => <Zona key={`rana-${r.id}`} etiqueta={t("casa.bosque.rana.oculto")} x={r.x} y={r.y - 22} ancho={64} alto={58} onUsar={() => tocarLaRana(r.id)} />)}
           </>}
+          {vista === "claro" && <button type="button" className={`bosque-sendero${ciervosAbiertos ? "" : " is-tapado"}${llegadasBosque(bosque, levelStats, "ciervos").length ? " bosque-brilla" : ""}`}
+            style={{ left: ESCENA_BOSQUE.huecos[0].x + 80, top: ESCENA_BOSQUE.huecos[0].y - 8 }} disabled={!ciervosAbiertos}
+            aria-label={t(`casa.bosque.salida.ciervos.${ciervosAbiertos ? "ir" : "tapada"}.oculto`)} onClick={() => irAVista("ciervos")}>
+            {ciervosAbiertos && <><RetratoAnimal id="castana" lado={56} /><span className="texto-noa pequeno" aria-hidden="true"><Texto clave="casa.bosque.salida.ciervos.rotulo" /></span></>}
+          </button>}
           {pantalla && <>
-            {noche && <Zona etiqueta={t("casa.bosque.luna.oculto")} x={ESCENA_BOSQUE.lunaPantalla.x} y={ESCENA_BOSQUE.lunaPantalla.y} ancho={120} alto={120} onUsar={tocarLuna} />}
+            {noche && pantalla !== "ciervos" && <Zona etiqueta={t("casa.bosque.luna.oculto")} x={ESCENA_BOSQUE.lunaPantalla.x} y={ESCENA_BOSQUE.lunaPantalla.y} ancho={120} alto={120} onUsar={tocarLuna} />}
             {pantalla === "zorritos" && <Zona etiqueta={t("casa.bosque.hojas.oculto")} x={ESCENA_BOSQUE.hojas.x} y={ESCENA_BOSQUE.hojas.y - 20} ancho={150} alto={90} onUsar={() => escondite ? mirarSitio("hojas") : saltarHojas()} />}
-            {escondite && vistaDe(escondite.id) === pantalla && sitiosDe(especiePantalla).map((s) => <Zona key={s.id} etiqueta={t("casa.bosque.escondite.sitio.oculto", { sitio: tClave(`casa.bosque.escondite.${s.id}.oculto`) })} x={s.x} y={s.y - 36} ancho={s.id === "roble" ? 100 : 130} alto={100} onUsar={() => mirarSitio(s.id)} />)}
+            {escondite && vistaDe(escondite.id) === pantalla && sitiosDe(especiePantalla as "lobo" | "zorro").map((s) => <Zona key={s.id} etiqueta={t("casa.bosque.escondite.sitio.oculto", { sitio: tClave(`casa.bosque.escondite.${s.id}.oculto`) })} x={s.x} y={s.y - 36} ancho={s.id === "roble" ? 100 : 130} alto={100} onUsar={() => mirarSitio(s.id)} />)}
           </>}
           {dibujos.map((d) => <Zona key={d.id} etiqueta={t("casa.bosque.animal.oculto", { nombre: nombreDe(d.id) })} x={d.x - 10} y={d.y - 48} ancho={120} alto={110} onUsar={() => tocarAnimal(d.id)} />)}
           {uluAbajo && <Zona etiqueta={t("casa.bosque.animal.oculto", { nombre: nombreDe("ulu") })} x={uluAbajo.x} y={uluAbajo.y - 70} ancho={130} alto={130} onUsar={() => tocarAnimal("ulu")} />}
@@ -954,7 +1008,7 @@ export function BosqueCasa({ casa, onCambiar, levelStats, noche, acostando, pued
             const dormido = d.id === "ulu" ? !uluDespierta && !d.rama : dormidos;
             // De noche, los del claro duermen aunque el coro los despierte un momento: no piden.
             const pide = !acostando && !dormido && !(noche && d.id !== "ulu") && menu !== d.id && !reaccion && !luz ? bocadilloBosque(animalesDe(bosque)[d.id]) : null;
-            const arriba = d.y - (d.id === "ulu" ? 190 : 135);
+            const arriba = d.y - (d.id === "ulu" || d.id === "castana" ? 190 : 135);
             return <div key={d.id} className="bosque-sobre" style={{ left: d.x, top: arriba }}>
               {pide && <span className="casa-bocadillo bosque-bocadillo" aria-hidden="true">{iconoDeNecesidad(d.id, pide)}</span>}
               {reaccion?.nam && <span className="casa-nam texto-noa" aria-hidden="true"><Texto clave="casa.comida.nam.rotulo" /></span>}
@@ -972,7 +1026,7 @@ export function BosqueCasa({ casa, onCambiar, levelStats, noche, acostando, pued
           {(cartel.tipo === "amigo" || cartel.tipo === "aprendido") && cartel.id && <RetratoAnimal id={cartel.id} lado={72} />}
           <p className="texto-noa"><Texto clave={cartel.tipo === "donde" ? "casa.bosque.escondite.donde.rotulo" : cartel.tipo === "pillado" ? "casa.bosque.escondite.pillado.rotulo"
             : cartel.tipo === "amigo" ? "casa.bosque.mejorAmigo.rotulo" : cartel.tipo === "aprendido" ? "casa.bosque.truco.aprendido.rotulo"
-              : cartel.tipo === "pata" || cartel.tipo === "voltereta" || cartel.tipo === "loca" ? `casa.bosque.truco.${cartel.tipo}.rotulo` : `casa.bosque.linterna.${cartel.tipo}.rotulo`} /></p>
+              : cartel.tipo === "pata" || cartel.tipo === "voltereta" || cartel.tipo === "loca" || cartel.tipo === "salto" ? `casa.bosque.truco.${cartel.tipo}.rotulo` : `casa.bosque.linterna.${cartel.tipo}.rotulo`} /></p>
         </div>}
         {luz && <div className="bosque-coleccion" role="img" aria-label={t("casa.bosque.linterna.coleccion.oculto", { vistos: bosque.linterna?.length ?? 0, total: ANIMALITOS.length })}>
           {ANIMALITOS.map((id) => <span key={id} className={bosque.linterna?.includes(id) ? "is-visto" : ""}><IconoAnimalito id={id} lado={44} /></span>)}
@@ -1016,15 +1070,16 @@ export function BosqueCasa({ casa, onCambiar, levelStats, noche, acostando, pued
           <IconoComida comida={comida} apagada={!cesta[comida]} />
           <b className="bosque-cuantas" data-lleno={cesta[comida] >= MAX_CESTA}>{cesta[comida]}</b>
         </button>)}
-        {noche ? <button type="button" className={`casa-bandeja-objeto${arrastre?.tipo === "linterna" || linternaFija ? " is-cogido" : ""}`} aria-label={t("casa.bosque.linterna.oculto")} aria-pressed={linternaFija} onPointerDown={(event) => coger("linterna", event)} onClick={(event) => usarConTeclado("linterna", event)}><IconoLinterna /></button>
-          : pantalla && aqui.length > 0 && seEsconden(presentes) === especiePantalla && <button type="button" className="casa-bandeja-objeto" aria-label={t("casa.bosque.escondite.lupa.oculto")} onClick={buscarEscondido}><IconoLupa /></button>}
+        {noche && vista !== "ciervos" ? <button type="button" className={`casa-bandeja-objeto${arrastre?.tipo === "linterna" || linternaFija ? " is-cogido" : ""}`} aria-label={t("casa.bosque.linterna.oculto")} aria-pressed={linternaFija} onPointerDown={(event) => coger("linterna", event)} onClick={(event) => usarConTeclado("linterna", event)}><IconoLinterna /></button>
+          : !noche && pantalla && aqui.length > 0 && pantalla !== "ciervos" && seEsconden(presentes) === especiePantalla && <button type="button" className="casa-bandeja-objeto" aria-label={t("casa.bosque.escondite.lupa.oculto")} onClick={buscarEscondido}><IconoLupa /></button>}
         {vista === "zorritos" && !noche && aqui.length > 0 && <button type="button" className={`casa-bandeja-objeto${arrastre?.tipo === "pelota" ? " is-cogido" : ""}`} aria-label={t("casa.bosque.pelota.oculto")} onPointerDown={(event) => coger("pelota", event)} onClick={(event) => usarConTeclado("pelota", event)}><IconoPelota /></button>}
+        {vista === "ciervos" && !noche && aqui.length > 0 && <button type="button" className={`casa-bandeja-objeto${arrastre?.tipo === "aro" ? " is-cogido" : ""}`} aria-label={t("casa.bosque.aro.oculto")} onPointerDown={(event) => coger("aro", event)} onClick={(event) => usarConTeclado("aro", event)}><IconoAro /></button>}
         {vista === "lobitos" && <button type="button" className={`casa-bandeja-objeto${arrastre?.tipo === "palo" ? " is-cogido" : ""}`} aria-label={t("casa.bosque.palo.oculto")} onPointerDown={(event) => coger("palo", event)} onClick={(event) => usarConTeclado("palo", event)}><IconoPalo /></button>}
         {vista === "copas" && <button type="button" className={`casa-bandeja-objeto${arrastre?.tipo === "pluma" ? " is-cogido" : ""}`} aria-label={t("casa.bosque.pluma.oculto")} onPointerDown={(event) => coger("pluma", event)} onClick={(event) => usarConTeclado("pluma", event)}><IconoPluma /></button>}
       </div>}
     </div>
     {arrastre && <span className="bosque-arrastrado" style={{ left: arrastre.x, top: arrastre.y }} aria-hidden="true">
-      {arrastre.tipo === "pelota" ? <IconoPelota lado={64} /> : arrastre.tipo === "linterna" ? <IconoLinterna lado={72} /> : arrastre.tipo === "palo" ? <IconoPalo lado={64} /> : arrastre.tipo === "pluma" ? <IconoPluma lado={64} /> : <IconoComida comida={arrastre.tipo} lado={64} />}
+      {arrastre.tipo === "aro" ? <IconoAro lado={64} /> : arrastre.tipo === "pelota" ? <IconoPelota lado={64} /> : arrastre.tipo === "linterna" ? <IconoLinterna lado={72} /> : arrastre.tipo === "palo" ? <IconoPalo lado={64} /> : arrastre.tipo === "pluma" ? <IconoPluma lado={64} /> : <IconoComida comida={arrastre.tipo} lado={64} />}
     </span>}
     {llegando.length > 0 && <Ventana id="bosque-llegada" titulo="casa.bosque.llegada.titulo.rotulo" celebracion onClose={recibir}
       botones={<Boton tipo="seguir" clave="casa.bosque.llegada.sigue.rotulo" data-gamepad-default onClick={recibir} />}>

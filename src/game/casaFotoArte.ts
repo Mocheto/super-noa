@@ -71,8 +71,8 @@ function pintarBosqueEnFoto(contexto: CanvasRenderingContext2D, foto: FotoCasa, 
   const cosas = SITIOS_BOSQUE.filter((sitio) => sitio.vista === vista).map(({ comida, x, y }) => ({ comida, x, y }));
   const dibujos = animales.map((a) => ({ ...a }));
   if (vista === "claro") {
-    pintarClaro(contexto, { ...comun, animales: dibujos, cosas, estanque: estanqueDeFoto() });
-  } else if (vista === "lobitos" || vista === "zorritos") {
+    pintarClaro(contexto, { ...comun, animales: dibujos, cosas, estanque: estanqueDeFoto(), ciervos: foto.bosque!.ciervos });
+  } else if (vista !== "copas") {
     pintarPantalla(contexto, { ...comun, vista, animales: dibujos });
   } else {
     const ulu = dibujos.find((a) => a.id === "ulu");

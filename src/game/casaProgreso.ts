@@ -342,7 +342,7 @@ function normalizeBosqueEnFoto(raw: unknown): BosqueEnFoto | undefined {
     const pose = (POSES_BOSQUE as readonly unknown[]).includes(a.pose) ? (a.pose as PoseBosque) : "sentado";
     return [{ id: a.id as IdAnimalBosque, x, y, pose, mira: a.mira === -1 ? -1 : 1, ...(a.despierto === true ? { despierto: true } : {}), ...(a.vuela === true ? { vuela: true } : {}), ...(a.rama === true ? { rama: true } : {}), ...(a.panuelo === true ? { panuelo: true } : {}) }];
   }).slice(0, ANIMALES_BOSQUE.length);
-  return { vista: raw.vista as VistaBosque, animales, nido: normalizeNido(raw.nido) };
+  return { vista: raw.vista as VistaBosque, animales, nido: normalizeNido(raw.nido), ...(raw.ciervos === true ? { ciervos: true as const } : {}) };
 }
 
 function normalizeJardinEnFoto(raw: unknown): FotoCasa["jardin"] | undefined {
@@ -455,7 +455,7 @@ export function normalizeMadriguera(raw: unknown): MadriguerasProgress | undefin
 
 // --- El bosque (mapa «El bosque de la casa»; `casaBosque.ts`) -------------------------------------------------------
 
-export const ANIMALES_BOSQUE = ["nube", "carbon", "chispa", "mandarina", "ulu"] as const;
+export const ANIMALES_BOSQUE = ["nube", "carbon", "chispa", "mandarina", "ulu", "castana", "trebol"] as const;
 export type IdAnimalBosque = (typeof ANIMALES_BOSQUE)[number];
 export const COMIDAS_BOSQUE = ["bellota", "seta", "pina"] as const;
 export type ComidaBosque = (typeof COMIDAS_BOSQUE)[number];
@@ -496,9 +496,9 @@ export const POSES_BOSQUE = ["sentado", "andar", "dormir", "comer", "jugar", "au
 export type PoseBosque = (typeof POSES_BOSQUE)[number];
 export type AnimalEnFoto = { id: IdAnimalBosque; x: number; y: number; pose: PoseBosque; mira: 1 | -1; /** Ulu con los ojos abiertos. */ despierto?: boolean; /** Ulu en el aire. */ vuela?: boolean; /** Ulu en la rama baja del claro. */ rama?: boolean; /** Mejor amigo, con su pañuelo. */ panuelo?: boolean };
 /** Lo que se puede tener delante en el bosque: el claro, las copas y las pantallas de los cachorros. */
-export const VISTAS_BOSQUE = ["claro", "copas", "lobitos", "zorritos"] as const;
+export const VISTAS_BOSQUE = ["claro", "copas", "lobitos", "zorritos", "ciervos"] as const;
 export type VistaBosque = (typeof VISTAS_BOSQUE)[number];
-export type BosqueEnFoto = { vista: VistaBosque; animales: AnimalEnFoto[]; nido: Nido };
+export type BosqueEnFoto = { vista: VistaBosque; animales: AnimalEnFoto[]; nido: Nido; /** En el claro, el sendero de los ciervos ya sin hiedra. */ ciervos?: true };
 
 export function normalizeNido(raw: unknown): Nido {
   const datos = esRegistro(raw) ? raw : {};

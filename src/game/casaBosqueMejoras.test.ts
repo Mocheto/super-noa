@@ -107,3 +107,10 @@ test("se guardan las fiestas y los animalitos vistos, y lo raro se descarta", ()
   assert.deepEqual(normalizeBosque({ linterna: ["rana", "dragon"], fiestas: ["ulu", 3] }, "2026-06-01"), { linterna: ["rana"], fiestas: ["ulu"] });
   assert.equal(normalizeBosque({ linterna: "x" }, "2026-06-01"), undefined);
 });
+
+test("los ciervos tienen sus escenas y su truco, sin escondite", () => {
+  const tipos = escenasPosibles(["castana", "trebol"], false, () => 0).map((escena) => escena.tipo);
+  assert.deepEqual(tipos, ["saltos", "hocico", "siesta"]);
+  assert.equal(trucoDe("castana"), "salto");
+  assert.equal(esconder(["castana", "trebol"], 0, () => 0), null);
+});

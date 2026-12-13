@@ -4,7 +4,7 @@ import { avanzar } from "./casa.ts";
 import {
   ANIMALES, ANUNCIO_MAX_MS, ANUNCIO_MIN_MS, acariciarBosque, anunciar, bocadilloBosque, bosqueAbierto, cambiarNido, cestaDe, darDeComerBosque,
   devolver, estaListo, jugarBosque, llegadasBosque, meterAnimales, pasear, nuevoAndarin, PASEO_CON_MAL_TIEMPO, pistaDeComida, RECARGA_MS,
-  recoger, robar, SITIOS_BOSQUE, sitiosALaVista, uluDespierto, GUARIDAS, salidaAbierta, type BosqueProgress,
+  recoger, robar, SITIOS_BOSQUE, sitiosALaVista, uluDespierto, GUARIDAS, salidaAbierta, saltoDelAro, type BosqueProgress,
 } from "./casaBosque.ts";
 import { conMundosCompletos } from "./casaRescate.ts";
 import { casaVacia, MAX_CESTA, normalizeBosque, normalizeCasa } from "./casaProgreso.ts";
@@ -134,4 +134,24 @@ test("el bosque se guarda y se lee de forma tolerante", () => {
   const casa = normalizeCasa(JSON.parse(JSON.stringify({ ...casaVacia(ahora), bosque: leido })))!;
   assert.deepEqual(casa.bosque, leido);
   assert.equal(ANIMALES.ulu.favorita, "bellota");
+});
+
+test("los ciervos llegan con el mundo 6: antes su sendero está tapado", () => {
+  assert.equal(salidaAbierta(undefined, mundos(5), "ciervos"), false);
+  assert.equal(salidaAbierta(undefined, mundos(6), "ciervos"), true);
+  assert.deepEqual(llegadasBosque(undefined, mundos(6), "ciervos"), ["castana", "trebol"]);
+  const leido = normalizeBosque(meterAnimales(undefined, ["castana", "trebol"], ahora), "2026-11-28");
+  assert.deepEqual(Object.keys(leido!.animales!), ["castana", "trebol"]);
+});
+
+test("el aro se salta desde el lado en el que se está y se cae al otro", () => {
+  const aro = { x: 640, y: 515 };
+  assert.ok(saltoDelAro(aro, 500).de.x < aro.x && saltoDelAro(aro, 500).a.x > aro.x);
+  assert.ok(saltoDelAro(aro, 800).de.x > aro.x && saltoDelAro(aro, 800).a.x < aro.x);
+});
+
+test("Trébol pasea cerca de su madre y no la deja irse", () => {
+  const lejos = { ...nuevoAndarin("trebol", 1, 0), x: 400, hasta: 10_000 };
+  const paso = pasear("trebol", lejos, 80, 1, () => 0.5, false, { x: 850 });
+  assert.equal(paso.destino?.x, 850);
 });

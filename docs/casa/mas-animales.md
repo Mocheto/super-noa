@@ -1,6 +1,6 @@
 # Más animales en el bosque de la casa
 
-Especificación del mapa [«Más animales y Noa dentro de la casa de los gatitos» (#583)](https://github.com/Mocheto/super-noa/issues/583). Las decisiones y su porqué están en sus issues (#584, #585 y #587 a #592). Amplía [el bosque](bosque.md): lo que aquí no cambia sigue como está. Noa en la casa va en [su especificación](noa.md). **Construido** (13-12-2026): el claro como centro y las pantallas de lobitos y zorritos, con el escondite, la linterna y el coro (#603). El resto, sin construir.
+Especificación del mapa [«Más animales y Noa dentro de la casa de los gatitos» (#583)](https://github.com/Mocheto/super-noa/issues/583). Las decisiones y su porqué están en sus issues (#584, #585 y #587 a #592). Amplía [el bosque](bosque.md): lo que aquí no cambia sigue como está. Noa en la casa va en [su especificación](noa.md). **Construido** (13-12-2026): el claro como centro y las pantallas de lobitos y zorritos, con el escondite, la linterna y el coro (#603); los ciervos, con su prado, el aro, el gran salto y sus escenas (#604). El resto, sin construir.
 
 El boceto aceptado está en la rama `boceto/mas-animales` (`prototypes/casa-mas-animales-boceto.html?salidas=A`); sus fondos son recortes y sus dibujos, de relleno: vale la disposición, no el arte. Vocabulario en `GLOSSARY.md`, «Casa de los gatitos».
 

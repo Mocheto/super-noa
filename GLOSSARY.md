@@ -252,7 +252,7 @@ La vista de arriba del bosque, sobre el roble del claro: el nido de Ulu, la rama
 _Avoid_: Zona de pájaros, árbol, cielo
 
 **Animal del bosque**:
-Lobito, zorrito o búho que vive en el bosque de la casa y que Noa cuida como a un gatito (comer, mimos y jugar, con corazones), sin baño y sin cogerlo: Nube y Carbón (lobitos), Chispa y Mandarina (zorritos) y Ulu (autillo).
+Lobito, zorrito, búho o ciervo que vive en el bosque de la casa y que Noa cuida como a un gatito (comer, mimos y jugar, con corazones), sin baño y sin cogerlo: Nube y Carbón (lobitos), Chispa y Mandarina (zorritos), Ulu (autillo) y Castaña y Trébol (ciervos).
 _Avoid_: Gatito de la casa, amigo (son los animales de los mundos), visitante, mascota
 
 **Cesta**:
@@ -268,7 +268,7 @@ Rato corto en que los animales del bosque hacen algo entre ellos sin que Noa hag
 _Avoid_: Animación, evento, cuidado, juego (es lo que Noa hace con uno)
 
 **Truco**:
-Gracia que un animal del bosque aprende con dos corazones y Noa le pide cuando quiere: la pata (lobitos), la voltereta (zorritos) y la cabeza loca (Ulu).
+Gracia que un animal del bosque aprende con dos corazones y Noa le pide cuando quiere: la pata (lobitos), la voltereta (zorritos), la cabeza loca (Ulu) y el gran salto (ciervos).
 _Avoid_: Habilidad, cuidado
 
 **Escondite del bosque**:
@@ -282,6 +282,10 @@ _Avoid_: Farol, lámpara
 **Estanque**:
 Charca al fondo a la derecha del claro del bosque, con cuatro nenúfares, una orilla de piedras, tres ranas y dos tortugas que solo reaccionan: las ranas saltan al tocarlas y se comen solas las moscas o luciérnagas que pasan, y las tortugas toman el sol y se esconden en el caparazón al tocarlas. No se cuida ni se guarda.
 _Avoid_: Charca, lago, pecera (es otro mueble de la casa), animal del bosque (las ranas y las tortugas no se cuidan)
+
+**Ciervos**:
+Los dos animales del bosque que llegan al completar el mundo 6: Castaña, la cierva, y Trébol, su cervatillo, que la sigue y la imita. Viven tras la tercera salida del claro y juegan a saltar el aro de flores.
+_Avoid_: Reno (es el juguete del mundo 13), visitante
 
 **Tortuga**:
 Las dos tortugas del estanque: una en la orilla tomando el sol y otra nadando en el agua. Reactiva como las ranas: sin necesidades, sin corazones ni ficha, y se esconde en el caparazón al tocarla. No se cuida ni se guarda.

@@ -35,9 +35,9 @@ export const celebrar = (bosque: BosqueProgress, id: IdAnimalBosque): BosqueProg
 
 // --- Escenas entre ellos ---------------------------------------------------------------------------------------------
 
-export type TipoEscena = "pillapilla" | "mariposa" | "coro" | "siesta" | "saludo" | "saltos" | "hocico" | "rascar" | "abejas";
+export type TipoEscena = "pillapilla" | "mariposa" | "coro" | "siesta" | "saludo" | "saltos" | "hocico" | "corona" | "rascar" | "abejas";
 export type Escena = { tipo: TipoEscena; quienes: IdAnimalBosque[] };
-export const DURA_ESCENA: Readonly<Record<TipoEscena, number>> = { pillapilla: 5000, mariposa: 5000, coro: 4000, siesta: 6000, saludo: 2500, saltos: 5000, hocico: 5000, rascar: 5000, abejas: 6000 };
+export const DURA_ESCENA: Readonly<Record<TipoEscena, number>> = { pillapilla: 5000, mariposa: 5000, coro: 4000, siesta: 6000, saludo: 2500, saltos: 5000, hocico: 5000, corona: 5000, rascar: 5000, abejas: 6000 };
 export const PRIMERA_ESCENA_MS = 8000;
 export const esperaDeEscena = (azar: number) => Math.round(entre(20_000, 40_000, azar));
 
@@ -46,7 +46,7 @@ export const libresParaEscena = (bosque: BosqueProgress): IdAnimalBosque[] =>
   presentesEnBosque(bosque).filter((id) => ANIMALES[id].especie !== "buho" && !bocadilloBosque(animalesDe(bosque)[id]));
 
 /** Las escenas que se pueden montar con quienes están libres en una pantalla: cada especie en la suya. */
-export function escenasPosibles(libres: readonly IdAnimalBosque[], malTiempo: boolean, azar: () => number): Escena[] {
+export function escenasPosibles(libres: readonly IdAnimalBosque[], malTiempo: boolean, azar: () => number, coronas: readonly IdAnimalBosque[] = []): Escena[] {
   const lobos = libres.filter((id) => ANIMALES[id].especie === "lobo");
   const zorros = libres.filter((id) => ANIMALES[id].especie === "zorro");
   const ciervos = libres.filter((id) => ANIMALES[id].especie === "ciervo");
@@ -55,6 +55,8 @@ export function escenasPosibles(libres: readonly IdAnimalBosque[], malTiempo: bo
   const lista: Escena[] = [];
   for (const pareja of parejas) lista.push({ tipo: pareja === ciervos ? "saltos" : "pillapilla", quienes: pareja });
   if (ciervos.includes("trebol") && !malTiempo) lista.push({ tipo: "hocico", quienes: ["trebol"] });
+  // La corona de Trébol le resbala y su madre se la coloca.
+  if (ciervos.length === 2 && coronas.includes("trebol")) lista.push({ tipo: "corona", quienes: ["trebol", "castana"] });
   if (zorros.length && !malTiempo) lista.push({ tipo: "mariposa", quienes: [elegir(zorros, azar())] });
   if (lobos.length === 2) lista.push({ tipo: "coro", quienes: lobos });
   if (osos.length) lista.push({ tipo: "rascar", quienes: [elegir(osos, azar())] });
@@ -63,13 +65,13 @@ export function escenasPosibles(libres: readonly IdAnimalBosque[], malTiempo: bo
   if (siestas.length) lista.push({ tipo: "siesta", quienes: elegir(siestas, azar()) });
   return lista;
 }
-export function elegirEscena(libres: readonly IdAnimalBosque[], malTiempo: boolean, azar: () => number): Escena | null {
-  const lista = escenasPosibles(libres, malTiempo, azar);
+export function elegirEscena(libres: readonly IdAnimalBosque[], malTiempo: boolean, azar: () => number, coronas: readonly IdAnimalBosque[] = []): Escena | null {
+  const lista = escenasPosibles(libres, malTiempo, azar, coronas);
   return lista.length ? elegir(lista, azar()) : null;
 }
 
 export type Punto = { x: number; y: number };
-export type PasoEscena = Punto & { pose: PoseBosque; mira: 1 | -1 };
+export type PasoEscena = Punto & { pose: PoseBosque; mira: 1 | -1; /** La corona, resbalada sobre un ojo. */ coronaCaida?: boolean };
 
 const dentro = (x: number) => Math.max(330, Math.min(950, x));
 
@@ -87,6 +89,16 @@ export function pasoDeEscena(escena: Escena, desde: readonly Punto[], indice: nu
     const fase = Math.max(0, p - indice * 0.07);
     const x = dentro(origen.x + hacia * ida(fase) * lejos);
     return { x, y: origen.y, pose: p > 0.9 ? "sentado" : "jugar", mira: Math.cos(fase * Math.PI * 2) * hacia >= 0 ? 1 : -1 };
+  }
+  if (escena.tipo === "corona") {
+    // Trébol (índice 0) la sacude; Castaña se acerca y se la coloca con el hocico.
+    if (indice === 0) return { ...origen, pose: p < 0.3 ? "sentado" : p < 0.55 ? "sacude" : p < 0.85 ? "sentado" : "ladea", mira: desde[1].x < origen.x ? -1 : 1, coronaCaida: p < 0.78 };
+    const trebol = desde[0];
+    const lado = origen.x < trebol.x ? -1 : 1;
+    const llega = Math.max(0, Math.min(1, (p - 0.3) / 0.3));
+    const x = origen.x + (trebol.x + lado * 85 - origen.x) * llega;
+    const y = origen.y + (trebol.y - origen.y) * llega;
+    return { x, y, pose: llega > 0 && llega < 1 ? "andar" : llega === 1 && p < 0.85 ? "empuja" : "sentado", mira: lado < 0 ? 1 : -1 };
   }
   // Quieto, mientras la mariposa se le posa en el hocico.
   if (escena.tipo === "hocico") return { ...origen, pose: p > 0.8 ? "feliz" : "sentado", mira: origen.x < 640 ? 1 : -1 };

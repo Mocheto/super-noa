@@ -317,3 +317,11 @@ export function pasear(id: IdAnimalBosque, andarin: Andarin, ms: number, momento
   };
   return { ...andarin, destino, mira: destino.x > andarin.x ? 1 : -1 };
 }
+
+// --- El prado de los ciervos (lo que comparten las reglas y el dibujo) ---------------------------------------------------
+
+/** El centro del arroyo y la x de cada sitio, como en el fondo. */
+export const ARROYO = { y: 408, orilla: 420, agua: 640, paso: 870 } as const;
+/** Las tres margaritas: su centro en x; se apoyan en `MARGARITAS_PIE`, por delante de los ciervos. */
+export const MARGARITAS = [420, 640, 860] as const;
+export const MARGARITAS_PIE = 540;

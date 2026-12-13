@@ -65,6 +65,8 @@ export type PasoDelBosque = {
   llegando: boolean;
   /** Lo que se ve de la escena, para que quien visita entre desde fuera. */
   camara: { x: number; ancho: number };
+  /** Los ciervos que llevan corona. */
+  coronas?: readonly IdAnimalBosque[];
   /** Se pueden mover: la escena los lleva. */
   andarines: Partial<Record<IdAnimalBosque, Andarin>>;
 };
@@ -159,7 +161,7 @@ export function useMejorasBosque({ bosqueRef, cambiar, sonar, temporizadores, re
   const apagar = () => { if (luzRef.current) { ponerLuz(null); ponerSaludan({}); } };
 
   // --- El reloj --------------------------------------------------------------------------------------------------------
-  const paso = ({ ms, momento, vista, noche, malTiempo, quieto, llegando, camara, andarines }: PasoDelBosque) => {
+  const paso = ({ ms, momento, vista, noche, malTiempo, quieto, llegando, camara, andarines, coronas }: PasoDelBosque) => {
     const visita = visitaRef.current;
     if (!visita.empezo) {
       visita.empezo = momento;
@@ -297,7 +299,7 @@ export function useMejorasBosque({ bosqueRef, cambiar, sonar, temporizadores, re
     if (saluda) { visita.saludadas.add(vista); if (libres.length) elegida = { tipo: "saludo", quienes: libres }; }
     else {
       visita.escena = momento + esperaDeEscena(azar());
-      elegida = elegirEscena(libres, malTiempo, azar);
+      elegida = elegirEscena(libres, malTiempo, azar, coronas);
       // Con movimiento tranquilo, solo las que no van de un lado a otro.
       if (reduceMotion && elegida && (elegida.tipo === "pillapilla" || elegida.tipo === "mariposa" || elegida.tipo === "saltos")) elegida = null;
     }

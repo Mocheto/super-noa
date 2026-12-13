@@ -340,7 +340,7 @@ function normalizeBosqueEnFoto(raw: unknown): BosqueEnFoto | undefined {
     const y = entre(a.y, 0, ALTO_ESCENA);
     if (x === null || y === null) return [];
     const pose = (POSES_BOSQUE as readonly unknown[]).includes(a.pose) ? (a.pose as PoseBosque) : "sentado";
-    return [{ id: a.id as IdAnimalBosque, x, y, pose, mira: a.mira === -1 ? -1 : 1, ...(a.despierto === true ? { despierto: true } : {}), ...(a.vuela === true ? { vuela: true } : {}), ...(a.rama === true ? { rama: true } : {}), ...(a.panuelo === true ? { panuelo: true } : {}) }];
+    return [{ id: a.id as IdAnimalBosque, x, y, pose, mira: a.mira === -1 ? -1 : 1, ...(a.despierto === true ? { despierto: true } : {}), ...(a.vuela === true ? { vuela: true } : {}), ...(a.rama === true ? { rama: true } : {}), ...(a.panuelo === true ? { panuelo: true } : {}), ...(a.corona === true ? { corona: true as const } : {}) }];
   }).slice(0, ANIMALES_BOSQUE.length);
   return { vista: raw.vista as VistaBosque, animales, nido: normalizeNido(raw.nido), ...(raw.ciervos === true ? { ciervos: true as const } : {}), ...(raw.osos === true ? { osos: true as const } : {}) };
 }
@@ -492,9 +492,9 @@ export const CESTA_VACIA: Readonly<Cesta> = { bellota: 0, seta: 0, pina: 0 };
 export const NIDO_DE_SIEMPRE: Readonly<Nido> = { lecho: 0, adorno: 0 };
 
 /** Poses de los animales del bosque, que también guardan las fotos. */
-export const POSES_BOSQUE = ["sentado", "andar", "dormir", "comer", "jugar", "aullar", "feliz", "pata"] as const;
+export const POSES_BOSQUE = ["sentado", "andar", "dormir", "comer", "jugar", "aullar", "feliz", "pata", "chapoteo1", "chapoteo2", "resbala", "sacude", "ladea", "empuja"] as const;
 export type PoseBosque = (typeof POSES_BOSQUE)[number];
-export type AnimalEnFoto = { id: IdAnimalBosque; x: number; y: number; pose: PoseBosque; mira: 1 | -1; /** Ulu con los ojos abiertos. */ despierto?: boolean; /** Ulu en el aire. */ vuela?: boolean; /** Ulu en la rama baja del claro. */ rama?: boolean; /** Mejor amigo, con su pañuelo. */ panuelo?: boolean };
+export type AnimalEnFoto = { id: IdAnimalBosque; x: number; y: number; pose: PoseBosque; mira: 1 | -1; /** Ulu con los ojos abiertos. */ despierto?: boolean; /** Ulu en el aire. */ vuela?: boolean; /** Ulu en la rama baja del claro. */ rama?: boolean; /** Mejor amigo, con su pañuelo. */ panuelo?: boolean; /** Ciervo con su corona de flores. */ corona?: true };
 /** Lo que se puede tener delante en el bosque: el claro, las copas y las pantallas de los cachorros. */
 export const VISTAS_BOSQUE = ["claro", "copas", "lobitos", "zorritos", "ciervos", "osos"] as const;
 export type VistaBosque = (typeof VISTAS_BOSQUE)[number];

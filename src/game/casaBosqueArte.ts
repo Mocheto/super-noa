@@ -5,7 +5,7 @@
  * vez, quieto, tras `cargarArteBosque`). Coordenadas de la escena: 1280 × 540; en el jardín, la ampliación del portillo
  * va de x = 1280 a 1640. Sin texto dentro del lienzo.
  */
-import { ESCENA_BOSQUE, type ComidaBosque, type IdAnimalBosque, type Nido } from "./casaBosque.ts";
+import { ARROYO, ESCENA_BOSQUE, MARGARITAS, MARGARITAS_PIE, type ComidaBosque, type IdAnimalBosque, type Nido } from "./casaBosque.ts";
 import type { PoseBosque } from "./casaProgreso.ts";
 import { pintarClima, type ZonaClima } from "./casaClimaArte.ts";
 import type { Clima } from "./casaClima.ts";
@@ -33,7 +33,11 @@ export const ARTE_BOSQUE = {
   /** Las pantallas de los cachorros (`docs/art/casa-mas-animales-v1.md`). */
   lobitos: `${MUNDOS}lobitos-v1.webp`,
   zorritos: `${MUNDOS}zorritos-v1.webp`,
-  ciervos: `${MUNDOS}ciervos-v1.webp`,
+  ciervos: `${MUNDOS}ciervos-v2.webp`,
+  /** Corona, arroyo y «¡Ven!» (`docs/art/casa-ciervos-acciones-v1.md`): seis poses, margaritas y corona. */
+  acciones: { castana: `${SPRITES}castana-acciones-v1.webp`, trebol: `${SPRITES}trebol-acciones-v1.webp` },
+  margaritas: `${SPRITES}margaritas-v1.webp`,
+  corona: `${SPRITES}corona-v1.webp`,
   osos: `${MUNDOS}osos-v1.webp`,
   /** El tronco rodante (220 × 74) y las abejas (dos celdas de 48 × 48). */
   tronco: `${SPRITES}tronco-v1.webp`,
@@ -120,10 +124,41 @@ export const pintarCosa = (g: Lienzo, comida: ComidaBosque, x: number, y: number
 
 // --- Animales ---------------------------------------------------------------------------------------------------------
 
-export type AnimalDibujo = { id: IdAnimalBosque; x: number; y: number; pose: PoseBosque; mira: 1 | -1; /** Ulu: cabeza girada (-1 a 1). */ giro?: number; /** Ulu: ojos abiertos. */ despierto?: boolean; /** Ulu: esponjado por el mal tiempo. */ esponjado?: boolean; /** Lleva el palo en la boca. */ palo?: boolean; /** Con hojas encima. */ hojas?: boolean; /** Lo que está comiendo. */ comida?: ComidaBosque | "miel"; /** Voltereta, de 0 a 1. */ voltereta?: number; /** Ulu en el aire. */ vuela?: boolean; /** Ulu planeando. */ planea?: boolean; /** Ulu en la rama baja del claro. */ rama?: boolean; /** Mejor amigo. */ panuelo?: boolean; /** Estrellitas del truco del mejor amigo. */ estrellas?: boolean; /** Dormido y alumbrado: abre un ojo. */ ojo?: boolean; /** Salto alto del ciervo, de 0 a 1. */ salto?: number; /** Con estela de pétalos (el gran salto). */ petalos?: boolean; /** El baile del oso, de 0 a 1. */ baile?: number; /** Abrazando: sin botar. */ abrazo?: boolean };
+export type AnimalDibujo = { id: IdAnimalBosque; x: number; y: number; pose: PoseBosque; mira: 1 | -1; /** Ulu: cabeza girada (-1 a 1). */ giro?: number; /** Ulu: ojos abiertos. */ despierto?: boolean; /** Ulu: esponjado por el mal tiempo. */ esponjado?: boolean; /** Lleva el palo en la boca. */ palo?: boolean; /** Con hojas encima. */ hojas?: boolean; /** Lo que está comiendo. */ comida?: ComidaBosque | "miel"; /** Voltereta, de 0 a 1. */ voltereta?: number; /** Ulu en el aire. */ vuela?: boolean; /** Ulu planeando. */ planea?: boolean; /** Ulu en la rama baja del claro. */ rama?: boolean; /** Mejor amigo. */ panuelo?: boolean; /** Estrellitas del truco del mejor amigo. */ estrellas?: boolean; /** Dormido y alumbrado: abre un ojo. */ ojo?: boolean; /** Salto alto del ciervo, de 0 a 1. */ salto?: number; /** Con estela de pétalos (el gran salto). */ petalos?: boolean; /** El baile del oso, de 0 a 1. */ baile?: number; /** Abrazando: sin botar. */ abrazo?: boolean; /** La corona de flores, puesta o resbalada sobre un ojo. */ corona?: true | "caida"; /** Cuánto se ha levantado del suelo (px). */ brinco?: number };
 
 /** Celdas de 200 × 160 de lobitos y zorritos, con los pies en la fila 152. Miran a la izquierda. */
-function cuadroDeCachorro(pose: Exclude<PoseBosque, "pata">, t: number): number {
+/** Las poses de la hoja de acciones de los ciervos, en su orden. */
+const ACCIONES = ["chapoteo1", "chapoteo2", "resbala", "sacude", "ladea", "empuja"] as const;
+type PoseDeAccion = (typeof ACCIONES)[number];
+const CELDA_ACCION = { castana: { ancho: 200, alto: 192, pies: 186 }, trebol: { ancho: 160, alto: 160, pies: 154 } } as const;
+
+/** Dónde se apoya la corona en cada pose (px respecto a los pies, mirando a la izquierda). */
+const CORONILLAS: Readonly<Record<keyof typeof CELDA_ACCION, Partial<Record<PoseBosque, readonly [number, number]>>>> = {
+  castana: {
+    sentado: [-42, -136], andar: [-42, -136], dormir: [-36, -54], comer: [-36, -67], jugar: [-43, -131], aullar: [-43, -131], feliz: [-33, -137],
+    chapoteo1: [-26, -153], chapoteo2: [-35, -131], resbala: [-32, -127], sacude: [-31, -125], ladea: [-31, -137], empuja: [-36, -94],
+  },
+  trebol: {
+    sentado: [-28, -88], andar: [-28, -96], dormir: [-34, -37], comer: [-30, -52], jugar: [-34, -110], aullar: [-34, -110], feliz: [-29, -112],
+    chapoteo1: [-21, -126], chapoteo2: [-27, -105], resbala: [-30, -103], sacude: [-26, -103], ladea: [-26, -112], empuja: [-32, -85],
+  },
+};
+
+function coronaPuesta(g: Lienzo, a: AnimalDibujo, pose: PoseBosque) {
+  if (a.id !== "castana" && a.id !== "trebol") return;
+  const punto = CORONILLAS[a.id][pose];
+  if (!punto) return;
+  const ancho = a.id === "castana" ? 64 : 52;
+  const alto = ancho * 38 / 72;
+  g.save();
+  g.translate(punto[0], punto[1]);
+  // Resbalada: ladeada y caída sobre el ojo.
+  if (a.corona === "caida") { g.translate(-10, 22); g.rotate(-0.55); }
+  trozo(g, ARTE_BOSQUE.corona, 0, 0, 72, 38, -ancho / 2, -alto * 0.7, ancho, alto);
+  g.restore();
+}
+
+function cuadroDeCachorro(pose: Exclude<PoseBosque, "pata" | PoseDeAccion>, t: number): number {
   if (pose === "andar") return 1 + (Math.floor(t * 7) % 4);
   return { sentado: 0, dormir: 5, comer: 6, jugar: 7, aullar: 8, feliz: 9 }[pose];
 }
@@ -189,7 +224,7 @@ function pintarCachorro(g: Lienzo, a: AnimalDibujo, t: number) {
   const bocado = a.pose === "comer" ? Math.abs(Math.sin(t * 11)) * 8 : 0;
   g.save();
   const alto = a.salto !== undefined ? enElSalto(a.salto) : { dx: 0, dy: 0 };
-  g.translate(a.x + (a.petalos ? alto.dx : 0), a.y + salto + alto.dy);
+  g.translate(a.x + (a.petalos ? alto.dx : 0), a.y + salto + alto.dy - (a.brinco ?? 0));
   g.scale(a.mira > 0 ? -1 : 1, 1);
   if (a.baile !== undefined) {
     // El baile: se balancea y, a mitad, da una vuelta entera (el dibujo se estrecha y se voltea).
@@ -203,11 +238,17 @@ function pintarCachorro(g: Lienzo, a: AnimalDibujo, t: number) {
     g.translate(0, 60);
   }
   const pata = a.pose === "pata" ? ARTE_BOSQUE.pata[a.id as keyof typeof ARTE_BOSQUE.pata] : undefined;
+  const accion = (ACCIONES as readonly PoseBosque[]).indexOf(a.pose);
   if (pata) celda(g, pata, Math.floor(t * 2.5) % 2, 200, 160, -100, -152);
-  else {
+  else if (accion >= 0 && (a.id === "castana" || a.id === "trebol")) {
+    const { ancho, alto: altoCelda, pies } = CELDA_ACCION[a.id];
+    celda(g, ARTE_BOSQUE.acciones[a.id], accion, ancho, altoCelda, -ancho / 2, -pies);
+  } else {
     const { ancho, alto: altoCelda, pies } = HOJAS[a.id] ?? { ancho: 200, alto: 160, pies: 152 };
-    celda(g, ARTE_BOSQUE.animales[a.id], cuadroDeCachorro(a.pose === "pata" ? "feliz" : a.pose, t), ancho, altoCelda, -ancho / 2, -pies + bocado);
+    const pose = a.pose === "pata" || accion >= 0 ? "feliz" : a.pose as Exclude<PoseBosque, "pata" | PoseDeAccion>;
+    celda(g, ARTE_BOSQUE.animales[a.id], cuadroDeCachorro(pose, t), ancho, altoCelda, -ancho / 2, -pies + bocado);
   }
+  if (a.corona) coronaPuesta(g, a, a.pose);
   const cuello = a.panuelo ? (CUELLOS_PROPIOS[a.id] ?? CUELLOS)[a.pose] : undefined;
   if (cuello) panuelo(g, cuello[0], cuello[1], PANUELOS[a.id]);
   if (a.ojo && a.pose === "dormir") { elipse(g, -36, -34, 8, 9, TINTA); elipse(g, -38, -37, 3, 3, "#fff8e9"); }
@@ -385,6 +426,8 @@ export type EscenaPantalla = {
   osos?: { tronco: { x: number; rueda: number }; melisa: number | null; tarrito: boolean; nariz?: Punto | null };
   /** El aro de flores, apoyado en (x, y). */
   aro?: { x: number; y: number } | null;
+  /** En el prado: qué margaritas están en capullo y las ondas del arroyo (`p` de 0 a 1). */
+  prado?: { capullos: readonly boolean[]; ondas: readonly { x: number; y: number; p: number }[] } | null;
   /** La pelota que los zorritos persiguen. */
   pelota?: PelotaEnEscena | null;
   confeti?: boolean;
@@ -392,6 +435,27 @@ export type EscenaPantalla = {
   /** Tiempo en segundos; `calma` deja quietas las partículas. */
   t: number; calma: boolean;
 };
+
+/** Lo que va por código sobre el arroyo del fondo: hielo, brillos, la luna, la lluvia y las ondas. */
+function pintarArroyo(g: Lienzo, e: EscenaPantalla, t: number) {
+  const alto = 34;
+  const arriba = ARROYO.y - alto / 2;
+  if (e.clima === "nieve") {
+    g.fillStyle = "#e4f5ffd9"; g.fillRect(0, arriba, ANCHO_COPAS, alto);
+    g.fillStyle = "#ffffff";
+    for (let i = 0; i < 24; i++) g.fillRect((i * 97 + 30) % ANCHO_COPAS, arriba + 6 + (i * 11) % (alto - 14), 22, 3);
+  } else {
+    g.fillStyle = "#ffffff88";
+    for (let i = 0; i < 18; i++) g.fillRect((i * 79 + t * 30) % ANCHO_COPAS, arriba + 6 + (i * 13) % (alto - 14), 14, 3);
+    if (e.clima === "lluvia") for (let i = 0; i < 14; i++) onda(g, (i * 193 + 60) % ANCHO_COPAS, arriba + 8 + (i * 7) % (alto - 16), (t * 1.4 + i * 0.31) % 1);
+  }
+  if (e.noche) { elipse(g, 705, ARROYO.y, 15, 10, "#fff3b0"); elipse(g, 705, ARROYO.y, 26, 14, "#fff3b033"); }
+  for (const o of e.prado?.ondas ?? []) onda(g, o.x, o.y, o.p);
+}
+function onda(g: Lienzo, x: number, y: number, p: number) {
+  g.beginPath(); g.ellipse(x, y, 8 + p * 34, 3 + p * 11, 0, 0, Math.PI * 2);
+  g.lineWidth = 3; g.strokeStyle = `rgba(255,255,255,${Math.max(0, 0.9 * (1 - p))})`; g.stroke();
+}
 
 export type PelotaEnEscena = { x: number; y: number; z: number; giro: number; /** Abrazada, queda detrás de las patas. */ detras: boolean };
 
@@ -716,6 +780,7 @@ function pintarAro(g: Lienzo, aro: { x: number; y: number }, delante: boolean) {
   trozo(g, ARTE_BOSQUE.aro, delante ? 0 : 91, 0, 91, 220, aro.x - (delante ? 91 : 0), aro.y - 214);
 }
 /** El aro de la bandeja, en un cuadrado de `lado` px. */
+export const pintarCoronaSola = (g: Lienzo, lado: number) => trozo(g, ARTE_BOSQUE.corona, 0, 0, 72, 38, 0, lado * 0.24, lado, lado * 38 / 72);
 export const pintarAroSolo = (g: Lienzo, lado: number) => trozo(g, ARTE_BOSQUE.aro, 0, 0, 182, 220, lado * 0.09, 0, lado * 0.82, lado);
 
 // --- Los osos ---------------------------------------------------------------------------------------------------------
@@ -828,9 +893,12 @@ export function pintarPantalla(g: Lienzo, e: EscenaPantalla) {
     if (osos.melisa !== null) pintarMelisa(g, osos.melisa, melisa.x, melisa.y, t);
     pintarTronco(g, osos.tronco.x, tronco.y, osos.tronco.rueda);
   }
+  if (e.vista === "ciervos") pintarArroyo(g, e, t);
   if (e.aro) pintarAro(g, e.aro, false);
   pintarAnimales(g, e.animales, t);
   if (e.aro) pintarAro(g, e.aro, true);
+  // Las margaritas van por delante de los ciervos, para que siempre se vean y se puedan tocar.
+  if (e.vista === "ciervos") MARGARITAS.forEach((x, i) => celda(g, ARTE_BOSQUE.margaritas, e.prado?.capullos[i] ? 1 : 0, 64, 80, x - 32, MARGARITAS_PIE - 80));
   // El tarrito, por delante de los osos: es lo que se coge.
   if (osos?.tarrito) pintarTarrito(g, ESCENA_BOSQUE.tarrito.x, ESCENA_BOSQUE.tarrito.y + 4, 62);
   if (e.pelota && !e.pelota.detras) pintarPelota(g, e.pelota);

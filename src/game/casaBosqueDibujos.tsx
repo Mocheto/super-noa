@@ -1,6 +1,6 @@
 import { useEffect, useRef, type CSSProperties } from "react";
 import { type ComidaBosque, type IdAnimalBosque, type Nido } from "./casaBosque.ts";
-import { cargarArteBosque, pintarAdornoNido, pintarAnimalBosque, pintarAnimalito, pintarLinternaSola, pintarPelotaSola, pintarAroSolo, pintarTarrito, pintarTroncoSolo, pintarNido, pintarObjeto, type Cosa } from "./casaBosqueArte.ts";
+import { cargarArteBosque, pintarAdornoNido, pintarAnimalBosque, pintarAnimalito, pintarLinternaSola, pintarCoronaSola, pintarPelotaSola, pintarAroSolo, pintarTarrito, pintarTroncoSolo, pintarNido, pintarObjeto, type Cosa } from "./casaBosqueArte.ts";
 import type { AnimalitoBosque } from "./casaProgreso.ts";
 
 /** Un dibujo pequeño pintado en su lienzo (bandeja, bocadillos, fichas), con las mismas láminas que la escena. */
@@ -35,6 +35,9 @@ export const IconoComida = ({ comida, lado = 48, apagada = false }: { comida: Co
   <IconoObjeto cosa={comida} lado={lado} apagada={apagada} />;
 export const IconoPalo = ({ lado = 48 }: { lado?: number }) => <IconoObjeto cosa="palo" lado={lado} />;
 export const IconoPluma = ({ lado = 48 }: { lado?: number }) => <IconoObjeto cosa="pluma" lado={lado} />;
+
+export const IconoCorona = ({ lado = 48 }: { lado?: number }) =>
+  <Lienzo clave={`corona-${lado}`} ancho={lado} alto={lado} pintar={(g) => pintarCoronaSola(g, lado)} />;
 
 export const RetratoAnimal = ({ id, lado = 80, despierto = true }: { id: IdAnimalBosque; lado?: number; despierto?: boolean }) =>
   <Lienzo clave={`${id}-${lado}-${despierto}`} ancho={lado} alto={lado} pintar={(g) => {

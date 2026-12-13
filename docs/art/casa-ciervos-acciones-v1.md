@@ -4,7 +4,7 @@ Dossier del arte de las acciones nuevas de Castaña y Trébol. Ticket: [Prompts 
 
 ## Estado
 
-- **Recortadas y montadas** (13-12-2026); el juego aún no las usa. Las originales están en `../super-noa-arte-original/casa-ciervos-acciones-v1/` y las monta `prototypes/tools/casa-ciervos-acciones-recorte.py`.
+- **Recortadas y montadas** (13-12-2026); las usa el prado de los ciervos (`casaBosqueArte.ts`; reglas en `src/game/casaPrado.ts`). Las originales están en `../super-noa-arte-original/casa-ciervos-acciones-v1/` y las monta `prototypes/tools/casa-ciervos-acciones-recorte.py`.
 
 | Archivo en `public/assets/` | Celda | Celdas |
 |---|---|---|

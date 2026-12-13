@@ -156,3 +156,9 @@ test("con movimiento tranquilo la visita juega sin desplazarse", () => {
   }
   assert.equal(pasoDeVisita(visita, VISITA_JUEGA_MS, false, true), null);
 });
+
+test("la corona de Trébol le resbala y Castaña se la coloca", () => {
+  const tipos = (coronas: IdAnimalBosque[]) => escenasPosibles(["castana", "trebol"], false, () => 0, coronas).map((e) => e.tipo);
+  assert.ok(!tipos([]).includes("corona"));
+  assert.ok(tipos(["trebol"]).includes("corona"));
+});

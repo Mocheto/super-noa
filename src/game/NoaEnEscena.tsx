@@ -12,8 +12,10 @@ import type { Pictograma as NombrePictograma } from "../textos/pictogramas.ts";
 export const escalaDeNoa = (noa: Noa, estancia: Estancia) =>
   noa.pose === "duerme" && !noa.destino ? 1 : escalaEnSuelo(estancia === "jardin" ? JARDIN : HABITACION_CASA, noa.y);
 
-export function NoaEnEscena({ noa, ropa, cuadro, estancia, cogida, onSaludar }: {
+export function NoaEnEscena({ noa, ropa, cuadro, estancia, cogida, onSaludar, onArropar }: {
   noa: Noa; ropa: RopaNoa; cuadro: number; estancia: Estancia; cogida: boolean; onSaludar: () => void;
+  /** Está en su cama esperando la mantita: el botón de teclado la arropa. */
+  onArropar?: () => void;
 }) {
   const duerme = cuadro === 13;
   // Cambiar de ropa hace «puf» (no al entrar en la casa).
@@ -24,7 +26,8 @@ export function NoaEnEscena({ noa, ropa, cuadro, estancia, cogida, onSaludar }: 
     <b className="casa-noa-dibujo" style={{ backgroundImage: `url("${hojaDeNoa(duerme ? "pijama" : ropa)}")`, backgroundPosition: `${-cuadro * CELDA_NOA.ancho}px 0`,
       transform: (duerme ? -1 : noa.mira) < 0 ? "scaleX(-1)" : undefined }} />
     {antes.veces > 0 && <span key={antes.veces} className="casa-puf" aria-hidden="true" />}
-    <button type="button" className="casa-noa-boton" aria-label={t("casa.noa.saluda.oculto")} onClick={(event) => { if (event.detail === 0) onSaludar(); }} />
+    <button type="button" className="casa-noa-boton" aria-label={t(onArropar ? "casa.noa.arropa.oculto" : "casa.noa.saluda.oculto")}
+      onClick={(event) => { if (event.detail === 0) (onArropar ?? onSaludar)(); }} />
   </div>;
 }
 

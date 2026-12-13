@@ -48,6 +48,16 @@ test("Noa en la casa: saluda y lee un cuento en su alcoba", async ({ page }) => 
   await expect(page.getByRole("img", { name: "Noa lee un cuento" })).toBeVisible();
 });
 
+test("la hora de dormir de Noa: se la arropa en su cama", async ({ page }) => {
+  await irAlMapa(page, "?casaHora=20&casaClima=sol");
+  await boton(page, "CASA").click();
+  await cerrarLlegada(page);
+  await pulsarEnEscena(page, "Hora de dormir");
+  await expect(boton(page, "Arropar a Noa")).toBeAttached();
+  await pulsarEnEscena(page, "Arropar a Noa");
+  await expect(boton(page, "Arropar a Noa")).toBeHidden();
+});
+
 test("el jardín y la madriguera", async ({ page }) => {
   await irALaCasa(page);
   await pulsarEnEscena(page, "Puerta: sal al jardín");

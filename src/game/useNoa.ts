@@ -8,7 +8,7 @@ import type { Punto } from "./casaDeambular";
 import { HABITACION_CASA as HABITACION } from "./casaHabitacion";
 import { BAJA_EN, BOTA_EN, BOTAR_MS, BOTES, JARDIN, puertaDe, type Estancia } from "./casaJardin";
 import {
-  alLadoDe, avanzarNoa, CUENTO_MS, deprisa, DUERME_EN, LEE_EN, libre, llevarNoa, mandarNoa, noaEn, nuevaNoa, pasear, posar, SENTADA_MS,
+  alLadoDe, avanzarNoa, CUENTO_MS, deprisa, DUERME_EN, enSuCama, LEE_EN, libre, llevarNoa, mandarNoa, noaEn, nuevaNoa, pasear, posar, SENTADA_MS,
   VELOCIDAD_DEPRISA, type Noa, type SueltaNoa,
 } from "./casaNoa";
 import { plumaQuieta, type Pluma } from "./casaPluma";
@@ -165,7 +165,7 @@ export function useNoa({
 
   /** La mantita sobre ella: arropada, si ya está en la cama. */
   const arropar = () => {
-    if (!enLaCamaRef.current || arropadaRef.current || noaRef.current.pose !== "duerme") return false;
+    if (!enLaCamaRef.current || arropadaRef.current || !enSuCama(noaRef.current)) return false;
     arropadaRef.current = true;
     setArropada(true);
     return true;
@@ -214,10 +214,11 @@ export function useNoa({
       // A la hora de dormir, en cuanto está libre, a su cama.
       if (enLaCamaRef.current) {
         if (actual.tarea?.que !== "cama" && libre(actual, ahora)) {
-          if (!visible && aqui === "habitacion") actual = traer(ahora);
-          const desde = noaEn(casaRef.current!) === aqui ? actual : null;
-          cambiar(desde
-            ? mandarNoa(desde, DUERME_EN, ahora, { pose: "duerme", ms: Infinity, velocidad: VELOCIDAD_DEPRISA, tarea: { que: "cama" } })
+          // La cama está en la habitación: si se mira el jardín, se acuesta sin que se vea el camino.
+          if (aqui === "habitacion") actual = traer(ahora);
+          else enEstancia("habitacion");
+          cambiar(aqui === "habitacion"
+            ? mandarNoa(actual, DUERME_EN, ahora, { pose: "duerme", ms: Infinity, velocidad: VELOCIDAD_DEPRISA, tarea: { que: "cama" } })
             : posar({ ...actual, ...DUERME_EN }, "duerme", Infinity, ahora, { que: "cama" }));
           return;
         }

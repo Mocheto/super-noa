@@ -142,9 +142,12 @@ export function dondeSeSueltaNoa(dedo: Punto, pies: Punto, { estancia, acostando
   return "suelo";
 }
 
+/** ¿Está ya acostada en su cama (y no de camino), para poder arroparla? */
+export const enSuCama = (noa: Noa) => noa.pose === "duerme" && !noa.destino;
+
 /** ¿Toca el punto a Noa? Dormida, en la cabecera de su cama. */
 export function sobreNoa(punto: Punto, noa: Noa, escala: number): boolean {
-  if (noa.pose === "duerme" && !noa.destino) return punto.x >= CAMA_NOA.left && punto.x <= CAMA_NOA.left + CAMA_NOA.width && punto.y >= CAMA_NOA.top && punto.y <= CAMA_NOA.top + CAMA_NOA.height;
+  if (enSuCama(noa)) return punto.x >= CAMA_NOA.left && punto.x <= CAMA_NOA.left + CAMA_NOA.width && punto.y >= CAMA_NOA.top && punto.y <= CAMA_NOA.top + CAMA_NOA.height;
   return Math.abs(punto.x - noa.x) <= 60 * escala && punto.y >= noa.y - ALTO_NOA * escala && punto.y <= noa.y + 15;
 }
 

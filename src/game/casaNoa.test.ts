@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { statSync } from "node:fs";
-import { alLadoDe, avanzarNoa, cuadroDeNoa, CUENTO_MS, deprisa, dondeSeSueltaNoa, hojaDeNoa, LLEGA_MS, llevarNoa, mandarNoa, noaEn, nuevaNoa, paginaDelCuento, PAGINAS, pasear, posar } from "./casaNoa.ts";
+import { alLadoDe, avanzarNoa, cuadroDeNoa, CUENTO_MS, deprisa, dondeSeSueltaNoa, DUERME_EN, enSuCama, hojaDeNoa, LLEGA_MS, llevarNoa, mandarNoa, noaEn, nuevaNoa, paginaDelCuento, PAGINAS, pasear, posar } from "./casaNoa.ts";
 import { guardarFoto, normalizeFotos, type FotoCasa } from "./casaFoto.ts";
 import { normalizeCasa } from "./casaProgreso.ts";
 import { JARDIN } from "./casaJardin.ts";
@@ -71,4 +71,10 @@ test("las fotos guardan a Noa, también en la alcoba; las de antes quedan sin el
   const sin: FotoCasa = { ...foto };
   delete sin.noa;
   assert.equal(normalizeFotos([sin])[0].noa, undefined);
+});
+
+test("de camino a la cama aún no se la arropa", () => {
+  const yendo = mandarNoa(nuevaNoa({ x: 0, y: 500 }, 0), DUERME_EN, 0, { pose: "duerme", ms: Infinity, velocidad: 260 });
+  assert.equal(enSuCama(yendo), false);
+  assert.equal(enSuCama(avanzarNoa(yendo, 60_000, 60_000).noa), true);
 });

@@ -27,7 +27,7 @@ import { useVisitante } from "./useVisitante";
 import { useBosqueEnCasa } from "./useBosqueEnCasa";
 import { useNoa } from "./useNoa";
 import { CamaNoa, CuentoNoa, escalaDeNoa, NoaEnEscena } from "./NoaEnEscena";
-import { ALCOBA, CAMA_NOA, cuadroDeNoa, CUENTO_MS, dondeSeSueltaNoa, ESTANTERIA_NOA, INDICE_NOA, LAMPARITA, LEE_EN, noaEn, PIES_DE_CAMA, SENTADA_MS, sobreNoa, type Noa } from "./casaNoa";
+import { ALCOBA, CAMA_NOA, cuadroDeNoa, CUENTO_MS, dondeSeSueltaNoa, enSuCama, ESTANTERIA_NOA, INDICE_NOA, LAMPARITA, LEE_EN, noaEn, PIES_DE_CAMA, SENTADA_MS, sobreNoa, type Noa } from "./casaNoa";
 import { TRAJE_DE_SIEMPRE, type TrajeId } from "./trajes";
 import { useFocoFlechaMadriguera, useMadrigueraVista } from "./useMadrigueraVista";
 import { useHoraDeDormir, usePestanaVisible, useRelojCasa } from "./useRelojCasa";
@@ -553,7 +553,7 @@ export function CasaGatitos({ casa: guardada, levelStats, reduceMotion, muted, e
   const noaCogida = cogido?.indice === INDICE_NOA;
   const noaALaVista: Noa = noaCogida ? { ...noa, x: cogido!.x, y: cogido!.y + COGIDO_PIES, destino: null, pose: "quieta" } : noa;
   const ropaDeNoa = enLaCama ? "pijama" : traje;
-  const enCama = noa.pose === "duerme" && !noa.destino && !noaCogida;
+  const enCama = enSuCama(noa) && !noaCogida;
   const leyendo = noaVisible && !noaCogida && noa.tarea?.que === "cuento" && !noa.destino;
   /** El gatito subido encima de Noa en el cojín. */
   const [subido, ponerSubido] = useEfimero<{ mundo: number }>(temporizadores);
@@ -1090,7 +1090,8 @@ export function CasaGatitos({ casa: guardada, levelStats, reduceMotion, muted, e
             // Quien queda fuera de la vista no pinta bocadillo (sale el aviso del borde); junto al borde derecho, hacia el otro lado.
             bocadillo={conMenu?.mundo === aspecto.mundo || fueraDeVista(aspecto.andante.x) ? null : conBocadillo.has(aspecto.mundo) ? "grande" : "pequeno"}
             bocadilloIzquierda={aspecto.andante.x + FIN_BOCADILLO * aspecto.escala > vistaX + anchoVisible} z={zDeGatito(aspecto.mundo, aspecto.andante)} />)}
-          {noaVisible && <NoaEnEscena noa={noaALaVista} ropa={ropaDeNoa} cuadro={cuadroDeNoa(noaALaVista, reduceMotion ? noaALaVista.desde : ahora)} estancia={estancia} cogida={noaCogida} onSaludar={noaEnCasa.saludar} />}
+          {noaVisible && <NoaEnEscena noa={noaALaVista} ropa={ropaDeNoa} cuadro={cuadroDeNoa(noaALaVista, reduceMotion ? noaALaVista.desde : ahora)} estancia={estancia} cogida={noaCogida} onSaludar={noaEnCasa.saludar}
+            onArropar={acostando && enCama && !noaEnCasa.arropada ? arroparNoa : undefined} />}
           {leyendo && <CuentoNoa key={noa.desde} noa={noa} onPagina={() => sonidoRef.current?.noa("pagina")} />}
           <div className="casa-luz-noche" aria-hidden="true" />
           {noche && !enJardin && <button type="button" className={`casa-lampara${lamparaApagada ? " is-apagada" : ""}`} aria-pressed={!lamparaApagada}

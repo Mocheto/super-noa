@@ -145,6 +145,14 @@ Sitio de la casa adonde se lleva a un gatito sucio, cogiéndolo con el dedo, par
 Escena en la que un gatito, metido en la bañera, se baña en cinco pasos guiados: mojar, enjabonar, aclarar, secar y peinar.
 _Avoid_: Ducha, baño (a secas es la necesidad)
 
+**Cepillado**:
+Minijuego del baño de un gatito: con su boca en grande, Noa le frota los dientes con el cepillo hasta que no queda ningún bichito. No se puede perder.
+_Avoid_: Lavado de dientes, duelo
+
+**Bichito de los dientes**:
+Bacteria traviesa que se posa en los dientes de un gatito durante el cepillado y que, al frotarla, explota en burbujas o sale corriendo.
+_Avoid_: Bacteria, microbio, monstruo (en lo que ve Noa); matar
+
 **Decorar**:
 Modo de la casa en el que la bandeja enseña los muebles y sus versiones, en lugar de los cuidados. La pecera y la jaula de hámsters también se decoran; mientras tanto no se juega con ellas.
 

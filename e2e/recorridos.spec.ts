@@ -64,6 +64,8 @@ test("el bosque y sus copas", async ({ page }) => {
   await pulsarEnEscena(page, "Puerta: sal al jardín");
   await pulsarEnEscena(page, "Portillo del bosque");
   await expect(boton(page, "Una rana del estanque")).toBeAttached();
+  await boton(page, "La tortuga de la orilla").click();
+  await boton(page, "La tortuga del agua").click();
   await boton(page, "Ir con los lobitos").click();
   await cerrarLlegada(page);
   await expect(boton(page, "Palo para los lobitos")).toBeVisible();

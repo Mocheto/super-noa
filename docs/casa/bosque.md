@@ -268,7 +268,7 @@ Especificación del mapa [«Idea: estanque con ranas en el bosque» (#520)](http
 ### Las ranas
 
 - **Tres, reactivas.** Del mismo dibujo con otros tonos de verde y una con manchas (por código). No piden nada, no tienen corazones ni ficha, no se cuidan y no se guarda nada de ellas; no cuentan para «nunca dos cosas a la vez».
-- Una por sitio: cada una está en un nenúfar o en la orilla.
+- Una por sitio: cada una está en un nenúfar (la orilla es de una tortuga, ver [Más animales](mas-animales.md#tortugas)).
 - **Solas:** parpadean, croan cada 10–25 s (una cada vez, con su sonido) y a veces saltan a un nenúfar libre. Con movimiento tranquilo solo croan.
 - **Al tocarlas:** saltan al agua con salpicadura y «croac», y a los pocos segundos vuelven a salir en un nenúfar; pueden saltar de uno a otro. Sin límite. Botón accesible por rana.
 - **Moscas y luciérnagas:** de día, dos o tres moscas sobre el estanque cada 20–40 s; de noche, tres luciérnagas junto a él, además de las del claro. Si pasa una cerca de una rana, ésta saca la lengua y se la come con un «¡ñam!» corto, sin rótulo. Pasa solo: Noa no da de comer ni hace nada, y no se gasta nada de la cesta.

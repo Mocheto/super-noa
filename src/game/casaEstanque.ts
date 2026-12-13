@@ -9,13 +9,12 @@ export const ANCHO_CLARO = 1680;
 export const ANCHO_COPAS = 1280;
 export type Punto = { x: number; y: number };
 
-/** Orilla de piedras y cuatro nenúfares: donde se posan las ranas (pies de la rana). */
-export const SITIOS_ESTANQUE: readonly (Punto & { tipo: "orilla" | "nenufar" })[] = [
-  { x: 1373, y: 462, tipo: "orilla" },
-  { x: 1455, y: 424, tipo: "nenufar" },
-  { x: 1508, y: 424, tipo: "nenufar" },
-  { x: 1437, y: 452, tipo: "nenufar" },
-  { x: 1570, y: 450, tipo: "nenufar" },
+/** Los cuatro nenúfares: donde se posan las ranas (pies de la rana). La orilla es de una tortuga (`casaFauna.ts`). */
+export const SITIOS_ESTANQUE: readonly Punto[] = [
+  { x: 1455, y: 424 },
+  { x: 1508, y: 424 },
+  { x: 1437, y: 452 },
+  { x: 1570, y: 450 },
 ];
 /** El agua, como elipse (para el reflejo, las ondas y el hielo). */
 export const AGUA = { x: 1476, y: 436, rx: 132, ry: 40 } as const;
@@ -55,9 +54,9 @@ export const puedeSaltarSola = ({ clima, quieto }: Contexto) => !quieto && !llue
 export const posicionDeSitio = (sitio: number): Punto => SITIOS_ESTANQUE[sitio];
 
 export function estanqueNuevo(momento: number, azar: () => number): Estanque {
-  const sitios = [0, 1, 4];
+  const sitios = [0, 1, 3];
   const ranas = sitios.map((sitio, i): Rana => ({
-    id: i as 0 | 1 | 2, sitio, mira: i === 0 ? -1 : (i % 2 ? 1 : -1), croaHasta: 0,
+    id: i as 0 | 1 | 2, sitio, mira: i === 1 ? 1 : -1, croaHasta: 0,
     proxCroar: momento + hasta(3000, 12_000, azar()), proxSalto: momento + hasta(8000, 20_000, azar()), accion: null,
   }));
   return { ranas, bichos: [], proxBichos: momento + 5000, siguienteBicho: 1 };
@@ -187,7 +186,7 @@ export function tocarRana(estanque: Estanque, id: number, momento: number, conte
 
 /** Para las fotos: las tres ranas quietas en sus sitios, sin bichos ni salpicaduras. */
 export const estanqueDeFoto = () => ({
-  ranas: [0, 1, 4].map((sitio, i) => ({ id: i, ...posicionDeSitio(sitio), pose: "sentada" as const, mira: (i === 1 ? 1 : -1) as 1 | -1, agua: false })),
+  ranas: [0, 1, 3].map((sitio, i) => ({ id: i, ...posicionDeSitio(sitio), pose: "sentada" as const, mira: (i === 1 ? 1 : -1) as 1 | -1, agua: false })),
   bichos: [] as { x: number; y: number; tipo: TipoBicho }[],
   salpicaduras: [] as { x: number; y: number; p: number }[],
 });

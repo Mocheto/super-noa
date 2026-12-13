@@ -363,6 +363,8 @@ export const casa = {
     dejado: { oculto: "Recoger lo que ha dejado Avellana" },
     pajarito: { oculto: "Un pajarito" },
     rana: { oculto: "Una rana del estanque" },
+    tortuga: { orilla: { oculto: "La tortuga de la orilla" }, agua: { oculto: "La tortuga del agua" } },
+    aguila: { oculto: "El águila" },
     pelota: { oculto: "Pelota para los zorritos" },
     aviso: { oculto: "{nombre} pide algo en el bosque" },
     tablero: { oculto: "Los animales del bosque" },

@@ -13,6 +13,7 @@ import { luciernagaEn, LUCIERNAGAS } from "./casaJardin.ts";
 import { RADIO_LUZ, RAMA_BAJA, sitioEscondite, SITIOS_ESCONDITE, type Escondite, type Hallazgo, type Punto } from "./casaBosqueMejoras.ts";
 import { ANIMALITOS, type AnimalitoBosque } from "./casaProgreso.ts";
 import { AGUA, ANCHO_CLARO, ANCHO_COPAS, type TipoBicho } from "./casaEstanque.ts";
+import type { AguilaDibujo, TortugaDibujo } from "./casaFauna.ts";
 
 export type { PoseBosque };
 
@@ -66,6 +67,9 @@ export const ARTE_BOSQUE = {
   linterna: `${SPRITES}linterna-v1.webp`,
   /** El estanque (`docs/art/casa-estanque-v1.md`): cinco celdas de 112 × 96 de rana. */
   rana: `${SPRITES}rana-v1.webp`,
+  /** Las tortugas (celdas de 112 × 80) y el águila (192 × 136): `docs/art/casa-mas-animales-v1.md`. */
+  tortugas: `${SPRITES}tortugas-v1.webp`,
+  aguila: `${SPRITES}aguila-v1.webp`,
   /** La pelota de la casa (128 × 128): también la de los zorritos. */
   pelota: "./assets/sprites/casa-pelota-v1.webp",
 } as const;
@@ -356,6 +360,7 @@ export type EscenaClaro = {
   noche: boolean; clima: Clima; animales: readonly AnimalDibujo[]; cosas: readonly CosaEnEscena[];
   /** El estanque: las ranas (ya colocadas), los bichos y las salpicaduras. */
   estanque?: EstanqueEnEscena | null;
+  aguila?: AguilaEnCielo | null;
   confeti?: boolean;
   linterna?: LinternaEnEscena | null;
   /** Los senderos del fondo, ya sin hiedra. */
@@ -416,7 +421,11 @@ export type EstanqueEnEscena = {
   bichos: readonly { x: number; y: number; tipo: TipoBicho }[];
   /** Cada salpicadura: dónde y cómo va (0 a 1). */
   salpicaduras: readonly { x: number; y: number; p: number }[];
+  tortugas?: readonly TortugaDibujo[];
 };
+
+/** El águila (con los pies o el centro del cuerpo en su sitio) y la pluma que ha dejado caer. */
+export type AguilaEnCielo = { aguila: AguilaDibujo | null; pluma: { x: number; y: number; giro: number; alfa: number } | null };
 
 /** Un arbusto redondo, para esconderse detrás (no está en las láminas). */
 function arbusto(g: Lienzo, x: number, y: number, noche: boolean) {
@@ -623,13 +632,62 @@ function pintarSalpicadura(g: Lienzo, s: EstanqueEnEscena["salpicaduras"][number
   }
 }
 
-/** Todo lo del estanque: el agua, los bichos, las ranas, y sus salpicaduras por delante. */
+function pintarTortuga(g: Lienzo, d: TortugaDibujo, t: number) {
+  const enAgua = d.id === "agua";
+  if (enAgua && !d.hundida && !d.ojo) {
+    g.strokeStyle = "rgba(240, 250, 255, 0.75)"; g.lineWidth = 3;
+    g.beginPath(); g.ellipse(d.x, d.y - 4, 44, 9, 0, 0, Math.PI * 2); g.stroke();
+  }
+  if (!d.hundida) {
+    g.save();
+    g.translate(d.x, d.y - (d.cuadro === 1 ? Math.abs(Math.sin(t * 5)) * 2 : 0));
+    // Las celdas miran a la izquierda.
+    g.scale(d.mira > 0 ? -1 : 1, 1);
+    celda(g, ARTE_BOSQUE.tortugas, d.cuadro, 112, 80, -56, -72);
+    g.restore();
+    if (d.ojo) { elipse(g, d.x - 22, d.y - 10, 6, 6, TINTA); elipse(g, d.x - 22, d.y - 11, 4, 4, "#fff8e9"); elipse(g, d.x - 23, d.y - 11, 2, 2.5, TINTA); }
+  }
+  if (d.burbujas !== undefined) {
+    g.strokeStyle = "rgba(240, 250, 255, 0.9)"; g.lineWidth = 2;
+    for (let i = 0; i < 4; i++) {
+      const p = (d.burbujas * 2 + i * 0.25) % 1;
+      g.beginPath(); g.arc(d.x - 18 + i * 12, d.y - 10 - p * 30, 3 + (i % 2) * 2, 0, Math.PI * 2); g.stroke();
+    }
+  }
+  if (d.zetas) pintarZetas(g, d.x + 8, d.y - 52, t);
+}
+
+function pintarAguila(g: Lienzo, e: AguilaEnCielo) {
+  const a = e.aguila;
+  if (a) {
+    // Posada, los pies (su palo) en el punto; volando, centrada.
+    const posada = a.cuadro === 4;
+    g.save();
+    g.translate(a.x, posada ? a.y : a.y - 40);
+    g.rotate(a.giro);
+    celda(g, ARTE_BOSQUE.aguila, a.cuadro, 192, 136, -96, posada ? -114 : -68);
+    g.restore();
+  }
+  if (e.pluma) {
+    g.save();
+    g.globalAlpha = e.pluma.alfa;
+    g.translate(e.pluma.x, e.pluma.y);
+    g.rotate(e.pluma.giro);
+    trozo(g, ARTE_BOSQUE.aguila, 5 * 192, 0, 192, 136, -96, -100);
+    g.restore();
+  }
+}
+
+/** Todo lo del estanque: el agua, los bichos, las tortugas, las ranas, y sus salpicaduras por delante. */
 function pintarEstanque(g: Lienzo, e: EstanqueEnEscena, noche: boolean, clima: Clima, t: number) {
   pintarAgua(g, noche, clima, t);
   // Con hielo, copos sobre los nenúfares.
   if (clima === "nieve") for (const [x, y] of [[1455, 420], [1508, 420], [1437, 448], [1570, 446]]) { elipse(g, x - 6, y - 3, 8, 3, "#fff"); elipse(g, x + 8, y + 1, 6, 2.5, "#fff"); }
   for (const b of e.bichos) pintarBicho(g, b, t);
+  const tortugas = e.tortugas ?? [];
+  for (const d of tortugas) if (d.id === "agua") pintarTortuga(g, d, t);
   for (const r of [...e.ranas].sort((p, q) => p.y - q.y)) pintarRana(g, r);
+  for (const d of tortugas) if (d.id === "orilla") pintarTortuga(g, d, t);
   for (const s of e.salpicaduras) pintarSalpicadura(g, s);
 }
 
@@ -727,6 +785,7 @@ export function pintarClaro(g: Lienzo, e: EscenaClaro) {
     elipse(g, RAMA_BAJA.x - 52, RAMA_BAJA.y - 2, 18, 11, TINTA); elipse(g, RAMA_BAJA.x - 52, RAMA_BAJA.y - 2, 14, 8, "#5b9a56");
   }
   pintarAnimales(g, e.animales, t);
+  if (e.aguila) pintarAguila(g, e.aguila);
   if (noche) luciernagas(g, t);
   pintarClima(g, noche && e.clima === "arcoiris" ? "sol" : e.clima, ZONA_CLARO, e.t, e.calma);
   if (e.confeti) pintarConfeti(g, t, ANCHO_CLARO);
@@ -789,6 +848,7 @@ export type EscenaCopas = {
   ardilla: { x: number; mira: 1 | -1; lleva: ComidaBosque | null } | null;
   /** Lo que Avellana ha dejado en la rama. */
   dejado: ComidaBosque | null;
+  aguila?: AguilaEnCielo | null;
   pajaritos: readonly { x: number; y: number; mira: 1 | -1; color: number }[];
   confeti?: boolean;
   linterna?: LinternaEnEscena | null;
@@ -816,6 +876,7 @@ export function pintarCopas(g: Lienzo, e: EscenaCopas) {
   if (e.ardilla) pintarArdilla(g, e.ardilla.x, ESCENA_BOSQUE.rama.y - 4, e.ardilla.mira, t, e.ardilla.lleva);
   // En el aire va por delante de todo.
   if (e.ulu?.vuela) pintarAnimalBosque(g, e.ulu, t);
+  if (e.aguila) pintarAguila(g, e.aguila);
   pintarClima(g, noche && e.clima === "arcoiris" ? "sol" : e.clima, ZONA_COPAS, e.t, e.calma);
   if (e.confeti) pintarConfeti(g, t, ANCHO_COPAS);
   if (e.linterna) pintarLinterna(g, e.linterna, e.t, ANCHO_COPAS);

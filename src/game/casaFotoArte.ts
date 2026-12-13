@@ -18,6 +18,7 @@ import { conComplemento } from "./casaComplementos.ts";
 import { CELDAS_MACETEROS, HOJA_MACETEROS, JARDIN, luciernagasDelJardin } from "./casaJardin.ts";
 import { ESCENA_BOSQUE, SITIOS_BOSQUE } from "./casaBosque.ts";
 import { estanqueDeFoto } from "./casaEstanque.ts";
+import { tortugasDeFoto } from "./casaFauna.ts";
 import { ALCOBA, CAMA_NOA, CELDA_NOA, hojaDeNoa, PIES_NOA } from "./casaNoa.ts";
 import { cargarArteBosque, pintarClaro, pintarCopas, pintarPantalla, pintarPajarito, pintarArdilla, pintarPortillo } from "./casaBosqueArte.ts";
 
@@ -71,7 +72,7 @@ function pintarBosqueEnFoto(contexto: CanvasRenderingContext2D, foto: FotoCasa, 
   const cosas = SITIOS_BOSQUE.filter((sitio) => sitio.vista === vista).map(({ comida, x, y }) => ({ comida, x, y }));
   const dibujos = animales.map((a) => ({ ...a }));
   if (vista === "claro") {
-    pintarClaro(contexto, { ...comun, animales: dibujos, cosas, estanque: estanqueDeFoto(), ciervos: foto.bosque!.ciervos, osos: foto.bosque!.osos });
+    pintarClaro(contexto, { ...comun, animales: dibujos, cosas, estanque: { ...estanqueDeFoto(), tortugas: tortugasDeFoto(comun.noche, comun.clima) }, ciervos: foto.bosque!.ciervos, osos: foto.bosque!.osos });
   } else if (vista !== "copas") {
     pintarPantalla(contexto, { ...comun, vista, animales: dibujos, ...(vista === "osos" ? { osos: { tronco: { x: ESCENA_BOSQUE.tronco.x, rueda: 0 }, melisa: foto.noche ? null : 0, tarrito: false } } : {}) });
   } else {

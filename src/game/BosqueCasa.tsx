@@ -16,6 +16,11 @@ import {
 import { useMejorasBosque, VOCES, VOLTERETA_MS } from "./useMejorasBosque.ts";
 import { ANCHO_CLARO, ANCHO_COPAS, bichoVivo, estadoDeRana, estanqueNuevo, pasoEstanque, posicionBicho, tocarRana, ZONA_ESTANQUE, type Estanque } from "./casaEstanque.ts";
 import { useEstadoRef } from "./useEstadoRef.ts";
+import {
+  aguilaEnEscena, aguilaNueva, MUNDO_AGUILA, pasoAguila, pasoTortugas, plumaEnEscena, tocarAguila, tocarTortuga, tortugasEnEscena, tortugasNuevas,
+  type IdTortuga,
+} from "./casaFauna.ts";
+import { mundoCompleto } from "./casaRescate.ts";
 import { limitesDe, nuevaBola, nuevoJuego, pasoJuego, quienJuega, type Juego } from "./casaPelota.ts";
 import type { Andante } from "./casaDeambular.ts";
 import { crearMusicaBosque, type MusicaBosque } from "./casaBosqueMusica.ts";
@@ -149,6 +154,10 @@ export function BosqueCasa({ casa, onCambiar, levelStats, noche, acostando, pued
   const [ahora, setAhora] = useState(() => performance.now());
   // El estanque: tres ranas reactivas (`casaEstanque.ts`) y sus salpicaduras.
   const [estanque, ponerEstanque, estanqueRef] = useEstadoRef<Estanque>(() => estanqueNuevo(performance.now(), Math.random));
+  // Las tortugas del estanque y el águila (`casaFauna.ts`): solo se miran y no se guarda nada.
+  const [tortugas, ponerTortugas, tortugasRef] = useEstadoRef(() => tortugasNuevas(performance.now(), Math.random));
+  const [aguila, ponerAguila, aguilaRef] = useEstadoRef(() => aguilaNueva(performance.now(), Math.random));
+  const hayAguila = mundoCompleto(levelStats, MUNDO_AGUILA);
   /** La pelota de los zorritos: la física y las fases son las de los gatitos (`casaPelota.ts`). */
   const [pelota, ponerPelota, pelotaRef] = useEstadoRef<{ juego: Juego; id: IdAnimalBosque | null } | null>(null);
   /** Los últimos puntos del dedo al arrastrar, para el impulso al soltar. */
@@ -219,6 +228,9 @@ export function BosqueCasa({ casa, onCambiar, levelStats, noche, acostando, pued
     bichos: estanque.bichos.filter((b) => ahora >= b.nace && bichoVivo(b, ahora)).map((b) => ({ ...posicionBicho(b, ahora), tipo: b.tipo })),
     salpicaduras: salpicaduras.filter((s) => ahora - s.desde < 800).map((s) => ({ x: s.x, y: s.y, p: (ahora - s.desde) / 800 })),
   };
+  const tortugasALaVista = vista === "claro" ? tortugasEnEscena(tortugas, ahora, { noche, clima }) : [];
+  const aguilaEnElCielo = aguilaEnEscena(aguila, ahora, reduceMotion);
+  const cielo = { aguila: aguilaEnElCielo, pluma: plumaEnEscena(aguila, ahora) };
   const hayUlu = presentes.includes("ulu");
   const cesta = cestaDe(bosque);
   const nido = nidoDe(bosque);
@@ -329,7 +341,9 @@ export function BosqueCasa({ casa, onCambiar, levelStats, noche, acostando, pued
     despierto: uluDespierta, esponjado: malTiempo,
     comida: reacciones.ulu && reacciones.ulu.hasta > ahora ? reacciones.ulu.comida : undefined,
     // «Ahora no»: mueve la cabeza de lado a lado.
-    giro: reacciones.ulu?.ahoraNo && reacciones.ulu.hasta > ahora ? Math.sin(ahora / 110) : giroUlu,
+    // Con el águila en el cielo de las copas, la sigue con la cabeza.
+    giro: reacciones.ulu?.ahoraNo && reacciones.ulu.hasta > ahora ? Math.sin(ahora / 110)
+      : vista === "copas" && aguilaEnElCielo && uluDespierta && !arrastre ? Math.max(-1, Math.min(1, (aguilaEnElCielo.x - ESCENA_BOSQUE.nido.x) / 250)) : giroUlu,
     panuelo: panueloDe("ulu"), ...(enFiesta ? { pose: "jugar" as const, despierto: true } : {}), ...conTruco("ulu"),
   } : null;
   // Volando va por su recorrido; con movimiento tranquilo desaparece un momento y vuelve.
@@ -374,7 +388,7 @@ export function BosqueCasa({ casa, onCambiar, levelStats, noche, acostando, pued
     const comun = { noche, clima, t: ahora / 1000, calma: reduceMotion };
     const confeti = enFiesta && !reduceMotion;
     if (vista === "claro") {
-      pintarClaro(g, { ...comun, animales: enElSuelo, cosas: cosasDe("claro"), confeti, linterna, estanque: estanqueEnEscena, ciervos: ciervosAbiertos, osos: ososAbiertos });
+      pintarClaro(g, { ...comun, animales: enElSuelo, cosas: cosasDe("claro"), confeti, linterna, estanque: { ...estanqueEnEscena, tortugas: tortugasALaVista }, aguila: cielo, ciervos: ciervosAbiertos, osos: ososAbiertos });
     } else if (pantalla) {
       pintarPantalla(g, {
         ...comun, vista: pantalla, animales: enElSuelo, palo: palo?.fase === "va" ? palo.a : null, revuelo: juegoHojas?.fase === "salta", aro: aro && { x: aro.x, y: aro.y },
@@ -387,7 +401,7 @@ export function BosqueCasa({ casa, onCambiar, levelStats, noche, acostando, pued
         pelota: pelota ? { ...pelota.juego.bola, detras: pelota.juego.fase === "sujeta" } : null, mariposa: escena?.tipo === "abejas" ? null : escena?.mariposa, confeti, linterna,
       });
     } else {
-      pintarCopas(g, { ...comun, ulu, nido, cosas: cosasDe("copas"), ardilla: ardilla ? { x: ardilla.x, mira: 1, lleva: ardilla.lleva } : null, dejado: dejadoALaVista, pajaritos, confeti, linterna });
+      pintarCopas(g, { ...comun, aguila: cielo, ulu, nido, cosas: cosasDe("copas"), ardilla: ardilla ? { x: ardilla.x, mira: 1, lleva: ardilla.lleva } : null, dejado: dejadoALaVista, pajaritos, confeti, linterna });
     }
   });
 
@@ -577,6 +591,21 @@ export function BosqueCasa({ casa, onCambiar, levelStats, noche, acostando, pued
       if (v.tipo === "chapuzon") ponerSalpicaduras([...salpicadurasRef.current.filter((s) => ahoraMs - s.desde < 800), { x: v.en.x, y: v.en.y, desde: ahoraMs }]);
     }
   };
+  const tocarLaTortuga = (id: IdTortuga) => {
+    setMenu(null);
+    ponerTortugas(tocarTortuga(tortugasRef.current, id, instante()));
+    sonar(id === "agua" && clima !== "nieve" ? "chapoteo" : "pop");
+  };
+  /** Al águila se la saluda: ranas, pajaritos y Ulu, que se despierta a mirarla. */
+  const tocarElAguila = () => {
+    setMenu(null);
+    const momento = instante();
+    ponerAguila(tocarAguila(aguilaRef.current, momento, reduceMotion));
+    sonar("chillido");
+    temporizadores.despues(500, () => sonar(vistaRef.current === "claro" ? "croac" : "pio"));
+    if (vista === "claro") ponerEstanque({ ...estanqueRef.current, ranas: estanqueRef.current.ranas.map((r) => ({ ...r, croaHasta: momento + 1400 })) });
+    if (hayUlu) { setUluHasta(momento + 6000); if (vista === "copas" || uluEnRama) reaccionar("ulu", { pose: "feliz" }, 1200); }
+  };
   /** Soltar la pelota: sale con el impulso del dedo y el zorrito con ganas de jugar (o el más cercano) va a por ella. */
   const lanzarPelota = (punto: { x: number; y: number }, dedo: { vx: number; vy: number }) => {
     if (vista !== "zorritos" || noche) return;
@@ -759,7 +788,15 @@ export function BosqueCasa({ casa, onCambiar, levelStats, noche, acostando, pued
         const nuevas = paso.eventos.filter((v) => v.tipo === "chapuzon").map((v) => ({ x: v.en.x, y: v.en.y, desde: momento }));
         if (nuevas.length) ponerSalpicaduras([...salpicadurasRef.current.filter((s) => momento - s.desde < 800), ...nuevas]);
         for (const v of paso.eventos) sonar(v.tipo === "croa" ? (aLaVista ? "croac" : "croacLejos") : v.tipo === "nam" ? "nam" : v.tipo === "hielo" ? "croac" : "chapuzon");
+        const nado = pasoTortugas(tortugasRef.current, ms, momento, { noche: nocheRef.current, clima: climaRef.current, quieto: reduceMotion }, Math.random);
+        ponerTortugas(nado.tortugas);
+        if (nado.chapoteo && aLaVista) sonar("chapoteo");
       }
+      // El águila, por el cielo del claro y de las copas.
+      const enVista = vistaRef.current === "claro" || vistaRef.current === "copas" ? vistaRef.current : null;
+      const pasada = pasoAguila(aguilaRef.current, momento, { vista: enVista, ancho: enVista === "claro" ? ANCHO_CLARO : ANCHO_COPAS, noche: nocheRef.current, quieto: reduceMotion, presente: hayAguila }, Math.random);
+      ponerAguila(pasada.aguila);
+      if (pasada.sale) sonar("chillido");
       // La pelota: la mueve, y al zorrito que va a por ella, con las reglas de los gatitos.
       const bola = pelotaRef.current;
       if (bola) {
@@ -1096,6 +1133,9 @@ export function BosqueCasa({ casa, onCambiar, levelStats, noche, acostando, pued
             {noche && <Zona etiqueta={t("casa.bosque.luna.oculto")} x={ESCENA_BOSQUE.luna.x} y={ESCENA_BOSQUE.luna.y} ancho={120} alto={120} onUsar={tocarLuna} />}
             {ranasEnEscena.filter((r) => !r.agua).map((r) => <Zona key={`rana-${r.id}`} etiqueta={t("casa.bosque.rana.oculto")} x={r.x} y={r.y - 22} ancho={64} alto={58} onUsar={() => tocarLaRana(r.id)} />)}
           </>}
+          {tortugasALaVista.filter((d) => !d.hundida).map((d) => <Zona key={`tortuga-${d.id}`} etiqueta={t(`casa.bosque.tortuga.${d.id}.oculto`)} x={d.x} y={d.y - 26} ancho={84} alto={56} onUsar={() => tocarLaTortuga(d.id)} />)}
+          {(vista === "claro" || vista === "copas") && aguilaEnElCielo && aguilaEnElCielo.x > 0 && aguilaEnElCielo.x < anchoEscena &&
+            <Zona etiqueta={t("casa.bosque.aguila.oculto")} x={aguilaEnElCielo.x} y={aguilaEnElCielo.y - 46} ancho={150} alto={100} onUsar={tocarElAguila} />}
           {vista === "claro" && SENDEROS.map((sendero) => {
             const abierto = salidaAbierta(bosque, levelStats, sendero.vista);
             return <button key={sendero.vista} type="button" className={`bosque-sendero${abierto ? "" : " is-tapado"}${llegadasBosque(bosque, levelStats, sendero.vista).length ? " bosque-brilla" : ""}`}

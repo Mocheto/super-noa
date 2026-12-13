@@ -108,7 +108,7 @@ export function pasear(noa: Noa, suelo: { fondo: number; delante: number; izquie
 
 /** El cuadro de su hoja en este momento. */
 export function cuadroDeNoa(noa: Noa, ahora: number): number {
-  if (noa.destino) return 1 + (Math.floor((ahora - noa.desde) / (noa.velocidad > VELOCIDAD_PASEO ? 100 : 180)) % 4);
+  if (noa.destino) return 1 + (Math.floor(Math.max(0, ahora - noa.desde) / (noa.velocidad > VELOCIDAD_PASEO ? 100 : 180)) % 4);
   if (noa.pose === "andar") return 1;
   if (noa.pose === "lee") return Math.max(0, ahora - noa.desde) % PAGINA_MS >= PAGINA_MS - PASANDO_MS ? 11 : 10;
   return CUADRO[noa.pose];

@@ -78,3 +78,7 @@ test("de camino a la cama aún no se la arropa", () => {
   assert.equal(enSuCama(yendo), false);
   assert.equal(enSuCama(avanzarNoa(yendo, 60_000, 60_000).noa), true);
 });
+
+test("recién echada a andar, con el reloj del dibujo un poco atrasado, ya da un paso", () => {
+  assert.equal(cuadroDeNoa(mandarNoa(nuevaNoa({ x: 0, y: 500 }, 0), { x: 200, y: 500 }, 1000), 950), 1);
+});

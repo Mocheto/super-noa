@@ -229,7 +229,9 @@ export function useNoa({
         const objetivo = bola ?? pluma!;
         const lado = actual.x <= objetivo.x ? 1 : -1;
         const destino = dentro(aqui, { x: objetivo.x - lado * (bola ? 70 : 120), y: bola ? bola.y - 3 : suelo.delante - 12 });
-        const lejos = Math.hypot(destino.x - actual.x, destino.y - actual.y) > 24;
+        // De cerca va al trote y apura el sitio, y parada espera un poco: así se le ven varios pasos y no un tirón.
+        const distancia = Math.hypot(destino.x - actual.x, destino.y - actual.y);
+        const lejos = distancia > (actual.destino ? 8 : 40);
         if (actual.pose === "patada" || actual.pose === "salta") {
           if (!libre(actual, ahora)) return;
         }
@@ -243,7 +245,9 @@ export function useNoa({
           return;
         }
         if (lejos) {
-          cambiar(avanzarNoa(mandarNoa(actual, destino, ahora, { velocidad: bola ? VELOCIDAD_DEPRISA : 170 }), ms, ahora).noa);
+          // La misma carrera de paso en paso: sin volver a empezar las piernas ni pararse al alcanzarla.
+          const desde = actual.destino ? actual.desde : ahora;
+          cambiar({ ...avanzarNoa(mandarNoa(actual, destino, ahora, { velocidad: !bola ? 170 : distancia > 80 ? VELOCIDAD_DEPRISA : 120 }), ms, ahora).noa, destino, desde });
         } else if (pluma && plumaQuieta(pluma, ahora) && ahora - actual.desde > 900) {
           cambiar(posar({ ...actual, mira: lado }, "salta", 600, ahora));
           sonidoRef.current?.noa("salto");

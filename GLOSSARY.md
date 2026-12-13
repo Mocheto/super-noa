@@ -79,6 +79,10 @@ _Avoid_: Bloque, muro
 Gatito de un mundo, ya rescatado, que vive en la casa y al que Noa cuida. Puede estar en casa o de paseo.
 _Avoid_: Mascota, tamagotchi
 
+**Noa en la casa**:
+El personaje de Noa que vive en la habitación y el jardín con los gatitos: deambula, se la puede coger, acaricia, riega, lee cuentos y duerme en su cama con pijama. No tiene necesidades, corazones ni premios. Al bosque y a la madriguera no va.
+_Avoid_: Avatar, gatito de la casa, modo Noa
+
 **En casa**:
 Gatito de la casa que está en la habitación, a la vista. Como mucho cinco a la vez; Noa elige cuáles.
 
@@ -276,8 +280,12 @@ Lo que Noa arrastra de noche por el bosque para alumbrar y descubrir a los anima
 _Avoid_: Farol, lámpara
 
 **Estanque**:
-Charca al fondo a la derecha del claro del bosque, con cuatro nenúfares, una orilla de piedras y tres ranas que solo reaccionan: saltan al tocarlas y se comen solas las moscas o luciérnagas que pasan. No se cuida ni se guarda.
-_Avoid_: Charca, lago, pecera (es otro mueble de la casa), animal del bosque (las ranas no se cuidan)
+Charca al fondo a la derecha del claro del bosque, con cuatro nenúfares, una orilla de piedras, tres ranas y dos tortugas que solo reaccionan: las ranas saltan al tocarlas y se comen solas las moscas o luciérnagas que pasan, y las tortugas toman el sol y se esconden en el caparazón al tocarlas. No se cuida ni se guarda.
+_Avoid_: Charca, lago, pecera (es otro mueble de la casa), animal del bosque (las ranas y las tortugas no se cuidan)
+
+**Tortuga**:
+Las dos tortugas del estanque: una en la orilla tomando el sol y otra nadando en el agua. Reactiva como las ranas: sin necesidades, sin corazones ni ficha, y se esconde en el caparazón al tocarla. No se cuida ni se guarda.
+_Avoid_: Animal del bosque (los del bosque se cuidan), mascota (no se cogen)
 
 **Pecera**:
 Pecera grande sobre un mueble, al fondo de la ampliación, con cuatro peces (naranja, azul, payaso y globo). Noa toca el agua para llamarlos, el bote para darles de comer, un pez para ver su gracia y el interruptor para apagar la luz y que duerman. De noche se apaga sola. Un gatito sentado delante la mira y los peces se juntan a mirarlo.

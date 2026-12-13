@@ -8,8 +8,8 @@ import { animalesDe, ANIMALES, delaVista, esMejorAmigoBosque, presentesEnBosque,
 import {
   alumbrar, apuntarAnimalito, BAJADA_MS, celebrar, DURA_ESCENA, elegirEscena, esconder, ESCONDITE_SOLO_MS, esperaDeBajada, esperaDeEscena, FIESTA_MS,
   fiestaPendiente, hallazgosDeLaNoche, libresParaEscena, mariposaDe, mariposaEnHocico, narizDe, pasoDeEscena, PISTA_ESCONDITE_MS, PRIMERA_ESCENA_MS, quienCopia, SALUDA_MS,
-  sabeTruco, seEsconden, sitioEscondite, TRUCO_MS, VUELO_MS,
-  type AnimalitoBosque, type Escena, type Escondite, type Hallazgo, type IdSitio, type PasoEscena, type Punto, type Truco,
+  sabeTruco, seEsconden, sitioEscondite, TRUCO_MS, VUELO_MS, elegirVecino, esperaDeVisita, pasoDeVisita, VISITA_VUELVE_MS,
+  type AnimalitoBosque, type Escena, type Escondite, type Hallazgo, type IdSitio, type PasoEscena, type Punto, type Truco, type FaseDeVisita, type Visita,
 } from "./casaBosqueMejoras.ts";
 import type { BosqueProgress, IdAnimalBosque } from "./casaProgreso.ts";
 import type { SonidoBosque } from "./casaSonido.ts";
@@ -25,6 +25,11 @@ export const VOLTERETA_MS = 1100;
 export const VOCES = { lobo: "aullido", zorro: "ganido", buho: "ulu", ciervo: "berrido", oso: "grunido" } as const;
 
 export type EscenaEnMarcha = Escena & { inicio: number; desde: Punto[]; pasos: Partial<Record<IdAnimalBosque, PasoEscena>>; mariposa: Punto | null; estornudo?: boolean };
+export type VisitaEnMarcha = Visita & {
+  inicio: number; fase: FaseDeVisita; visitante: PasoEscena; pasos: Partial<Record<IdAnimalBosque, PasoEscena>>;
+  /** Cortada: desde cuándo se vuelve y desde dónde. */
+  seVa?: { desde: number; x: number; y: number };
+};
 export type TrucoEnMarcha = { desde: number; hasta: number };
 export type Cartel = { tipo: "donde" | "pillado" | "bravo" | "aprendido" | "amigo" | Truco | AnimalitoBosque; id?: IdAnimalBosque; hasta: number };
 
@@ -58,12 +63,15 @@ export type PasoDelBosque = {
   quieto: boolean;
   /** Hay una ventana de llegada delante. */
   llegando: boolean;
+  /** Lo que se ve de la escena, para que quien visita entre desde fuera. */
+  camara: { x: number; ancho: number };
   /** Se pueden mover: la escena los lleva. */
   andarines: Partial<Record<IdAnimalBosque, Andarin>>;
 };
 
 export function useMejorasBosque({ bosqueRef, cambiar, sonar, temporizadores, reduceMotion, onJugado, hora }: Opciones) {
   const [escena, ponerEscena, escenaRef] = useEstadoRef<EscenaEnMarcha | null>(null);
+  const [vecino, ponerVecino, vecinoRef] = useEstadoRef<VisitaEnMarcha | null>(null);
   const [trucos, ponerTrucos, trucosRef] = useEstadoRef<Partial<Record<IdAnimalBosque, TrucoEnMarcha>>>({});
   const [escondite, ponerEscondite, esconditeRef] = useEstadoRef<Escondite | null>(null);
   const [vuelo, ponerVuelo, vueloRef] = useEstadoRef<number | null>(null);
@@ -74,11 +82,19 @@ export function useMejorasBosque({ bosqueRef, cambiar, sonar, temporizadores, re
   const [hallazgos, ponerHallazgos, hallazgosRef] = useEstadoRef<Hallazgo[]>([]);
   const [saludan, ponerSaludan, saludanRef] = useEstadoRef<Partial<Record<AnimalitoBosque, number>>>({});
   /** Reloj de la visita: cuándo empezó y cuándo toca lo siguiente. */
-  const visitaRef = useRef({ empezo: 0, escena: 0, bajada: 0, vista: "claro" as Vista, desde: 0, saludadas: new Set<Vista>(), escondidoSolo: false, saludoNocturno: false, ultimoSitio: undefined as IdSitio | undefined });
+  const visitaRef = useRef({ empezo: 0, escena: 0, bajada: 0, vista: "claro" as Vista, desde: 0, saludadas: new Set<Vista>(), escondidoSolo: false, saludoNocturno: false, ultimoSitio: undefined as IdSitio | undefined, vecino: 0, vecinoVino: false });
 
   const decir = (tipo: Cartel["tipo"], id?: IdAnimalBosque, ms = 2400) => ponerCartel({ tipo, id, hasta: instante() + ms });
 
-  const cortar = () => { if (escenaRef.current) ponerEscena(null); };
+  /** Lo que pide Noa acaba la escena; quien está de visita se vuelve por donde ha venido. */
+  const cortar = () => {
+    if (escenaRef.current) ponerEscena(null);
+    const visitando = vecinoRef.current;
+    if (!visitando || visitando.seVa || visitando.fase === "vuelve") return;
+    if (reduceMotion) ponerVecino(null);
+    else ponerVecino({ ...visitando, fase: "vuelve", pasos: {}, seVa: { desde: instante(), x: visitando.visitante.x, y: visitando.visitante.y } });
+  };
+  const despedir = () => { if (vecinoRef.current) ponerVecino(null); };
   const dejarEscondite = () => { if (esconditeRef.current) ponerEscondite(null); };
   const bajarDeLaRama = () => { if (ramaRef.current) ponerRama(0); };
 
@@ -143,11 +159,12 @@ export function useMejorasBosque({ bosqueRef, cambiar, sonar, temporizadores, re
   const apagar = () => { if (luzRef.current) { ponerLuz(null); ponerSaludan({}); } };
 
   // --- El reloj --------------------------------------------------------------------------------------------------------
-  const paso = ({ ms, momento, vista, noche, malTiempo, quieto, llegando, andarines }: PasoDelBosque) => {
+  const paso = ({ ms, momento, vista, noche, malTiempo, quieto, llegando, camara, andarines }: PasoDelBosque) => {
     const visita = visitaRef.current;
     if (!visita.empezo) {
       visita.empezo = momento;
       visita.escena = momento + PRIMERA_ESCENA_MS;
+      visita.vecino = momento + esperaDeVisita(azar());
       visita.bajada = momento + esperaDeBajada(azar());
     }
     if (visita.vista !== vista) {
@@ -155,7 +172,9 @@ export function useMejorasBosque({ bosqueRef, cambiar, sonar, temporizadores, re
       visita.vista = vista;
       visita.desde = momento;
       visita.escena = momento + PRIMERA_ESCENA_MS;
+      visita.vecino = momento + esperaDeVisita(azar());
       cortar();
+      despedir();
       dejarEscondite();
       bajarDeLaRama();
     }
@@ -165,7 +184,7 @@ export function useMejorasBosque({ bosqueRef, cambiar, sonar, temporizadores, re
     if (enMarcha.length !== Object.keys(trucosRef.current).length) ponerTrucos(Object.fromEntries(enMarcha));
 
     // De día y de noche no caben las mismas cosas.
-    if (noche) { cortar(); dejarEscondite(); }
+    if (noche) { cortar(); despedir(); dejarEscondite(); }
     else { bajarDeLaRama(); apagar(); }
 
     // La linterna.
@@ -216,7 +235,9 @@ export function useMejorasBosque({ bosqueRef, cambiar, sonar, temporizadores, re
       }
     }
 
-    const ocupado = () => Boolean(escenaRef.current || esconditeRef.current || vueloRef.current !== null || ramaRef.current > momento || fiestaRef.current > momento);
+    pasoDelVecino(momento, malTiempo, andarines);
+
+    const ocupado = () => Boolean(escenaRef.current || vecinoRef.current || esconditeRef.current || vueloRef.current !== null || ramaRef.current > momento || fiestaRef.current > momento);
     if (quieto || llegando || luzRef.current || ocupado()) return;
     const bosque = bosqueRef.current;
 
@@ -251,6 +272,23 @@ export function useMejorasBosque({ bosqueRef, cambiar, sonar, temporizadores, re
     if (!visita.escondidoSolo && momento - visita.empezo >= ESCONDITE_SOLO_MS && momento - visita.desde >= 4000
       && ANIMALES[todos[0]].especie === seEsconden(presentesEnBosque(bosque))) { buscar(); return; }
 
+    // Alguien de otra pantalla viene a jugar, una vez por visita al bosque.
+    if (!visita.vecinoVino && momento >= visita.vecino) {
+      const quien = elegirVecino(bosque, vista, azar);
+      const anfitriones = quien?.anfitriones.filter((id) => andarines[id]) ?? [];
+      if (quien && anfitriones.length) {
+        visita.vecinoVino = true;
+        const lado = azar() < 0.5 ? -1 : 1;
+        const desde = anfitriones.map((id) => ({ x: andarines[id]!.x, y: andarines[id]!.y }));
+        const entrada = { x: lado < 0 ? camara.x - 110 : camara.x + camara.ancho + 110, y: desde[0].y };
+        const nueva: Visita = { id: quien.id, anfitriones, desde, entrada };
+        const primero = pasoDeVisita(nueva, 0, malTiempo, reduceMotion)!;
+        ponerVecino({ ...nueva, inicio: momento, fase: primero.fase, visitante: primero.visitante, pasos: {} });
+        sonar("pasitos");
+        return;
+      }
+    }
+
     const saluda = !visita.saludadas.has(vista);
     if (!saluda && momento < visita.escena) return;
     if (saluda && momento - visita.desde < 500) return;
@@ -272,8 +310,45 @@ export function useMejorasBosque({ bosqueRef, cambiar, sonar, temporizadores, re
     if (tipo === "saludo") temporizadores.despues(900, () => sonar(VOCES[ANIMALES[elegida!.quienes[0]].especie]));
   };
 
+  /** Lleva a quien visita y, mientras dura, a sus anfitriones; suena al cambiar de momento. */
+  const pasoDelVecino = (momento: number, malTiempo: boolean, andarines: PasoDelBosque["andarines"]) => {
+    const actual = vecinoRef.current;
+    if (!actual) return;
+    const acabar = () => {
+      ponerVecino(null);
+      visitaRef.current.escena = momento + PRIMERA_ESCENA_MS;
+    };
+    if (actual.seVa) {
+      const p = (momento - actual.seVa.desde) / VISITA_VUELVE_MS;
+      if (p >= 1) { acabar(); return; }
+      const x = actual.seVa.x + (actual.entrada.x - actual.seVa.x) * p;
+      ponerVecino({ ...actual, visitante: { x, y: actual.seVa.y, pose: "andar", mira: actual.entrada.x >= actual.seVa.x ? 1 : -1 } });
+      return;
+    }
+    const suyo = pasoDeVisita(actual, momento - actual.inicio, malTiempo, reduceMotion);
+    if (!suyo) {
+      for (const id of actual.anfitriones) { const a = andarines[id]; if (a) andarines[id] = { ...a, destino: null, hasta: momento + 1200 }; }
+      acabar();
+      return;
+    }
+    const pasos: VisitaEnMarcha["pasos"] = {};
+    actual.anfitriones.forEach((id, i) => {
+      const paso = suyo.anfitriones[i];
+      pasos[id] = paso;
+      const a = andarines[id];
+      if (a) andarines[id] = { ...a, x: paso.x, y: paso.y, mira: paso.mira, destino: null, hasta: momento + 1200 };
+    });
+    if (suyo.fase !== actual.fase) {
+      const voz = VOCES[ANIMALES[actual.id].especie];
+      if (suyo.fase === "saluda") { sonar(voz); temporizadores.despues(600, () => sonar(VOCES[ANIMALES[actual.anfitriones[0]].especie])); }
+      else if (suyo.fase === "juega") sonar("pasitos");
+      else if (suyo.fase === "adios") sonar(voz);
+    }
+    ponerVecino({ ...actual, fase: suyo.fase, visitante: suyo.visitante, pasos });
+  };
+
   return {
-    escena, trucos, escondite, vuelo, ramaHasta, fiesta, cartel, luz, hallazgos, saludan,
+    escena, vecino, trucos, escondite, vuelo, ramaHasta, fiesta, cartel, luz, hallazgos, saludan,
     pista: escondite ? escondite.desde + PISTA_ESCONDITE_MS : 0,
     paso, cortar, dejarEscondite, bajarDeLaRama, pedirTruco, volar, buscar, mirar, alumbrarEn, apagar, decir,
   };

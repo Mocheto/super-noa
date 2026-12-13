@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { animalNuevo } from "./casaBosque.ts";
 import {
   alumbrar, apuntarAnimalito, celebrar, DURA_ESCENA, elegirEscena, esconder, escenasPosibles, esperaDeEscena, fiestaPendiente, hallazgosDeLaNoche,
-  huellasHacia, libresParaEscena, LUZ_PARA_SALIR_MS, pasoDeEscena, quienCopia, sabeTruco, SITIOS_ESCONDITE, trayectoriaUlu, trucoDe,
+  huellasHacia, libresParaEscena, elegirVecino, pasoDeVisita, VISITA_JUEGA_MS, VISITA_LLEGA_MS, VISITA_VUELVE_MS, type Visita, LUZ_PARA_SALIR_MS, pasoDeEscena, quienCopia, sabeTruco, SITIOS_ESCONDITE, trayectoriaUlu, trucoDe,
 } from "./casaBosqueMejoras.ts";
 import { normalizeBosque, type BosqueProgress, type IdAnimalBosque } from "./casaProgreso.ts";
 
@@ -119,4 +119,40 @@ test("los osos se rascan, atraen abejas y duermen la siesta; su truco es el bail
   assert.deepEqual(escenasPosibles(["mora", "turron"], false, () => 0).map((escena) => escena.tipo), ["rascar", "abejas", "siesta"]);
   assert.equal(trucoDe("mora"), "baile");
   assert.equal(esconder(["mora", "turron"], 0, () => 0), null);
+});
+
+test("viene de visita alguien libre de otra pantalla, nunca Ulu, y solo si hay quien juegue", () => {
+  const bosque = con(["nube", "carbon", "chispa", "ulu"]);
+  assert.deepEqual(elegirVecino(bosque, "lobitos", fijo(0.99)), { id: "chispa", anfitriones: ["nube", "carbon"] });
+  assert.equal(elegirVecino(bosque, "claro", fijo(0)), null);
+  assert.equal(elegirVecino(bosque, "copas", fijo(0)), null);
+  assert.equal(elegirVecino(con(["nube", "ulu"]), "lobitos", fijo(0)), null);
+  bosque.animales!.chispa!.necesidades.comer = 100;
+  assert.equal(elegirVecino(bosque, "lobitos", fijo(0)), null);
+});
+
+test("la visita entra desde fuera, juega unos 20 s y se vuelve", () => {
+  const visita: Visita = { id: "chispa", anfitriones: ["nube", "carbon"], desde: [{ x: 560, y: 505 }, { x: 730, y: 525 }], entrada: { x: 170, y: 505 } };
+  assert.equal(pasoDeVisita(visita, 0, false, false)!.visitante.x, visita.entrada.x);
+  const total = VISITA_LLEGA_MS + VISITA_JUEGA_MS + VISITA_VUELVE_MS;
+  const fases = new Set<string>();
+  for (let t = 0; t < total; t += 100) {
+    const paso = pasoDeVisita(visita, t, false, false)!;
+    fases.add(paso.fase);
+    assert.equal(paso.anfitriones.length, 2);
+    for (const a of paso.anfitriones) assert.ok(a.x >= 330 && a.x <= 950);
+  }
+  assert.deepEqual([...fases], ["llega", "saluda", "juega", "adios", "vuelve"]);
+  assert.equal(pasoDeVisita(visita, total, false, false), null);
+});
+
+test("con movimiento tranquilo la visita juega sin desplazarse", () => {
+  const visita: Visita = { id: "mora", anfitriones: ["nube"], desde: [{ x: 600, y: 505 }], entrada: { x: 1400, y: 505 } };
+  const primero = pasoDeVisita(visita, 0, false, true)!;
+  for (let t = 0; t < VISITA_JUEGA_MS; t += 500) {
+    const paso = pasoDeVisita(visita, t, false, true)!;
+    assert.equal(paso.visitante.x, primero.visitante.x);
+    assert.equal(paso.anfitriones[0].x, 600);
+  }
+  assert.equal(pasoDeVisita(visita, VISITA_JUEGA_MS, false, true), null);
 });

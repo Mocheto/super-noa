@@ -1,6 +1,6 @@
 # Más animales en el bosque de la casa
 
-Especificación del mapa [«Más animales y Noa dentro de la casa de los gatitos» (#583)](https://github.com/Mocheto/super-noa/issues/583). Las decisiones y su porqué están en sus issues (#584, #585 y #587 a #592). Amplía [el bosque](bosque.md): lo que aquí no cambia sigue como está. Noa en la casa va en [su especificación](noa.md). **Construido** (13-12-2026): el claro como centro y las pantallas de lobitos y zorritos, con el escondite, la linterna y el coro (#603); los ciervos, con su prado, el aro, el gran salto y sus escenas (#604); los osos, con el panal, la Reina Melisa, la miel, el tronco, el baile, el abrazo y sus escenas (#605); las tortugas y el águila (#606). El resto, sin construir.
+Especificación del mapa [«Más animales y Noa dentro de la casa de los gatitos» (#583)](https://github.com/Mocheto/super-noa/issues/583). Las decisiones y su porqué están en sus issues (#584, #585 y #587 a #592). Amplía [el bosque](bosque.md): lo que aquí no cambia sigue como está. Noa en la casa va en [su especificación](noa.md). **Construido** (13-12-2026): el claro como centro y las pantallas de lobitos y zorritos, con el escondite, la linterna y el coro (#603); los ciervos, con su prado, el aro, el gran salto y sus escenas (#604); los osos, con el panal, la Reina Melisa, la miel, el tronco, el baile, el abrazo y sus escenas (#605); las tortugas y el águila (#606); la visita de un vecino (#607).
 
 El boceto aceptado está en la rama `boceto/mas-animales` (`prototypes/casa-mas-animales-boceto.html?salidas=A`); sus fondos son recortes y sus dibujos, de relleno: vale la disposición, no el arte. Vocabulario en `GLOSSARY.md`, «Casa de los gatitos».
 
@@ -84,6 +84,13 @@ El **tablero de fichas** es el mismo en el claro, las copas y las pantallas: tod
 - Solo se mira, de día, y cuenta para «nunca dos cosas a la vez».
 - Las escenas de cada pantalla respetan las reglas de [los turnos](bosque.md#turnos-nunca-dos-cosas-a-la-vez).
 - En el claro no hay escenas nuevas entre ranas, tortugas y águila.
+
+Construido†:
+
+- Solo a las cuatro pantallas (en el claro no vive nadie), tras 14–24 s en una y con alguien allí que no pida. Quien visita tampoco pide nada.
+- Entra andando desde fuera de la vista (unos 4 s), saluda, corre con los de allí (20 s en total) y se vuelve. Con mal tiempo corren menos; con movimiento tranquilo aparece a su lado, juega sin desplazarse y desaparece.
+- No se toca: sin botón, bocadillo ni rótulo (un aviso para lectores de pantalla dice quién viene). Sale en las fotos.
+- Lo que pide Noa hace que se vuelva; cambiar de pantalla o hacerse de noche la acaba. En cualquier caso no vuelve a haber otra en esa visita.
 
 ## Tortugas
 

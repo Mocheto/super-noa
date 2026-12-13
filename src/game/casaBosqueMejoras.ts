@@ -2,7 +2,7 @@
  * Las mejoras del bosque (`docs/casa/bosque.md`, «Mejoras»): escenas entre los animales, trucos y fiesta de mejor amigo,
  * el escondite, el vuelo de Ulu y la linterna. Solo lógica, con reloj y azar de fuera.
  */
-import { ANIMALES, animalesDe, bocadilloBosque, esMejorAmigoBosque, presentesEnBosque, GUARIDAS } from "./casaBosque.ts";
+import { ANIMALES, animalesDe, bocadilloBosque, delaVista, esMejorAmigoBosque, presentesEnBosque, vistaDe, GUARIDAS } from "./casaBosque.ts";
 import { ANIMALES_BOSQUE, ANIMALITOS, type AnimalitoBosque, type BosqueProgress, type IdAnimalBosque, type PoseBosque, type AnimalBosque, type VistaBosque } from "./casaProgreso.ts";
 
 export { ANIMALITOS } from "./casaProgreso.ts";
@@ -145,6 +145,75 @@ export function mariposaEnHocico(trebol: PasoEscena, p: number): Punto {
 export const ARBOL_DEL_PANAL = 790;
 /** La nariz de Turrón sentado, adonde van las abejas. */
 export const narizDe = (oso: PasoEscena): Punto => ({ x: oso.x + oso.mira * 20, y: oso.y - 75 });
+
+// --- La visita de un vecino ------------------------------------------------------------------------------------------
+
+export const VISITA_LLEGA_MS = 4000;
+/** Lo que juega con quien vive allí: saludo, carreras y despedida. */
+export const VISITA_JUEGA_MS = 20_000;
+export const VISITA_VUELVE_MS = 4000;
+const SALUDO_DE_VISITA_MS = 2000;
+/** Cuánto hay que llevar en una pantalla para que llame a la puerta alguien. */
+export const esperaDeVisita = (azar: number) => Math.round(entre(14_000, 24_000, azar));
+
+/** Quién viene y a quién: alguien libre de otra pantalla (Ulu no baja de las copas) a los libres de ésta. */
+export function elegirVecino(bosque: BosqueProgress, vista: VistaBosque, azar: () => number): { id: IdAnimalBosque; anfitriones: IdAnimalBosque[] } | null {
+  const libres = libresParaEscena(bosque);
+  const anfitriones = delaVista(vista, libres);
+  const vecinos = libres.filter((id) => vistaDe(id) !== vista);
+  return anfitriones.length && vecinos.length ? { id: elegir(vecinos, azar()), anfitriones } : null;
+}
+
+export type FaseDeVisita = "llega" | "saluda" | "juega" | "adios" | "vuelve";
+export type Visita = {
+  id: IdAnimalBosque; anfitriones: IdAnimalBosque[];
+  /** Dónde estaban los anfitriones al empezar. */
+  desde: Punto[];
+  /** Fuera de la vista, por donde entra y sale. */
+  entrada: Punto;
+};
+export type PasoDeVisita = { fase: FaseDeVisita; visitante: PasoEscena; anfitriones: PasoEscena[] };
+
+const haciaX = (de: number, a: number): 1 | -1 => (a >= de ? 1 : -1);
+const andando = (de: Punto, a: Punto, p: number): PasoEscena =>
+  ({ x: de.x + (a.x - de.x) * p, y: de.y + (a.y - de.y) * p, pose: p < 1 ? "andar" : "sentado", mira: haciaX(de.x, a.x) });
+
+/** Donde se para a jugar: junto a los anfitriones, del lado por el que entra. */
+function sitioDeVisita(visita: Visita): Punto {
+  const lado = haciaX(visita.desde[0].x, visita.entrada.x);
+  const orilla = visita.desde.reduce((x, p) => (lado > 0 ? Math.max(x, p.x) : Math.min(x, p.x)), visita.desde[0].x);
+  return { x: dentro(orilla + lado * 120), y: visita.entrada.y };
+}
+
+/**
+ * Qué hacen a los `t` ms de visita; `null` cuando ya se ha ido. Con mal tiempo se alejan menos; con movimiento tranquilo
+ * aparece a su lado, juega sin desplazarse y desaparece.
+ */
+export function pasoDeVisita(visita: Visita, t: number, malTiempo: boolean, tranquilo: boolean): PasoDeVisita | null {
+  const llega = tranquilo ? 0 : VISITA_LLEGA_MS;
+  const vuelve = tranquilo ? 0 : VISITA_VUELVE_MS;
+  if (t >= llega + VISITA_JUEGA_MS + vuelve) return null;
+  const sitio = sitioDeVisita(visita);
+  const mira = (origen: Punto): PasoEscena => ({ ...origen, pose: "sentado", mira: haciaX(origen.x, sitio.x) });
+  if (t < llega) return { fase: "llega", visitante: andando(visita.entrada, sitio, t / llega), anfitriones: visita.desde.map(mira) };
+  const u = t - llega;
+  if (u >= VISITA_JUEGA_MS) return { fase: "vuelve", visitante: andando(sitio, visita.entrada, (u - VISITA_JUEGA_MS) / vuelve), anfitriones: visita.desde.map(mira) };
+  const carreras = VISITA_JUEGA_MS - SALUDO_DE_VISITA_MS * 2;
+  const fase: FaseDeVisita = u < SALUDO_DE_VISITA_MS ? "saluda" : u < SALUDO_DE_VISITA_MS + carreras ? "juega" : "adios";
+  // Todos corren hacia el mismo lado, dos idas y vueltas; el que visita, detrás.
+  const todos = [...visita.desde, sitio];
+  const huye = haciaX(visita.entrada.x, sitio.x);
+  const lejos = malTiempo ? 80 : 150;
+  const pasos = todos.map((origen, i): PasoEscena => {
+    const hacia = i === todos.length - 1 ? haciaX(origen.x, visita.desde[0].x) : haciaX(origen.x, sitio.x);
+    if (fase !== "juega") return { ...origen, pose: "feliz", mira: hacia };
+    if (tranquilo) return { ...origen, pose: Math.floor(u / 2000 + i) % 2 ? "jugar" : "sentado", mira: hacia };
+    const q = Math.max(0, (u - SALUDO_DE_VISITA_MS) / carreras - i * 0.03) * 2;
+    const x = dentro(origen.x + huye * Math.sin(q * Math.PI * 2) * lejos);
+    return { x: q ? x : origen.x, y: origen.y, pose: q % 1 > 0.82 ? "jugar" : "andar", mira: Math.cos(q * Math.PI * 2) * huye >= 0 ? 1 : -1 };
+  });
+  return { fase, visitante: pasos[pasos.length - 1], anfitriones: pasos.slice(0, -1) };
+}
 
 // --- El escondite ----------------------------------------------------------------------------------------------------
 

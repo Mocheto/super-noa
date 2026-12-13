@@ -307,6 +307,7 @@ export const casa = {
   },
   bosque: {
     claro: { oculto: "El claro del bosque" },
+    visita: { oculto: "Viene de visita {nombre}" },
     copas: { oculto: "Las copas de los árboles" },
     lobitos: { oculto: "La guarida de los lobitos" },
     zorritos: { oculto: "El tronco de los zorritos" },

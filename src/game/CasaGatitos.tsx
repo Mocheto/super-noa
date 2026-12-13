@@ -133,7 +133,7 @@ const CENTRO_JAULA = (SITIO_JAULA.zona.desde + SITIO_JAULA.zona.hasta) / 2;
 const MENEO_MS = 500;
 /** Los ajustes de prueba de la dirección (`casaPruebas.ts`). */
 const pruebas = pruebasDeCasa(window.location.search, import.meta.env.DEV);
-const { ajustes, clima: climaForzado, verBosque, verCopas, verJaula } = pruebas;
+const { ajustes, clima: climaForzado, verBosque, verCopas, verPantalla, verJaula } = pruebas;
 
 const sobrePortillo = ({ x, y }: { x: number; y: number }) =>
   x >= PORTILLO.zona.izquierda && x <= PORTILLO.zona.derecha && y >= PORTILLO.zona.arriba && y <= PORTILLO.zona.abajo;
@@ -214,7 +214,7 @@ export function CasaGatitos({ casa: guardada, levelStats, reduceMotion, muted, e
   } = useMadrigueraVista(temporizadores, () => { setAbanico(false); setAbanicoAmigos(false); });
   // Anuncios del bosque en el jardín: cada 40 a 90 s asoma un lobo o se oye un aullido o un ululato.
   const { enBosque, anuncio, quitarAnuncio, entrar: entrarEnElBosque, salir: salirDelBosqueYa } = useBosqueEnCasa({
-    temporizadores, inicial: verBosque || verCopas ? { vista: verCopas ? "copas" : "claro" } : null,
+    temporizadores, inicial: verBosque || verCopas || verPantalla ? { vista: verPantalla ?? (verCopas ? "copas" : "claro") } : null,
     hayAnuncios: portilloAbierto && enJardin && fase === "casa" && !bajoTierra, nocheRef,
     sonar: (tipo) => sonidoRef.current?.bosque(tipo === "buho" ? "ulu" : "aullido"),
   });

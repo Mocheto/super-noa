@@ -1,6 +1,6 @@
 # Más animales en el bosque de la casa
 
-Especificación del mapa [«Más animales y Noa dentro de la casa de los gatitos» (#583)](https://github.com/Mocheto/super-noa/issues/583). Las decisiones y su porqué están en sus issues (#584, #585 y #587 a #592). Amplía [el bosque](bosque.md): lo que aquí no cambia sigue como está. Noa en la casa va en [su especificación](noa.md). **Sin construir.**
+Especificación del mapa [«Más animales y Noa dentro de la casa de los gatitos» (#583)](https://github.com/Mocheto/super-noa/issues/583). Las decisiones y su porqué están en sus issues (#584, #585 y #587 a #592). Amplía [el bosque](bosque.md): lo que aquí no cambia sigue como está. Noa en la casa va en [su especificación](noa.md). **Construido** (13-12-2026): el claro como centro y las pantallas de lobitos y zorritos, con el escondite, la linterna y el coro (#603). El resto, sin construir.
 
 El boceto aceptado está en la rama `boceto/mas-animales` (`prototypes/casa-mas-animales-boceto.html?salidas=A`); sus fondos son recortes y sus dibujos, de relleno: vale la disposición, no el arte. Vocabulario en `GLOSSARY.md`, «Casa de los gatitos».
 
@@ -73,7 +73,7 @@ El **tablero de fichas** es el mismo en el claro, las copas y las pantallas: tod
 ## Lo que hacían lobitos y zorritos juntos
 
 - **Pilla-pilla mixto:** desaparece. El de los dos lobitos sigue en su pantalla.
-- **Escondite:** en la pantalla de los zorritos, con su lupa. Hasta el mundo 12 es cosa de los lobitos, en la suya. Cada pantalla usa sus escondites (tronco y montón de hojas, o cueva; más arbusto y árbol†).
+- **Escondite:** en la pantalla de los zorritos, con su lupa. Hasta el mundo 12 es cosa de los lobitos, en la suya. Cada pantalla usa sus escondites (tronco y montón de hojas, o cueva; más arbusto y árbol†). Construido: lobitos en la cueva, el arbusto y el pino; zorritos en el tronco, el montón de hojas y el arbusto.
 - **Coro de la luna:** hay luna en el claro, lobitos y zorritos. Aúllan los de esa pantalla; en el claro solo se oyen aullidos lejanos.
 - **Linterna:** sigue en el claro y las copas, y también en las pantallas de lobitos y zorritos para que un cachorro alumbrado abra un ojo†. Los animalitos de los ojos brillantes salen solo en el claro y las copas.
 - **Noche:** cada uno duerme en su pantalla. Ulu sigue bajando a la rama del claro.

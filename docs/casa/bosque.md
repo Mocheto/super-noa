@@ -4,6 +4,8 @@ Especificación del mapa [«El bosque de la casa: lobitos, zorritos y el búho d
 
 La ampliación con ciervos, osos, tortugas y águila, que reparte a los animales en pantallas y deja el claro de centro, está en [`mas-animales.md`](mas-animales.md) (sin construir).
 
+Desde el 13-12-2026 el claro es el centro y los lobitos y los zorritos viven en sus propias pantallas: lo que cambia está en [más animales](mas-animales.md).
+
 ## Los animales del bosque
 
 | Nombre | Id | Especie | Color | Favorita | Juego | Llega al completar |

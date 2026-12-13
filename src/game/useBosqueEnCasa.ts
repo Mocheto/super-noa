@@ -1,13 +1,13 @@
 /** El bosque visto desde la casa: la visita en curso y los anuncios en el jardín (el lobo que asoma, aullidos y ululatos). */
 import { useEffect, useRef, useState, type RefObject } from "react";
-import { anunciar, ASOMA_MS, type Anuncio, type IdAnimalBosque } from "./casaBosque.ts";
+import { anunciar, ASOMA_MS, type Anuncio, type IdAnimalBosque, type Vista } from "./casaBosque.ts";
 import type { Temporizadores } from "./temporizadores";
 import { useEfimero } from "./useTemporizadores";
 
 /** Lo que dura el rótulo de un aullido o un ululato. */
 const ANUNCIO_MS = 2400;
 
-export type VisitaBosque = { irA?: IdAnimalBosque | null; vista?: "claro" | "copas" };
+export type VisitaBosque = { irA?: IdAnimalBosque | null; vista?: Vista };
 
 /**
  * `inicial` abre el bosque al entrar en la casa (para probar). Con `hayAnuncios` y fuera del bosque, cada 40 a 90 s

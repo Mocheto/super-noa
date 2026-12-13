@@ -55,14 +55,20 @@ test("el bosque y sus copas", async ({ page }) => {
   await irALaCasa(page);
   await pulsarEnEscena(page, "Puerta: sal al jardín");
   await pulsarEnEscena(page, "Portillo del bosque");
+  await expect(boton(page, "Una rana del estanque")).toBeAttached();
+  await boton(page, "Ir con los lobitos").click();
   await cerrarLlegada(page);
   await expect(boton(page, "Palo para los lobitos")).toBeVisible();
-  await expect(boton(page, "Una rana del estanque")).toBeAttached();
+  await boton(page, "Volver al claro").first().click();
+  await boton(page, "Ir con los zorritos").click();
+  await cerrarLlegada(page);
+  await expect(boton(page, "Pelota para los zorritos")).toBeVisible();
+  await boton(page, "Volver al claro").first().click();
   await pulsarEnEscena(page, "Subir a las copas");
   await cerrarLlegada(page);
   await expect(boton(page, "Pluma para Ulu")).toBeVisible();
   await pulsarEnEscena(page, "Bajar al claro");
-  await expect(boton(page, "Palo para los lobitos")).toBeVisible();
+  await expect(boton(page, "Ir con los lobitos")).toBeVisible();
 });
 
 test("hacer una foto de la casa y verla en el álbum", async ({ page }) => {

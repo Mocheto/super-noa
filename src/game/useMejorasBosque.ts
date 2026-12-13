@@ -4,11 +4,11 @@
  * `casaBosqueArte.ts`.
  */
 import { useRef, type RefObject } from "react";
-import { animalesDe, ANIMALES, DEL_CLARO, esMejorAmigoBosque, presentesEnBosque, type Andarin, type Vista } from "./casaBosque.ts";
+import { animalesDe, ANIMALES, delaVista, esMejorAmigoBosque, presentesEnBosque, vistaDe, type Andarin, type Vista } from "./casaBosque.ts";
 import {
   alumbrar, apuntarAnimalito, BAJADA_MS, celebrar, DURA_ESCENA, elegirEscena, esconder, ESCONDITE_SOLO_MS, esperaDeBajada, esperaDeEscena, FIESTA_MS,
   fiestaPendiente, hallazgosDeLaNoche, libresParaEscena, mariposaDe, pasoDeEscena, PISTA_ESCONDITE_MS, PRIMERA_ESCENA_MS, quienCopia, SALUDA_MS,
-  sabeTruco, sitioEscondite, TRUCO_MS, VUELO_MS,
+  sabeTruco, seEsconden, sitioEscondite, TRUCO_MS, VUELO_MS,
   type AnimalitoBosque, type Escena, type Escondite, type Hallazgo, type IdSitio, type PasoEscena, type Punto, type Truco,
 } from "./casaBosqueMejoras.ts";
 import type { BosqueProgress, IdAnimalBosque } from "./casaProgreso.ts";
@@ -71,7 +71,7 @@ export function useMejorasBosque({ bosqueRef, cambiar, sonar, temporizadores, re
   const [hallazgos, ponerHallazgos, hallazgosRef] = useEstadoRef<Hallazgo[]>([]);
   const [saludan, ponerSaludan, saludanRef] = useEstadoRef<Partial<Record<AnimalitoBosque, number>>>({});
   /** Reloj de la visita: cuándo empezó y cuándo toca lo siguiente. */
-  const visitaRef = useRef({ empezo: 0, escena: 0, bajada: 0, saludo: false, escondidoSolo: false, saludoNocturno: false, ultimoSitio: undefined as IdSitio | undefined });
+  const visitaRef = useRef({ empezo: 0, escena: 0, bajada: 0, vista: "claro" as Vista, desde: 0, saludadas: new Set<Vista>(), escondidoSolo: false, saludoNocturno: false, ultimoSitio: undefined as IdSitio | undefined });
 
   const decir = (tipo: Cartel["tipo"], id?: IdAnimalBosque, ms = 2400) => ponerCartel({ tipo, id, hasta: instante() + ms });
 
@@ -125,7 +125,7 @@ export function useMejorasBosque({ bosqueRef, cambiar, sonar, temporizadores, re
     sonar("campanita");
     decir("pillado", actual.id);
     temporizadores.despues(900, () => onJugado(actual.id));
-    return { id: actual.id, x: sitioEscondite(sitio).x };
+    return { id: actual.id, x: sitioEscondite(actual.id, sitio).x };
   };
 
   // --- Linterna --------------------------------------------------------------------------------------------------------
@@ -147,6 +147,15 @@ export function useMejorasBosque({ bosqueRef, cambiar, sonar, temporizadores, re
       visita.escena = momento + PRIMERA_ESCENA_MS;
       visita.bajada = momento + esperaDeBajada(azar());
     }
+    if (visita.vista !== vista) {
+      // Al cambiar de pantalla se acaba lo que hubiera en la anterior.
+      visita.vista = vista;
+      visita.desde = momento;
+      visita.escena = momento + PRIMERA_ESCENA_MS;
+      cortar();
+      dejarEscondite();
+      bajarDeLaRama();
+    }
     if (cartel && cartel.hasta <= momento) ponerCartel(null);
     // Trucos terminados.
     const enMarcha = Object.entries(trucosRef.current).filter(([, truco]) => truco!.hasta > momento);
@@ -155,7 +164,6 @@ export function useMejorasBosque({ bosqueRef, cambiar, sonar, temporizadores, re
     // De día y de noche no caben las mismas cosas.
     if (noche) { cortar(); dejarEscondite(); }
     else { bajarDeLaRama(); apagar(); }
-    if (vista !== "claro") { cortar(); dejarEscondite(); bajarDeLaRama(); }
 
     // La linterna.
     if (luzRef.current) {
@@ -231,18 +239,18 @@ export function useMejorasBosque({ bosqueRef, cambiar, sonar, temporizadores, re
       }
       return;
     }
-    if (vista !== "claro") return;
+    const todos = delaVista(vista, presentesEnBosque(bosque));
+    if (vista === "copas" || !todos.length) return;
 
-    if (!visita.escondidoSolo && momento - visita.empezo >= ESCONDITE_SOLO_MS) { buscar(); return; }
+    if (!visita.escondidoSolo && momento - visita.empezo >= ESCONDITE_SOLO_MS && momento - visita.desde >= 4000
+      && ANIMALES[todos[0]].especie === seEsconden(presentesEnBosque(bosque))) { buscar(); return; }
 
-    const saluda = !visita.saludo;
+    const saluda = !visita.saludadas.has(vista);
     if (!saluda && momento < visita.escena) return;
-    if (saluda && momento - visita.empezo < 500) return;
-    const libres = libresParaEscena(bosque).filter((id) => andarines[id]);
-    const todos = presentesEnBosque(bosque).filter((id) => DEL_CLARO.includes(id));
-    if (!todos.length) return;
+    if (saluda && momento - visita.desde < 500) return;
+    const libres = libresParaEscena(bosque).filter((id) => andarines[id] && vistaDe(id) === vista);
     let elegida: Escena | null = null;
-    if (saluda) { visita.saludo = true; if (libres.length) elegida = { tipo: "saludo", quienes: libres }; }
+    if (saluda) { visita.saludadas.add(vista); if (libres.length) elegida = { tipo: "saludo", quienes: libres }; }
     else {
       visita.escena = momento + esperaDeEscena(azar());
       elegida = elegirEscena(libres, malTiempo, azar);

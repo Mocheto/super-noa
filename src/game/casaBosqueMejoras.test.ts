@@ -45,18 +45,18 @@ test("las escenas dependen de quién hay y del tiempo", () => {
   assert.ok(tipos(["nube", "carbon", "chispa", "mandarina"]).includes("mariposa"));
   assert.ok(!tipos(["chispa", "mandarina"], true).includes("mariposa"));
   assert.equal(elegirEscena([], false, fijo(0)), null);
-  assert.deepEqual(escenasPosibles(["nube", "chispa"], false, fijo(0))[0], { tipo: "pillapilla", quienes: ["nube", "chispa"] });
+  assert.ok(!tipos(["nube", "chispa"]).includes("pillapilla"));
   assert.ok(esperaDeEscena(0) === 20_000 && esperaDeEscena(1) === 40_000);
 });
 
 test("en las escenas nadie se sale del claro y con mal tiempo se alejan menos", () => {
-  const desde = [{ x: 220, y: 510 }, { x: 380, y: 520 }];
+  const desde = [{ x: 560, y: 510 }, { x: 730, y: 520 }];
   for (const tipo of Object.keys(DURA_ESCENA) as (keyof typeof DURA_ESCENA)[]) {
     const quienes: IdAnimalBosque[] = tipo === "mariposa" ? ["chispa"] : ["nube", "carbon"];
     for (let p = 0; p <= 1; p += 0.05) {
       for (let i = 0; i < quienes.length; i++) {
         const paso = pasoDeEscena({ tipo, quienes }, desde, i, p, false);
-        assert.ok(paso.x >= 80 && paso.x <= 1200 && paso.y >= 500 && paso.y <= 540, `${tipo} ${p}`);
+        assert.ok(paso.x >= 330 && paso.x <= 950 && paso.y >= 500 && paso.y <= 540, `${tipo} ${p}`);
       }
     }
   }

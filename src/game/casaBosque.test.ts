@@ -4,7 +4,7 @@ import { avanzar } from "./casa.ts";
 import {
   ANIMALES, ANUNCIO_MAX_MS, ANUNCIO_MIN_MS, acariciarBosque, anunciar, bocadilloBosque, bosqueAbierto, cambiarNido, cestaDe, darDeComerBosque,
   devolver, estaListo, jugarBosque, llegadasBosque, meterAnimales, pasear, nuevoAndarin, PASEO_CON_MAL_TIEMPO, pistaDeComida, RECARGA_MS,
-  recoger, robar, SITIOS_BOSQUE, sitiosALaVista, uluDespierto, GUARIDAS, type BosqueProgress,
+  recoger, robar, SITIOS_BOSQUE, sitiosALaVista, uluDespierto, GUARIDAS, salidaAbierta, type BosqueProgress,
 } from "./casaBosque.ts";
 import { conMundosCompletos } from "./casaRescate.ts";
 import { casaVacia, MAX_CESTA, normalizeBosque, normalizeCasa } from "./casaProgreso.ts";
@@ -20,10 +20,14 @@ const mundos = (hasta: number) => conMundosCompletos({}, hasta);
 test("el portillo se abre con el mundo 3 y los animales llegan con el suyo; Ulu, en las copas", () => {
   assert.equal(bosqueAbierto(mundos(2)), false);
   assert.equal(bosqueAbierto(mundos(3)), true);
-  assert.deepEqual(llegadasBosque(undefined, mundos(3), "claro"), ["nube", "carbon"]);
+  assert.deepEqual(llegadasBosque(undefined, mundos(3), "lobitos"), ["nube", "carbon"]);
+  assert.deepEqual(llegadasBosque(undefined, mundos(12), "claro"), []);
   assert.deepEqual(llegadasBosque(undefined, mundos(4), "copas"), ["ulu"]);
-  assert.deepEqual(llegadasBosque(undefined, mundos(12), "claro"), ["nube", "carbon", "chispa", "mandarina"]);
-  assert.deepEqual(llegadasBosque(meterAnimales(undefined, ["nube", "carbon"], ahora), mundos(3), "claro"), []);
+  assert.deepEqual(llegadasBosque(undefined, mundos(12), "zorritos"), ["chispa", "mandarina"]);
+  assert.equal(salidaAbierta(undefined, mundos(3), "lobitos"), true);
+  assert.equal(salidaAbierta(undefined, mundos(3), "zorritos"), false);
+  assert.equal(salidaAbierta(undefined, mundos(12), "zorritos"), true);
+  assert.deepEqual(llegadasBosque(meterAnimales(undefined, ["nube", "carbon"], ahora), mundos(3), "lobitos"), []);
 });
 
 test("comer gasta de la cesta solo con hambre, da corazón y descubre la favorita", () => {

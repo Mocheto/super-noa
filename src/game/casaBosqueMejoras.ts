@@ -3,7 +3,7 @@
  * el escondite, el vuelo de Ulu y la linterna. Solo lógica, con reloj y azar de fuera.
  */
 import { ANIMALES, animalesDe, bocadilloBosque, esMejorAmigoBosque, presentesEnBosque, GUARIDAS } from "./casaBosque.ts";
-import { ANIMALES_BOSQUE, ANIMALITOS, type AnimalitoBosque, type BosqueProgress, type IdAnimalBosque, type PoseBosque, type AnimalBosque } from "./casaProgreso.ts";
+import { ANIMALES_BOSQUE, ANIMALITOS, type AnimalitoBosque, type BosqueProgress, type IdAnimalBosque, type PoseBosque, type AnimalBosque, type VistaBosque } from "./casaProgreso.ts";
 
 export { ANIMALITOS } from "./casaProgreso.ts";
 export type { AnimalitoBosque } from "./casaProgreso.ts";
@@ -44,14 +44,13 @@ export const esperaDeEscena = (azar: number) => Math.round(entre(20_000, 40_000,
 export const libresParaEscena = (bosque: BosqueProgress): IdAnimalBosque[] =>
   presentesEnBosque(bosque).filter((id) => ANIMALES[id].especie !== "buho" && !bocadilloBosque(animalesDe(bosque)[id]));
 
-/** Las escenas que se pueden montar con quienes están libres; por parejas y, a veces, un lobito con un zorrito. */
+/** Las escenas que se pueden montar con quienes están libres en una pantalla: cada especie en la suya. */
 export function escenasPosibles(libres: readonly IdAnimalBosque[], malTiempo: boolean, azar: () => number): Escena[] {
   const lobos = libres.filter((id) => ANIMALES[id].especie === "lobo");
   const zorros = libres.filter((id) => ANIMALES[id].especie === "zorro");
   const parejas = [lobos, zorros].filter((grupo) => grupo.length === 2);
   const lista: Escena[] = [];
-  if (lobos.length && zorros.length && azar() < 0.25) lista.push({ tipo: "pillapilla", quienes: [lobos[0], zorros[0]] });
-  else if (lobos.length === 2) lista.push({ tipo: "pillapilla", quienes: lobos });
+  for (const pareja of parejas) lista.push({ tipo: "pillapilla", quienes: pareja });
   if (zorros.length && !malTiempo) lista.push({ tipo: "mariposa", quienes: [elegir(zorros, azar())] });
   if (lobos.length === 2) lista.push({ tipo: "coro", quienes: lobos });
   if (parejas.length) lista.push({ tipo: "siesta", quienes: elegir(parejas, azar()) });
@@ -65,7 +64,7 @@ export function elegirEscena(libres: readonly IdAnimalBosque[], malTiempo: boole
 export type Punto = { x: number; y: number };
 export type PasoEscena = Punto & { pose: PoseBosque; mira: 1 | -1 };
 
-const dentro = (x: number) => Math.max(80, Math.min(1200, x));
+const dentro = (x: number) => Math.max(330, Math.min(950, x));
 
 /**
  * Dónde está y qué hace cada uno en el momento `p` (0 a 1) de la escena. `desde` es donde estaban al empezar. Con mal
@@ -111,15 +110,21 @@ export const mariposaDe = (zorro: PasoEscena, p: number): Punto => ({ x: zorro.x
 
 export type IdSitio = "arbusto" | "roble" | "hojas" | "tronco" | "cueva";
 export type ParteEscondida = "cola" | "orejas";
-/** `x`, `y`: donde apoya lo que asoma; `partes`: lo que puede asomar en cada sitio. */
-export const SITIOS_ESCONDITE: readonly { id: IdSitio; x: number; y: number; partes: readonly ParteEscondida[] }[] = [
-  { id: "arbusto", x: 515, y: 436, partes: ["orejas", "cola"] },
-  { id: "roble", x: 714, y: 428, partes: ["cola"] },
-  { id: "hojas", x: 1095, y: 494, partes: ["orejas", "cola"] },
-  { id: "tronco", x: 985, y: 398, partes: ["orejas", "cola"] },
-  { id: "cueva", x: 300, y: 480, partes: ["orejas"] },
+/** `x`, `y`: donde apoya lo que asoma; `partes`: lo que puede asomar en cada sitio. Cada pantalla tiene los suyos. */
+export const SITIOS_ESCONDITE: readonly { id: IdSitio; de: "lobo" | "zorro"; x: number; y: number; partes: readonly ParteEscondida[] }[] = [
+  { id: "arbusto", de: "lobo", x: 400, y: 470, partes: ["orejas", "cola"] },
+  { id: "roble", de: "lobo", x: 985, y: 432, partes: ["cola"] },
+  { id: "cueva", de: "lobo", x: 650, y: 490, partes: ["orejas"] },
+  { id: "arbusto", de: "zorro", x: 390, y: 478, partes: ["orejas", "cola"] },
+  { id: "hojas", de: "zorro", x: 905, y: 468, partes: ["orejas", "cola"] },
+  { id: "tronco", de: "zorro", x: 640, y: 292, partes: ["orejas", "cola"] },
 ];
-export const sitioEscondite = (id: IdSitio) => SITIOS_ESCONDITE.find((sitio) => sitio.id === id)!;
+/** La especie que se esconde: un zorrito; mientras no hayan llegado, un lobito. */
+export const seEsconden = (presentes: readonly IdAnimalBosque[]): "lobo" | "zorro" =>
+  presentes.some((id) => ANIMALES[id].especie === "zorro") ? "zorro" : "lobo";
+export const sitiosDe = (especie: "lobo" | "zorro") => SITIOS_ESCONDITE.filter((s) => s.de === especie);
+export const sitioEscondite = (quien: IdAnimalBosque, id: IdSitio) =>
+  SITIOS_ESCONDITE.find((sitio) => sitio.id === id && sitio.de === ANIMALES[quien].especie)!;
 export const PISTA_ESCONDITE_MS = 20_000;
 /** El escondite que llega solo, una vez por visita. */
 export const ESCONDITE_SOLO_MS = 25_000;
@@ -127,17 +132,17 @@ export type Escondite = { id: IdAnimalBosque; sitio: IdSitio; parte: ParteEscond
 
 /** Se esconde un zorrito; mientras no hayan llegado, un lobito. */
 export function esconder(presentes: readonly IdAnimalBosque[], momento: number, azar: () => number, antes?: IdSitio): Escondite | null {
-  const zorros = presentes.filter((id) => ANIMALES[id].especie === "zorro");
-  const candidatos = zorros.length ? zorros : presentes.filter((id) => ANIMALES[id].especie === "lobo");
+  const especie = seEsconden(presentes);
+  const candidatos = presentes.filter((id) => ANIMALES[id].especie === especie);
   if (!candidatos.length) return null;
-  const sitio = elegir(SITIOS_ESCONDITE.filter((s) => s.id !== antes), azar());
+  const sitio = elegir(sitiosDe(especie).filter((s) => s.id !== antes), azar());
   return { id: elegir(candidatos, azar()), sitio: sitio.id, parte: elegir(sitio.partes, azar()), desde: momento };
 }
 /** Las huellas: un rastro corto desde su guarida hacia el sitio. */
 export function huellasHacia(escondite: Escondite): Punto[] {
   const guarida = GUARIDAS[ANIMALES[escondite.id].especie === "zorro" ? "zorro" : "lobo"];
-  const sitio = sitioEscondite(escondite.sitio);
-  const desde = Math.abs(guarida.x - sitio.x) < 140 ? 640 : guarida.x;
+  const sitio = sitioEscondite(escondite.id, escondite.sitio);
+  const desde = Math.abs(guarida.x - sitio.x) < 140 ? (sitio.x < 640 ? 900 : 380) : guarida.x;
   return [0.45, 0.58, 0.71, 0.84].map((k, i) => ({ x: Math.round(desde + (sitio.x - desde) * k), y: 528 - (i % 2) * 12 }));
 }
 
@@ -166,7 +171,7 @@ const SITIOS_ANIMALITOS: Readonly<Record<AnimalitoBosque, { vista: "claro" | "co
   erizo: { vista: "claro", sitios: [{ x: 150, y: 505 }, { x: 700, y: 520 }, { x: 1195, y: 500 }] },
   // La rana sale en el estanque, entre los juncos.
   rana: { vista: "claro", sitios: [{ x: 1640, y: 468 }, { x: 1604, y: 470 }] },
-  raton: { vista: "claro", sitios: [{ x: 575, y: 462 }, { x: 990, y: 400 }, { x: 790, y: 470 }] },
+  raton: { vista: "claro", sitios: [{ x: 575, y: 462 }, { x: 990, y: 470 }, { x: 790, y: 470 }] },
   ardilla: { vista: "copas", sitios: [{ x: 470, y: 428 }, { x: 815, y: 428 }] },
   luciernagas: { vista: "claro", sitios: [{ x: 1180, y: 300 }, { x: 250, y: 260 }, { x: 790, y: 300 }] },
 };
@@ -184,7 +189,7 @@ export function hallazgosDeLaNoche(azar: () => number): Hallazgo[] {
 }
 
 /** Pasa `ms` con la luz en `luz`: lo alumbrado de seguido medio segundo, sale. Devuelve los que acaban de salir. */
-export function alumbrar(hallazgos: readonly Hallazgo[], vista: "claro" | "copas", luz: Punto | null, ms: number): { hallazgos: Hallazgo[]; salen: AnimalitoBosque[] } {
+export function alumbrar(hallazgos: readonly Hallazgo[], vista: VistaBosque, luz: Punto | null, ms: number): { hallazgos: Hallazgo[]; salen: AnimalitoBosque[] } {
   const salen: AnimalitoBosque[] = [];
   const nuevos = hallazgos.map((h) => {
     if (h.encontrado) return h;

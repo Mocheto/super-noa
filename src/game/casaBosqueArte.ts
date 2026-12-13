@@ -10,7 +10,7 @@ import type { PoseBosque } from "./casaProgreso.ts";
 import { pintarClima, type ZonaClima } from "./casaClimaArte.ts";
 import type { Clima } from "./casaClima.ts";
 import { luciernagaEn, LUCIERNAGAS } from "./casaJardin.ts";
-import { RADIO_LUZ, RAMA_BAJA, sitioEscondite, type Escondite, type Hallazgo, type Punto } from "./casaBosqueMejoras.ts";
+import { RADIO_LUZ, RAMA_BAJA, sitioEscondite, SITIOS_ESCONDITE, type Escondite, type Hallazgo, type Punto } from "./casaBosqueMejoras.ts";
 import { ANIMALITOS, type AnimalitoBosque } from "./casaProgreso.ts";
 import { AGUA, ANCHO_CLARO, ANCHO_COPAS, type TipoBicho } from "./casaEstanque.ts";
 
@@ -28,7 +28,12 @@ const TINTA = "#2f1d33";
 const MUNDOS = "./assets/worlds/casa-bosque-";
 const SPRITES = "./assets/sprites/casa-bosque-";
 export const ARTE_BOSQUE = {
-  claro: `${MUNDOS}claro-v1.webp`,
+  claro: `${MUNDOS}claro-v2.webp`,
+  /** Las pantallas de los cachorros (`docs/art/casa-mas-animales-v1.md`). */
+  lobitos: `${MUNDOS}lobitos-v1.webp`,
+  zorritos: `${MUNDOS}zorritos-v1.webp`,
+  /** Celdas de 128 × 200: dos cortinas altas (salidas de los lados) y dos en arco (huecos del fondo). */
+  hiedra: `${SPRITES}hiedra-v1.webp`,
   copas: `${MUNDOS}copas-v1.webp`,
   /** Dos celdas de 360 × 540: abierto y cerrado con hiedra. */
   portillo: `${MUNDOS}portillo-v1.webp`,
@@ -260,6 +265,7 @@ export function pintarAdornoNido(g: Lienzo, x: number, y: number, nido: Nido) {
 // --- El claro ---------------------------------------------------------------------------------------------------------
 
 const ZONA_CLARO: ZonaClima = { caida: { x: 0, y: 0, ancho: ANCHO_CLARO, alto: 540 }, velo: false, arcoiris: { cx: 330, cy: 300, radio: 210 }, cielo: { x: 0, y: 0, ancho: 1280, alto: 200 }, nublado: [], gotas: 100, copos: 72 };
+const ZONA_PANTALLA: ZonaClima = { ...ZONA_CLARO, caida: { x: 0, y: 0, ancho: ANCHO_COPAS, alto: 540 }, arcoiris: { cx: 450, cy: 300, radio: 210 } };
 const ZONA_COPAS: ZonaClima = { ...ZONA_CLARO, caida: { x: 0, y: 0, ancho: ANCHO_COPAS, alto: 540 }, arcoiris: { cx: 640, cy: 330, radio: 280 }, cielo: { x: 0, y: 0, ancho: 1280, alto: 540 } };
 
 /** La noche y el gris del mal tiempo, sobre un fondo de día. */
@@ -268,18 +274,17 @@ function oscurecer(g: Lienzo, noche: boolean, clima: Clima, ancho: number) {
   if (noche) { g.fillStyle = "rgba(14, 20, 62, 0.58)"; g.fillRect(0, 0, ancho, 540); }
 }
 /** Estrellas en los claros del cielo: la franja de arriba, sin pisar el roble. */
-function estrellas(g: Lienzo, ancho: number) {
+function estrellas(g: Lienzo, ancho: number, sinRoble = true) {
   const parte = (n: number) => n - Math.floor(n);
   for (let i = 0; i < Math.round((40 * ancho) / 1280); i++) {
     const x = parte(i * 0.618034 + 0.07) * ancho;
     const y = 12 + parte(i * 0.7548777 + 0.31) * 170;
-    if (x > 390 && x < 900) continue;
+    if (sinRoble && x > 390 && x < 900) continue;
     elipse(g, x, y, i % 4 ? 2.5 : 3.5, i % 4 ? 2.5 : 3.5, "#fff8e9");
   }
 }
 /** El sol o la luna en su sitio del cielo del claro (el fondo no los lleva pintados). */
-function astro(g: Lienzo, noche: boolean, clima: Clima) {
-  const { x, y } = ESCENA_BOSQUE.luna;
+function astro(g: Lienzo, noche: boolean, clima: Clima, { x, y }: Punto = ESCENA_BOSQUE.luna) {
   if (noche) {
     const halo = g.createRadialGradient(x, y, 30, x, y, 90);
     halo.addColorStop(0, "#fff4c255"); halo.addColorStop(1, "#fff4c200");
@@ -303,6 +308,18 @@ function pintarCosas(g: Lienzo, cosas: readonly CosaEnEscena[], noche: boolean, 
 
 export type EscenaClaro = {
   noche: boolean; clima: Clima; animales: readonly AnimalDibujo[]; cosas: readonly CosaEnEscena[];
+  /** El estanque: las ranas (ya colocadas), los bichos y las salpicaduras. */
+  estanque?: EstanqueEnEscena | null;
+  confeti?: boolean;
+  linterna?: LinternaEnEscena | null;
+  /** Tiempo en segundos; `calma` deja quietas las partículas. */
+  t: number; calma: boolean;
+};
+
+/** La pantalla de los lobitos o la de los zorritos. */
+export type EscenaPantalla = {
+  vista: "lobitos" | "zorritos";
+  noche: boolean; clima: Clima; animales: readonly AnimalDibujo[];
   /** Palo en el suelo, si se ha lanzado. */
   palo?: { x: number; y: number } | null;
   /** El montón de hojas, saltando. */
@@ -312,8 +329,6 @@ export type EscenaClaro = {
   mariposa?: Punto | null;
   /** La pelota que los zorritos persiguen. */
   pelota?: PelotaEnEscena | null;
-  /** El estanque: las ranas (ya colocadas), los bichos y las salpicaduras. */
-  estanque?: EstanqueEnEscena | null;
   confeti?: boolean;
   linterna?: LinternaEnEscena | null;
   /** Tiempo en segundos; `calma` deja quietas las partículas. */
@@ -350,14 +365,13 @@ export type EstanqueEnEscena = {
   salpicaduras: readonly { x: number; y: number; p: number }[];
 };
 
-/** Un arbusto redondo, para esconderse detrás (no está en la lámina del claro). */
+/** Un arbusto redondo, para esconderse detrás (no está en las láminas). */
 function arbusto(g: Lienzo, x: number, y: number, noche: boolean) {
   const bolas = [[-46, -22, 28], [46, -22, 28], [-18, -40, 34], [22, -42, 32], [0, -20, 40]] as const;
   for (const [dx, dy, r] of bolas) elipse(g, x + dx, y + dy, r + 4, r * 0.82 + 4, TINTA);
   for (const [dx, dy, r] of bolas) elipse(g, x + dx, y + dy, r, r * 0.82, noche ? "#26503f" : "#3f7d4a");
   for (const [dx, dy] of [[-40, -34], [-10, -56], [28, -50], [44, -24], [6, -28]]) elipse(g, x + dx, y + dy, 10, 6, noche ? "#356650" : "#5b9a56");
 }
-const ARBUSTO = { x: 515, y: 474 } as const;
 
 const HOJAS_DE_COLA = ["nube", "carbon", "chispa", "mandarina"];
 /** Lo que asoma de quien se esconde (celdas de 120 × 100, apoyadas abajo): cola u orejas de cada uno. */
@@ -566,43 +580,39 @@ function pintarEstanque(g: Lienzo, e: EstanqueEnEscena, noche: boolean, clima: C
   for (const s of e.salpicaduras) pintarSalpicadura(g, s);
 }
 
+/** La noche del bosque: las siete luciérnagas, repartidas por el ancho. */
+function luciernagas(g: Lienzo, t: number) {
+  for (let i = 0; i < LUCIERNAGAS; i++) {
+    const { x, y } = luciernagaEn(i, t * 1000 + i * 900);
+    g.globalAlpha = 0.3; elipse(g, x * 1.7 - 130, y + 40, 12, 12, "#f6ff8a"); g.globalAlpha = 1; elipse(g, x * 1.7 - 130, y + 40, 4, 4, "#f6ff8a");
+  }
+}
+
+function luzCalida(g: Lienzo, x: number, y: number, radio: number) {
+  const luz = g.createRadialGradient(x, y, 4, x, y, radio);
+  luz.addColorStop(0, "#ffd76a77"); luz.addColorStop(1, "#ffd76a00");
+  g.fillStyle = luz; g.fillRect(x - radio, y - radio, radio * 2, radio * 2);
+}
+
+/** Los animales de más lejos a más cerca, con las zetas de quien duerme. */
+function pintarAnimales(g: Lienzo, animales: readonly AnimalDibujo[], t: number) {
+  for (const a of [...animales].sort((p, q) => p.y - q.y)) pintarAnimalBosque(g, a, t);
+  for (const a of animales) if (a.pose === "dormir" && !a.ojo) pintarZetas(g, a.x + 10, a.y - 78, t);
+}
+
+/** El claro, el centro del bosque: el roble, lo que se recoge, el estanque y, si ha bajado, Ulu en su rama. */
 export function pintarClaro(g: Lienzo, e: EscenaClaro) {
   const t = e.calma ? 0 : e.t;
   const { noche } = e;
   g.fillStyle = "#97d0ee"; g.fillRect(0, 0, ANCHO_CLARO, 540);
   trozo(g, ARTE_BOSQUE.claro, 0, 0, ANCHO_CLARO, 540, 0, 0);
+  // Los huecos de ciervos y osos, tapados con hiedra.
+  ESCENA_BOSQUE.huecos.forEach(({ x, y }, i) => trozo(g, ARTE_BOSQUE.hiedra, (2 + i) * 128, 0, 128, 200, x - 42, y - 116, 84, 131));
   oscurecer(g, noche, e.clima, ANCHO_CLARO);
   if (noche) estrellas(g, ANCHO_CLARO);
   astro(g, noche, e.clima);
-  if (noche) {
-    for (const [x, y] of [[300, 480], [860, 480]]) {
-      const luz = g.createRadialGradient(x, y, 4, x, y, 95);
-      luz.addColorStop(0, "#ffd76a77"); luz.addColorStop(1, "#ffd76a00");
-      g.fillStyle = luz; g.fillRect(x - 95, y - 95, 190, 190);
-    }
-  }
-  const { hojas } = ESCENA_BOSQUE;
-  // Lo que asoma del escondido va antes que lo que lo tapa (el arbusto y el montón de hojas).
-  const escondite = e.escondite;
-  const asomar = () => { const sitio = sitioEscondite(escondite!.sitio); pintarEscondido(g, escondite!.id, escondite!.parte, sitio.x, sitio.y, t); };
-  if (escondite?.sitio === "arbusto" || escondite?.sitio === "hojas") asomar();
-  arbusto(g, ARBUSTO.x, ARBUSTO.y, noche);
-  pintarObjeto(g, "hojas", hojas.x, hojas.y - 18, 150);
-  if (escondite) {
-    if (escondite.sitio !== "arbusto" && escondite.sitio !== "hojas") asomar();
-    for (const p of escondite.huellas) huella(g, p.x, p.y, e.clima === "nieve" ? "#3f5a78" : "#4c6b3a");
-  }
-  if (e.revuelo) {
-    for (let i = 0; i < 14; i++) {
-      const salto = Math.abs(Math.sin(t * 8 + i)) * (30 + (i % 5) * 16);
-      const x = hojas.x - 60 + ((i * 47) % 120);
-      elipse(g, x, hojas.y - 20 - salto, 10, 7, TINTA);
-      elipse(g, x, hojas.y - 20 - salto, 7, 5, ["#e0a23a", "#c9602a", "#d98f2e", "#a9542a"][i % 4]);
-    }
-  }
   pintarCosas(g, e.cosas, noche, t);
   if (e.estanque) pintarEstanque(g, e.estanque, noche, e.clima, e.t);
-  if (e.palo) pintarObjeto(g, "palo", e.palo.x, e.palo.y, 80);
   // Ulu, si ha bajado, se posa en una rama baja del roble.
   if (e.animales.some((a) => a.rama)) {
     for (const [ancho, color] of [[24, TINTA], [16, "#6b4326"]] as const) {
@@ -611,21 +621,51 @@ export function pintarClaro(g: Lienzo, e: EscenaClaro) {
     }
     elipse(g, RAMA_BAJA.x - 52, RAMA_BAJA.y - 2, 18, 11, TINTA); elipse(g, RAMA_BAJA.x - 52, RAMA_BAJA.y - 2, 14, 8, "#5b9a56");
   }
-  if (e.pelota?.detras) pintarPelota(g, e.pelota);
-  for (const a of [...e.animales].sort((p, q) => p.y - q.y)) pintarAnimalBosque(g, a, t);
-  if (e.pelota && !e.pelota.detras) pintarPelota(g, e.pelota);
-  if (e.mariposa) pintarMariposa(g, e.mariposa.x, e.mariposa.y, t);
-  for (const a of e.animales) if (a.pose === "dormir" && !a.ojo) pintarZetas(g, a.x + 10, a.y - 78, t);
-  if (noche) {
-    for (let i = 0; i < LUCIERNAGAS; i++) {
-      const { x, y } = luciernagaEn(i, t * 1000 + i * 900);
-      g.globalAlpha = 0.3; elipse(g, x * 1.7 - 130, y + 40, 12, 12, "#f6ff8a"); g.globalAlpha = 1; elipse(g, x * 1.7 - 130, y + 40, 4, 4, "#f6ff8a");
-    }
-  }
+  pintarAnimales(g, e.animales, t);
+  if (noche) luciernagas(g, t);
   pintarClima(g, noche && e.clima === "arcoiris" ? "sol" : e.clima, ZONA_CLARO, e.t, e.calma);
-  if (e.escondite?.pista) { const sitio = sitioEscondite(e.escondite.sitio); flechaDePista(g, sitio.x, sitio.y - 80, t); }
   if (e.confeti) pintarConfeti(g, t, ANCHO_CLARO);
   if (e.linterna) pintarLinterna(g, e.linterna, e.t, ANCHO_CLARO);
+}
+
+/** La pantalla de una pareja de cachorros: su guarida, sus juegos y su escondite. */
+export function pintarPantalla(g: Lienzo, e: EscenaPantalla) {
+  const t = e.calma ? 0 : e.t;
+  const { noche } = e;
+  g.fillStyle = "#97d0ee"; g.fillRect(0, 0, ANCHO_COPAS, 540);
+  trozo(g, ARTE_BOSQUE[e.vista], 0, 0, ANCHO_COPAS, 540, 0, 0);
+  oscurecer(g, noche, e.clima, ANCHO_COPAS);
+  if (noche) estrellas(g, ANCHO_COPAS, false);
+  astro(g, noche, e.clima, ESCENA_BOSQUE.lunaPantalla);
+  if (noche) luzCalida(g, e.vista === "lobitos" ? 660 : 440, e.vista === "lobitos" ? 440 : 385, 110);
+  const { hojas } = ESCENA_BOSQUE;
+  const escondite = e.escondite;
+  if (escondite) {
+    const sitio = sitioEscondite(escondite.id, escondite.sitio);
+    pintarEscondido(g, escondite.id, escondite.parte, sitio.x, sitio.y, t);
+  }
+  // El arbusto tapa a quien se esconde detrás.
+  const delArbusto = SITIOS_ESCONDITE.find((s) => s.id === "arbusto" && s.de === (e.vista === "lobitos" ? "lobo" : "zorro"))!;
+  arbusto(g, delArbusto.x, delArbusto.y + 36, noche);
+  if (escondite) for (const p of escondite.huellas) huella(g, p.x, p.y, e.clima === "nieve" ? "#3f5a78" : "#4c6b3a");
+  if (e.revuelo) {
+    for (let i = 0; i < 14; i++) {
+      const salto = Math.abs(Math.sin(t * 8 + i)) * (30 + (i % 5) * 16);
+      const x = hojas.x - 60 + ((i * 47) % 120);
+      elipse(g, x, hojas.y - 20 - salto, 10, 7, TINTA);
+      elipse(g, x, hojas.y - 20 - salto, 7, 5, ["#e0a23a", "#c9602a", "#d98f2e", "#a9542a"][i % 4]);
+    }
+  }
+  if (e.palo) pintarObjeto(g, "palo", e.palo.x, e.palo.y, 80);
+  if (e.pelota?.detras) pintarPelota(g, e.pelota);
+  pintarAnimales(g, e.animales, t);
+  if (e.pelota && !e.pelota.detras) pintarPelota(g, e.pelota);
+  if (e.mariposa) pintarMariposa(g, e.mariposa.x, e.mariposa.y, t);
+  if (noche) luciernagas(g, t);
+  pintarClima(g, noche && e.clima === "arcoiris" ? "sol" : e.clima, ZONA_PANTALLA, e.t, e.calma);
+  if (escondite?.pista) { const sitio = sitioEscondite(escondite.id, escondite.sitio); flechaDePista(g, sitio.x, sitio.y - 80, t); }
+  if (e.confeti) pintarConfeti(g, t, ANCHO_COPAS);
+  if (e.linterna) pintarLinterna(g, e.linterna, e.t, ANCHO_COPAS);
 }
 
 export type EscenaCopas = {

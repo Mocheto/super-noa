@@ -18,7 +18,7 @@ import { conComplemento } from "./casaComplementos.ts";
 import { CELDAS_MACETEROS, HOJA_MACETEROS, JARDIN, luciernagasDelJardin } from "./casaJardin.ts";
 import { ESCENA_BOSQUE, SITIOS_BOSQUE } from "./casaBosque.ts";
 import { estanqueDeFoto } from "./casaEstanque.ts";
-import { cargarArteBosque, pintarClaro, pintarCopas, pintarPajarito, pintarArdilla, pintarPortillo } from "./casaBosqueArte.ts";
+import { cargarArteBosque, pintarClaro, pintarCopas, pintarPantalla, pintarPajarito, pintarArdilla, pintarPortillo } from "./casaBosqueArte.ts";
 
 /** Fila de los pies dentro del cuadro del gato (la misma que en la casa). */
 export const PIES_GATITO = 152;
@@ -71,6 +71,8 @@ function pintarBosqueEnFoto(contexto: CanvasRenderingContext2D, foto: FotoCasa, 
   const dibujos = animales.map((a) => ({ ...a }));
   if (vista === "claro") {
     pintarClaro(contexto, { ...comun, animales: dibujos, cosas, estanque: estanqueDeFoto() });
+  } else if (vista === "lobitos" || vista === "zorritos") {
+    pintarPantalla(contexto, { ...comun, vista, animales: dibujos });
   } else {
     const ulu = dibujos.find((a) => a.id === "ulu");
     pintarCopas(contexto, { ...comun, ulu: ulu ? { ...ulu, despierto: ulu.despierto } : null, nido, cosas, ardilla: null, dejado: null, pajaritos: [] });

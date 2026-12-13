@@ -329,7 +329,7 @@ export type FotoCasa = {
 const AMPLIACION_PORTILLO = 360;
 
 function normalizeBosqueEnFoto(raw: unknown): BosqueEnFoto | undefined {
-  if (!esRegistro(raw) || (raw.vista !== "claro" && raw.vista !== "copas")) return undefined;
+  if (!esRegistro(raw) || !(VISTAS_BOSQUE as readonly unknown[]).includes(raw.vista)) return undefined;
   const animales = (Array.isArray(raw.animales) ? raw.animales : []).flatMap((a): AnimalEnFoto[] => {
     if (!esRegistro(a) || !(ANIMALES_BOSQUE as readonly unknown[]).includes(a.id)) return [];
     const x = entre(a.x, 0, ANCHO_CLARO_ESCENA);
@@ -338,7 +338,7 @@ function normalizeBosqueEnFoto(raw: unknown): BosqueEnFoto | undefined {
     const pose = (POSES_BOSQUE as readonly unknown[]).includes(a.pose) ? (a.pose as PoseBosque) : "sentado";
     return [{ id: a.id as IdAnimalBosque, x, y, pose, mira: a.mira === -1 ? -1 : 1, ...(a.despierto === true ? { despierto: true } : {}), ...(a.vuela === true ? { vuela: true } : {}), ...(a.rama === true ? { rama: true } : {}), ...(a.panuelo === true ? { panuelo: true } : {}) }];
   }).slice(0, ANIMALES_BOSQUE.length);
-  return { vista: raw.vista, animales, nido: normalizeNido(raw.nido) };
+  return { vista: raw.vista as VistaBosque, animales, nido: normalizeNido(raw.nido) };
 }
 
 function normalizeJardinEnFoto(raw: unknown): FotoCasa["jardin"] | undefined {
@@ -477,7 +477,10 @@ export const NIDO_DE_SIEMPRE: Readonly<Nido> = { lecho: 0, adorno: 0 };
 export const POSES_BOSQUE = ["sentado", "andar", "dormir", "comer", "jugar", "aullar", "feliz", "pata"] as const;
 export type PoseBosque = (typeof POSES_BOSQUE)[number];
 export type AnimalEnFoto = { id: IdAnimalBosque; x: number; y: number; pose: PoseBosque; mira: 1 | -1; /** Ulu con los ojos abiertos. */ despierto?: boolean; /** Ulu en el aire. */ vuela?: boolean; /** Ulu en la rama baja del claro. */ rama?: boolean; /** Mejor amigo, con su pañuelo. */ panuelo?: boolean };
-export type BosqueEnFoto = { vista: "claro" | "copas"; animales: AnimalEnFoto[]; nido: Nido };
+/** Lo que se puede tener delante en el bosque: el claro, las copas y las pantallas de los cachorros. */
+export const VISTAS_BOSQUE = ["claro", "copas", "lobitos", "zorritos"] as const;
+export type VistaBosque = (typeof VISTAS_BOSQUE)[number];
+export type BosqueEnFoto = { vista: VistaBosque; animales: AnimalEnFoto[]; nido: Nido };
 
 export function normalizeNido(raw: unknown): Nido {
   const datos = esRegistro(raw) ? raw : {};

@@ -302,6 +302,13 @@ export const casa = {
   bosque: {
     claro: { oculto: "El claro del bosque" },
     copas: { oculto: "Las copas de los árboles" },
+    lobitos: { oculto: "La guarida de los lobitos" },
+    zorritos: { oculto: "El tronco de los zorritos" },
+    salida: {
+      lobitos: { rotulo: "LOBITOS", ir: { oculto: "Ir con los lobitos" }, tapada: { oculto: "El sendero de los lobitos está tapado" } },
+      zorritos: { rotulo: "ZORRITOS", ir: { oculto: "Ir con los zorritos" }, tapada: { oculto: "El sendero de los zorritos está tapado" } },
+    },
+    alClaro: { oculto: "Volver al claro" },
     portillo: { oculto: "Portillo del bosque: entrar" },
     cerrado: { oculto: "El portillo del bosque está cerrado" },
     ver: { oculto: "Ir al portillo del bosque" },
@@ -388,7 +395,6 @@ export const casa = {
       lobos: { juntos: "¡Nube y Carbón viven en el bosque! Son dos lobitos." },
       zorros: { juntos: "¡Chispa y Mandarina llegan al bosque! Son dos zorritos." },
       buho: { juntos: "¡Ulu, un búho pequeño, vive en las copas!" },
-      todos: { juntos: "¡El bosque tiene vecinos nuevos! Cuídalos mucho." },
       sigue: { rotulo: "{pictograma:jugar} SIGUE" },
     },
   },

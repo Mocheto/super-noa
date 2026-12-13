@@ -298,6 +298,10 @@ _Avoid_: Colmena (es la pantalla del mundo 11)
 Ave que vuela de día por el cielo del claro y de las copas desde que se completa el mundo 5. Reactiva: no se cuida ni se guarda, y nunca caza.
 _Avoid_: Animal del bosque
 
+**Visita de un vecino**:
+Rato corto en que un animal del bosque de otra pantalla entra por el sendero, juega con quien vive allí y se vuelve. Como mucho una por visita al bosque; Ulu no sale.
+_Avoid_: Visitante (es el animal de un mundo que llama a la puerta de la casa)
+
 **Tortuga**:
 Las dos tortugas del estanque: una en la orilla tomando el sol y otra nadando en el agua. Reactiva como las ranas: sin necesidades, sin corazones ni ficha, y se esconde en el caparazón al tocarla. No se cuida ni se guarda.
 _Avoid_: Animal del bosque (los del bosque se cuidan), mascota (no se cogen)

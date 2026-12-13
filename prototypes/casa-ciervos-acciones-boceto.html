@@ -1,0 +1,212 @@
+<!doctype html>
+<!-- BOCETO DESECHABLE (issue 614): dónde van el arroyo, las flores, la fila y la bandeja en el prado. ?v=A|B|C -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Boceto: el prado de los ciervos</title>
+<style>
+  body { margin: 0; font: 14px system-ui, sans-serif; background: #2f1d33; color: #fff8e9; text-align: center; padding-bottom: 70px }
+  #juego { display: inline-flex; flex-direction: column; align-items: center; max-width: 100%; margin-top: 8px }
+  canvas { max-width: 100vw; height: auto; touch-action: none; display: block }
+  #bandeja { display: flex; gap: 8px; margin: 8px; padding: 6px; background: #fff8e9; border-radius: 18px; border: 3px solid #000 }
+  #bandeja button, .barra button { min-width: 56px; min-height: 48px; border: 2px solid #2f1d33; border-radius: 14px; background: #fff; color: #2f1d33; font: bold 13px system-ui; cursor: pointer }
+  #bandeja button.nuevo { background: #ffd76a }
+  .barra { position: fixed; bottom: 8px; left: 50%; transform: translateX(-50%); display: flex; gap: 6px; align-items: center; background: #000c; padding: 6px 10px; border-radius: 30px; white-space: nowrap }
+  .barra button[aria-pressed=true] { background: #ffd76a }
+  #nota, #estado { max-width: 900px; margin: 6px auto; padding: 0 10px }
+  #estado { font-family: monospace; opacity: .7 }
+</style>
+<div id="nota"></div>
+<div id="juego"><canvas width="1280" height="540"></canvas><div id="bandeja"></div></div>
+<div id="estado"></div>
+<div class="barra">
+  <button id="antes">◀</button><b id="nombre"></b><button id="despues">▶</button>
+  <button data-t="marco">720</button><button data-t="zonas">zonas</button><button data-t="noche">noche</button><button data-t="nieve">nieve</button>
+</div>
+<script>
+const $ = (s) => document.querySelector(s), c = $("canvas"), g = c.getContext("2d");
+const img = (p) => Object.assign(new Image(), { src: "../public/assets/" + p });
+const fondo = img("worlds/casa-bosque-ciervos-v1.webp"), aroImg = img("sprites/casa-bosque-aro-v1.webp");
+const HOJA = { castana: { i: img("sprites/casa-bosque-castana-v1.webp"), w: 200, h: 192, pies: 186, cabeza: [-42, -138] },
+  trebol: { i: img("sprites/casa-bosque-trebol-v1.webp"), w: 160, h: 144, pies: 138, cabeza: [-30, -102] } };
+const TINTA = "#2f1d33";
+
+// Cada variante: la orilla del arroyo (puntos [x, y, ancho]), los tres sitios, las flores, por dónde anda la fila y dónde espera la corona.
+const V = {
+  A: { nombre: "A · Cinta recta", nota: "Arroyo recto entre el seto y las flores. Tres flores grandes repartidas delante. La corona tejida va a la BANDEJA, junto al aro.",
+    rio: [[0, 405, 44], [1280, 405, 44]], sitios: { orilla: [420, 405], agua: [640, 405], paso: [870, 405] }, estrecho: 870,
+    flores: [[430, 462], [640, 452], [850, 462]], fila: [455, 535], corona: "bandeja" },
+  B: { nombre: "B · Meandro", nota: "El arroyo baja al centro y hace un charco ancho, más cerca y grande. Flores en las dos esquinas. La corona se queda EN LA HIERBA y la bandeja no cambia.",
+    rio: [[0, 395, 34], [300, 400, 36], [460, 420, 46], [640, 448, 92], [790, 420, 46], [900, 400, 24], [1280, 395, 34]], sitios: { orilla: [430, 414], agua: [640, 448], paso: [900, 400] }, estrecho: 900,
+    flores: [[330, 500], [385, 530], [955, 515]], fila: [505, 535], corona: "hierba", espera: [680, 520] },
+  C: { nombre: "C · Arroyo al fondo", nota: "Arroyo fino pegado al seto: toda la pradera queda para la fila. Las tres flores juntas en un ramillete a la derecha; la corona espera encima del ramillete.",
+    rio: [[0, 378, 32], [1280, 378, 32]], sitios: { orilla: [390, 378], agua: [640, 378], paso: [890, 378] }, estrecho: 890,
+    flores: [[880, 470], [930, 455], [965, 485]], fila: [430, 535], corona: "ramo", espera: [925, 415] },
+};
+
+let v = "A", marco = false, zonas = false, noche = false, nieve = false;
+let ciervos, cogidas, corona, dedo, aro, gotas = [], dicho = "toca el arroyo, las flores o un ciervo; arrastra desde un ciervo para «¡Ven!»";
+function empezar() {
+  const y = V[v].fila[1] - 15;
+  ciervos = { castana: { x: 560, y, mira: -1, pose: "sentado", pasos: [], corona: false }, trebol: { x: 740, y: y + 10, mira: -1, pose: "sentado", pasos: [], corona: false } };
+  cogidas = []; corona = false; dedo = null; aro = null;
+}
+const cambia = (d) => { const k = Object.keys(V); v = k[(k.indexOf(v) + d + k.length) % k.length]; history.replaceState(null, "", "?v=" + v); empezar(); bandeja(); };
+
+function bandeja() {
+  const b = $("#bandeja"); b.innerHTML = "";
+  const boton = (t, fn, cl) => { const e = document.createElement("button"); e.textContent = t; if (cl) e.className = cl; e.onpointerdown = fn || null; b.append(e); };
+  boton("🧺 cesta"); boton("⭐ dormir"); boton("🖼 foto"); boton("⭕ aro", (ev) => coger("aro", ev));
+  if (corona && V[v].corona === "bandeja") boton("🌼 corona", (ev) => coger("corona", ev), "nuevo");
+  $("#nombre").textContent = V[v].nombre; $("#nota").textContent = V[v].nota;
+}
+function coger(tipo, ev) { ev.preventDefault(); ev.target.releasePointerCapture?.(ev.pointerId); dedo = { tipo, ...punto(ev) }; }
+const punto = (ev) => { const r = c.getBoundingClientRect(); return { x: (ev.clientX - r.left) * 1280 / r.width, y: (ev.clientY - r.top) * 540 / r.height }; };
+const cerca = (p, x, y, r) => Math.hypot(p.x - x, p.y - y) < r;
+const ciervoEn = (p) => Object.keys(ciervos).find((id) => cerca(p, ciervos[id].x, ciervos[id].y - 65, 75));
+const enFila = (p) => ({ x: Math.max(330, Math.min(950, p.x)), y: Math.max(V[v].fila[0], Math.min(V[v].fila[1], p.y)) });
+
+c.onpointerdown = (ev) => {
+  const p = punto(ev), id = ciervoEn(p);
+  if (id) { dedo = { tipo: "ciervo", id, ini: p, ...p }; return; }
+  if (corona && V[v].espera && cerca(p, ...V[v].espera, 45)) { dedo = { tipo: "corona", ...p }; return; }
+  const f = V[v].flores.findIndex((q) => cerca(p, ...q, 34));
+  if (f >= 0 && !corona && !cogidas.includes(f)) {
+    cogidas.push(f); dicho = "flores: " + cogidas.length + " de 3";
+    if (cogidas.length === 3) { corona = true; cogidas = []; dicho = "¡corona tejida! arrástrala a un ciervo"; bandeja(); }
+    return;
+  }
+  const s = Object.entries(V[v].sitios).find(([, q]) => cerca(p, q[0], q[1], 55));
+  if (s) actuar(s[0], s[1]);
+};
+addEventListener("pointermove", (ev) => {
+  if (!dedo) return;
+  Object.assign(dedo, punto(ev));
+  if (dedo.tipo === "ciervo" && !dedo.anda && Math.hypot(dedo.x - dedo.ini.x, dedo.y - dedo.ini.y) > 24) { dedo.anda = true; $("#ven")?.remove(); ciervos.castana.pasos = []; ciervos.trebol.pasos = []; dicho = "paseo en fila"; }
+});
+addEventListener("pointerup", (ev) => {
+  if (!dedo) return;
+  const d = dedo, p = punto(ev); dedo = null;
+  if (d.tipo === "ciervo") {
+    if (d.anda) { dicho = "se paran, saltito y Trébol choca"; for (const s of Object.values(ciervos)) s.salta = performance.now(); ciervos.trebol.x += (ciervos.castana.x - ciervos.trebol.x) * .35; }
+    else menu(d.id);
+  } else if (d.tipo === "corona") {
+    const id = ciervoEn(p);
+    if (id) { ciervos[id].corona = true; corona = false; dicho = id + " lleva corona"; bandeja(); }
+  } else if (d.tipo === "aro" && p.y > 0 && p.y < 540) { aro = enFila(p); dicho = "aro puesto (tócalo de nuevo para quitarlo)"; setTimeout(() => aro = null, 4000); }
+});
+function menu(id) {
+  $("#ven")?.remove();
+  const b = document.createElement("button"); b.id = "ven"; b.textContent = "¡VEN!";
+  const r = c.getBoundingClientRect(), s = ciervos[id];
+  b.style.cssText = `position:absolute;left:${r.left + s.x * r.width / 1280 - 30}px;top:${scrollY + r.top + (s.y - 200) * r.height / 540}px;min-width:64px;min-height:44px;border-radius:14px`;
+  b.onclick = () => { b.remove(); const y = V[v].fila[1] - 10; for (const [i, x] of [[0, 350], [1, 900], [2, 640]]) setTimeout(() => { ciervos.castana.meta = { x, y }; ciervos.trebol.meta = { x: x + (i === 0 ? 130 : -130), y }; }, i * 2600); };
+  document.body.append(b); setTimeout(() => b.remove(), 3000);
+}
+function actuar(que, [x]) {
+  const id = Object.keys(ciervos).sort((a, b) => Math.abs(ciervos[a].x - x) - Math.abs(ciervos[b].x - x))[0];
+  const quienes = id === "castana" ? ["castana", "trebol"] : ["trebol"];
+  dicho = que + ": " + quienes.join(" y ");
+  quienes.forEach((n, i) => setTimeout(() => {
+    const s = ciervos[n], y = V[v].fila[0];
+    const hacer = () => {
+      const agua = V[v].sitios[que][1];
+      if (que === "paso") { s.arco = { t: performance.now(), x: s.x, y: s.y, a: x - 30, b: agua - 45 }; return; }
+      s.pose = que === "orilla" ? "comer" : "jugar"; s.y = que === "orilla" ? agua + 34 : agua + 12; s.hasta = performance.now() + 2000; s.chapotea = que === "agua"; s.vuelve = { x: s.x, y };
+    };
+    s.meta = { x: x + i * 90, y }; s.luego = hacer;
+  }, i * 700));
+}
+
+function rio() {
+  const pts = V[v].rio;
+  const borde = (s, extra) => {
+    g.beginPath();
+    pts.forEach(([x, y, a], i) => { const yy = y + s * (a / 2 + extra); if (!i) return g.moveTo(x, yy); const [px, py, pa] = pts[i - 1]; const py2 = py + s * (pa / 2 + extra); g.bezierCurveTo((px + x) / 2, py2, (px + x) / 2, yy, x, yy); });
+  };
+  const banda = (extra, color) => {
+    borde(-1, extra);
+    for (let i = pts.length - 1; i >= 0; i--) { const [x, y, a] = pts[i], yy = y + a / 2 + extra; if (i === pts.length - 1) { g.lineTo(x, yy); continue; } const [px, py, pa] = pts[i + 1]; g.bezierCurveTo((px + x) / 2, py + pa / 2 + extra, (px + x) / 2, yy, x, yy); }
+    g.closePath(); g.fillStyle = color; g.fill();
+  };
+  banda(6, TINTA); banda(3, "#c9a46a"); banda(-1, nieve ? "#dff1fb" : noche ? "#2d5b8f" : "#4fb0e8");
+  if (!nieve) for (let i = 0; i < 26; i++) { const x = (i * 53 + performance.now() / 25) % 1280; let j = pts.findIndex((q) => q[0] >= x); j = Math.max(1, j); const [a, b] = [pts[j - 1], pts[j]], t = (x - a[0]) / (b[0] - a[0]); g.fillStyle = "#ffffffaa"; g.fillRect(x, a[1] + (b[1] - a[1]) * t + (i % 3 - 1) * 8, 16, 3); }
+  if (noche) elipse(690, V[v].sitios.agua[1], 14, 9, "#fff3b0");
+  const [ox, oy] = V[v].sitios.orilla;
+  for (const [dx, dy, r] of [[-28, 20, 22], [8, 26, 26], [38, 18, 18]]) { elipse(ox + dx, oy + dy, r + 3, r * .5 + 3, TINTA); elipse(ox + dx, oy + dy, r, r * .5, "#b9b4a8"); }
+  const [px, py] = V[v].sitios.paso;
+  for (const dx of [-42, -32, 34, 46]) { g.fillStyle = TINTA; g.fillRect(px + dx - 2, py - 44, 8, 48); g.fillStyle = "#5f8f3c"; g.fillRect(px + dx, py - 42, 4, 44); elipse(px + dx + 2, py - 44, 6, 11, "#8a5a2b"); }
+}
+function elipse(x, y, rx, ry, color) { g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, 7); g.fillStyle = color; g.fill(); }
+function flor(x, y, r) { for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3; elipse(x + Math.cos(a) * r, y + Math.sin(a) * r, r * .75 + 2, r * .75 + 2, TINTA); } for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3; elipse(x + Math.cos(a) * r, y + Math.sin(a) * r, r * .75, r * .75, "#fff8e9"); } elipse(x, y, r * .6, r * .6, "#ffc93c"); }
+const dibujaCorona = (x, y, k = 1) => [[-18, 4], [0, -3], [18, 4]].forEach(([dx, dy]) => flor(x + dx * k, y + dy * k, 8 * k));
+
+function ciervo(id, s, ahora, ms) {
+  const h = HOJA[id];
+  if (s.meta && !s.arco) {
+    const dx = s.meta.x - s.x, dy = s.meta.y - s.y, d = Math.hypot(dx, dy), paso = .24 * ms;
+    s.pose = "andar"; if (Math.abs(dx) > 4) s.mira = Math.sign(dx);
+    if (d <= paso) { s.x = s.meta.x; s.y = s.meta.y; s.meta = null; s.pose = "sentado"; const l = s.luego; s.luego = null; l?.(); }
+    else { s.x += dx / d * paso; s.y += dy / d * paso; }
+  }
+  if (s.hasta && ahora > s.hasta) { s.hasta = 0; s.chapotea = false; s.pose = "sentado"; s.meta = s.vuelve; }
+  let salto = 0, pose = s.pose;
+  if (s.arco) {
+    const a = s.arco, p = Math.min(1, (ahora - a.t) / 900);
+    // Salta del lado de acá al de allá del paso estrecho, y vuelve.
+    const q = p < .5 ? p * 2 : 2 - p * 2;
+    s.x = a.x + 60 * q; s.y = a.y + (a.b - a.y) * q; salto = -Math.sin(q * Math.PI) * 70; pose = "jugar"; s.mira = p < .5 ? 1 : -1;
+    if (p === 1) { s.arco = null; s.pose = "sentado"; s.x = a.x; s.y = a.y; }
+  }
+  if (s.salta) { const p = (ahora - s.salta) / 500; if (p >= 1) s.salta = 0; else { salto = -Math.sin(p * Math.PI) * 30; pose = "feliz"; } }
+  const n = pose === "andar" ? 1 + Math.floor(ahora / 140) % 4 : { sentado: 0, comer: 6, jugar: 7, feliz: 9 }[pose];
+  if (s.chapotea && Math.random() < .5) gotas.push({ x: s.x + (Math.random() - .5) * 90, y: s.y - 10, vx: (Math.random() - .5) * 3, vy: -3 - Math.random() * 4, v: 40 });
+  g.save(); g.translate(s.x, s.y + salto); g.scale(s.mira > 0 ? -1 : 1, 1);
+  g.drawImage(h.i, n * h.w, 0, h.w, h.h, -h.w / 2, -h.pies, h.w, h.h);
+  if (s.corona) { const [cx, cy] = h.cabeza; dibujaCorona(cx, cy + (pose === "comer" ? 50 : 0), id === "trebol" ? .8 : 1); }
+  g.restore();
+}
+
+let antes = performance.now();
+function pinta(ahora) {
+  const ms = Math.min(50, ahora - antes); antes = ahora;
+  const V1 = V[v];
+  if (dedo?.anda) {
+    const m = ciervos.castana, t = ciervos.trebol, meta = enFila(dedo);
+    m.meta = Math.hypot(meta.x - m.x, meta.y - m.y) > 6 ? meta : null; if (!m.meta) m.pose = "sentado";
+    const d = Math.hypot(m.x - t.x, m.y - t.y);
+    t.meta = d > 130 ? { x: m.x + (t.x - m.x) / d * 125, y: m.y + (t.y - m.y) / d * 125 } : null; if (!t.meta) t.pose = "sentado";
+  }
+  g.drawImage(fondo, 0, 0);
+  rio();
+  V1.flores.forEach(([x, y], i) => { g.fillStyle = "#3f7a34"; g.fillRect(x - 3, y, 6, 22); if (!cogidas.includes(i)) flor(x, y, 13); });
+  if (corona && V1.espera) dibujaCorona(...V1.espera, 1.3);
+  if (aro) g.drawImage(aroImg, 0, 0, 91, 220, aro.x - 91, aro.y - 214, 91, 220);
+  Object.entries(ciervos).sort((a, b) => a[1].y - b[1].y).forEach(([id, s]) => ciervo(id, s, ahora, ms));
+  if (aro) g.drawImage(aroImg, 91, 0, 91, 220, aro.x, aro.y - 214, 91, 220);
+  gotas = gotas.filter((o) => o.v-- > 0); for (const o of gotas) { o.x += o.vx; o.y += o.vy; o.vy += .35; elipse(o.x, o.y, 4, 5, "#bfe6ff"); }
+  if (noche) { g.fillStyle = "#14124a80"; g.fillRect(0, 0, 1280, 540); }
+  if (nieve) { g.fillStyle = "#ffffff30"; g.fillRect(0, 0, 1280, 540); for (let i = 0; i < 90; i++) elipse((i * 131 + ahora / 60) % 1280, (i * 71 + ahora / 25) % 540, 3, 3, "#fff"); }
+  // El botón de volver al claro, donde está en el juego.
+  g.fillStyle = "#fff8e9"; g.strokeStyle = TINTA; g.lineWidth = 4; g.beginPath(); g.roundRect(294, 478, 62, 48, 12); g.fill(); g.stroke(); g.fillStyle = TINTA; g.font = "bold 26px system-ui"; g.fillText("⬅", 312, 511);
+  if (zonas) {
+    g.lineWidth = 3; g.strokeStyle = "#ff2d6f"; g.setLineDash([8, 6]);
+    for (const q of Object.values(V1.sitios)) { g.beginPath(); g.arc(q[0], q[1], 55, 0, 7); g.stroke(); }
+    for (const q of V1.flores) { g.beginPath(); g.arc(...q, 34, 0, 7); g.stroke(); }
+    g.strokeStyle = "#1d3bd1"; g.strokeRect(330, V1.fila[0], 620, V1.fila[1] - V1.fila[0]); g.setLineDash([]);
+  }
+  if (marco) { g.fillStyle = "#000a"; g.fillRect(0, 0, 280, 540); g.fillRect(1000, 0, 280, 540); }
+  if (dedo?.tipo === "corona") dibujaCorona(dedo.x, dedo.y);
+  if (dedo?.tipo === "aro") g.drawImage(aroImg, dedo.x - 91, dedo.y - 110);
+  $("#estado").textContent = `${dicho} · flores ${cogidas.length}/3 · corona ${corona ? "lista" : "no"} · castaña ${Math.round(ciervos.castana.x)},${Math.round(ciervos.castana.y)} · trébol ${Math.round(ciervos.trebol.x)},${Math.round(ciervos.trebol.y)}`;
+  requestAnimationFrame(pinta);
+}
+
+$("#antes").onclick = () => cambia(-1); $("#despues").onclick = () => cambia(1);
+document.querySelectorAll("[data-t]").forEach((b) => b.onclick = () => {
+  const t = b.dataset.t, on = !(b.getAttribute("aria-pressed") === "true"); b.setAttribute("aria-pressed", on);
+  if (t === "marco") marco = on; if (t === "zonas") zonas = on; if (t === "noche") noche = on; if (t === "nieve") nieve = on;
+});
+addEventListener("keydown", (e) => { if (e.key === "ArrowLeft") cambia(-1); if (e.key === "ArrowRight") cambia(1); });
+v = V[new URLSearchParams(location.search).get("v")] ? new URLSearchParams(location.search).get("v") : "A";
+empezar(); bandeja(); requestAnimationFrame(pinta);
+</script>

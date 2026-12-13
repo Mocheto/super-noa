@@ -60,6 +60,38 @@ El **tablero de fichas** es el mismo en el claro, las copas y las pantallas: tod
 - Duermen juntos de noche; mismo clima y fotos que los cachorros.
 - **Escenas:** carrera de saltos, una mariposa que se posa en el hocico de Trébol, siesta juntos y saludo al entrar Noa.
 
+### Corona, arroyo y «¡Ven!»
+
+Especificación del mapa [«Más acciones para los ciervos del bosque» (#610)](https://github.com/Mocheto/super-noa/issues/610); las decisiones están en #611 a #614 y el arte, en [`docs/art/casa-ciervos-acciones-v1.md`](../art/casa-ciervos-acciones-v1.md). Las medidas son px de escena (1280 × 540).
+
+Para las tres: cuentan como mimos o juego para los corazones, no traen necesidades nuevas, nunca hay «ahora no» y no se guarda nada en la partida.
+
+**Corona de flores**
+
+- En el prado hay tres margaritas grandes delante (x ≈ 420, 640 y 860†), pintadas por delante de los ciervos para que siempre se puedan tocar. Noa las toca una a una (quedan en capullo) y con la tercera se teje la corona; vuelven a abrirse.
+- La corona suelta aparece en la bandeja, junto al aro. Solo hay una suelta a la vez.
+- Se arrastra a Castaña o a Trébol; cada uno puede llevar la suya. Cuenta como una caricia y ladean la cabeza entre pétalos.
+- La llevan hasta que Noa sale del bosque, también al cambiar de pantalla. Sale en las fotos.
+- De noche se les puede poner dormidos sin despertarlos; con lluvia o nieve sigue habiendo flores.
+- Escena (solo de día): a veces la de Trébol le resbala sobre un ojo, sacude la cabeza y Castaña se la coloca con el hocico.
+
+**Arroyo**
+
+- Franja de agua de lado a lado, entre el seto y las flores, pintada en el fondo (centro en y ≈ 408†).
+- Tres sitios: la orilla de piedras (x = 420, beber), el agua ancha (x = 640, chapotear) y el paso entre juncos (x = 870, saltar).
+- Va el ciervo libre más cercano; si es Castaña, Trébol la sigue y la imita. Chapotear y saltar cuentan como juego; beber es solo un gesto.
+- No responde mientras el aro está puesto o saltan, y al revés. Sobre el agua el salto es el normal.
+- Escena (solo de día y con buen tiempo): a veces Trébol salta corto, cae al agua y al sacudirse salpica a su madre.
+- De noche brilla la luna y tocarlo solo hace ondas, sin despertarlos. Con lluvia, ondas de gotas. Con nieve se hiela: al beber rompen el hielo con la pezuña, al chapotear resbalan sin caerse y el salto no cambia.
+
+**«¡Ven!»**
+
+- Noa pone el dedo en un ciervo y lo mueve: van en fila, Castaña delante y Trébol detrás, por la hierba de delante del arroyo (x 330–950, y 455–535) sin cruzarlo. Tocar sin mover sigue abriendo el menú.
+- Al levantar el dedo se paran, miran, dan un saltito y Trébol choca suave con su madre. Un paseo de unos segundos cuenta como juego†.
+- El menú de cada ciervo tiene «¡VEN!», que hace solo un paseo de ida y vuelta (también es la alternativa con teclado).
+- No empieza de noche, con el aro puesto, en el gran salto ni con alguien en el arroyo. Si hay una escena suelta, el dedo la corta.
+- Con movimiento tranquilo siguen el dedo andando, sin saltito ni choque al parar.
+
 ## Osos
 
 - **Panal:** Noa lo toca y Melisa deja un tarrito. Noa lo arrastra a un oso. Uno cada vez, sin guardarse y sin ocupar sitio en la cesta†. Sin hambre (o dormido) dice «ahora no» y el tarrito se va a los pocos segundos; el panal deja otro.

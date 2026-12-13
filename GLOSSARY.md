@@ -268,7 +268,7 @@ Rato corto en que los animales del bosque hacen algo entre ellos sin que Noa hag
 _Avoid_: Animación, evento, cuidado, juego (es lo que Noa hace con uno)
 
 **Truco**:
-Gracia que un animal del bosque aprende con dos corazones y Noa le pide cuando quiere: la pata (lobitos), la voltereta (zorritos), la cabeza loca (Ulu) y el gran salto (ciervos).
+Gracia que un animal del bosque aprende con dos corazones y Noa le pide cuando quiere: la pata (lobitos), la voltereta (zorritos), la cabeza loca (Ulu), el gran salto (ciervos) y el baile (osos).
 _Avoid_: Habilidad, cuidado
 
 **Escondite del bosque**:
@@ -288,7 +288,7 @@ Los dos animales del bosque que llegan al completar el mundo 6: Castaña, la cie
 _Avoid_: Reno (es el juguete del mundo 13), visitante
 
 **Osos**:
-Los dos animales del bosque que llegan al completar el mundo 11: Mora, la osa, y Turrón, su osezno. Viven en su propia pantalla, junto al árbol del panal, y su comida favorita es la miel.
+Los dos animales del bosque que llegan al completar el mundo 11: Mora, la osa, y Turrón, su osezno. Viven en su propia pantalla, junto al árbol del panal, su comida favorita es la miel, juegan al tronco rodante y, si Noa toca a Mora, Turrón corre a abrazarla.
 
 **Panal**:
 El panal del árbol de los osos, de la Reina Melisa y sus abejas, que no se cuidan. Al tocarlo, Melisa deja un tarrito de miel.

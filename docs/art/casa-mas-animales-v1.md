@@ -4,7 +4,11 @@ Dossier del arte de la ampliación de la casa. Ticket: [Prompts del arte de los 
 
 ## Estado
 
-- **Prompts escritos; nada generado ni montado.** Son 30.
+- **Generadas las 30 láminas** (13-12-2026); sin recortar ni montar. Las originales están en `../super-noa-arte-original/casa-mas-animales-v1/`.
+- Al montar:
+  - borrar del claro los caminos de los lados (el de la derecha queda cortado donde empieza el estanque, y las flechas van fijas en la pantalla);
+  - igualar el tono del suelo y la pared de la alcoba con los de la habitación;
+  - los huecos de ciervos y osos quedan hacia x = 315 y 940, no en 440 y 850: actualizar `docs/casa/mas-animales.md`.
 - No hay que generar: el tarrito de miel y la Reina Melisa (ya existen), los pañuelos, la lluvia, la nieve, las luciérnagas, las zetas y las estelas (van por código).
 
 ## Cómo trabajar

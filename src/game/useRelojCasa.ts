@@ -59,16 +59,16 @@ export function useRelojCasa({ ajustes, activo, pestanaVisible, alPasar, alAmane
 
 /**
  * La hora de dormir: desde las 19 h la bandeja enseña la estrella; al pulsarla, la habitación se pone de noche, los
- * gatitos van a dormir y la bandeja da la mantita. La lámpara se apaga tocándola. Con todos los de casa arropados y la
+ * gatitos van a dormir y la bandeja da la mantita. La lámpara se apaga tocándola. Con todos los de casa y Noa arropados y la
  * lámpara apagada sale, una vez, «¡BUENAS NOCHES!» (`ventana`; `vista` cuando ya salió).
  */
-export function useHoraDeDormir({ ajustes, casaRef, nocheReloj }: { ajustes: AjustesCasa; casaRef: { readonly current: CasaProgress }; nocheReloj: boolean }) {
+export function useHoraDeDormir({ ajustes, casaRef, nocheReloj, noaArropada }: { ajustes: AjustesCasa; casaRef: { readonly current: CasaProgress }; nocheReloj: boolean; noaArropada: () => boolean }) {
   const [acostando, setAcostando] = useState(false);
   const [lamparaApagada, setLamparaApagada] = useState(false);
   const [buenasNoches, setBuenasNoches] = useState<"no" | "ventana" | "vista">("no");
 
   const comprobarBuenasNoches = (actual: CasaProgress, apagada: boolean) => {
-    if (acostando && apagada && buenasNoches === "no" && todosArropados(actual, relojCasa(ajustes))) setBuenasNoches("ventana");
+    if (acostando && apagada && buenasNoches === "no" && todosArropados(actual, relojCasa(ajustes)) && noaArropada()) setBuenasNoches("ventana");
   };
   const cambiarLampara = () => {
     const apagada = !lamparaApagada;

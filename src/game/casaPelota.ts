@@ -125,6 +125,10 @@ export const nuevoJuego = (bola: Bola, limites: Limites, conGatito: boolean, abr
 /** El gatito deja de jugar (lo cogen, lo llaman…): la pelota sigue sola. */
 export const sinGatito = (juego: Juego): Juego => ({ ...juego, fase: "sola", t: 0 });
 
+/** La patada suave de Noa: la pelota sale hacia `hacia` y rueda sola. */
+export const patada = (juego: Juego, hacia: 1 | -1): Juego =>
+  ({ ...juego, fase: "sola", t: 0, bola: { ...juego.bola, vx: hacia * 300, vz: 320 } });
+
 export type Paso = { juego: Juego; gatito: Andante | null; atrapa: boolean; boto: boolean; acaba: boolean };
 
 const mirando = (gatito: Andante, x: number): 1 | -1 => Math.abs(x - gatito.x) < 4 ? gatito.mira : x > gatito.x ? 1 : -1;

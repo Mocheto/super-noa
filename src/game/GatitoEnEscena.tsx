@@ -58,9 +58,11 @@ type Props = {
   /** Su bocadillo: grande, pequeño o ninguno (fuera de la vista, con menú…), y si va hacia la izquierda junto al borde. */
   bocadillo: "grande" | "pequeno" | null;
   bocadilloIzquierda: boolean;
+  /** Delante de lo que le tocaría por su profundidad: encima de Noa o en su cama. */
+  z?: number;
 };
 
-export function GatitoEnEscena({ aspecto, ropa, favorita, arropado, botando, delEscondite, hueco, conMenu, saluda, bocadillo, bocadilloIzquierda }: Props) {
+export function GatitoEnEscena({ aspecto, ropa, favorita, arropado, botando, delEscondite, hueco, conMenu, saluda, bocadillo, bocadilloIzquierda, z }: Props) {
   const { mundo, enBrazos, andante, llegando, pide, respuesta, jugando, tapado, dormido, animacion, fila, cuadro, hoja, mira, escala, deJuego, hojaJuego } = aspecto;
   // Arropado: su pose propia (cabeza fuera, mantita de su color); mientras se pinta, la de dormir.
   const conArropado = tapado ? arropado : undefined;
@@ -73,7 +75,7 @@ export function GatitoEnEscena({ aspecto, ropa, favorita, arropado, botando, del
   const pintar = ({ tipo, pieza, caja }: (typeof piezas)[number]) => <PiezaAccesorio key={tipo} tipo={tipo} pieza={pieza} caja={caja} />;
   return <div role="img" aria-label={t("casa.gatito.oculto", { nombre: nombreDe(mundo) })}
     className={`casa-gatito${enBrazos ? " is-cogido" : ""}${llegando ? " is-llegando" : ""}${respuesta && !jugando ? ` is-${respuesta.tipo}` : ""}${jugando === "salta" ? " is-salta-pelota" : ""}${respuesta?.favorita ? " is-favorita" : ""}${dormido ? " is-dormido" : ""}${botando ? " is-botando" : ""}${animacion === "andar" ? " is-andando" : ""}${ropa.alas ? " con-alas" : ""}${delEscondite ? " is-del-escondite" : ""}${conMenu ? " is-con-menu" : ""}${saluda && !dormido ? " is-saluda" : ""}`}
-    style={{ left: andante.x, top: andante.y - PIES_GATITO, zIndex: enBrazos ? 1500 : Math.round(andante.y), "--escala": escala, "--bote": `${BOTAR_MS / BOTES}ms`,
+    style={{ left: andante.x, top: andante.y - PIES_GATITO, zIndex: enBrazos ? 1500 : z ?? Math.round(andante.y), "--escala": escala, "--bote": `${BOTAR_MS / BOTES}ms`,
       ...(delEscondite ? { "--dx": `${hueco.x - andante.x}px`, "--dy": `${hueco.y - andante.y}px` } : {}) } as CSSProperties}>
     <span className="casa-gatito-dibujo" style={{ transform: mira < 0 ? "scaleX(-1)" : undefined }}>
       {piezas.filter((pieza) => pieza.detras).map(pintar)}<b className="casa-gatito-cuerpo" style={dibujo} />{piezas.filter((pieza) => !pieza.detras).map(pintar)}

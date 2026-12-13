@@ -9,6 +9,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } fro
 import { bocadilloDe, casaLimpia, enCasaDe, type CasaProgress, type EstadoVida } from "./casa";
 import { andando, avanzarAndante, decidir, ir as irA, nuevoAndante, parar as pararAndante, type Andante, type Punto } from "./casaDeambular";
 import { HABITACION_CASA as HABITACION } from "./casaHabitacion";
+import { PIES_DE_CAMA } from "./casaNoa";
 import { cambiaSolo, estanciaDe, JARDIN, puertaDe, type Estancia } from "./casaJardin";
 import { PASO_ANIMACION_MS } from "./useArteCasa";
 import { RAPIDO_PUERTA } from "./useQuienEnCasa";
@@ -67,7 +68,9 @@ export function useAndantes({
     const sitios = donde === "jardin" ? JARDIN.sitiosDia : HABITACION.sitiosDia;
     return sitios[Math.max(0, ordenEnCasa.indexOf(mundo)) % sitios.length];
   };
-  const sitioNocheEnCasa = (mundo: number) => HABITACION.sitiosNoche[Math.max(0, ordenEnCasa.indexOf(mundo)) % HABITACION.sitiosNoche.length];
+  // El último de casa se acurruca a los pies de la cama de Noa.
+  const sitioNocheEnCasa = (mundo: number) => mundo === ordenEnCasa[ordenEnCasa.length - 1] ? PIES_DE_CAMA
+    : HABITACION.sitiosNoche[Math.max(0, ordenEnCasa.indexOf(mundo)) % HABITACION.sitiosNoche.length];
   // En el jardín (de noche, antes de la hora de dormir), duermen sobre la hierba, en su sitio de día.
   const sitioNoche = (mundo: number) => estanciaDe(casa, mundo) === "jardin" ? sitioDia(mundo, "jardin") : sitioNocheEnCasa(mundo);
   // Dónde está cada gatito ahora (deambulan por todo el suelo); sin andante aún, en su sitio de día.

@@ -169,6 +169,16 @@ export const NOTAS_ESCONDITE: Readonly<Record<SonidoEscondite, readonly NotaPece
   miau: [nota("triangle", 520, 780, 0.12, 0.07), nota("triangle", 780, 440, 0.3, 0.07, 0.11)],
 };
 
+/** Noa: su «hola», el «puf» al cambiar de ropa, la patada a la pelota, el salto tras la pluma y pasar la página. */
+export type SonidoNoa = "hola" | "puf" | "patada" | "salto" | "pagina";
+export const NOTAS_NOA: Readonly<Record<SonidoNoa, readonly NotaPecera[]>> = {
+  hola: [nota("triangle", 660, 660, 0.1, 0.07), nota("triangle", 880, 880, 0.16, 0.07, 0.11)],
+  puf: [nota("sine", 500, 140, 0.22, 0.08), nota("triangle", 900, 1500, 0.14, 0.04, 0.16)],
+  patada: [nota("triangle", 220, 120, 0.09, 0.1)],
+  salto: [nota("sine", 340, 700, 0.14, 0.06)],
+  pagina: [nota("sine", 900, 500, 0.08, 0.03)],
+};
+
 /** Motor de sonido de la casa. Se crea una vez por visita; el contexto de audio arranca con el primer toque. */
 export function crearSonidoCasa(ajustesIniciales: Ajustes) {
   let ajustes = ajustesIniciales;
@@ -414,6 +424,9 @@ export function crearSonidoCasa(ajustesIniciales: Ajustes) {
     /** Puertas y maullido del escondite; el maullido, con el tono del gatito de dentro. */
     escondite(tipo: SonidoEscondite, mundo?: number) {
       tocarNotas(NOTAS_ESCONDITE[tipo], mundo === undefined ? 1 : tonoDe(mundo));
+    },
+    noa(tipo: SonidoNoa) {
+      tocarNotas(NOTAS_NOA[tipo]);
     },
     /** Sonidos del bosque. */
     bosque(tipo: SonidoBosque) {

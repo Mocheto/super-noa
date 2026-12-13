@@ -159,7 +159,7 @@ export function useDedoCasa({
     // Decorando, el dedo no toca a los gatitos: desliza la habitación o, si no se mueve, elige el mueble.
     const indice = decorando ? -1 : gatitoEn(punto, event.timeStamp);
     capturar(event);
-    if (indice < 0) {
+    if (indice === -1) {
       desliz.empezar(event.clientX, punto);
       return;
     }

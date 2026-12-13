@@ -54,6 +54,8 @@ export type CasaProgress = {
   favoritas?: number[];
   /** Gatitos en casa que están en el jardín; los demás, en la habitación (`estanciaDe`). */
   enJardin?: number[];
+  /** Noa está en el jardín; si falta, en la habitación (`casaNoa.ts`). */
+  noaEnJardin?: boolean;
   /** Los maceteros del jardín; si falta, los tres con su semilla (`jardinDe`). */
   jardin?: JardinProgress;
   /** Última visita de un animal amigo (`tocaVisita`): como mucho una al día. */
@@ -323,9 +325,11 @@ export type FotoCasa = {
   jardin?: { maceteros: number[]; /** El visitante que había (mapa «Visitas de los amigos a la casa»): su animal y sus pies. */ visitante?: { animal: string; x: number; y: number } };
   /** Hecha en el bosque: el claro o las copas, con sus animales y el nido. */
   bosque?: BosqueEnFoto;
+  /** Noa, donde y como estaba (`casaNoa.ts`); las fotos de antes no la tienen. */
+  noa?: { x: number; y: number; cuadro: number; mira: 1 | -1; ropa: "peto" | "exploradora" | "pirata" | "caballera" | "pijama"; arropada?: boolean };
 };
 
-/** Lo que el jardín se amplía por la derecha (el portillo del bosque): las x de sus fotos llegan hasta 1640. */
+/** Lo que el jardín (el portillo del bosque) y la habitación (la alcoba de Noa) se amplían por la derecha. */
 const AMPLIACION_PORTILLO = 360;
 
 function normalizeBosqueEnFoto(raw: unknown): BosqueEnFoto | undefined {
@@ -351,10 +355,22 @@ function normalizeJardinEnFoto(raw: unknown): FotoCasa["jardin"] | undefined {
   return { maceteros, ...(visitante && visitante.x !== null && visitante.y !== null ? { visitante: { animal: visitante.animal, x: visitante.x, y: visitante.y } } : {}) };
 }
 
+/** Lo que las dos estancias se amplían por la derecha: la alcoba de Noa y el portillo. */
+const ROPAS_NOA = ["peto", "exploradora", "pirata", "caballera", "pijama"] as const;
+
+function normalizeNoaEnFoto(raw: unknown): FotoCasa["noa"] | undefined {
+  if (!esRegistro(raw)) return undefined;
+  const x = entre(raw.x, -AMPLIACION_ESCENA, ANCHO_ESCENA + AMPLIACION_PORTILLO);
+  const y = entre(raw.y, 0, ALTO_ESCENA);
+  const ropa = ROPAS_NOA.find((id) => id === raw.ropa);
+  if (x === null || y === null || !ropa) return undefined;
+  return { x, y, ropa, cuadro: Math.floor(entre(raw.cuadro, 0, 13) ?? 0), mira: raw.mira === -1 ? -1 : 1, ...(raw.arropada === true ? { arropada: true } : {}) };
+}
+
 function normalizeGatitoEnFoto(raw: unknown): GatitoEnFoto | null {
   if (!esRegistro(raw)) return null;
   const mundo = Number(raw.mundo);
-  const x = entre(raw.x, -AMPLIACION_ESCENA, ANCHO_ESCENA);
+  const x = entre(raw.x, -AMPLIACION_ESCENA, ANCHO_ESCENA + AMPLIACION_PORTILLO);
   const y = entre(raw.y, 0, ALTO_ESCENA);
   if (!Number.isInteger(mundo) || mundo < 1 || mundo > 17 || x === null || y === null) return null;
   const animacion = typeof raw.animacion === "string" && Object.hasOwn(ANIMACIONES_GATO, raw.animacion) ? raw.animacion as AnimacionGato : "sentado";
@@ -371,7 +387,8 @@ export function normalizeFotos(raw: unknown): FotoCasa[] {
     const ancho = entre(foto.vista.ancho, 100, ANCHO_ESCENA);
     const jardin = normalizeJardinEnFoto(foto.jardin);
     const bosque = normalizeBosqueEnFoto(foto.bosque);
-    const derecha = ANCHO_ESCENA + (jardin ? AMPLIACION_PORTILLO : 0) + (bosque ? ANCHO_CLARO_ESCENA - ANCHO_ESCENA : 0);
+    const derecha = bosque ? ANCHO_CLARO_ESCENA : ANCHO_ESCENA + AMPLIACION_PORTILLO;
+    const noa = normalizeNoaEnFoto(foto.noa);
     const x = entre(foto.vista.x, -AMPLIACION_ESCENA, derecha);
     if (ancho === null || x === null) return [];
     const gatitos = (Array.isArray(foto.gatitos) ? foto.gatitos : []).map(normalizeGatitoEnFoto).filter((g): g is GatitoEnFoto => g !== null).slice(0, MAX_EN_CASA);
@@ -385,6 +402,7 @@ export function normalizeFotos(raw: unknown): FotoCasa[] {
       ...(esClima(foto.clima) && foto.clima !== "sol" ? { clima: foto.clima } : {}),
       ...(jardin ? { jardin } : {}),
       ...(bosque ? { bosque } : {}),
+      ...(noa ? { noa } : {}),
     }];
   }).slice(0, MAX_FOTOS);
 }
@@ -570,6 +588,7 @@ export function normalizeCasa(raw: unknown): CasaProgress | undefined {
     ...(ropa ? { ropa } : {}), ...(favoritas ? { favoritas } : {}), ...(enJardin ? { enJardin } : {}), ...(jardin ? { jardin } : {}),
     ...(visitante ? { visitante } : {}),
     ...(hamsters ? { hamsters } : {}),
+    ...(raw.noaEnJardin === true ? { noaEnJardin: true } : {}),
     ...(bosque ? { bosque } : {}),
     ...(madriguera ? { madriguera } : {}),
   };

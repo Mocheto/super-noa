@@ -30,7 +30,7 @@ test("las fotos se guardan en el progreso y se leen con tolerancia", () => {
     { ...foto(1), vista: { x: 1200, ancho: 600 }, apagada: true, gatitos: [{ mundo: 99, x: 1, y: 1 }, { mundo: 2, x: 5000, y: 470, animacion: "volar", cuadro: 9, mira: 7 }] },
   ]);
   assert.equal(raras.length, 1);
-  assert.deepEqual(raras[0].vista, { x: 680, ancho: 600 }, "la vista cabe en la habitación");
+  assert.deepEqual(raras[0].vista, { x: 1040, ancho: 600 }, "la vista cabe en la habitación y su alcoba");
   assert.equal(raras[0].apagada, false, "de día no hay lámpara apagada");
-  assert.deepEqual(raras[0].gatitos, [{ mundo: 2, x: 1280, y: 470, animacion: "sentado", cuadro: 1, mira: 1, sucio: false, mejorAmigo: false, arropado: false }]);
+  assert.deepEqual(raras[0].gatitos, [{ mundo: 2, x: 1640, y: 470, animacion: "sentado", cuadro: 1, mira: 1, sucio: false, mejorAmigo: false, arropado: false }]);
 });

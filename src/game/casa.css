@@ -48,7 +48,7 @@
 @keyframes casa-luz-puerta { from { opacity: 0; } 30% { opacity: 1; } to { opacity: 0; } }
 
 /* Noche (21–8 h): tono azul, lámpara encendida y ventana con luna. */
-.casa-luz-noche { left: -1140px; top: 0; width: 2420px; height: 540px; z-index: 1000; pointer-events: none; opacity: 0; transition: opacity 1s; background: radial-gradient(circle at var(--lampara, 1215px 175px), #ffd9701f 0 90px, #0b124599 300px); }
+.casa-luz-noche { left: -1140px; top: 0; width: 2780px; height: 540px; z-index: 1000; pointer-events: none; opacity: 0; transition: opacity 1s; background: radial-gradient(circle at var(--lampara, 1215px 175px), #ffd9701f 0 90px, #0b124599 300px); }
 .casa-escena.is-noche .casa-luz-noche { opacity: 1; }
 
 /* Gatito: cuadro de 160 × 160 de la hoja pintada con su paleta. El componente lo coloca con los pies (fila 152) en su
@@ -841,3 +841,27 @@
 @keyframes casa-confeti-cae { to { translate: 0 440px; rotate: 360deg; } }
 .casa-gatitos.is-quieta .casa-destello, .casa-gatitos.is-quieta .casa-semillitas i, .casa-gatitos.is-quieta .casa-confeti-conejos i, .casa-gatitos.is-quieta .casa-conejo-pide, .casa-gatitos.is-quieta .casa-decor-cueva-boton { animation: none; }
 @media (prefers-reduced-motion: reduce) { .casa-destello, .casa-semillitas i, .casa-confeti-conejos i, .casa-conejo-pide, .casa-decor-cueva-boton { animation: none; } }
+
+/* Noa en la casa (`docs/casa/noa.md`): su dibujo de 208 × 224 con los pies a 218, su alcoba, su cama y sus cuentos. */
+.casa-noa { width: 208px; height: 224px; transform: translateX(-50%) scale(var(--escala, 1)); transform-origin: 50% 97.3%; pointer-events: none; }
+.casa-noa-dibujo { position: absolute; inset: 0; background-repeat: no-repeat; image-rendering: pixelated; filter: drop-shadow(0 4px 2px #2f1d3355); }
+.casa-noa-boton { position: absolute; inset: 20px 50px 0; padding: 0; border: 0; border-radius: 40px; background: transparent; }
+.casa-noa-boton:focus-visible, .casa-estanteria-noa:focus-visible { outline: 4px solid #ffd76a; }
+.casa-noa.is-cogida .casa-noa-dibujo { animation: casa-colgando .6s ease-in-out infinite alternate; }
+.casa-noa.is-botando .casa-noa-dibujo { animation: casa-gatito-bota 750ms ease-in-out infinite; }
+.casa-noa.is-salta .casa-noa-dibujo { animation: casa-noa-salta .6s ease-out; }
+@keyframes casa-noa-salta { 50% { translate: 0 -50px; } }
+.casa-puf { position: absolute; left: 50%; top: 55%; width: 170px; height: 170px; margin: -85px 0 0 -85px; border-radius: 50%; background: radial-gradient(circle at 30% 40%, #fff 0 24%, transparent 26%), radial-gradient(circle at 70% 35%, #fff 0 22%, transparent 24%), radial-gradient(circle at 50% 68%, #fff 0 28%, transparent 30%), radial-gradient(circle, #fff8e9 0 40%, transparent 68%); animation: casa-puf .8s ease-out forwards; }
+@keyframes casa-puf { 0% { opacity: 1; transform: scale(.4); } 60% { opacity: .9; } 100% { opacity: 0; transform: scale(1.3); } }
+.casa-alcoba { top: 0; height: 540px; image-rendering: pixelated; }
+.casa-estanteria-noa { z-index: 2; padding: 0; border: 0; border-radius: 12px; background: transparent; pointer-events: none; }
+.casa-cama-noa { position: absolute; display: block; background-repeat: no-repeat; background-size: 200% 100%; image-rendering: pixelated; pointer-events: none; }
+.casa-cama-noa.is-deshecha { background-position: 100% 0; }
+.casa-cama-noa.is-manta { clip-path: inset(34% 0 0 32%); }
+.casa-lamparita { z-index: 1001; width: 220px; height: 220px; margin: -110px 0 0 -110px; border-radius: 50%; background: radial-gradient(circle, #ffe7a066 0 14%, #ffd97022 40%, transparent 70%); pointer-events: none; }
+.casa-cuento { z-index: 1300; padding: 8px; border: 4px solid #2f1d33; border-radius: 16px; background: #c2622a; pointer-events: none; }
+.casa-cuento-paginas { display: flex; gap: 4px; animation: casa-cuento .4s ease-out; }
+.casa-cuento-paginas i { display: grid; place-items: center; width: 84px; height: 96px; border-radius: 8px; background: #fff8e9; font-style: normal; font-size: 48px; }
+.casa-cuento .pictograma { width: 64px; height: 64px; margin: 0; }
+@keyframes casa-cuento { from { transform: scaleX(.2); opacity: .3; } }
+@media (prefers-reduced-motion: reduce) { .casa-noa-dibujo, .casa-noa .casa-noa-dibujo, .casa-cuento-paginas { animation: none; } .casa-puf { display: none; } }

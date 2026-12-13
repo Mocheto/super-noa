@@ -4,7 +4,7 @@ Dossier del arte de la ampliación de la casa. Ticket: [Prompts del arte de los 
 
 ## Estado
 
-- **Recortadas y montadas** (13-12-2026); el juego todavía no las usa. Las originales están en `../super-noa-arte-original/casa-mas-animales-v1/` y las monta `prototypes/tools/casa-mas-animales-recorte.py`.
+- **Recortadas y montadas** (13-12-2026); el juego usa ya las de Noa (alcoba, cama y trajes); las de los animales, todavía no. Las originales están en `../super-noa-arte-original/casa-mas-animales-v1/` y las monta `prototypes/tools/casa-mas-animales-recorte.py`.
 - No hay que generar: el tarrito de miel y la Reina Melisa (ya existen), los pañuelos, la lluvia, la nieve, las luciérnagas, las zetas y las estelas (van por código).
 
 ## Medidas

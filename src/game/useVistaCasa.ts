@@ -2,6 +2,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { AMPLIACION_PORTILLO } from "./casaBosqueArte.ts";
 import { AMPLIACION_JARDIN, CORTE } from "./casaConejos";
+import { HABITACION_CASA } from "./casaHabitacion";
 import { aEscena, autodeslizar, centrarEn, ESCENA_CASA, escalaCasa, limitarVista, VISTA_MINIMA_HABITACION } from "./casaInteraccion";
 
 /** Espacio de pantalla que no es habitación: botón de salir arriba, márgenes y marco. */
@@ -44,8 +45,8 @@ export function useVistaCasa({ enJardin, bajoTierra }: { enJardin: boolean; bajo
   const anchoVisible = medidas.anchoVisor / medidas.escala;
   // Las dos estancias se deslizan también por su ampliación de la izquierda (x negativas).
   const vistaMin = enJardin ? -AMPLIACION_JARDIN : VISTA_MINIMA_HABITACION;
-  // El jardín se amplía por la derecha con el portillo del bosque.
-  const vistaMax = ESCENA_CASA.ancho + (enJardin ? AMPLIACION_PORTILLO : 0);
+  // Por la derecha, el jardín se amplía con el portillo del bosque y la habitación con la alcoba de Noa.
+  const vistaMax = ESCENA_CASA.ancho + (enJardin ? AMPLIACION_PORTILLO : HABITACION_CASA.ampliacionDerecha);
   const vistaX = limitarVista(vista ?? 0, anchoVisible, vistaMin, vistaMax);
 
   // La habitación cabe a lo alto; en pantallas estrechas no baja de 0,75 y se desliza.
@@ -73,8 +74,8 @@ export function useVistaCasa({ enJardin, bajoTierra }: { enJardin: boolean; bajo
     return () => { observador.disconnect(); window.removeEventListener("resize", medir); };
   }, []);
 
-  /** Deja `x` en el centro (por defecto, sin pasar de la escena de siempre por la derecha). */
-  const centrar = (x: number, minimo = vistaMin, maximo = ESCENA_CASA.ancho) => setVista(centrarEn(x, anchoVisible, minimo, maximo));
+  /** Deja `x` en el centro (por defecto, en el jardín, sin pasar hasta el portillo). */
+  const centrar = (x: number, minimo = vistaMin, maximo: number = enJardin ? ESCENA_CASA.ancho : vistaMax) => setVista(centrarEn(x, anchoVisible, minimo, maximo));
   /** La flecha del borde: la vista pasa a lo siguiente. */
   const deslizar = (hacia: -1 | 1) => setVista(limitarVista(vistaX + hacia * anchoVisible * 0.6, anchoVisible, vistaMin, vistaMax));
   const quedaIzquierda = !bajoTierra && vistaX > vistaMin + 1;
@@ -140,7 +141,7 @@ export function useAutodeslizar({ activo, autoRef, setVista, anchoVisible, vista
     let fotograma = 0;
     const paso = () => {
       if (autoRef.current) {
-        setVista((actual) => limitarVista((actual ?? 0) + autoRef.current * AUTODESLIZAR_PX, anchoVisible, enJardin ? Math.min(0, actual ?? 0) : vistaMin, Math.max(ESCENA_CASA.ancho, (actual ?? 0) + anchoVisible)));
+        setVista((actual) => limitarVista((actual ?? 0) + autoRef.current * AUTODESLIZAR_PX, anchoVisible, enJardin ? Math.min(0, actual ?? 0) : vistaMin, Math.max(enJardin ? ESCENA_CASA.ancho : ESCENA_CASA.ancho + HABITACION_CASA.ampliacionDerecha, (actual ?? 0) + anchoVisible)));
         alDeslizarRef.current();
       }
       fotograma = requestAnimationFrame(paso);

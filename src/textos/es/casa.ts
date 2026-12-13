@@ -207,6 +207,12 @@ export const casa = {
       porGanar: { oculto: "{parte} de la cueva, opción {numero}: todavía por ganar" },
     },
   },
+  noa: {
+    saluda: { oculto: "Noa: saludar" },
+    estanteria: { oculto: "Estantería: Noa lee un cuento" },
+    cuento: { oculto: "Noa lee un cuento" },
+    arropa: { oculto: "Arropar a Noa" },
+  },
   jardin: {
     mariposa: { oculto: "Mariposa: tócala para que se pose junto a un gatito" },
     macetero: {

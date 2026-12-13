@@ -13,6 +13,8 @@ export type Habitacion = {
   ancho: number;
   /** Lo que la habitación se ha ampliado por la izquierda (mapa «Pecera en la casa»): su fondo empieza en x = -`ampliacion`. */
   ampliacion: number;
+  /** Y por la derecha, con la alcoba de Noa (`casaNoa.ts`): el suelo llega hasta ella. */
+  ampliacionDerecha: number;
   alto: number;
   fondo: string;
   /** Franja de suelo por la que se anda: de `fondo` (más lejos) a `delante` (más cerca), entre `izquierda` y `derecha`. */
@@ -47,6 +49,7 @@ export const HABITACION_CASA: Habitacion = {
   id: "salon",
   ancho: 1280,
   ampliacion: 1140,
+  ampliacionDerecha: 360,
   alto: 540,
   /**
    * La habitación vacía, con la ampliación de la izquierda (2420 × 540: su esquina de arriba a la izquierda es
@@ -54,7 +57,7 @@ export const HABITACION_CASA: Habitacion = {
    * son de la jaula de hámsters (`casaHamsters.ts`), donde los gatitos no entran; los 420 siguientes, de la pecera.
    */
   fondo: "./assets/worlds/casa-habitacion-vacia-v3.webp",
-  suelo: { fondo: 405, delante: 520, izquierda: -330, derecha: 1170 },
+  suelo: { fondo: 405, delante: 520, izquierda: -330, derecha: 1600 },
   escala: { fondo: 0.8, delante: 1 },
   sitios: {
     puerta: { x: 140, y: 420, para: null },

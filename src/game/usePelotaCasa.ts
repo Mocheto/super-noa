@@ -7,7 +7,7 @@ import type { CasaProgress, Cuidado } from "./casa";
 import type { Andante, Punto } from "./casaDeambular";
 import { modeloDibujado } from "./casaGatoArte";
 import type { Estancia } from "./casaJardin";
-import { ALTO_ABRAZO, quienJuega } from "./casaPelota";
+import { ALTO_ABRAZO, patada, quienJuega } from "./casaPelota";
 import { quiereLaPluma } from "./casaPluma";
 import type { SonidoCasa } from "./casaSonido";
 import { useJuegoPelota, type Lanzamiento } from "./useJuegoPelota";
@@ -90,5 +90,7 @@ export function usePelotaCasa({
     lanzar(punto.x, punto.y, antes ? { vx: (punto.x - antes.x) / s, vy: (punto.y - antes.y) / s } : undefined);
   };
 
-  return { capaRef, jugada: juego.jugada, enMarchaRef: juego.enMarchaRef, lanzar, coger, arrastrar, soltar };
+  const patear = (hacia: 1 | -1) => juego.cambiar((actual) => patada(actual, hacia));
+
+  return { patear, capaRef, jugada: juego.jugada, enMarchaRef: juego.enMarchaRef, lanzar, coger, arrastrar, soltar };
 }

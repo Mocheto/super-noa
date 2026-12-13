@@ -18,6 +18,7 @@ import { conComplemento } from "./casaComplementos.ts";
 import { CELDAS_MACETEROS, HOJA_MACETEROS, JARDIN, luciernagasDelJardin } from "./casaJardin.ts";
 import { ESCENA_BOSQUE, SITIOS_BOSQUE } from "./casaBosque.ts";
 import { estanqueDeFoto } from "./casaEstanque.ts";
+import { ALCOBA, CAMA_NOA, CELDA_NOA, hojaDeNoa, PIES_NOA } from "./casaNoa.ts";
 import { cargarArteBosque, pintarClaro, pintarCopas, pintarPantalla, pintarPajarito, pintarArdilla, pintarPortillo } from "./casaBosqueArte.ts";
 
 /** Fila de los pies dentro del cuadro del gato (la misma que en la casa). */
@@ -142,6 +143,15 @@ export async function dibujarFoto(lienzo: HTMLCanvasElement, foto: FotoCasa): Pr
   const fondo = enJardin ? null : await cargar(await fondoConPared(HABITACION.fondo, foto.decoracion.pared));
   // El fondo de la habitación empieza en x = -ampliacion de la escena (la ampliación de la izquierda).
   if (fondo) contexto.drawImage(fondo, foto.vista.x + HABITACION.ampliacion, 0, foto.vista.ancho, ALTO, 0, 0, ancho, ALTO * escala);
+  // La alcoba de Noa, a la derecha, con la pared del mismo tono, y su cama.
+  if (!enJardin && foto.vista.x + foto.vista.ancho > ALCOBA.left) {
+    const alcoba = await cargar(await fondoConPared(ALCOBA.imagen, foto.decoracion.pared));
+    pintar(alcoba, { x: 0, y: 0, ancho: alcoba.naturalWidth, alto: alcoba.naturalHeight }, { x: ALCOBA.left, y: 0, ancho: ALCOBA.width, alto: ALTO });
+  }
+  const cama = enJardin ? null : await cargar(CAMA_NOA.imagen);
+  const acostada = foto.noa?.cuadro === 13;
+  const cajaCama = { x: CAMA_NOA.left, y: CAMA_NOA.top, ancho: CAMA_NOA.width, alto: CAMA_NOA.height };
+  if (cama) pintar(cama, { x: acostada ? CAMA_NOA.width : 0, y: 0, ancho: CAMA_NOA.width, alto: CAMA_NOA.height }, cajaCama);
   // La jaula de hámsters, a la izquierda de la pecera.
   if (saleLaJaula(foto)) await pintarJaulaEnFoto(contexto, foto, escala, cargar);
   // La pecera de la ampliación: el mueble, los cuatro peces como al empezar y el cristal por delante.
@@ -196,8 +206,28 @@ export async function dibujarFoto(lienzo: HTMLCanvasElement, foto: FotoCasa): Pr
   }
   for (const mueble of enJardin ? [] : DELANTE_DE_LA_VENTANA) await pintarMueble(mueble);
 
+  // Noa, entre los gatitos según su profundidad (dormida, debajo de los de la cama).
+  const pintarNoa = async () => {
+    const noa = foto.noa;
+    if (!noa) return;
+    const hoja = await cargar(hojaDeNoa(noa.cuadro === 13 ? "pijama" : noa.ropa));
+    const escala = noa.cuadro === 13 ? 1 : escalaEnSuelo(enJardin ? JARDIN : HABITACION, noa.y);
+    const caja = { x: noa.x - CELDA_NOA.ancho * escala / 2, y: noa.y - PIES_NOA * escala, ancho: CELDA_NOA.ancho * escala, alto: CELDA_NOA.alto * escala };
+    pintar(hoja, { x: noa.cuadro * CELDA_NOA.ancho, y: 0, ancho: CELDA_NOA.ancho, alto: CELDA_NOA.alto }, caja, noa.cuadro === 13 || noa.mira < 0);
+    if (cama && noa.arropada && noa.cuadro === 13) {
+      // La manta, por encima de ella: la parte de los pies de la cama hecha.
+      const desde = { x: CAMA_NOA.width * 0.32, y: CAMA_NOA.height * 0.34 };
+      pintar(cama, { x: desde.x, y: desde.y, ancho: CAMA_NOA.width - desde.x, alto: CAMA_NOA.height - desde.y },
+        { x: CAMA_NOA.left + desde.x, y: CAMA_NOA.top + desde.y, ancho: CAMA_NOA.width - desde.x, alto: CAMA_NOA.height - desde.y });
+    }
+  };
+  let faltaNoa = Boolean(foto.noa);
+  const zNoa = foto.noa && (foto.noa.cuadro === 13 ? CAMA_NOA.z : foto.noa.y);
   // Gatitos, de atrás adelante; los arropados, con su pose propia (cabeza fuera y mantita de su color).
-  for (const gatito of [...foto.gatitos].sort((a, b) => a.y - b.y)) {
+  // El que se acurruca en la cama va por delante de ella.
+  const zDe = (gatito: GatitoEnFoto) => !enJardin && gatito.x > CAMA_NOA.left && gatito.x < CAMA_NOA.left + CAMA_NOA.width && gatito.y < CAMA_NOA.z && gatito.y > CAMA_NOA.top + 80 ? CAMA_NOA.z + 2 : gatito.y;
+  for (const gatito of [...foto.gatitos].sort((a, b) => zDe(a) - zDe(b))) {
+    if (faltaNoa && zDe(gatito) > zNoa!) { faltaNoa = false; await pintarNoa(); }
     const variante = { sucio: gatito.sucio, mejorAmigo: gatito.mejorAmigo };
     const caja = cajaDeGatito(gatito, enJardin);
     if (gatito.arropado) {
@@ -225,6 +255,8 @@ export async function dibujarFoto(lienzo: HTMLCanvasElement, foto: FotoCasa): Pr
     pintar(hoja, { x: gatito.cuadro * CUADRO_GATO, y: fila * CUADRO_GATO, ancho: CUADRO_GATO, alto: CUADRO_GATO }, caja, gatito.mira < 0);
     for (const pieza of piezas) if (!pieza.detras) await pintarPieza(pieza);
   }
+
+  if (faltaNoa) await pintarNoa();
 
   // Canela y Algodón, si la foto coge su ampliación de día.
   const conejos = conejosDeFoto(foto);

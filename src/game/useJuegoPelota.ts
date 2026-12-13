@@ -125,5 +125,13 @@ export function useJuegoPelota(capaRef: RefObject<HTMLDivElement | null>, casa: 
   // La capa aparece con el primer lanzamiento: se pinta en cuanto está.
   useEffect(() => { if (activo) pintar(); }, [activo, pintar]);
 
-  return { jugada, enMarchaRef, lanzar };
+  /** Cambia el juego en marcha desde fuera (la patada de Noa): el gatito queda libre y la pelota sigue sola. */
+  const cambiar = useCallback((cambio: (juego: Juego) => Juego) => {
+    const enMarcha = enMarchaRef.current;
+    if (!enMarcha) return;
+    enMarchaRef.current = { juego: cambio(enMarcha.juego), mundo: null, gatito: null };
+    anunciar();
+  }, [anunciar]);
+
+  return { jugada, enMarchaRef, lanzar, cambiar };
 }

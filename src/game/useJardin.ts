@@ -22,7 +22,7 @@ type Responder = (respuesta: { gatito: number; tipo: RespuestaCuidado; cuidado: 
 
 export function useJardin({
   estancia, setEstancia, temporizadores, casaRef, guardar, sonidoRef, responder, reduceMotion, acostando,
-  gatitos, lista, sitioDia, pararGatito, colocar, cambiarAndante, ponerAndante, centrar, alCruzar,
+  gatitos, lista, sitioDia, pararGatito, colocar, cambiarAndante, ponerAndante, centrar, alCruzar, alRegar,
 }: {
   estancia: Estancia;
   setEstancia: (estancia: Estancia) => void;
@@ -43,6 +43,8 @@ export function useJardin({
   centrar: (x: number) => void;
   /** Noa cruza la puerta hacia `estancia`: la casa abre al visitante, coloca la vista y cierra lo que haya abierto. */
   alCruzar: (estancia: Estancia) => void;
+  /** Noa va al macetero y, al llegar, lo riega (`mojar`). */
+  alRegar: (indice: number, mojar: () => void) => void;
 }) {
   const enJardin = estancia === "jardin";
   /** Gatitos que botan en la colchoneta del jardín ahora mismo. */
@@ -143,13 +145,14 @@ export function useJardin({
     if (mariposa) tocarMariposa(mariposa, event.timeStamp);
   };
 
-  /** Regar un macetero: cae el agua y, una vez al día, crece; en flor, brillitos. */
-  const regarMacetero = (indice: number) => {
+  /** El agua en un macetero: cae y, una vez al día, crece; en flor, brillitos. */
+  const mojar = (indice: number) => {
     const resultado = regar(casaRef.current, indice, new Date());
     if (resultado.casa !== casaRef.current) guardar(resultado.casa);
     if (resultado.crecio || resultado.brillitos) sonidoRef.current?.golpeBano("campanita");
     ponerRiego({ indice, efecto: resultado.crecio ? "crece" : resultado.brillitos ? "brilla" : "espera" }, 1400);
   };
+  const regarMacetero = (indice: number) => alRegar(indice, () => mojar(indice));
   /** Con el teclado, la regadera riega el primer macetero que aún se puede regar hoy. */
   const regarConTeclado = (event: ReactMouseEvent<HTMLButtonElement>) => {
     if (event.detail !== 0) return;

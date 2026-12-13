@@ -1,6 +1,6 @@
 # Noa en la casa
 
-Especificación del mapa [«Más animales y Noa dentro de la casa de los gatitos» (#583)](https://github.com/Mocheto/super-noa/issues/583). Las decisiones están en #586 y #592. **Sin construir.** El boceto está en la rama `boceto/mas-animales` (`prototypes/casa-mas-animales-boceto.html?p=noa&cama=3`), con dibujos de relleno.
+Especificación del mapa [«Más animales y Noa dentro de la casa de los gatitos» (#583)](https://github.com/Mocheto/super-noa/issues/583). Las decisiones están en #586 y #592. **Construido** (#608). El boceto está en la rama `boceto/mas-animales` (`prototypes/casa-mas-animales-boceto.html?p=noa&cama=3`), con dibujos de relleno.
 
 Las medidas y los detalles marcados con † se fijan aquí y se pueden cambiar al construir.
 
@@ -42,7 +42,7 @@ Las medidas y los detalles marcados con † se fijan aquí y se pueden cambiar a
 
 - El traje de viaje elegido en el mapa; no se cambia desde la casa.
 - Un único pijama, que se pone al empezar la hora de dormir con un «puf»; por la mañana vuelve el traje.
-- En la hora de dormir va a su cama, se la arropa con la mantita como a un gatito y alguno se acurruca a sus pies. «¡BUENAS NOCHES!» sale cuando están arropados los gatitos y Noa.
+- En la hora de dormir va a su cama, se la arropa con la mantita como a un gatito y el último gatito de casa se acurruca a sus pies. «¡BUENAS NOCHES!» sale cuando están arropados los gatitos y Noa.
 
 ## Fotos y guardado
 

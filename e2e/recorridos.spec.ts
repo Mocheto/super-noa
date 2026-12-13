@@ -40,6 +40,14 @@ test("la habitación: deslizar la vista, la pecera y la jaula de hámsters", asy
   await expect(boton(page, "Saco de semillas")).toBeHidden();
 });
 
+test("Noa en la casa: saluda y lee un cuento en su alcoba", async ({ page }) => {
+  await irALaCasa(page);
+  await cerrarLlegada(page);
+  await pulsarEnEscena(page, "Noa: saludar");
+  await pulsarEnEscena(page, "Estantería: Noa lee un cuento");
+  await expect(page.getByRole("img", { name: "Noa lee un cuento" })).toBeVisible();
+});
+
 test("el jardín y la madriguera", async ({ page }) => {
   await irALaCasa(page);
   await pulsarEnEscena(page, "Puerta: sal al jardín");

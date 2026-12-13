@@ -25,9 +25,13 @@ import { useJardin } from "./useJardin";
 import { useQuienEnCasa } from "./useQuienEnCasa";
 import { useVisitante } from "./useVisitante";
 import { useBosqueEnCasa } from "./useBosqueEnCasa";
+import { useNoa } from "./useNoa";
+import { CamaNoa, CuentoNoa, escalaDeNoa, NoaEnEscena } from "./NoaEnEscena";
+import { ALCOBA, CAMA_NOA, cuadroDeNoa, CUENTO_MS, dondeSeSueltaNoa, ESTANTERIA_NOA, INDICE_NOA, LAMPARITA, LEE_EN, noaEn, PIES_DE_CAMA, SENTADA_MS, sobreNoa, type Noa } from "./casaNoa";
+import { TRAJE_DE_SIEMPRE, type TrajeId } from "./trajes";
 import { useFocoFlechaMadriguera, useMadrigueraVista } from "./useMadrigueraVista";
 import { useHoraDeDormir, usePestanaVisible, useRelojCasa } from "./useRelojCasa";
-import { andando, gatitoBajo, ir, nuevoAndante, type Andante, type Punto } from "./casaDeambular";
+import { andando, gatitoBajo, ir, nuevoAndante, parar as pararAndante, type Andante, type Punto } from "./casaDeambular";
 import { aterrizar, escalaEnSuelo, HABITACION_CASA } from "./casaHabitacion";
 import { PECERA, sobreLasPuertas, type SonidoPecera } from "./casaPecera";
 import { PeceraCasa, type MandosPecera } from "./PeceraCasa";
@@ -80,6 +84,8 @@ import "./casa.css";
 type Props = {
   casa: CasaProgress | undefined;
   levelStats: Record<string, { completed?: boolean } | undefined>;
+  /** El traje de viaje de Noa, elegido en el mapa. */
+  traje?: TrajeId;
   reduceMotion: boolean;
   /** Silencio del juego y volúmenes de efectos y de música (0–100). */
   muted: boolean;
@@ -159,7 +165,7 @@ const ANIMACION_DE_VIDA: Record<EstadoVida, AnimacionGato> = { andar: "andar", s
  * acariciar desde el menú del gatito, lanzar la pelota y barrer las huellas) en una habitación de 1280 × 540 que se
  * desliza con el dedo. La habitación, los objetos y los gatitos son provisionales hasta que llegue su arte.
  */
-export function CasaGatitos({ casa: guardada, levelStats, reduceMotion, muted, effectsVolume, musicVolume, onGuardar, regalos: regalosGuardados, onGuardarRegalos, onAmistad, onSalir }: Props) {
+export function CasaGatitos({ casa: guardada, levelStats, reduceMotion, muted, effectsVolume, musicVolume, onGuardar, regalos: regalosGuardados, onGuardarRegalos, onAmistad, onSalir, traje = TRAJE_DE_SIEMPRE }: Props) {
   const inicial = useMemo(() => conNecesidadesDePrueba(prepararCasa(guardada, levelStats, new Date()), pruebas), [guardada, levelStats]);
   const [casa, setCasa] = useState(inicial);
   const [llegan] = useState(() => llegadasPendientes(inicial));
@@ -183,7 +189,8 @@ export function CasaGatitos({ casa: guardada, levelStats, reduceMotion, muted, e
   });
   const {
     acostando, empezar: acostar, terminar: terminarDeDormir, lamparaApagada, cambiarLampara, encenderLampara, alArropar, buenasNoches, cerrarBuenasNoches,
-  } = useHoraDeDormir({ ajustes, casaRef, nocheReloj });
+  } = useHoraDeDormir({ ajustes, casaRef, nocheReloj, noaArropada: () => noaArropadaRef.current() });
+  const noaArropadaRef = useRef<() => boolean>(() => false);
   // Foto recién hecha: destello y miniatura que vuela a la bandeja.
   const [flash, setFlash] = useState(0);
   const noche = nocheReloj || acostando;
@@ -285,6 +292,7 @@ export function CasaGatitos({ casa: guardada, levelStats, reduceMotion, muted, e
   } = useJardin({
     estancia, setEstancia, temporizadores, casaRef, guardar, sonidoRef, responder: (respuesta) => responder(respuesta, RESPUESTA_MS), reduceMotion, acostando,
     gatitos, lista, sitioDia, pararGatito, colocar, cambiarAndante, ponerAndante, centrar,
+    alRegar: (indice, mojar) => noaEnCasa.regar(indice, mojar),
     alCruzar: (otra) => {
       // Si llamaba un visitante, al abrir pasa al jardín.
       if (otra === "jardin") abrirAlVisitante();
@@ -330,6 +338,7 @@ export function CasaGatitos({ casa: guardada, levelStats, reduceMotion, muted, e
   const dibujoPuertas = useDibujoDeColor(PECERA.escondite.puertas, "mueblePecera", decoracion.mueblePecera);
   const dibujoJaula = useDibujoDeColor(ARTE_JAULA.jaula, "baseJaula", decoracion.baseJaula);
   const fondo = useFondoPared(HABITACION.fondo, decoracion.pared);
+  const fondoAlcoba = useFondoPared(ALCOBA.imagen, decoracion.pared);
 
   // El regalo (mapa «Ganar decoraciones de la casa»): lo que se tiene, lo que acaba de salir y su confeti.
   const { regalos, premio, confeti, abrirCaja, cerrarTarjeta } = useRegalosCasa({
@@ -516,6 +525,9 @@ export function CasaGatitos({ casa: guardada, levelStats, reduceMotion, muted, e
    * tienen ganas de jugar corren tras la pluma y los demás la miran.
    */
   const mandarGatito = (mundo: number, indice: number, andante: Andante, momento: number, ms: number): Mando | null => {
+    // Al que Noa va a acariciar la espera quieto.
+    const tarea = noaEnCasa.noaRef.current.tarea;
+    if (tarea?.que === "acariciar" && tarea.mundo === mundo) return { queda: andante.destino ? pararAndante(andante, momento) : andante };
     if (cogidoRef.current?.indice === indice || menuRef.current === mundo || bano === mundo || botandoRef.current.includes(mundo)) return { queda: andante };
     const libre = fase === "casa" && !seVanRef.current.has(mundo) && !saliendoRef.current.includes(mundo);
     const juego = pelotaRef.current;
@@ -527,6 +539,67 @@ export function CasaGatitos({ casa: guardada, levelStats, reduceMotion, muted, e
       return { queda: perseguir(andante, pluma, (enJardin ? JARDIN : HABITACION).suelo, ms, momento, (indice - (gatitos.length - 1) / 2) * HUECO_PERSEGUIR) };
     }
     return !andando(andante) && Math.abs(pluma.x - andante.x) > 4 ? { sigue: { ...andante, mira: pluma.x > andante.x ? 1 : -1 } } : null;
+  };
+
+  // Noa (`docs/casa/noa.md`): con pijama y en la cama a la hora de dormir (y el resto de esa noche).
+  const enLaCama = acostando || (noche && arropados.length > 0);
+  const noaEnCasa = useNoa({
+    casaRef, guardar, estancia, jardinAlEntrar: noaEn(inicial) === "jardin", activa: fase === "casa" && enBosque === null && bano === null && vestidor === null, noche, enLaCama,
+    arropadaAlEntrar: enLaCama && !acostando, cogida: cogido?.indice === INDICE_NOA, reduceMotion, temporizadores, sonidoRef, pelotaRef, patear: pelota.patear, plumaRef,
+  });
+  const { noa } = noaEnCasa;
+  useEffect(() => { noaArropadaRef.current = noaEnCasa.estaArropada; }, [noaEnCasa.estaArropada]);
+  const noaVisible = noaEn(casa) === estancia;
+  const noaCogida = cogido?.indice === INDICE_NOA;
+  const noaALaVista: Noa = noaCogida ? { ...noa, x: cogido!.x, y: cogido!.y + COGIDO_PIES, destino: null, pose: "quieta" } : noa;
+  const ropaDeNoa = enLaCama ? "pijama" : traje;
+  const enCama = noa.pose === "duerme" && !noa.destino && !noaCogida;
+  const leyendo = noaVisible && !noaCogida && noa.tarea?.que === "cuento" && !noa.destino;
+  /** El gatito subido encima de Noa en el cojín. */
+  const [subido, ponerSubido] = useEfimero<{ mundo: number }>(temporizadores);
+  const arroparNoa = () => {
+    if (!noaEnCasa.arropar()) return;
+    sonidoRef.current?.golpeBano("campanita");
+    alArropar(casaRef.current);
+  };
+  // Con un visitante dentro del jardín, va a saludarlo (una vez).
+  const saludadoRef = useRef<string | null>(null);
+  useEffect(() => {
+    if (visita?.fase !== "dentro" || !enJardin || saludadoRef.current === visita.animal) return;
+    saludadoRef.current = visita.animal;
+    noaEnCasa.saludarA(piesVisitante);
+  }, [visita, enJardin]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  /** Los gatitos despiertos que pueden ir adonde Noa. */
+  const paraIrConNoa = (mundo: number, indice: number) => !arropados.includes(mundo) && cogidoRef.current?.indice !== indice
+    && !botandoRef.current.includes(mundo) && !saliendoRef.current.includes(mundo) && (andando(lista[indice]) || lista[indice].pose !== "dormir");
+  /** Van deprisa adonde se les llama y luego vuelven a su paso. */
+  const acudir = (mundos: readonly number[]) => {
+    mundos.forEach((mundo) => { seVanRef.current.delete(mundo); rapidosRef.current.add(mundo); });
+    temporizadores.despues(4000, () => mundos.forEach((mundo) => rapidosRef.current.delete(mundo)));
+  };
+  /** El cuento: los gatitos despiertos van a escuchar. */
+  const contarCuento = () => {
+    const oyentes = gatitos.filter(paraIrConNoa);
+    acudir(oyentes);
+    const sitios = [[-130, 505], [-230, 522], [-330, 503], [-430, 520], [-530, 503]].map(([dx, y]) => ({ x: LEE_EN.x + dx, y }));
+    oyentes.forEach((mundo, orden) => irGatito(mundo, sitios[orden % sitios.length], "sentarse", CUENTO_MS / 1000, performance.now()));
+  };
+  const leerCuento = () => noaEnCasa.leer(contarCuento);
+  /** Sentada en el cojín, un gatito se le sube. */
+  const subirseANoa = () => {
+    const { cojin } = HABITACION.sitios;
+    const cerca = gatitos.filter(paraIrConNoa).sort((a, b) => Math.abs(lista[gatitos.indexOf(a)].x - cojin.x) - Math.abs(lista[gatitos.indexOf(b)].x - cojin.x))[0];
+    if (cerca === undefined) return;
+    acudir([cerca]);
+    irGatito(cerca, { x: cojin.x + 66, y: cojin.y - 26 }, "sentarse", SENTADA_MS / 1000, performance.now());
+    ponerSubido({ mundo: cerca }, SENTADA_MS);
+  };
+  /** Delante de lo que le tocaría: el que está subido en Noa y el que se acurruca en su cama. */
+  const zDeGatito = (mundo: number, andante: Andante) => {
+    if (andante.destino) return undefined;
+    if (subido?.mundo === mundo) return Math.round(HABITACION.sitios.cojin.y);
+    return !enJardin && Math.hypot(andante.x - PIES_DE_CAMA.x, andante.y - PIES_DE_CAMA.y) < 6 ? CAMA_NOA.z + 2 : undefined;
   };
 
   useEffect(() => {
@@ -580,6 +653,7 @@ export function CasaGatitos({ casa: guardada, levelStats, reduceMotion, muted, e
     if (objeto.herramienta === "mantita") {
       const indice = tocar(punto);
       if (indice >= 0) taparGatito(indice);
+      else if (noaVisible && sobreNoa(punto, noaEnCasa.noaRef.current, 1)) arroparNoa();
     } else if (objeto.herramienta === "cuenco") {
       setAbanico(false);
       const indice = tocar(punto);
@@ -619,7 +693,11 @@ export function CasaGatitos({ casa: guardada, levelStats, reduceMotion, muted, e
     const sobreMariposa = mariposasVisibles && mariposaBajo(punto, mariposasEn(momento).map((m) => m.activa ? null : m)) >= 0;
     // La caja del regalo se dibuja delante de todos: lo que se ve encima es lo que recibe el toque.
     const sobreCaja = hayCaja && enLaCajaDeRegalo(punto);
-    const indice = sobreMariposa || sobreCaja || sobreVisitante(punto) ? -1 : tocar(punto);
+    const tapa = sobreMariposa || sobreCaja || sobreVisitante(punto);
+    const indice = tapa ? -1 : tocar(punto);
+    // Noa, si está delante de ese gatito (o no hay ninguno).
+    if (!tapa && noaVisible && sobreNoa(punto, noaEnCasa.noaRef.current, escalaDeNoa(noa, estancia))
+      && (indice < 0 || noa.y > lista[indice].y + 1)) return INDICE_NOA;
     if (indice >= 0) pararGatito(indice);
     return indice;
   };
@@ -662,19 +740,38 @@ export function CasaGatitos({ casa: guardada, levelStats, reduceMotion, muted, e
 
   /** El menú no se abre con un gatito dormido o arropado, ni con uno que bota o está entrando o saliendo. */
   const abrirMenu = (indice: number) => {
+    if (indice === INDICE_NOA) { noaEnCasa.saludar(); return; }
     const aspecto = aspectos[indice];
     if (!aspecto || aspecto.dormido || aspecto.llegando || botando.includes(aspecto.mundo) || saliendo.includes(aspecto.mundo)) return;
     seVanRef.current.delete(aspecto.mundo);
     setMenu(aspecto.mundo);
   };
-  /** ACARICIA: se atiende en el acto y el menú se cierra. */
+  /** ACARICIA: el menú se cierra y Noa va deprisa a acariciarlo; cuenta cuando llega. */
+  const atenderRef = useRef<(mundo: number) => void>(() => {});
+  useEffect(() => {
+    atenderRef.current = (mundo) => {
+      const indice = gatitos.indexOf(mundo);
+      if (indice >= 0 && cogidoRef.current?.indice !== indice) atender(indice, "acariciar");
+    };
+  });
   const acariciar = (indice: number) => {
     setMenu(null);
-    atender(indice, "acariciar");
+    const mundo = gatitos[indice];
+    if (mundo === undefined) return;
+    pararGatito(indice);
+    noaEnCasa.acariciar(mundo, lista[indice], () => atenderRef.current(mundo));
   };
 
   /** Suelta al gatito cogido: en la bañera, si está sucio, se abre su baño; en el armario, el vestidor; si no, aterriza en el suelo. */
   const soltarGatito = (suelto: Cogido, momento: number) => {
+    if (suelto.indice === INDICE_NOA) {
+      const pies = { x: suelto.x, y: suelto.y + COGIDO_PIES };
+      noaEnCasa.soltar(dondeSeSueltaNoa(suelto, pies, { estancia, acostando }), pies, (donde) => {
+        if (donde === "cojin") subirseANoa();
+        if (donde === "estanteria") leerCuento();
+      });
+      return;
+    }
     const mundo = gatitos[suelto.indice];
     if (mundo === undefined) return;
     const pies = { x: suelto.x, y: suelto.y + COGIDO_PIES };
@@ -818,6 +915,9 @@ export function CasaGatitos({ casa: guardada, levelStats, reduceMotion, muted, e
           return { mundo, x: Math.round(andante.x), y: Math.round(andante.y), animacion, cuadro, mira, sucio: variante?.sucio ?? false, mejorAmigo: variante?.mejorAmigo ?? false, arropado: tapado,
             ...(!tapado && Object.keys(ropa).length ? { ropa } : {}) };
         }),
+      ...(noaVisible && noa.x >= xFoto - margen && noa.x <= xFoto + anchoFoto + margen
+        ? { noa: { x: Math.round(noa.x), y: Math.round(noa.y), cuadro: cuadroDeNoa(noa, performance.now()), mira: noa.mira, ropa: ropaDeNoa, ...(enCama && noaEnCasa.arropada ? { arropada: true } : {}) } }
+        : {}),
       // En el jardín, la foto guarda cómo estaba cada macetero.
       ...(enJardin ? { jardin: { maceteros: jardinDe(casa).maceteros.map(celdaDeMacetero), ...(visita ? { visitante: { animal: visita.animal, ...piesVisitante } } : {}) } } : {}),
     };
@@ -917,6 +1017,14 @@ export function CasaGatitos({ casa: guardada, levelStats, reduceMotion, muted, e
           {/* De noche, bajo tierra, una luz cálida y tenue. */}
           {enJardin && noche && <div className="casa-luz-cueva" aria-hidden="true"
             style={{ left: FONDO_CORTE.x, top: FONDO_CORTE.y, width: FONDO_CORTE.ancho, height: FONDO_CORTE.alto, "--luz": `${NODOS_TUNEL.dormitorio.x - FONDO_CORTE.x}px ${NODOS_TUNEL.dormitorio.y - FONDO_CORTE.y}px` } as CSSProperties} />}
+          {/* La alcoba de Noa, a la derecha, con su cama y sus cuentos; no se decora. */}
+          {!enJardin && <>
+            <img className="casa-alcoba" src={fondoAlcoba} alt="" draggable={false} style={{ left: ALCOBA.left, width: ALCOBA.width }} />
+            <CamaNoa ocupada={noaVisible && enCama} arropada={noaEnCasa.arropada} />
+            {fase === "casa" && !enLaCama && !decorando && <button type="button" className="casa-estanteria-noa" aria-label={t("casa.noa.estanteria.oculto")}
+              style={{ left: ESTANTERIA_NOA.izquierda, top: ESTANTERIA_NOA.arriba, width: ESTANTERIA_NOA.derecha - ESTANTERIA_NOA.izquierda, height: ESTANTERIA_NOA.abajo - ESTANTERIA_NOA.arriba }}
+              onClick={(event) => { if (event.detail === 0) { centrar(LEE_EN.x); leerCuento(); } }} />}
+          </>}
           {/* Muebles, cada uno en la versión elegida, sobre la habitación vacía. */}
           {!enJardin && MUEBLES_DE_LAMINA.map((mueble) => {
             const dibujo = MUEBLES_CASA[mueble].dibujo!;
@@ -931,7 +1039,7 @@ export function CasaGatitos({ casa: guardada, levelStats, reduceMotion, muted, e
             onGuardar={guardarHamsters} onSonido={sonarJaula} onPista={setPistaHamster} onAviso={avisarHamster}
             base={dibujoJaula} tubos={JUEGOS_TUBOS[decoracion.tubos]} casita={decoracion.casita} />
           {decorando && <>
-            <button type="button" className={`casa-mueble-zona is-pared${elegido === "pared" ? " is-elegido" : ""}`} style={{ left: -HABITACION.ampliacion, top: 0, width: HABITACION.ancho + HABITACION.ampliacion, height: PARED_HASTA }}
+            <button type="button" className={`casa-mueble-zona is-pared${elegido === "pared" ? " is-elegido" : ""}`} style={{ left: -HABITACION.ampliacion, top: 0, width: HABITACION.ancho + HABITACION.ampliacion + HABITACION.ampliacionDerecha, height: PARED_HASTA }}
               aria-label={tClave("casa.decorar.mueble.pared.oculto")} onClick={(event) => { if (event.detail === 0) setElegido("pared"); }} />
             {ZONAS_DE_DECORAR.map(({ mueble, caja, trozo }) => <button key={`${mueble}-${trozo}`} type="button" className={`casa-mueble-zona${elegido === mueble ? " is-elegido" : ""}`}
               style={{ left: caja.x, top: caja.y, width: caja.ancho, height: caja.alto }} tabIndex={trozo ? -1 : undefined} aria-hidden={trozo ? true : undefined}
@@ -941,7 +1049,7 @@ export function CasaGatitos({ casa: guardada, levelStats, reduceMotion, muted, e
             const caja = MUEBLES_CASA[destello.mueble].caja ?? { x: 0, y: 0, ancho: HABITACION.ancho, alto: PARED_HASTA };
             return <i key={`destello-${destello.id}`} className="casa-destello" aria-hidden="true" style={{ left: caja.x + caja.ancho / 2, top: caja.y + caja.alto / 2 }} />;
           })()}
-          {!enJardin && <><img className={`casa-armario${cogido ? " is-brilla" : ""}`} src={HABITACION.armario.imagen} alt="" draggable={false}
+          {!enJardin && <><img className={`casa-armario${cogido && !noaCogida ? " is-brilla" : ""}`} src={HABITACION.armario.imagen} alt="" draggable={false}
             style={{ left: HABITACION.armario.left, top: HABITACION.armario.top, width: HABITACION.armario.width, height: HABITACION.armario.height }} />
           <img className="casa-ventana-noche" src={VENTANA.imagen} alt="" draggable={false} style={{ left: VENTANA.left, top: VENTANA.top, width: VENTANA.width, height: VENTANA.height }} /></>}
           <canvas key={clima} ref={climaLienzoRef} className="casa-clima" width={ESCENA_CASA.ancho + (enJardin ? AMPLIACION_JARDIN + AMPLIACION_PORTILLO : 0)} height={ESCENA_CASA.alto} aria-hidden="true" />
@@ -981,17 +1089,20 @@ export function CasaGatitos({ casa: guardada, levelStats, reduceMotion, muted, e
             conMenu={conMenu?.mundo === aspecto.mundo} saluda={saludo?.mundo === aspecto.mundo}
             // Quien queda fuera de la vista no pinta bocadillo (sale el aviso del borde); junto al borde derecho, hacia el otro lado.
             bocadillo={conMenu?.mundo === aspecto.mundo || fueraDeVista(aspecto.andante.x) ? null : conBocadillo.has(aspecto.mundo) ? "grande" : "pequeno"}
-            bocadilloIzquierda={aspecto.andante.x + FIN_BOCADILLO * aspecto.escala > vistaX + anchoVisible} />)}
+            bocadilloIzquierda={aspecto.andante.x + FIN_BOCADILLO * aspecto.escala > vistaX + anchoVisible} z={zDeGatito(aspecto.mundo, aspecto.andante)} />)}
+          {noaVisible && <NoaEnEscena noa={noaALaVista} ropa={ropaDeNoa} cuadro={cuadroDeNoa(noaALaVista, reduceMotion ? noaALaVista.desde : ahora)} estancia={estancia} cogida={noaCogida} onSaludar={noaEnCasa.saludar} />}
+          {leyendo && <CuentoNoa key={noa.desde} noa={noa} onPagina={() => sonidoRef.current?.noa("pagina")} />}
           <div className="casa-luz-noche" aria-hidden="true" />
           {noche && !enJardin && <button type="button" className={`casa-lampara${lamparaApagada ? " is-apagada" : ""}`} aria-pressed={!lamparaApagada}
             aria-label={t("casa.dormir.lampara.oculto")} style={{ left: LAMPARA.x, top: LAMPARA.y, width: LAMPARA.ancho, height: LAMPARA.alto }}
             onClick={(event) => { if (event.detail === 0) cambiarLampara(); }} />}
+          {noche && !enJardin && !lamparaApagada && <i className="casa-lamparita" aria-hidden="true" style={{ left: LAMPARITA.x, top: LAMPARITA.y }} />}
           {hayCaja && <CajaRegalo onAbrir={abrirCaja} />}
           {confeti && !enJardin && <ConfetiRegalo key={confeti.id} />}
           {jugada && <div ref={pelotaCapaRef} className={`casa-pelota${jugada.fase === "empuja" ? " is-se-va" : ""}`} aria-hidden="true">
             <i className="casa-pelota-sombra" /><b className="casa-pelota-bola"><i className="casa-objeto is-pelota" /></b>
           </div>}
-          {arrastre?.herramienta === "pluma" && <CapaPluma capaRef={capaPlumaRef} ancho={ESCENA_CASA.ancho} alto={ESCENA_CASA.alto} />}
+          {arrastre?.herramienta === "pluma" && <CapaPluma capaRef={capaPlumaRef} ancho={ESCENA_CASA.ancho + (enJardin ? 0 : HABITACION.ampliacionDerecha)} alto={ESCENA_CASA.alto} />}
           {arrastre && arrastre.herramienta !== "pluma" && <i className={`${arrastre.comidaAmigo ? `casa-comida-amigo is-${arrastre.comidaAmigo}` : arrastre.comidaConejo && arrastre.comidaConejo !== "zanahoria" ? `casa-comida-conejo ${COMIDA_ICONO[arrastre.comidaConejo]}` : arrastre.comida ? `casa-comida is-${arrastre.comida}` : `casa-objeto is-${arrastre.herramienta}`} casa-arrastrado`} style={{ left: porcentajeX(arrastre.x), top: porcentajeY(arrastre.y) }} />}
         </div>
         {paso && reduceMotion && <span key={String(bajoTierra)} className="casa-fundido" aria-hidden="true" />}
@@ -1020,6 +1131,7 @@ export function CasaGatitos({ casa: guardada, levelStats, reduceMotion, muted, e
         onArroparSiguiente={() => {
           const indice = gatitos.findIndex((mundo) => !arropados.includes(mundo));
           if (indice >= 0) taparGatito(indice);
+          else arroparNoa();
         }} />}
       {fase === "casa" && bano === null && !decorando && !acostando && mirandoJaula && <BandejaJaula onVolver={() => centrar(SITIOS_CASA[1])}
         onDecorar={cambiarDecorar} onFoto={hacerFoto} onRellenar={(que) => jaulaRef.current?.rellenar(que)} />}

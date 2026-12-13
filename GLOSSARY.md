@@ -303,6 +303,18 @@ _Avoid_: Charca, lago, pecera (es otro mueble de la casa), animal del bosque (la
 Los dos animales del bosque que llegan al completar el mundo 6: Castaña, la cierva, y Trébol, su cervatillo, que la sigue y la imita. Viven tras una salida del fondo del claro y juegan a saltar el aro de flores.
 _Avoid_: Reno (es el juguete del mundo 13), visitante
 
+**Corona de flores**:
+Corona pequeña de margaritas que Noa teje tocando tres flores del prado de los ciervos y pone a Castaña o a Trébol. La llevan hasta que Noa sale del bosque y cuenta como una caricia.
+_Avoid_: Aro de flores (es el que saltan), corona de la ficha (marca al mejor amigo)
+
+**Arroyo**:
+Franja de agua del prado de los ciervos con tres sitios que Noa toca: la orilla de piedras (beben), el agua ancha (chapotean) y el paso estrecho (lo saltan). Con nieve se hiela.
+_Avoid_: Río, charca, estanque (es el del claro)
+
+**¡Ven!**:
+Paseo en fila por el prado: Noa arrastra el dedo desde un ciervo y Castaña, delante, y Trébol, detrás, lo siguen. Al levantar el dedo se paran.
+_Avoid_: Coger (a los animales del bosque no se les coge), pilla-pilla (es una escena de los lobitos)
+
 **Osos**:
 Los dos animales del bosque que llegan al completar el mundo 11: Mora, la osa, y Turrón, su osezno. Viven en su propia pantalla, junto al árbol del panal, su comida favorita es la miel, juegan al tronco rodante y, si Noa toca a Mora, Turrón corre a abrazarla.
 

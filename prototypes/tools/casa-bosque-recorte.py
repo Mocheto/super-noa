@@ -68,7 +68,7 @@ def recorte(rgba, mascara):
     return Image.fromarray(sub, "RGBA")
 
 
-def piezas(rgba, total, min_area=900):
+def piezas(rgba, total, min_area=900, alto_fila=100):
     """Las `total` piezas mayores, con las motas cercanas pegadas, ordenadas por filas y de izquierda a derecha."""
     labels, n = ndimage.label(rgba[..., 3] > 0, structure=np.ones((3, 3)))
     cajas = ndimage.find_objects(labels)
@@ -87,11 +87,11 @@ def piezas(rgba, total, min_area=900):
         cerca = min(grandes, key=distancia)
         if distancia(cerca) < 40:
             miembros[cerca[0]].append(it[0])
-    # Filas: piezas cuyo centro vertical queda a menos de 100 px.
+    # Filas: piezas cuyo centro vertical queda a menos de `alto_fila` px.
     centro = lambda g: (g[2][1] + g[2][3]) / 2
     filas = []
     for g in sorted(grandes, key=centro):
-        if filas and abs(centro(g) - centro(filas[-1][0])) < 100:
+        if filas and abs(centro(g) - centro(filas[-1][0])) < alto_fila:
             filas[-1].append(g)
         else:
             filas.append([g])

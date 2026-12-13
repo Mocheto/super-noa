@@ -4,12 +4,52 @@ Dossier del arte de la ampliación de la casa. Ticket: [Prompts del arte de los 
 
 ## Estado
 
-- **Generadas las 30 láminas** (13-12-2026); sin recortar ni montar. Las originales están en `../super-noa-arte-original/casa-mas-animales-v1/`.
-- Al montar:
-  - borrar del claro los caminos de los lados (el de la derecha queda cortado donde empieza el estanque, y las flechas van fijas en la pantalla);
-  - igualar el tono del suelo y la pared de la alcoba con los de la habitación;
-  - los huecos de ciervos y osos quedan hacia x = 315 y 940, no en 440 y 850: actualizar `docs/casa/mas-animales.md`.
+- **Recortadas y montadas** (13-12-2026); el juego todavía no las usa. Las originales están en `../super-noa-arte-original/casa-mas-animales-v1/` y las monta `prototypes/tools/casa-mas-animales-recorte.py`.
 - No hay que generar: el tarrito de miel y la Reina Melisa (ya existen), los pañuelos, la lluvia, la nieve, las luciérnagas, las zetas y las estelas (van por código).
+
+## Medidas
+
+Todo en `public/assets/`, en WebP. Las celdas van en una fila, numeradas desde 0; los dibujos se apoyan cerca del borde de abajo.
+
+### Fondos (`worlds/`)
+
+| Archivo | Tamaño | Notas |
+|---|---|---|
+| `casa-bosque-claro-v2` | 1680 × 540 | El claro sin guaridas ni caminos a los lados, con el estanque de la `v1` en x 1280–1680. Huecos de ciervos y osos (54 × 54, apoyados en y = 376) centrados en x = 315 y 940. La `v1` sigue en el juego hasta construir las pantallas. |
+| `casa-bosque-{lobitos,zorritos,ciervos,osos}-v1` | 1280 × 540 | Una pantalla cada uno. El de los osos lleva el panal pintado. |
+| `casa-alcoba-v1` | 360 × 540 | Se pega a la derecha de la habitación: la pared y el suelo son los de `casa-habitacion-vacia-v3`, con la ventana, la lamparita y la estantería de la lámina. |
+
+### Animales (`sprites/`, miran a la izquierda)
+
+Diez celdas, en el orden de los lobitos: 0 sentado, 1–4 andar (el 4 repite el 2), 5 dormir, 6 comer, 7 jugar, 8 truco, 9 feliz. En los ciervos, 7 y 8 son el salto; en los osos, 7 es el abrazo y 8 el baile.
+
+| Archivo | Celda | Sentado |
+|---|---|---|
+| `casa-bosque-castana-v1` | 200 × 192 | 165 px |
+| `casa-bosque-trebol-v1` | 160 × 144 | 112 px |
+| `casa-bosque-mora-v1` | 224 × 192 | 170 px |
+| `casa-bosque-turron-v1` | 160 × 144 | 112 px |
+
+### Juguetes, águila, tortugas, hiedra y cama (`sprites/`)
+
+| Archivo | Tamaño o celda | Celdas |
+|---|---|---|
+| `casa-bosque-aguila-v1` | 192 × 136 | 0 alas rectas, 1 arriba, 2 abajo, 3 rizo, 4 posada (con su palo), 5 pluma |
+| `casa-bosque-tortugas-v1` | 112 × 80 | orilla: 0 al sol, 1 andando, 2 escondida, 3 asomando; agua: 4 nadando, 5 buceando, 6 escondida. Con el borde derecho fijo (menos la 5, centrada) |
+| `casa-bosque-aro-v1` | 182 × 220 | — |
+| `casa-bosque-tronco-v1` | 220 × 74 | — |
+| `casa-bosque-panal-v1` | 74 × 96 | — |
+| `casa-bosque-abeja-v1` | 48 × 48 | 0 alas arriba, 1 alas abajo (miran a la izquierda) |
+| `casa-bosque-hiedra-v1` | 128 × 200 | 0–1 cortinas altas (flechas), 2–3 en arco (huecos) |
+| `casa-cama-noa-v1` | 248 × 136 | 0 hecha, 1 sin la manta |
+
+### Noa (`sprites/casa-noa-<traje>-v1`, mira a la derecha)
+
+Celdas de 208 × 224, con los pies a 6 px del borde de abajo y de pie a 190 px. Trajes `peto`, `exploradora`, `pirata`, `caballera` y `pijama`. La cabeza va centrada en las celdas 0–8.
+
+0 quieta, 1–4 andar, 5 agachada, 6 saluda, 7 salta, 8 patada, 9 sentada, 10 lee, 11 pasa la página, 12 riega y, solo en el pijama, 13 dormida.
+
+La quieta de los trajes es la de las referencias (el dibujo de la campaña). En la celda del salto no queda hueco bajo los pies: la altura la pone el juego.
 
 ## Cómo trabajar
 

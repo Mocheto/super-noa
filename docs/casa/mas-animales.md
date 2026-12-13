@@ -27,8 +27,8 @@ Se quedan el roble con la flecha a las copas, los sitios para recoger, el estanq
 |---|---|---|
 | Lobitos | flecha con cara y «LOBITOS» en el borde izquierdo de la vista | abierta desde que se abre el portillo (mundo 3) |
 | Zorritos | flecha con cara y «ZORRITOS» en el borde derecho de la vista | tapada con hiedra hasta el mundo 12 |
-| Ciervos | hueco entre los árboles del fondo, hacia x = 440 | tapado con hiedra hasta el mundo 6 |
-| Osos | hueco entre los árboles del fondo, hacia x = 850 | tapado con hiedra hasta el mundo 11 |
+| Ciervos | hueco entre los árboles del fondo, hacia x = 315 | tapado con hiedra hasta el mundo 6 |
+| Osos | hueco entre los árboles del fondo, hacia x = 940 | tapado con hiedra hasta el mundo 11 |
 
 - Las dos flechas de los lados van fijas a la vista: se ven se haya deslizado donde se haya deslizado†.
 - Los sitios para recoger siguen donde están, aunque ya no haya guarida ni tronco al lado.

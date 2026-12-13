@@ -74,6 +74,8 @@ function apuntarRecogido(id: string, reloj: number): Recogidos {
 const Zona = ({ etiqueta, x, y, ancho, alto, onUsar, clase = "" }: { etiqueta: string; x: number; y: number; ancho: number; alto: number; onUsar: () => void; clase?: string }) =>
   <button type="button" className={`bosque-zona ${clase}`} aria-label={etiqueta} style={{ left: x - ancho / 2, top: y - alto / 2, width: ancho, height: alto }} onClick={onUsar} />;
 
+/** Lo que tarda en irse el tarrito de miel cuando un oso dice «ahora no». */
+const ADIOS_TARRITO_MS = 2500;
 type Reaccion = { pose: PoseBosque; hasta: number; nam?: boolean; corazon?: boolean; ahoraNo?: boolean; comida?: ComidaBosque | "miel"; abrazo?: boolean };
 type Palo = { de: { x: number; y: number }; a: { x: number; y: number }; id: IdAnimalBosque; fase: "va" | "vuelve" };
 type Hojas = { id: IdAnimalBosque; fase: "va" | "salta" };
@@ -187,6 +189,7 @@ export function BosqueCasa({ casa, onCambiar, levelStats, noche, acostando, pued
   const [tronco, ponerTronco, troncoRef] = useEstadoRef<Tronco>({ x: ESCENA_BOSQUE.tronco.x, de: 0, a: 0, rueda: 0, id: null, fase: "quieto", desde: 0 });
   /** El tarrito que ha dejado Melisa (no se guarda) y hasta cuándo saluda y baila. */
   const [hayTarrito, setHayTarrito] = useState(false);
+  const adiosTarritoRef = useRef<unknown>(null);
   const [melisa, setMelisa] = useState<{ desde: number; hasta: number; pose: 2 | 3 }>({ desde: 0, hasta: 0, pose: 2 });
   /** Turrón corriendo a abrazar a Mora. */
   const [abrazo, ponerAbrazo, abrazoRef] = useEstadoRef(false);
@@ -575,11 +578,17 @@ export function BosqueCasa({ casa, onCambiar, levelStats, noche, acostando, pued
     sonar("zumbido");
     setMelisa({ desde: instante(), hasta: instante() + 2500, pose: 2 });
   };
-  /** La miel: sin hambre, «ahora no» y el tarrito se queda. */
+  /** Tras un «ahora no», el tarrito se va solo; el panal deja otro. */
+  const retirarTarrito = () => {
+    temporizadores.cancelar(adiosTarritoRef.current);
+    adiosTarritoRef.current = temporizadores.despues(ADIOS_TARRITO_MS, () => setHayTarrito(false));
+  };
+  /** La miel: sin hambre, «ahora no» y el tarrito se va a los pocos segundos. */
   const darTarrito = (id: IdAnimalBosque) => {
     mejoras.cortar();
     const resultado = darMiel(bosqueRef.current, id, hora());
-    if (resultado.respuesta !== "gracias") { aplicar(id, resultado, "comer"); return; }
+    if (resultado.respuesta !== "gracias") { aplicar(id, resultado, "comer"); retirarTarrito(); return; }
+    temporizadores.cancelar(adiosTarritoRef.current);
     setHayTarrito(false);
     masticar(id, "miel", resultado);
   };
@@ -965,7 +974,7 @@ export function BosqueCasa({ casa, onCambiar, levelStats, noche, acostando, pued
       });
       if (!sobre) return;
       if (sobre === "ulu") { if (!uluDespierta && !uluEnRama) setUluHasta(instante() + DESPIERTO_MS); }
-      else if (dormidos) { reaccionar(sobre, { pose: "dormir", ahoraNo: true }); sonar("nada"); return; }
+      else if (dormidos) { reaccionar(sobre, { pose: "dormir", ahoraNo: true }); sonar("nada"); if (arrastre.tipo === "miel") retirarTarrito(); return; }
       if (arrastre.tipo === "miel") darTarrito(sobre);
       else darDeComer(sobre, arrastre.tipo);
     };

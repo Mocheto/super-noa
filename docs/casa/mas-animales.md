@@ -62,7 +62,7 @@ El **tablero de fichas** es el mismo en el claro, las copas y las pantallas: tod
 
 ## Osos
 
-- **Panal:** Noa lo toca y Melisa deja un tarrito. Noa lo arrastra a un oso. Uno cada vez, sin guardarse y sin ocupar sitio en la cesta†. Sin hambre dice «ahora no» y el tarrito se queda.
+- **Panal:** Noa lo toca y Melisa deja un tarrito. Noa lo arrastra a un oso. Uno cada vez, sin guardarse y sin ocupar sitio en la cesta†. Sin hambre (o dormido) dice «ahora no» y el tarrito se va a los pocos segundos; el panal deja otro.
 - La miel es la favorita de los dos; con hambre, lo de la cesta también les vale†.
 - **Melisa** es la de «La abeja ninja». Al tocarla saluda y baila; no hay duelo en la casa.
 - **Tronco rodante:** está en la escena†. Noa lo empuja con el dedo y el oso se sube y camina haciendo equilibrio. No se cae ni se hace daño.

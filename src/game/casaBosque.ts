@@ -97,7 +97,7 @@ const conAnimal = (bosque: BosqueProgress, id: IdAnimalBosque, animal: AnimalBos
 const nada = (bosque: BosqueProgress, respuesta: RespuestaBosque): ResultadoBosque => ({ bosque, respuesta, corazon: false, favorita: false });
 
 /**
- * El tarrito del panal (solo los osos, su favorita): sin hambre, «ahora no» y el tarrito se queda; no está en la cesta.
+ * El tarrito del panal (solo los osos, su favorita): sin hambre, «ahora no» (la pantalla retira el tarrito); no está en la cesta.
  */
 export function darMiel(bosque: BosqueProgress, id: IdAnimalBosque, ahora: Date): ResultadoBosque {
   const actual = animalesDe(bosque)[id];

@@ -51,4 +51,4 @@ Las medidas y los detalles marcados con † se fijan aquí y se pueden cambiar a
 
 ## Arte
 
-Con cada traje y con el pijama: quieta, andando, agachada acariciando, saludando, botando, dando una patada, sentada, leyendo, regando y dormida. Las hojas de la campaña sirven para parte de las poses; cuáles se redibujan, en [los prompts](https://github.com/Mocheto/super-noa/issues/602).
+Con cada traje y con el pijama: quieta, andando, agachada acariciando, saludando, botando, dando una patada, sentada, leyendo y regando. Dormida, solo en pijama. Las hojas de la campaña sirven para parte de las poses; cuáles se redibujan, en [los prompts](../art/casa-mas-animales-v1.md).

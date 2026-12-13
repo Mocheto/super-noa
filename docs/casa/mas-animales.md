@@ -112,4 +112,4 @@ El **tablero de fichas** es el mismo en el claro, las copas y las pantallas: tod
 
 - Que los gatitos o Noa entren en el bosque.
 - Ciervos y osos en el escondite, la linterna o el vuelo de Ulu.
-- El arte y sus prompts: [Prompts del arte de los animales nuevos y Noa](https://github.com/Mocheto/super-noa/issues/602).
+- El arte: los prompts están en [`docs/art/casa-mas-animales-v1.md`](../art/casa-mas-animales-v1.md).

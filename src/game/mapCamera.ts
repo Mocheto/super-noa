@@ -14,14 +14,18 @@ export function mapZoomLimits(viewport: MapSize) {
   return { fit, near, max: Math.max(near, 2200) };
 }
 
+/** Alto que ocupan abajo los botones TRAJES / NOA / CASA (ver `.map-noa-botones`): el mapa se puede subir esa altura
+ * de más para que lo que queda en el borde de abajo, como el reino secreto y la avioneta, no quede tapado. */
+export const mapBottomReserve = (viewport: MapSize) => viewport.height >= 600 && viewport.width >= 600 ? 130 : 112;
+
 export function mapFrame(viewport: MapSize, center: MapPoint, zoom: MapZoom) {
   const { fit, near, max } = mapZoomLimits(viewport);
   const width = zoom === "all" ? fit : zoom === "near" ? near : clamp(zoom, fit, max);
   const height = width / ratio;
-  const offset = (at: number, stage: number, window: number) => stage <= window
+  const offset = (at: number, stage: number, window: number, reserve = 0) => stage <= window
     ? (window - stage) / 2
-    : clamp(window / 2 - stage * at / 100, window - stage, 0);
-  return { width, height, x: offset(center.x, width, viewport.width), y: offset(center.y, height, viewport.height) };
+    : clamp(window / 2 - stage * at / 100, window - stage - reserve, 0);
+  return { width, height, x: offset(center.x, width, viewport.width), y: offset(center.y, height, viewport.height, mapBottomReserve(viewport)) };
 }
 
 export function mapPointAt(frame: ReturnType<typeof mapFrame>, point: MapPoint): MapPoint {
@@ -40,5 +44,5 @@ export function mapCenterAt(viewport: MapSize, frame: ReturnType<typeof mapFrame
 export function mapPointIsVisible(viewport: MapSize, frame: ReturnType<typeof mapFrame>, point: MapPoint, margin = 74) {
   const x = frame.x + frame.width * point.x / 100;
   const y = frame.y + frame.height * point.y / 100;
-  return x >= margin && x <= viewport.width - margin && y >= margin && y <= viewport.height - margin;
+  return x >= margin && x <= viewport.width - margin && y >= margin && y <= viewport.height - Math.max(margin, mapBottomReserve(viewport));
 }

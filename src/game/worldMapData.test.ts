@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import test from "node:test";
 import { detourCatalog } from "./detours.ts";
-import { mapCenterAt, mapFrame, mapPointAt, mapPointIsVisible, mapZoomLimits } from "./mapCamera.ts";
+import { mapBottomReserve, mapCenterAt, mapFrame, mapPointAt, mapPointIsVisible, mapZoomLimits } from "./mapCamera.ts";
 import { levels } from "./levels.ts";
 import { emptyProgress } from "./progress.ts";
 import { acentoMundo, emblemaMundo, findMapJourney, MAP_HEIGHT, MAP_WIDTH, mapLandscape, mapRoutes, mapRouteState, shortcutRoutes, worldAvailable, worldCatalog } from "./worldMapData.ts";
@@ -111,6 +111,16 @@ test("la cámara encuadra el mapa entero, conserva un anclaje al ampliar y limit
   const edge = mapFrame(viewport, { x: 1000, y: -500 }, "near");
   assert.equal(edge.x, viewport.width - near.width);
   assert.equal(edge.y, 0);
+});
+
+test("la cámara deja subir el mapa sobre los botones de abajo para llegar al reino secreto y a la avioneta", () => {
+  for (const viewport of [{ width: 1280, height: 720 }, { width: 844, height: 390 }]) {
+    const secreto = worldCatalog.find((world) => world.id === 7)!;
+    const frame = mapFrame(viewport, { x: secreto.x, y: 100 }, "near");
+    const y = frame.y + frame.height * secreto.y / 100;
+    assert.ok(y + 26 <= viewport.height - mapBottomReserve(viewport) + 26, `el reino secreto queda tapado en ${viewport.width}x${viewport.height}`);
+    assert.ok(!mapPointIsVisible(viewport, mapFrame(viewport, { x: secreto.x, y: 50 }, "near"), secreto));
+  }
 });
 
 const luminancia = (hex: string) => {

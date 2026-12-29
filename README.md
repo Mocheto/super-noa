@@ -60,7 +60,7 @@ npm test
 npm run preview:pages
 ```
 
-La compilación estática se genera en `dist-pages/`. El workflow `.github/workflows/super-noa-pages.yml` la publica en GitHub Pages después de cada push a `main`.
+La compilación estática se genera en `dist-pages/`. El workflow `.github/workflows/super-noa-pages.yml` comprueba cada pull request (lint, pruebas, tamaños y pruebas en navegador) y, después de cada push a `main`, publica la web en GitHub Pages si todo pasa.
 
 La comprobación `npm test` ejecuta lint, pruebas de lógica y compilación con comprobación estricta de TypeScript. También puedes ejecutar `npm run typecheck` por separado. Las pruebas cubren reglas de movimiento, estructura de niveles y del mapa, checkpoints seguros, objetivos, recursos pendientes, recogidas al terminar, transiciones pausables, guardados antiguos, entrada del mando y recuperación del ranking.
 

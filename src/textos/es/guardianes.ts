@@ -5,8 +5,8 @@
 export const guardianes = {
   "shark-captain": {
     nombre: { rotulo: "DON ALETA", juntos: "Don Aleta" },
-    presentacion: { juntos: "El guardián del mar quiere jugar contigo antes de abrir su palacio." },
-    reto: { juntos: "Termina con papel para conseguir su marco de conchas." },
+    presentacion: { juntos: "El guardián del mar te reta a bucear a por los cofres de su palacio." },
+    reto: { juntos: "Choca dos veces como mucho para conseguir su marco de conchas." },
   },
   "bramble-king": {
     nombre: { rotulo: "REY ZARZAL", juntos: "Rey Zarzal" },

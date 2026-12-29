@@ -60,8 +60,8 @@ export const guardianes = {
   },
   "polar-bear": {
     nombre: { rotulo: "OSA BOREAL", juntos: "Osa Boreal" },
-    presentacion: { juntos: "La guardiana de la cima quiere jugar bajo la aurora." },
-    reto: { juntos: "Gana 2–0 para conseguir su marco de copos." },
+    presentacion: { juntos: "La guardiana de la cima te reta a una guerra de bolas de nieve bajo la aurora." },
+    reto: { juntos: "Deja que te den dos veces como mucho para conseguir su marco de copos." },
   },
   "santa-claus": {
     nombre: { rotulo: "PAPA NOEL", juntos: "Papá Noel" },

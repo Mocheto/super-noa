@@ -1,5 +1,5 @@
 /**
- * Sonido por código de los duelos sin partitura (la fruta del Rey Zarzal, los cofres de Don Aleta, el tiovivo del Conde Vampiro y el puente del Gran Lobo): una canción en
+ * Sonido por código de los duelos sin partitura (la fruta del Rey Zarzal, los cofres de Don Aleta, el tiovivo del Conde Vampiro, el puente del Gran Lobo y la nieve de la Osa Boreal): una canción en
  * bucle mientras se juega, con el volumen de música, y un sonido corto por cada cosa que pasa, con el de efectos.
  */
 import { busDeZona, contextoAudio, despertarAudio, soltarBus } from "./audio.ts";

@@ -11,11 +11,12 @@ import { fruta } from "./minijuegos/fruta.ts";
 import { cofres } from "./minijuegos/cofres.ts";
 import { tiovivo } from "./minijuegos/tiovivo.ts";
 import { puente } from "./minijuegos/puente.ts";
+import { nieve } from "./minijuegos/nieve.ts";
 
 /**
  * Textos de los cuatro minijuegos rítmicos (la abeja ninja, el tambor de Armonía, la merienda de los jabatos y la fiesta de los gatitos),
- * de los duelos de memoria (el vuelo de Aurora y el nido de la Reina), de la fruta del Rey Zarzal, de los cofres de Don Aleta, del tiovivo del Conde Vampiro, del puente del Gran Lobo, de la avioneta de las nubes y de la tienda secreta.
+ * de los duelos de memoria (el vuelo de Aurora y el nido de la Reina), de la fruta del Rey Zarzal, de los cofres de Don Aleta, del tiovivo del Conde Vampiro, del puente del Gran Lobo, de la nieve de la Osa Boreal, de la avioneta de las nubes y de la tienda secreta.
  * Las claves salen del propio texto (`minijuegos.abeja.practica.rotulo`). Hojas reservadas: `rotulo` (texto para Noa), `juntos` (para leer juntos) y `oculto` (lector de pantalla).
  * Cada minijuego tiene su archivo en `minijuegos/`, para que sus textos viajen solo en el bloque de su pantalla.
  */
-export const minijuegos = { comun, abeja, tambor, merienda, vuelo, nido, fruta, cofres, tiovivo, puente, gatitos, avioneta, tienda } as const;
+export const minijuegos = { comun, abeja, tambor, merienda, vuelo, nido, fruta, cofres, tiovivo, puente, nieve, gatitos, avioneta, tienda } as const;

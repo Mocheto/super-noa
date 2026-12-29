@@ -15,7 +15,7 @@ import { useCerrarAlTocarFuera } from "./useCerrarAlTocarFuera";
 import { useMenuGatito } from "./useMenuGatito";
 import { useClimaCasa, usePortillo } from "./useClimaCasa";
 import { useRegalosCasa } from "./useRegalosCasa";
-import { useArteGatitos, useFondoPared, useRelojAnimacion } from "./useArteCasa";
+import { useArteGatitos, useFondoPared, useHojaLimpia, useRelojAnimacion } from "./useArteCasa";
 import { useAndantes, type Mando } from "./useAndantes";
 import { COGIDO_PIES, useDedoCasa, useEstadoDedo, type Arrastre, type Cogido } from "./useDedoCasa";
 import { useEscondite, useEstadoEscondite } from "./useEscondite";
@@ -939,11 +939,12 @@ export function CasaGatitos({ casa: guardada, levelStats, reduceMotion, muted, e
   const pideEnBosque = portilloAbierto ? quienPide(casa.bosque) : null;
   const bandejaDeCuidar = fase === "casa" && bano === null && !decorando && !acostando && !mirandoJaula && !mirandoMadriguera;
 
-  const estiloMarco = { ...ACENTO_CASA, "--caricia": cssAssetUrl("./assets/sprites/casa-caricia-v1.webp"), "--corazon": cssAssetUrl("./assets/sprites/ui-heart-v1.webp"), "--zanahoria": cssAssetUrl(HOJA_ZANAHORIA), "--comidas-conejo": cssAssetUrl(ARTE_MEJORAS.comidas), "--objetos": cssAssetUrl("./assets/sprites/casa-objetos-v1.webp"), "--pelota": cssAssetUrl("./assets/sprites/casa-pelota-v1.webp"), "--comidas": cssAssetUrl(HOJA_COMIDAS), "--regadera": cssAssetUrl(REGADERA), "--pluma": cssAssetUrl(HOJA_PLUMA), "--comidas-amigos": cssAssetUrl(HOJA_COMIDAS_AMIGOS), "--hoja-mantita": cssAssetUrl(HOJA_MANTITA), "--objeto": `${Math.max(56, ajustes.objeto * medidas.escala)}px` } as CSSProperties;
+  const estiloMarco = { ...ACENTO_CASA, "--caricia": cssAssetUrl("./assets/sprites/casa-caricia-v1.webp"), "--corazon": cssAssetUrl("./assets/sprites/ui-heart-v1.webp"), "--zanahoria": cssAssetUrl(HOJA_ZANAHORIA), "--comidas-conejo": cssAssetUrl(ARTE_MEJORAS.comidas), "--objetos": cssAssetUrl("./assets/sprites/casa-objetos-v1.webp"), "--banera-icono": cssAssetUrl("./assets/sprites/casa-banera-atras-v1.webp"), "--pelota": cssAssetUrl("./assets/sprites/casa-pelota-v1.webp"), "--comidas": cssAssetUrl(HOJA_COMIDAS), "--regadera": cssAssetUrl(REGADERA), "--pluma": cssAssetUrl(HOJA_PLUMA), "--comidas-amigos": cssAssetUrl(HOJA_COMIDAS_AMIGOS), "--hoja-mantita": cssAssetUrl(HOJA_MANTITA), "--objeto": `${Math.max(56, ajustes.objeto * medidas.escala)}px` } as CSSProperties;
   const estiloEscena = { "--objeto-escena": `${ajustes.objeto}px`, "--maceteros": cssAssetUrl(HOJA_MACETEROS), "--regadera": cssAssetUrl(REGADERA), "--comidas-amigos": cssAssetUrl(HOJA_COMIDAS_AMIGOS), "--mariposa": cssAssetUrl("./assets/sprites/casa-mariposa-v1.webp"), "--lampara": `${HABITACION.lampara.x + HABITACION.ampliacion}px ${HABITACION.lampara.y}px`, width: HABITACION.ancho, height: HABITACION.alto, transform: `translate(${-camara.x * medidas.escala}px, ${-camara.y * medidas.escala}px) scale(${medidas.escala})` } as CSSProperties;
 
   // Pantalla de baño: el gatito que se ha llevado a la bañera, con su hoja pintada. Al terminar, el baño cuenta como cuidado.
   const hojaBano = bano !== null ? hojaDe(bano) : undefined;
+  const hojaLimpia = useHojaLimpia(casa, bano);
   /** Sonido del baño: bucle de agua o secador, golpes cortos y maullidos del gatito que se baña. */
   const sonarBano = (evento: Parameters<typeof sonidoDelBano>[0], utensilio: Parameters<typeof sonidoDelBano>[1]) => {
     const sonido = sonidoRef.current;
@@ -1050,6 +1051,8 @@ export function CasaGatitos({ casa: guardada, levelStats, reduceMotion, muted, e
             const caja = MUEBLES_CASA[destello.mueble].caja ?? { x: 0, y: 0, ancho: HABITACION.ancho, alto: PARED_HASTA };
             return <i key={`destello-${destello.id}`} className="casa-destello" aria-hidden="true" style={{ left: caja.x + caja.ancho / 2, top: caja.y + caja.alto / 2 }} />;
           })()}
+          {!enJardin && cogido && !noaCogida && variantes.some((v) => v.mundo === gatitos[cogido.indice] && v.sucio) && <i className="casa-banera-brillo" aria-hidden="true"
+            style={{ left: HABITACION.zonaBanera.izquierda - 8, top: HABITACION.zonaBanera.arriba - 55, width: HABITACION.zonaBanera.derecha - HABITACION.zonaBanera.izquierda + 16, height: HABITACION.zonaBanera.abajo - HABITACION.zonaBanera.arriba + 20 }} />}
           {!enJardin && <><img className={`casa-armario${cogido && !noaCogida ? " is-brilla" : ""}`} src={HABITACION.armario.imagen} alt="" draggable={false}
             style={{ left: HABITACION.armario.left, top: HABITACION.armario.top, width: HABITACION.armario.width, height: HABITACION.armario.height }} />
           <img className="casa-ventana-noche" src={VENTANA.imagen} alt="" draggable={false} style={{ left: VENTANA.left, top: VENTANA.top, width: VENTANA.width, height: VENTANA.height }} /></>}
@@ -1159,7 +1162,7 @@ export function CasaGatitos({ casa: guardada, levelStats, reduceMotion, muted, e
     {vestidor !== null && <Suspense fallback={null}><VestidorGatito nombre={nombreDe(vestidor)} mundo={vestidor} reduceMotion={reduceMotion} ropa={ropaDe(casa, vestidor)}
       variante={variantes.find((v) => v.mundo === vestidor) ?? { sucio: false, mejorAmigo: false }}
       onToque={() => sonidoRef.current?.golpeBano("campanita")} onListo={salirDelVestidor} /></Suspense>}
-    {bano !== null && <Suspense fallback={null}><BanoGatito nombre={nombreDe(bano)} mundo={bano} hoja={hojaBano} reduceMotion={reduceMotion} onSalir={() => { sonidoRef.current?.bucleBano(null); setBano(null); }} onTerminar={terminarBano} onSonido={sonarBano} onSonidoCepillado={sonarCepillado} /></Suspense>}
+    {bano !== null && <Suspense fallback={null}><BanoGatito nombre={nombreDe(bano)} mundo={bano} hoja={hojaBano} hojaLimpia={hojaLimpia} reduceMotion={reduceMotion} onSalir={() => { sonidoRef.current?.bucleBano(null); setBano(null); }} onTerminar={terminarBano} onSonido={sonarBano} onSonidoCepillado={sonarCepillado} /></Suspense>}
     {buenasNoches === "ventana" && <VentanaBuenasNoches onCerrar={cerrarBuenasNoches} />}
     {eligiendo && <VentanaEnCasa casa={casa} orden={eligiendo.orden} llena={llena} hojaDe={hojaDe} onCambiar={cambiarDeSitio} onCerrar={cerrarEleccion} />}
     {premio && <TarjetaRegalo nombre={tClave(`casa.decorar.mueble.${premio.mueble}.oculto`)} que={`casa.regalo.que.${premio.mueble}.rotulo`} onClose={ponerPremio}>

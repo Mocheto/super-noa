@@ -27,6 +27,10 @@ export const casa = {
   },
   bano: {
     titulo: { oculto: "Baño de {nombre}" },
+    cepillado: {
+      boca: { oculto: "La boca de {nombre}: frota los bichitos con el cepillo" },
+      pasta: { oculto: "Tubo de pasta: ponla en el cepillo" },
+    },
     salir: { oculto: "Volver a la habitación" },
     bandeja: { oculto: "Cosas para bañar al gatito" },
     utensilio: {

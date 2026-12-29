@@ -77,4 +77,5 @@ test("la casa no lanza temporizadores sueltos: todos pasan por los que se cancel
   assert.doesNotMatch(casa, /\+\+idRef\.current/, "el patrón id + setTimeout se hace con useEfimero y useRespuestas");
   const bano = readFileSync(new URL("./BanoGatito.tsx", import.meta.url), "utf8");
   assert.doesNotMatch(bano, /window\.setTimeout\(/, "el baño tampoco deja temporizadores sueltos");
+  assert.doesNotMatch(readFileSync(new URL("./CepilladoGatito.tsx", import.meta.url), "utf8"), /window\.setTimeout\(/, "ni el cepillado");
 });

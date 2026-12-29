@@ -43,7 +43,7 @@ export function TableroGatitos({ casa, estancia, acostando, hojaDe, modos, visit
     </div>
     {/* En vertical, el tablero de los gatitos en casa (de las dos estancias) llena el hueco de encima de la habitación. */}
     <nav className="casa-tablero" aria-label={t("casa.tablero.oculto")}
-      style={{ "--caricia": cssAssetUrl("./assets/sprites/casa-caricia-v1.webp"), "--corazon": cssAssetUrl("./assets/sprites/ui-heart-v1.webp"), "--objetos": cssAssetUrl("./assets/sprites/casa-objetos-v1.webp"), "--comidas": cssAssetUrl(HOJA_COMIDAS) } as CSSProperties}>
+      style={{ "--caricia": cssAssetUrl("./assets/sprites/casa-caricia-v1.webp"), "--corazon": cssAssetUrl("./assets/sprites/ui-heart-v1.webp"), "--objetos": cssAssetUrl("./assets/sprites/casa-objetos-v1.webp"), "--banera-icono": cssAssetUrl("./assets/sprites/casa-banera-atras-v1.webp"), "--comidas": cssAssetUrl(HOJA_COMIDAS) } as CSSProperties}>
       {enCasaDe(casa).map((mundo) => {
         const gatito = casa.gatitos[mundo];
         if (!gatito) return null;

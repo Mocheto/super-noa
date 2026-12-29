@@ -56,7 +56,15 @@ test("peinar pide tres pasadas de arriba abajo; subir no cuenta", () => {
 });
 
 test("el gatito se ve mojado, luego esponjoso y al final con brillo", () => {
-  assert.deepEqual(aspectoDelGatito(banoNuevo()), { mojado: 0, esponjoso: 0, brillo: 0 });
+  assert.deepEqual(aspectoDelGatito(banoNuevo()), { barro: 1, mojado: 0, esponjoso: 0, brillo: 0 });
   assert.equal(aspectoDelGatito({ ...banoNuevo(), paso: 2 }).mojado, 1);
-  assert.deepEqual(aspectoDelGatito({ ...banoNuevo(), paso: 5 }), { mojado: 0, esponjoso: 1, brillo: 1 });
+  assert.deepEqual(aspectoDelGatito({ ...banoNuevo(), paso: 5 }), { barro: 0, mojado: 0, esponjoso: 1, brillo: 1 });
+});
+
+test("el barro se va poco a poco al mojar y enjabonar, y no vuelve", () => {
+  const barro = (paso: number, avance: number) => aspectoDelGatito({ ...banoNuevo(), paso, avance }).barro;
+  const vistos = [barro(0, 0), barro(0, 1), barro(1, 0), barro(1, 0.5), barro(1, 1), barro(2, 0)];
+  assert.deepEqual(vistos, [...vistos].sort((a, b) => b - a));
+  assert.equal(barro(0, 1), barro(1, 0));
+  assert.equal(barro(2, 0), 0);
 });

@@ -1,7 +1,7 @@
 /**
  * «LOS COFRES DE DON ALETA» (issue 641; reglas en `cofresAleta.ts`): su duelo de la A-3. Noa nada hacia el dedo (o con
- * flechas o mando), coge los cofres del fondo y los sube al barco. La escena se pinta en un lienzo; el barco y el
- * calamar son provisionales, por código, hasta montar su arte.
+ * flechas o mando), coge los cofres del fondo y los sube al barco. La escena se pinta en un lienzo;
+ * su arte sale de `prototypes/tools/cofres-aleta-recorte.py`.
  */
 import "../textos/zonas/minijuegos.cofres";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -23,83 +23,77 @@ type Props = {
   onAbandon: () => void; onWin: (challengeCompleted: boolean) => void; playSound: (kind: SoundKind) => void; friendlyReplay?: boolean;
 };
 
-const FONDO = "./assets/worlds/world-8.webp";
-const BICHOS = "./assets/atlases/water-enemies-v1.webp";
-const COFRE = "./assets/sprites/casa-pecera-cofre-v1.webp";
-/** Parte del fondo que es cielo: su horizonte se pone en la superficie. */
-const HORIZONTE = 0.205;
-/** La pose 0 de Don Aleta trae debajo de los pies un resto de la vecina. */
-const ALTO_ALETA = 480 / 512;
+/** Los dos fondos, con la parte que es cielo: su horizonte se pone en la superficie. */
+const FONDO_VERTICAL = { src: "./assets/worlds/cofres-aleta-fondo-v1.webp", horizonte: 0.26 };
+const FONDO_APAISADO = { src: "./assets/worlds/world-8.webp", horizonte: 0.205 };
+/** Hojas de casillas iguales: poses de Don Aleta, cofre cerrado y abierto, y bichos (dos cuadros de cada uno). */
+const HOJA_ALETA = "./assets/sprites/cofres-aleta-v1.webp";
+const HOJA_COFRES = "./assets/sprites/cofres-cofre-v1.webp";
+const HOJA_BICHOS = "./assets/sprites/cofres-bichos-v1.webp";
+const BARCO = "./assets/sprites/cofres-barco-v1.webp";
+const ALETA = { quieto: 0, guino: 1, timon: 2, contento: 3 } as const;
+const CERRADO = 0;
+const BICHOS = ["pez", "calamar", "erizo"] as const;
+/** La borda en el dibujo del barco: a qué altura está y qué parte del ancho ocupa, sin los corales. */
+const BORDA = { alto: 0.165, ancho: 0.843 };
+/** Los seis cofres subidos se apilan a un lado de Don Aleta: tres, dos y uno. */
+const PILA = [[-112, 0], [-70, 0], [-28, 0], [-91, 1], [-49, 1], [-70, 2]] as const;
 
 const imagen = (src: string) => { const img = new Image(); img.src = src; return img; };
 const lista = (img: HTMLImageElement) => img.complete && img.naturalWidth > 0;
-type Arte = { fondo: HTMLImageElement; bichos: HTMLImageElement; cofre: HTMLImageElement; noa: HTMLImageElement; aleta: HTMLImageElement; contento: HTMLImageElement };
+type Arte = { vertical: HTMLImageElement; apaisado: HTMLImageElement; bichos: HTMLImageElement; cofres: HTMLImageElement; noa: HTMLImageElement; aleta: HTMLImageElement; barco: HTMLImageElement };
 
-function pintarCofre(g: CanvasRenderingContext2D, arte: Arte, x: number, y: number, lado: number) {
-  if (!lista(arte.cofre)) return;
-  g.imageSmoothingEnabled = false;
-  g.drawImage(arte.cofre, 0, 0, 64, 64, x - lado / 2, y - lado / 2, lado, lado);
-  g.imageSmoothingEnabled = true;
+/** Pinta una casilla de una hoja con el centro de abajo en (x, y). */
+function pintarCasilla(g: CanvasRenderingContext2D, hoja: HTMLImageElement, [columnas, filas]: readonly [number, number], columna: number, fila: number, x: number, y: number, alto: number) {
+  if (!lista(hoja)) return;
+  const w = hoja.naturalWidth / columnas, h = hoja.naturalHeight / filas, ancho = alto * w / h;
+  g.drawImage(hoja, columna * w, fila * h, w, h, x - ancho / 2, y - alto, ancho, alto);
 }
 
-function pintarCalamar(g: CanvasRenderingContext2D, tiempo: number) {
-  g.fillStyle = "#e87fb0"; g.strokeStyle = "#5a1f4a"; g.lineWidth = 5; g.lineCap = "round";
-  for (let i = 0; i < 5; i++) {
-    const x = -24 + i * 12;
-    g.beginPath(); g.moveTo(x, 12); g.quadraticCurveTo(x + Math.sin(tiempo * 5 + i) * 10, 30, x * 1.3, 50); g.stroke();
-  }
-  g.beginPath(); g.moveTo(0, -56); g.quadraticCurveTo(44, -20, 30, 18); g.quadraticCurveTo(0, 30, -30, 18); g.quadraticCurveTo(-44, -20, 0, -56); g.fill(); g.stroke();
-  for (const x of [-12, 12]) {
-    g.fillStyle = "#fff"; g.beginPath(); g.arc(x, 0, 9, 0, Math.PI * 2); g.fill();
-    g.fillStyle = "#2f1d33"; g.beginPath(); g.arc(x, 1, 5, 0, Math.PI * 2); g.fill();
-  }
-}
-
-function pintar(g: CanvasRenderingContext2D, estado: EstadoCofres, arte: Arte, dedo: Punto | null, quieto: boolean) {
+function pintar(g: CanvasRenderingContext2D, estado: EstadoCofres, arte: Arte, pose: number, dedo: Punto | null, quieto: boolean) {
   const { mundo: { ancho, alto, agua }, noa, barco, tiempo } = estado;
   const vaiven = quieto ? 0 : 1;
   g.fillStyle = "#1c7fb8"; g.fillRect(0, 0, ancho, alto);
-  if (lista(arte.fondo)) {
-    const { naturalWidth: w, naturalHeight: h } = arte.fondo;
-    const corte = h * HORIZONTE;
+  const [fondo, { horizonte }] = ancho < alto ? [arte.vertical, FONDO_VERTICAL] : [arte.apaisado, FONDO_APAISADO];
+  if (lista(fondo)) {
+    const { naturalWidth: w, naturalHeight: h } = fondo;
+    const corte = h * horizonte;
     const cielo = Math.max(ancho, agua * w / corte), mar = Math.max(ancho, (alto - agua) * w / (h - corte));
-    g.drawImage(arte.fondo, 0, 0, w, corte, (ancho - cielo) / 2, 0, cielo, agua);
-    g.drawImage(arte.fondo, 0, corte, w, h - corte, (ancho - mar) / 2, agua, mar, alto - agua);
+    g.drawImage(fondo, 0, 0, w, corte, (ancho - cielo) / 2, 0, cielo, agua);
+    g.drawImage(fondo, 0, corte, w, h - corte, (ancho - mar) / 2, agua, mar, alto - agua);
   }
 
-  const bx = barco.x, by = agua + Math.sin(tiempo * 2) * 4 * vaiven;
-  const aleta = completado(estado) ? arte.contento : arte.aleta;
-  const altura = Math.min(190, agua - 20);
-  if (lista(aleta)) g.drawImage(aleta, 0, 0, aleta.naturalWidth, aleta.naturalHeight * ALTO_ALETA, bx - altura / 2, by - altura * ALTO_ALETA - 18, altura, altura * ALTO_ALETA);
-  g.fillStyle = "#a5632c"; g.strokeStyle = "#4a2412"; g.lineWidth = 6;
-  g.beginPath(); g.moveTo(bx - 135, by - 28); g.lineTo(bx + 135, by - 28); g.quadraticCurveTo(bx + 100, by + 34, bx + 50, by + 34);
-  g.lineTo(bx - 60, by + 34); g.quadraticCurveTo(bx - 115, by + 30, bx - 135, by - 28); g.fill(); g.stroke();
-  for (let i = 0; i < estado.subidos; i++) pintarCofre(g, arte, bx - 100 + i * 40, by - 2, 44);
+  const bx = barco.x, borda = agua - 28 + Math.sin(tiempo * 2) * 4 * vaiven;
+  const ganado = completado(estado);
+  PILA.slice(0, estado.subidos).forEach(([x, piso]) => pintarCasilla(g, arte.cofres, [2, 1], CERRADO, 0, bx + x, borda + 6 - piso * 29, 50));
+  pintarCasilla(g, arte.aleta, [4, 1], ganado ? ALETA.contento : pose, 0, bx + 52, borda + 6, Math.min(190, agua - 44));
+  if (lista(arte.barco)) {
+    const largo = MEDIO_BARCO * 2 / BORDA.ancho, altura = largo * arte.barco.naturalHeight / arte.barco.naturalWidth;
+    g.drawImage(arte.barco, bx - largo / 2, borda - altura * BORDA.alto, largo, altura);
+  }
   if (estado.lleva !== null) {
-    g.setLineDash([12, 10]); g.strokeStyle = "#ffe14a";
+    g.setLineDash([12, 10]); g.strokeStyle = "#ffe14a"; g.lineWidth = 6;
     g.strokeRect(bx - MEDIO_BARCO, agua + 4, MEDIO_BARCO * 2, HONDURA_BARCO); g.setLineDash([]);
   }
 
   for (const cofre of estado.cofres) if (cofre.id !== estado.lleva) {
     g.fillStyle = `rgba(255,225,74,${0.3 + 0.15 * Math.sin(tiempo * 4) * vaiven})`;
-    g.beginPath(); g.ellipse(cofre.x, cofre.y + 24, 52, 18, 0, 0, Math.PI * 2); g.fill();
-    pintarCofre(g, arte, cofre.x, cofre.y, 80);
+    g.beginPath(); g.ellipse(cofre.x, cofre.y + 30, 56, 18, 0, 0, Math.PI * 2); g.fill();
+    pintarCasilla(g, arte.cofres, [2, 1], CERRADO, 0, cofre.x, cofre.y + 38, 104);
   }
 
   for (const bicho of estado.bichos) {
     g.save();
     g.translate(bicho.x, bicho.y);
-    if (bicho.tipo === "calamar") pintarCalamar(g, tiempo * vaiven);
-    else if (lista(arte.bichos)) {
-      const mitad = arte.bichos.naturalWidth / 2;
-      if (bicho.tipo === "pez") g.scale(bicho.hacia, 1);
-      g.drawImage(arte.bichos, bicho.tipo === "pez" ? 0 : mitad, 0, mitad, arte.bichos.naturalHeight, -58, -58, 116, 116);
-    }
+    if (bicho.tipo === "pez") g.scale(bicho.hacia, 1);
+    // El erizo solo parpadea de vez en cuando; los demás mueven la cola o los tentáculos.
+    const cuadro = quieto ? 0 : bicho.tipo === "erizo" ? Number((tiempo + bicho.id) % 3 > 2.7) : Math.floor(tiempo * 3 + bicho.fase) % 2;
+    pintarCasilla(g, arte.bichos, [3, 2], BICHOS.indexOf(bicho.tipo), cuadro, 0, 58, 116);
     g.restore();
   }
 
   const llevado = estado.cofres.find((cofre) => cofre.id === estado.lleva);
-  if (llevado) pintarCofre(g, arte, llevado.x, llevado.y, 80);
+  if (llevado) pintarCasilla(g, arte.cofres, [2, 1], CERRADO, 0, llevado.x, llevado.y + 38, 92);
   if (lista(arte.noa)) {
     const celda = arte.noa.naturalWidth / 2;
     g.save();
@@ -147,6 +141,8 @@ export function CofresAletaGame({ paused, muted, musicVolume, effectsVolume, red
   const arteRef = useRef<Arte | null>(null);
   const dedoRef = useRef<Punto | null>(null);
   const pulsadoRef = useRef<number | null>(null);
+  /** El gesto de Don Aleta y hasta cuándo dura, en el reloj de la partida. */
+  const gestoRef = useRef<{ pose: number; hasta: number }>({ pose: ALETA.quieto, hasta: 0 });
   const teclasRef = useRef(new Set<string>());
   const ganado = Boolean(vista?.ganado);
   const detenido = paused || mostrarSalir;
@@ -154,10 +150,10 @@ export function CofresAletaGame({ paused, muted, musicVolume, effectsVolume, red
 
   useEffect(() => {
     arteRef.current = {
-      fondo: imagen(FONDO), bichos: imagen(BICHOS), cofre: imagen(COFRE), noa: imagen(dibujoDeNoa(traje, "nadar").src),
-      aleta: imagen(`${boss.assetPrefix}-0.webp`), contento: imagen(`${boss.assetPrefix}-4.webp`),
+      vertical: imagen(FONDO_VERTICAL.src), apaisado: imagen(FONDO_APAISADO.src), bichos: imagen(HOJA_BICHOS), cofres: imagen(HOJA_COFRES),
+      noa: imagen(dibujoDeNoa(traje, "nadar").src), aleta: imagen(HOJA_ALETA), barco: imagen(BARCO),
     };
-  }, [traje, boss.assetPrefix]);
+  }, [traje]);
 
   const sonidoRef = useRef<SonidoCofres | null>(null);
   const ajustesRef = useRef({ silencio: muted, musica: musicVolume / 100, efectos: effectsVolume / 100 });
@@ -183,6 +179,7 @@ export function CofresAletaGame({ paused, muted, musicVolume, effectsVolume, red
     sonidoRef.current?.despertar();
     const estado = empezarCofres(mundoRef.current, nuevo === "practica");
     estadoRef.current = estado;
+    gestoRef.current = { pose: ALETA.quieto, hasta: 0 };
     setModo(nuevo); setVista(vistaDe(estado)); setAviso(null); setMostrarSalir(false);
   };
   const dejar = () => { estadoRef.current = null; setModo(null); setVista(null); setPracticado(true); setAviso(null); };
@@ -212,6 +209,8 @@ export function CofresAletaGame({ paused, muted, musicVolume, effectsVolume, red
         estado = siguiente;
         for (const suceso of sucesos) {
           sonidoRef.current?.efecto(suceso);
+          if (suceso === "entrega") gestoRef.current = { pose: ALETA.contento, hasta: estado.tiempo + 1.2 };
+          if (suceso === "travesura") gestoRef.current = { pose: ALETA.guino, hasta: estado.tiempo + 1 };
           // Sin levantar el dedo sigue mandando él; con un toque suelto, el sitio al que iba ya no vale.
           if (pulsadoRef.current === null || suceso === "choca") dedoRef.current = null;
           if (suceso !== "final") setAviso({ clave: ROTULOS[suceso], uy: suceso === "choca" });
@@ -223,7 +222,10 @@ export function CofresAletaGame({ paused, muted, musicVolume, effectsVolume, red
       if (estado) estadoRef.current = estado;
       else deFondo = adaptar(deFondo, mundo);
       g.setTransform(w / mundo.ancho, 0, 0, h / mundo.alto, 0, 0);
-      pintar(g, estado ?? deFondo, arte, dedoRef.current, reduceMotion);
+      const { barco, tiempo } = estado ?? deFondo;
+      const gesto = gestoRef.current;
+      const pose = estado && tiempo < gesto.hasta ? gesto.pose : Math.abs(barco.destino - barco.x) > 1 ? ALETA.timon : ALETA.quieto;
+      pintar(g, estado ?? deFondo, arte, pose, dedoRef.current, reduceMotion);
     };
     cuadro = requestAnimationFrame(paso);
     return () => cancelAnimationFrame(cuadro);
@@ -253,7 +255,7 @@ export function CofresAletaGame({ paused, muted, musicVolume, effectsVolume, red
   const levantar = (event: { pointerId: number }) => { if (event.pointerId === pulsadoRef.current) pulsadoRef.current = null; };
 
   const leave = () => friendlyReplay && !modo ? onAbandon() : setMostrarSalir(true);
-  const retrato = (pose: 0 | 4) => <img className="cofres-retrato" src={`${boss.assetPrefix}-${pose}.webp`} alt="" draggable={false} />;
+  const retrato = <span className="cofres-retrato" style={{ backgroundImage: `url("${HOJA_ALETA}")` }} aria-hidden="true" />;
 
   return <>
     <Dialog labelledBy="cofres-titulo" backdropClassName="boss-backdrop" className="boss-battle cofres-juego" gamepad={!jugando}>
@@ -279,13 +281,13 @@ export function CofresAletaGame({ paused, muted, musicVolume, effectsVolume, red
       </div>}
     </Dialog>
 
-    {!modo && !mostrarSalir && <PantallaPrevia id="cofres-previa" nombre="minijuegos.cofres.previa.nombre.rotulo" guardian={retrato(0)}
+    {!modo && !mostrarSalir && <PantallaPrevia id="cofres-previa" nombre="minijuegos.cofres.previa.nombre.rotulo" guardian={retrato}
       regla={`${t("minijuegos.cofres.previa.regla.juntos")} ${boss.challenge.label}`}
       practicaPrimero={!levelCompleted && !friendlyReplay && !practicado}
       onPracticar={() => empezar("practica")} onJugar={() => empezar("juego")} onSalir={leave} />}
 
     {ganado && vista && !mostrarSalir && <ResultadoMinijuego id="cofres-resultado" titulo="minijuegos.cofres.resultado.bravo.rotulo" gano onSalir={leave}
-      dibujo={retrato(4)} frase={t(vista.reto ? "minijuegos.cofres.resultado.reto.juntos" : "minijuegos.cofres.resultado.bravo.juntos")}
+      dibujo={<span className="cofres-tesoro" style={{ backgroundImage: `url("${HOJA_COFRES}")` }} aria-hidden="true" />} frase={t(vista.reto ? "minijuegos.cofres.resultado.reto.juntos" : "minijuegos.cofres.resultado.bravo.juntos")}
       botones={<>
         {modo === "juego" && <Boton tipo="seguir" clave={friendlyReplay ? "minijuegos.cofres.resultado.amigos.rotulo" : "minijuegos.cofres.resultado.sigue.rotulo"} data-gamepad-default
           onClick={() => { playSound("goal"); onWin(vista.reto); }} />}

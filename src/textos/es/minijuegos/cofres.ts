@@ -13,7 +13,7 @@ export const cofres = {
   practica: { termina: { rotulo: "TERMINA" } },
   escena: { oculto: "El mar. Cofres en el barco: {n} de {total}. Se nada tocando el agua o con las flechas." },
   resultado: {
-    bravo: { rotulo: "{pictograma:bravo} ¡BRAVO, NOA!", juntos: "Todos los cofres están en el barco y Don Aleta te hace una reverencia." },
+    bravo: { rotulo: "{pictograma:bravo} ¡BRAVO, NOA!", juntos: "Todos los cofres están en el barco y Don Aleta da saltos de alegría." },
     reto: { juntos: "¡Qué bien buceas! Has conseguido el marco de conchas." },
     sigue: { rotulo: "{pictograma:jugar} SIGUE" },
     otraVez: { rotulo: "{pictograma:otra-vez} OTRA VEZ" },

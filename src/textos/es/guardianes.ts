@@ -10,8 +10,8 @@ export const guardianes = {
   },
   "bramble-king": {
     nombre: { rotulo: "REY ZARZAL", juntos: "Rey Zarzal" },
-    presentacion: { juntos: "El guardián de las raíces te reta a un duelo." },
-    reto: { juntos: "Gana 2–0 para conseguir su marco de raíces." },
+    presentacion: { juntos: "El guardián de las raíces te reta a ordenar su fruta." },
+    reto: { juntos: "Equivócate dos veces como mucho para conseguir su marco de raíces." },
   },
   "mist-countess": {
     nombre: { rotulo: "CONDESA NIEBLA", juntos: "Condesa Niebla" },

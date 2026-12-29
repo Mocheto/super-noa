@@ -8,7 +8,7 @@ import {
   retoConseguido, rumbo, SEGUNDOS_CHAPUZON, SEGUNDOS_PASO, sitio, tablaCercana, vuelta, type EstadoPuente, type Suceso,
 } from "./puenteLobo.ts";
 import { BAJOS, bajo, COMPAS, MELODIA } from "./puenteLoboSonido.ts";
-import { aPantalla, aPuente, escenaPara, sitioDelLobo } from "./puentePintura.ts";
+import { aPantalla, aPuente, escenaPara, sitioDelLobo, vistaPara } from "./puentePintura.ts";
 
 /** Azar repetible. */
 const semilla = (n: number) => () => (n = (n * 16807) % 2147483647) / 2147483647;
@@ -147,6 +147,19 @@ test("el Gran Lobo espera en el farol siguiente y se va a otro después de aulla
   assert.deepEqual(sitioDelLobo({ ...estado, faroles: 1, farolEn: 49.5 }), { fila: FILAS_POR_TRAMO, brinco: 0, aulla: true });
   assert.equal(sitioDelLobo({ ...estado, faroles: 1, farolEn: 40 }).fila, FILAS_POR_TRAMO * 2);
   assert.equal(sitioDelLobo({ ...estado, faroles: 3, farolEn: 40 }).fila, FILAS_POR_TRAMO * 3);
+});
+
+test("la vista nunca se para donde el borde corta al Gran Lobo, y Noa siempre se ve", () => {
+  const partida = { ...empezarPuente(false, semilla(1)), tiempo: 50 };
+  for (const [ancho, alto] of [[800, 1200], [360, 640], [740, 340], [1280, 760]]) {
+    const escena = escenaPara(ancho, alto);
+    for (let fila = 0; fila < FILAS_POR_TRAMO; fila++) {
+      const casilla = { fila, columna: 1 }, vista = vistaPara(escena, { ...partida, desde: casilla, hasta: casilla });
+      const lobo = aPantalla(escena, vista, { fila: FILAS_POR_TRAMO, columna: 0 }).y, noa = aPantalla(escena, vista, casilla).y;
+      assert.ok(lobo <= -30 || lobo >= 196, `${ancho}×${alto}, fila ${fila}: lobo en ${lobo}`);
+      assert.ok(noa > 160 && noa < escena.alto - 34, `${ancho}×${alto}, fila ${fila}: Noa en ${noa}`);
+    }
+  }
 });
 
 test("el Gran Lobo manda en la 3-3, su reto cuenta los chapuzones y su ronda calla la música del mundo", () => {

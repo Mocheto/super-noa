@@ -107,6 +107,21 @@ function pintarTabla(g: CanvasRenderingContext2D, x: number, y: number, ancho: n
   if (lista(dibujo)) g.drawImage(dibujo, x - w / 2, y - h / 2, w, h);
 }
 
+/** El carril de un paso, de orilla a orilla: dos listones sobre estacas clavadas en el río, por los que resbalan los troncos. */
+function pintarCarril(g: CanvasRenderingContext2D, escena: Escena, y: number) {
+  const desde = escena.x - MEDIO_RIO - 34, largo = MEDIO_RIO * 2 + 68, cada = 66;
+  const madera = (x: number, arriba: number, w: number, h: number, color: string, luz: string) => {
+    g.fillStyle = TINTA; g.fillRect(x - 3, arriba - 3, w + 6, h + 6);
+    g.fillStyle = color; g.fillRect(x, arriba, w, h);
+    g.fillStyle = luz; g.fillRect(x, arriba, w, 3);
+  };
+  for (let x = desde + 18; x < desde + largo; x += cada) {
+    if (Math.abs(x - escena.x) < MEDIO_RIO - 10) { g.fillStyle = "rgba(120,160,230,.5)"; g.fillRect(x - 9, y + 50, 32, 4); }
+    madera(x, y - 2, 14, 52, "#5e3b26", "#7c5236");
+  }
+  for (const liston of [2, 28]) madera(desde, y + liston, largo, 9, "#9a6a42", "#c08a58");
+}
+
 function pintarFarol(g: CanvasRenderingContext2D, x: number, y: number, encendido: boolean, dibujo: HTMLImageElement) {
   if (encendido) {
     const luz = g.createRadialGradient(x, y - 128, 10, x, y - 128, 130);
@@ -127,7 +142,7 @@ function pintarPaso(g: CanvasRenderingContext2D, escena: Escena, vista: number, 
   const montado = (columna: number, pose: number, tiembla: number, claro: number) => {
     const x = aPantalla(escena, vista, { fila, columna }).x + tiembla;
     g.save(); g.globalAlpha = claro;
-    if (columna > -1 && columna < COLUMNAS) { g.fillStyle = "rgba(10,16,40,.35)"; g.fillRect(x - 64, y + 26, 128, 12); }
+    g.fillStyle = "rgba(10,16,40,.5)"; g.fillRect(x - 62, y + 32, 124, 7);
     // Los lobitos de la hoja miran a la izquierda, y el tronco enseña el corte por delante.
     pintarCasilla(g, lobito, 10, pose, x, y - 10, 104, -paso.lado);
     pintarCasilla(g, arte.tronco, 1, 0, x, y + 32, 50, paso.lado);
@@ -163,6 +178,22 @@ export function sitioDelLobo(estado: EstadoPuente): { fila: number; brinco: numb
   return { fila: desde + (siguiente - desde) * parte, brinco: Math.sin(parte * Math.PI), aulla: false };
 }
 
+/** Sitio que pide el Gran Lobo por encima de su fila para verse entero. */
+const HUECO_LOBO = ALTO_LOBO + 12;
+/** Lo que puede adelantarse la vista, en filas, sin que Noa se salga por abajo. */
+const ADELANTO = 0.8;
+/**
+ * La fila por la que debe ir la vista: la de Noa, salvo que el borde de arriba cortara al Gran Lobo. Entonces se adelanta
+ * un poco para verlo entero o se queda atrás hasta que quepa.
+ */
+export function vistaPara(escena: Escena, estado: EstadoPuente): number {
+  const { fila } = sitio(estado), lobo = sitioDelLobo(estado);
+  if (completado(estado) || lobo.brinco) return fila;
+  const fuera = lobo.fila - escena.y / FONDO_TABLA - 0.4, entero = lobo.fila - (escena.y - HUECO_LOBO) / FONDO_TABLA;
+  if (fila <= fuera || fila >= entero) return fila;
+  return fila >= entero - ADELANTO ? entero : fuera;
+}
+
 function pintarLobo(g: CanvasRenderingContext2D, escena: Escena, vista: number, estado: EstadoPuente, arte: Arte) {
   const { fila, brinco, aulla } = sitioDelLobo(estado);
   const { x, y } = aPantalla(escena, vista, { fila, columna: COLUMNAS - 0.08 });
@@ -183,7 +214,8 @@ function pintarNoa(g: CanvasRenderingContext2D, escena: Escena, vista: number, e
   if (chapuzon) {
     // El tronco la lleva de lado, cae con un «chof» y flota mareada hasta que vuelve al farol.
     const luego = estado.tiempo - chapuzon.cuando, empuje = Math.min(1, luego / 0.35);
-    const { x, y } = aPantalla(escena, vista, { fila: chapuzon.fila, columna: chapuzon.columna + chapuzon.lado * empuje * 1.05 });
+    // Cae al otro lado del carril, donde se ve el agua.
+    const { x, y } = aPantalla(escena, vista, { fila: chapuzon.fila + empuje * 0.44, columna: chapuzon.columna + chapuzon.lado * empuje * 1.05 });
     g.save();
     g.globalAlpha = Math.min(1, Math.max(0, (SEGUNDOS_CHAPUZON - luego) * 4));
     if (empuje < 1) hoja(2, 668, 300, x, y + 30 - Math.sin(empuje * Math.PI) * 40, estado.mira);
@@ -219,6 +251,7 @@ export function pintar(g: CanvasRenderingContext2D, escena: Escena, vista: numbe
     // Las balsas de los faroles son más anchas: caben el farol y el Gran Lobo.
     if (esFarol(fila)) pintarTabla(g, escena.x, y, ANCHO_TABLA * (COLUMNAS + 1.7), arte.balsa);
     else for (const columna of filas[fila].tablas) pintarTabla(g, aPantalla(escena, vista, { fila, columna }).x, y, ANCHO_TABLA, filas[fila].paso ? arte.tablaPaso : arte.tabla);
+    if (filas[fila].paso) pintarCarril(g, escena, y);
   }
   const marca = (casilla: Casilla, color: string, crece: number) => {
     const { x, y } = aPantalla(escena, vista, casilla);

@@ -9,9 +9,9 @@ import { Dialog } from "./Dialog";
 import type { SoundKind } from "./GameCanvas";
 import { firstConnectedGamepad } from "./gamepad";
 import { PantallaPrevia, ResultadoMinijuego } from "./minijuegoComun";
-import { avanzar, completado, empezarPuente, meta, pista, retoConseguido, sitio, tablaCercana, type Casilla, type EstadoPuente, type Suceso } from "./puenteLobo";
+import { avanzar, completado, empezarPuente, meta, pista, retoConseguido, tablaCercana, type Casilla, type EstadoPuente, type Suceso } from "./puenteLobo";
 import { crearSonidoPuente, type SonidoPuente } from "./puenteLoboSonido";
-import { aPuente, escenaPara, pintar, type Arte } from "./puentePintura";
+import { aPuente, escenaPara, pintar, vistaPara, type Arte } from "./puentePintura";
 import { dibujoDeNoa, type TrajeId } from "./trajes";
 import { Ventana } from "./Ventana";
 import { t, type ClaveTexto } from "../textos/index.ts";
@@ -61,7 +61,7 @@ export function PuenteLoboGame({ paused, muted, musicVolume, effectsVolume, redu
   const estadoRef = useRef<EstadoPuente | null>(null);
   const lienzoRef = useRef<HTMLCanvasElement>(null);
   const arteRef = useRef<Arte | null>(null);
-  /** La fila por la que va la vista: sigue a Noa sin tirones. */
+  /** La fila por la que va la vista: sigue a Noa sin tirones (`vistaPara`). */
   const camaraRef = useRef(0);
   const tocadaRef = useRef<Casilla | null>(null);
   const marcaRef = useRef<{ casilla: Casilla; hasta: number } | null>(null);
@@ -141,7 +141,7 @@ export function PuenteLoboGame({ paused, muted, musicVolume, effectsVolume, redu
         setDice(pista(estado)?.dice ?? null);
       }
       const visto = estado ?? deFondo, marca = marcaRef.current;
-      camaraRef.current += (sitio(visto).fila - camaraRef.current) * (reduceMotion ? 1 : Math.min(1, segundos * 5));
+      camaraRef.current += (vistaPara(escena, visto) - camaraRef.current) * (reduceMotion ? 1 : Math.min(1, segundos * 5));
       g.setTransform(w / escena.ancho, 0, 0, h / escena.alto, 0, 0);
       pintar(g, escena, camaraRef.current, visto, arte, marca && marca.hasta > visto.tiempo ? { casilla: marca.casilla, claro: (marca.hasta - visto.tiempo) / SEGUNDOS_MARCA } : null, reduceMotion);
     };

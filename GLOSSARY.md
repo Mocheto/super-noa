@@ -691,7 +691,7 @@ Duelo de la 3-3 en el que Noa cruza un puente que da vueltas río arriba, tabla 
 _Avoid_: Troncos (como nombre del duelo), laberinto
 
 **Paso de troncos**:
-Fila del puente, de una sola tabla oscura, por la que cruzan los lobitos en su tronco; entre dos pasos siempre hay un descanso.
+Fila del puente, de una sola tabla oscura, por la que cruzan los lobitos en su tronco, sobre un carril de orilla a orilla; entre dos pasos siempre hay un descanso.
 _Avoid_: Trampa, peligro
 
 **Farol del puente**:

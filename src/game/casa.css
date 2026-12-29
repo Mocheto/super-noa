@@ -39,6 +39,10 @@
 .casa-ventana-noche { opacity: 0; transition: opacity 1s; image-rendering: pixelated; pointer-events: none; }
 .casa-escena.is-noche .casa-ventana-noche { opacity: 1; }
 /* Armario de la ropa: brilla mientras se lleva a un gatito cogido, como pista de que se le puede llevar ahí. */
+/* Con un gatito sucio cogido, la bañera brilla. */
+.casa-banera-brillo { position: absolute; box-sizing: border-box; border: 7px solid #ffb400; border-radius: 50%; box-shadow: 0 0 22px 10px #ffb830, inset 0 0 22px 8px #ffb830; pointer-events: none; animation: casa-banera-brilla 1s ease-in-out infinite; }
+@keyframes casa-banera-brilla { 50% { opacity: .7; } }
+@media (prefers-reduced-motion: reduce) { .casa-banera-brillo { animation: none; } }
 .casa-armario { image-rendering: pixelated; pointer-events: none; }
 .casa-armario.is-brilla { animation: casa-armario-brilla 1s ease-in-out infinite; }
 @keyframes casa-armario-brilla { 50% { filter: drop-shadow(0 0 10px #ffd76a) brightness(1.08); } }
@@ -139,9 +143,10 @@
 @media (prefers-reduced-motion: reduce) { .casa-gatito.is-favorita, .casa-nam, .casa-abanico-comida { animation: none; } }
 
 /* Dibujos de casa-objetos-v1.webp: siete celdas en fila. */
-.casa-objeto.is-cuenco, .casa-objeto.is-cuenco-vacio, .casa-objeto.is-esponja, .casa-objeto.is-escoba, .casa-objeto.is-huella, .casa-objeto.is-huella-2 { background: var(--objetos) no-repeat 0 0 / 700% 100%; image-rendering: pixelated; }
+.casa-objeto.is-cuenco, .casa-objeto.is-cuenco-vacio, .casa-objeto.is-escoba, .casa-objeto.is-huella, .casa-objeto.is-huella-2 { background: var(--objetos) no-repeat 0 0 / 700% 100%; image-rendering: pixelated; }
+/* Quien pide baño enseña la bañera, que es adonde hay que llevarlo. */
+.casa-objeto.is-esponja { background: var(--banera-icono) center / contain no-repeat; filter: drop-shadow(0 0 1px #2f1d33) drop-shadow(0 0 1px #2f1d33); }
 .casa-objeto.is-cuenco-vacio { background-position-x: calc(100% / 6); }
-.casa-objeto.is-esponja { background-position-x: calc(300% / 6); }
 .casa-objeto.is-escoba { background-position-x: calc(400% / 6); }
 .casa-objeto.is-huella { background-position-x: calc(500% / 6); }
 .casa-objeto.is-huella-2 { background-position-x: 100%; }
@@ -240,17 +245,27 @@
    en % de la escena (4:3, la del fondo de 960 × 720) para verse igual en el móvil y en apaisado. */
 .casa-bano { position: fixed; inset: 0; z-index: 50; display: grid; grid-template-rows: auto auto; place-items: center; align-content: center; gap: 16px; padding: 56px 12px 12px; box-sizing: border-box; background: radial-gradient(circle at 20% 12%, #52366f, #2f1d4a 70%); }
 .casa-bano-salir { position: absolute; top: 8px; left: 16px; z-index: 2; }
-.casa-bano-escena { position: relative; width: min(calc(100vw - 40px), 860px, calc((100dvh - 220px) * 4 / 3)); aspect-ratio: 4 / 3; container-type: inline-size; touch-action: none; user-select: none; overflow: hidden; border: 8px solid #d9a766; box-shadow: 0 0 0 3px #2f1d33, inset 0 0 0 3px #2f1d33; border-radius: 18px; box-sizing: border-box; background: var(--fondo-bano) center / 100% 100% no-repeat; image-rendering: pixelated; }
+.casa-bano-escena { position: relative; width: min(calc(100vw - 40px), 860px, calc((100dvh - 220px) * 4 / 3)); aspect-ratio: 4 / 3; touch-action: none; user-select: none; overflow: hidden; border: 8px solid #d9a766; box-shadow: 0 0 0 3px #2f1d33, inset 0 0 0 3px #2f1d33; border-radius: 18px; box-sizing: border-box; }
+.casa-bano-lienzo { position: absolute; inset: 0; container-type: inline-size; background: var(--fondo-bano) center / 100% 100% no-repeat; image-rendering: pixelated; }
+/* En vertical sobra alto: la escena es casi cuadrada y el dibujo, más grande, pierde un poco de azulejo por los lados. */
+@media (orientation: portrait) {
+  .casa-bano-escena { width: min(calc(100vw - 24px), 860px, calc((100dvh - 220px) * 1.1)); aspect-ratio: 1.1; }
+  .casa-bano-lienzo { inset: 0 auto 0 50%; aspect-ratio: 4 / 3; transform: translateX(-50%); }
+}
 /* La bañera es una sola, en dos capas del mismo tamaño (640 × 358 sobre 960 × 720): detrás, entera; delante, de dentro
    del agua para abajo, que tapa al gatito de medio cuerpo para abajo con el único borde delantero. */
 .casa-bano-trasera, .casa-bano-borde { position: absolute; left: 16.67%; bottom: 1.4%; width: 66.67%; aspect-ratio: 640 / 358; background: center / 100% 100% no-repeat; pointer-events: none; }
 .casa-bano-trasera { background-image: var(--banera-atras); }
 .casa-bano-borde { background-image: var(--banera-delante); }
-.casa-bano-gatito { --celda: 40cqw; position: absolute; left: 50%; bottom: 15.5%; width: var(--celda); height: var(--celda); transform: translateX(-50%); transform-origin: 50% 90%; background-repeat: no-repeat; background-size: calc(var(--celda) * 4) calc(var(--celda) * 13); transition: filter .3s, transform .3s; }
+.casa-bano-gatito { --celda: 57cqw; position: absolute; left: 50%; bottom: 12%; width: var(--celda); height: var(--celda); transform: translateX(-60%) scale(var(--esponjoso, 1)); transform-origin: 60% 90%; transition: transform .3s; }
+/* Al sacudirse se agacha: sube para que el borde de la bañera no lo tape. */
+.casa-bano-gatito.is-sacude { transform: translateX(-55%) translateY(-14%); }
+.casa-bano-cuerpo { position: absolute; inset: 0; background-repeat: no-repeat; background-size: calc(var(--celda) * 4) calc(var(--celda) * 13); image-rendering: pixelated; transition: filter .3s; }
+.casa-bano-barro { position: absolute; transform: translate(-50%, -50%); pointer-events: none; transition: opacity .3s; }
 /* Láminas de efectos (4 × 4 celdas): espuma (4 tamaños), agua, aire y brillos (3 cuadros cada uno). */
 .casa-bano-espuma, .casa-bano-efecto { background: var(--efectos-bano) 0 0 / 400% 400% no-repeat; pointer-events: none; }
 /* Espuma en grumos donde se frota con el jabón: de pequeño a grande (el tamaño ya viene en su celda). */
-.casa-bano-espuma { position: absolute; width: 40%; aspect-ratio: 1; transform: translate(-50%, -50%); }
+.casa-bano-espuma { position: absolute; width: 30%; aspect-ratio: 1; transform: translate(-50%, -50%); }
 .casa-bano-espuma.is-1 { background-position-x: 33.333%; } .casa-bano-espuma.is-2 { background-position-x: 66.667%; } .casa-bano-espuma.is-3 { background-position-x: 100%; }
 /* Efecto del utensilio que toca mientras se frota: espuma, gotas, aire o brillo, en tres cuadros. */
 .casa-bano-efecto { position: absolute; z-index: 3; width: 16%; aspect-ratio: 1; transform: translate(-30%, 20%); animation: casa-bano-cuadros .45s infinite; }
@@ -267,9 +282,11 @@
 /* Bandeja del baño: brilla el utensilio que toca. */
 .casa-bano-bandeja { display: flex; gap: 10px; padding: 8px; border: 3px solid #2f1d33; border-radius: 18px; background: #fff8e9e6; }
 .casa-bano-boton { display: grid; place-items: center; min-width: 56px; min-height: 56px; padding: 2px; border: 0; border-radius: 14px; background: transparent; cursor: grab; touch-action: none; }
-.casa-bano-boton.is-toca { box-shadow: 0 0 0 4px #ffd76a; animation: casa-bano-toca 1s ease-in-out infinite; }
-.casa-bano-boton.is-cogido { opacity: .35; }
-@keyframes casa-bano-toca { 50% { box-shadow: 0 0 0 4px #ffd76a, 0 0 18px 6px #ffd76acc; } }
+.casa-bano-boton.is-toca { position: relative; background: #ffefb0; animation: casa-bano-toca 1s ease-in-out infinite; }
+/* Anillo del que toca: se llena según se frota. */
+.casa-bano-boton.is-toca::before { content: ""; position: absolute; inset: -5px; padding: 8px; border-radius: 18px; background: conic-gradient(#3f9e4d calc(var(--avance, 0) * 1turn), #ffd76a 0); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; pointer-events: none; }
+.casa-bano-boton.is-cogido .casa-bano-utensilio { opacity: .35; }
+@keyframes casa-bano-toca { 50% { box-shadow: 0 0 18px 6px #ffd76acc; } }
 @media (prefers-reduced-motion: reduce) { .casa-bano-boton.is-toca, .casa-bano-efecto { animation: none; } }
 /* En apaisado bajo, la bandeja va a la derecha de la bañera. */
 @media (orientation: landscape) and (max-height: 540px) {

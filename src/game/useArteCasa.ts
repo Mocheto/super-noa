@@ -57,6 +57,19 @@ export function useArteGatitos(casa: CasaProgress) {
   return { variantes, hojaDe, hojaPelotaDe, arropadoHoja };
 }
 
+/** La hoja sin barro del gatito que se está bañando (`mundo`), para cuando queda aclarado. */
+export function useHojaLimpia(casa: CasaProgress, mundo: number | null) {
+  const [hoja, setHoja] = useState<{ mundo: number; url: string }>();
+  const lazo = variantesDe(casa).find((v) => v.mundo === mundo)?.lazo ?? false;
+  useEffect(() => {
+    if (mundo === null) return;
+    let vivo = true;
+    void hojaDeGatito(mundo, { sucio: false, mejorAmigo: lazo }).then((url) => { if (vivo) setHoja({ mundo, url }); });
+    return () => { vivo = false; };
+  }, [mundo, lazo]);
+  return hoja && hoja.mundo === mundo ? hoja.url : undefined;
+}
+
 /** El fondo de la habitación con la pared del tono elegido (pintado por código); mientras se pinta, el de siempre. */
 export function useFondoPared(fondo: string, pared: Version) {
   const [pintado, setPintado] = useState(fondo);

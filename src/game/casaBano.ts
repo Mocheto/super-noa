@@ -86,12 +86,19 @@ export function frotarBano(bano: Bano, utensilio: Utensilio, punto: { x: number;
   return { bano: siguiente, respuesta: terminado(siguiente) ? "terminado" : "pasoHecho" };
 }
 
-/** Cómo se ve el gatito según el paso: mojado (más oscuro), con espuma, esponjoso al secar y con brillo al peinar. */
-export function aspectoDelGatito(bano: Bano): { mojado: number; esponjoso: number; brillo: number } {
+/** Cuánto barro se va al mojar; el resto se lo lleva el jabón. */
+export const BARRO_QUE_QUITA_EL_AGUA = 0.4;
+
+/**
+ * Cómo se ve el gatito según el paso: con barro (que se va al mojar y enjabonar), mojado (más oscuro), esponjoso al
+ * secar y con brillo al peinar.
+ */
+export function aspectoDelGatito(bano: Bano): { barro: number; mojado: number; esponjoso: number; brillo: number } {
   const paso = pasoActual(bano);
   const indice = paso ? PASOS_BANO.indexOf(paso) : PASOS_BANO.length;
   const mojado = indice === 0 ? bano.avance : indice < 3 ? 1 : indice === 3 ? 1 - bano.avance : 0;
   const esponjoso = indice === 3 ? bano.avance : indice > 3 ? 1 : 0;
   const brillo = indice === 4 ? bano.avance : indice > 4 ? 1 : 0;
-  return { mojado, esponjoso, brillo };
+  const barro = indice === 0 ? 1 - bano.avance * BARRO_QUE_QUITA_EL_AGUA : indice === 1 ? (1 - BARRO_QUE_QUITA_EL_AGUA) * (1 - bano.avance) : 0;
+  return { barro, mojado, esponjoso, brillo };
 }

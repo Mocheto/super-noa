@@ -56,9 +56,9 @@ fieldset button[aria-pressed=true]{background:#6b3a1c;color:#fff}
 const $=id=>document.getElementById(id), marco=$("marco");
 const FRUTAS=[["🍎","MANZANA"],["🍐","PERA"],["🍊","NARANJA"],["🍇","UVAS"]];
 const OPC={cintas:["Cintas",[[1,"1"],[2,"2"],[3,"3"]]],cestas:["Cestas",[[2,"2"],[3,"3"],[4,"4"]]],
- meta:["Frutas por cesta",[[3,"3"],[4,"4"],[5,"5"]]],vel:["Velocidad",[[55,"Lenta"],[90,"Media"],[140,"Rápida"]]],
+ meta:["Frutas por cesta",[[3,"3"],[4,"4"],[5,"5"]]],vel:["Velocidad",[[55,"Lenta"],[80,"Media"],[120,"Rápida"]]],
  estorbo:["El Rey Zarzal",[["cestas","Cambia cestas"],["zarza","Pone zarzas"],["ambas","Las dos"],["nada","Nada"]]]};
-const cfg={cintas:2,cestas:3,meta:4,vel:55,estorbo:"cestas"};
+const cfg={cintas:2,cestas:3,meta:4,vel:80,estorbo:"cestas"};
 let escala=1,cintas=[],frutas=[],cestas=[],zarza=null,cogida=null,jugando=false,aciertos=0,fallos=0,arrastre=null,turno=0,timers=[];
 function ajustar(){escala=Math.min(innerWidth/800,innerHeight/1280);marco.style.transform=`translate(-50%,-50%) scale(${escala})`}
 addEventListener("resize",ajustar);ajustar();
@@ -98,7 +98,7 @@ function entrega(f,c){
  f.x=f.cinta.dir>0?-140:810;viste(f);
  if(llenas(c))frutas.filter(x=>x.tipo===c.tipo).forEach(viste);
  if(cestas.every(llenas))return gana();
- if(aciertos%4===0&&cfg.estorbo!=="nada")estorba()}
+ if(aciertos%2===0&&cfg.estorbo!=="nada")estorba()}
 function estorba(){
  const tipo=cfg.estorbo==="ambas"?(turno++%2?"zarza":"cestas"):cfg.estorbo;
  if(tipo==="zarza"&&zarza)return;

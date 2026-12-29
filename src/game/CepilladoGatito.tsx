@@ -1,11 +1,10 @@
 import "../textos/zonas/casa";
 import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent } from "react";
-import { avanzarCepillado, BOCA, cepilladoNuevo, DIENTES_POR_FILA, diente, frotarCepillo, ponerPasta, RADIO_BICHITO, RADIO_GORDO, TANDAS, type Bichito, type Cepillado, type Punto, type RespuestaCepillo } from "./casaCepillado";
+import { avanzarCepillado, BOCA, cepilladoNuevo, DIENTES_POR_FILA, diente, frotarCepillo, ponerPasta, RADIO_BICHITO, RADIO_GORDO, TANDAS, type Bichito, type Cepillado, type Punto } from "./casaCepillado";
 import { PALETAS_GATITOS } from "./casaGatoArte";
+import type { SonidoCepillado } from "./casaSonido";
 import { useTemporizadores } from "./useTemporizadores";
 import { t } from "../textos/index.ts";
-
-export type EventoCepillado = Exclude<RespuestaCepillo, "nada"> | "pasta" | "gordoSeVa";
 
 type Props = {
   nombre: string;
@@ -14,7 +13,7 @@ type Props = {
   reduceMotion: boolean;
   /** Se llama cuando ya se ha visto la sonrisa limpia. */
   onTerminar: () => void;
-  onSonido?: (evento: EventoCepillado) => void;
+  onSonido?: (sonido: SonidoCepillado) => void;
 };
 
 const SONRISA_MS = 2200;
@@ -72,7 +71,9 @@ export function CepilladoGatito({ nombre, mundo, reduceMotion, onTerminar, onSon
     if (siguiente !== estadoRef.current) poner(siguiente);
     if (respuesta === "nada" || !bichito) return;
     const seVa = respuesta === "seVa" || respuesta === "terminado";
-    avisosRef.current.onSonido?.(seVa && bichito.gordo ? "gordoSeVa" : respuesta);
+    if (respuesta === "frota" || respuesta === "salta") avisosRef.current.onSonido?.(respuesta);
+    else avisosRef.current.onSonido?.(bichito.gordo ? "gordoSeVa" : "seVa");
+    if (respuesta === "terminado") avisosRef.current.onSonido?.("sonrisa");
     if (seVa) {
       const adios = { id: bichito.id, x: bichito.x, y: bichito.y, gordo: bichito.gordo, corre: bichito.gordo || Math.random() < 0.4, color: colorDe(bichito) };
       setAdioses((actuales) => [...actuales, adios]);

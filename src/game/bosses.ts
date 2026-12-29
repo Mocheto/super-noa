@@ -11,7 +11,7 @@ const datosGuardianes: Record<BossId, BossDatos> = {
   "shark-captain": { assetPrefix: "./assets/sprites/boss-don-aleta", challenge: { id: "clean-sweep" } },
   "bramble-king": { assetPrefix: "./assets/sprites/boss-rey-zarzal", challenge: { id: "clean-sweep" } },
   "mist-countess": { assetPrefix: "./assets/sprites/boss-condesa-niebla", challenge: { id: "no-apple" } },
-  "great-wolf": { assetPrefix: "./assets/sprites/boss-gran-lobo", challenge: { id: "finish-rock" } },
+  "great-wolf": { assetPrefix: "./assets/sprites/boss-gran-lobo", challenge: { id: "clean-sweep" } },
   "great-boar": { assetPrefix: "./assets/sprites/boss-gran-jabali", challenge: { id: "perfect-game" } },
   "sky-captain": { assetPrefix: "./assets/sprites/boss-capitan-celeste", challenge: { id: "perfect-game" } },
   "vampire-count": { assetPrefix: "./assets/sprites/boss-conde-vampiro", challenge: { id: "clean-sweep" } },

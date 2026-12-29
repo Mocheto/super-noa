@@ -9,7 +9,7 @@ import {
   ANCHO_VERTICAL_CASA, centrarEn, CUIDADO_DE, ESCENA_CASA, HERRAMIENTAS, huellaEn, limitarVista,
   dondeSeSuelta, queSeToca, relojCasa, SITIOS_CASA, type Herramienta, type Toque,
 } from "./casaInteraccion";
-import { sonidoDelBano } from "./casaSonido";
+import { sonidoDelBano, type SonidoCepillado } from "./casaSonido";
 import { ANIMACIONES_GATO, cuadroDe, type AnimacionGato } from "./casaGatoArte";
 import { useCerrarAlTocarFuera } from "./useCerrarAlTocarFuera";
 import { useMenuGatito } from "./useMenuGatito";
@@ -954,6 +954,7 @@ export function CasaGatitos({ casa: guardada, levelStats, reduceMotion, muted, e
     if (maullido) sonido.maullar(bano, maullido);
     if (cantar) sonido.cantar(bano);
   };
+  const sonarCepillado = useCallback((sonido: SonidoCepillado) => sonidoRef.current?.cepillado(sonido), [sonidoRef]);
   /** Sonidos de la pecera: burbujas, ñam, chapoteo, el globo y la luz. */
   /** Sonidos de la madriguera: bajar y subir, zanahoria, caricia, juegos y los de «Buscar a los conejos». */
   const sonarConejos = useCallback((sonido: SonidoConejos) => sonidoRef.current?.conejos(sonido), [sonidoRef]);
@@ -1158,7 +1159,7 @@ export function CasaGatitos({ casa: guardada, levelStats, reduceMotion, muted, e
     {vestidor !== null && <Suspense fallback={null}><VestidorGatito nombre={nombreDe(vestidor)} mundo={vestidor} reduceMotion={reduceMotion} ropa={ropaDe(casa, vestidor)}
       variante={variantes.find((v) => v.mundo === vestidor) ?? { sucio: false, mejorAmigo: false }}
       onToque={() => sonidoRef.current?.golpeBano("campanita")} onListo={salirDelVestidor} /></Suspense>}
-    {bano !== null && <Suspense fallback={null}><BanoGatito nombre={nombreDe(bano)} hoja={hojaBano} reduceMotion={reduceMotion} onSalir={() => { sonidoRef.current?.bucleBano(null); setBano(null); }} onTerminar={terminarBano} onSonido={sonarBano} /></Suspense>}
+    {bano !== null && <Suspense fallback={null}><BanoGatito nombre={nombreDe(bano)} mundo={bano} hoja={hojaBano} reduceMotion={reduceMotion} onSalir={() => { sonidoRef.current?.bucleBano(null); setBano(null); }} onTerminar={terminarBano} onSonido={sonarBano} onSonidoCepillado={sonarCepillado} /></Suspense>}
     {buenasNoches === "ventana" && <VentanaBuenasNoches onCerrar={cerrarBuenasNoches} />}
     {eligiendo && <VentanaEnCasa casa={casa} orden={eligiendo.orden} llena={llena} hojaDe={hojaDe} onCambiar={cambiarDeSitio} onCerrar={cerrarEleccion} />}
     {premio && <TarjetaRegalo nombre={tClave(`casa.decorar.mueble.${premio.mueble}.oculto`)} que={`casa.regalo.que.${premio.mueble}.rotulo`} onClose={ponerPremio}>

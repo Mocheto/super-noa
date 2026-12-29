@@ -142,11 +142,11 @@ _Avoid_: Manta, sábana
 Sitio de la casa adonde se lleva a un gatito sucio, cogiéndolo con el dedo, para bañarlo.
 
 **Pantalla de baño**:
-Escena en la que un gatito, metido en la bañera, se baña en cinco pasos guiados: mojar, enjabonar, aclarar, secar y peinar.
+Escena en la que un gatito, metido en la bañera, se baña en cinco pasos guiados (mojar, enjabonar, aclarar, secar y peinar) y después se cepilla los dientes.
 _Avoid_: Ducha, baño (a secas es la necesidad)
 
 **Cepillado**:
-Minijuego del baño de un gatito: con su boca en grande, Noa le frota los dientes con el cepillo hasta que no queda ningún bichito. No se puede perder.
+Sexto y último paso del baño de un gatito, un minijuego: con su boca en grande, Noa le frota los dientes con el cepillo hasta que no queda ningún bichito. No se puede perder.
 _Avoid_: Lavado de dientes, duelo
 
 **Bichito de los dientes**:

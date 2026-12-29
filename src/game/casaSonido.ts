@@ -180,6 +180,20 @@ export const NOTAS_NOA: Readonly<Record<SonidoNoa, readonly NotaPecera[]>> = {
   pagina: [nota("sine", 900, 500, 0.08, 0.03)],
 };
 
+/**
+ * El cepillado de dientes: la pasta que sale, el cepillo sobre los dientes, el bichito que salta, el que explota en
+ * burbujas, el gordo que huye y la sonrisa limpia. Todo por código.
+ */
+export type SonidoCepillado = "pasta" | "frota" | "salta" | "seVa" | "gordoSeVa" | "sonrisa";
+export const NOTAS_CEPILLADO: Readonly<Record<SonidoCepillado, readonly NotaPecera[]>> = {
+  pasta: [nota("sine", 200, 500, 0.25, 0.1)],
+  frota: [nota("triangle", 1100, 1500, 0.04, 0.03), nota("triangle", 1300, 900, 0.04, 0.025, 0.05)],
+  salta: [nota("square", 350, 800, 0.18, 0.03)],
+  seVa: [nota("sine", 500, 1200, 0.16, 0.1), nota("sine", 700, 1500, 0.1, 0.06, 0.09)],
+  gordoSeVa: [nota("triangle", 600, 1400, 0.3, 0.09), nota("sine", 220, 660, 0.2, 0.1, 0.25)],
+  sonrisa: [523, 659, 784, 1047].map((hz, i) => nota("triangle", hz, hz, 0.2, 0.08, 0.45 + i * 0.13)),
+};
+
 /** Motor de sonido de la casa. Se crea una vez por visita; el contexto de audio arranca con el primer toque. */
 export function crearSonidoCasa(ajustesIniciales: Ajustes) {
   let ajustes = ajustesIniciales;
@@ -376,6 +390,14 @@ export function crearSonidoCasa(ajustesIniciales: Ajustes) {
       osc.connect(gain).connect(salida);
       osc.start(inicio);
       osc.stop(inicio + 0.4);
+    },
+    /** Sonidos del cepillado; el del cepillo, espaciado como los golpes del baño. */
+    cepillado(sonido: SonidoCepillado, ahora = performance.now()) {
+      if (sonido === "frota") {
+        if (ahora - ultimoGolpe < GOLPE_BANO_CADA_MS) return;
+        ultimoGolpe = ahora;
+      }
+      tocarNotas(NOTAS_CEPILLADO[sonido]);
     },
     /** «Toc, toc» en la puerta: dos golpes graves de madera. */
     toc() {

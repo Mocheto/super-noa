@@ -48,6 +48,13 @@ test("el baño suena: agua y secador mientras se frota, burbujas, cepillo y camp
   assert.ok(GOLPE_BANO_CADA_MS >= 100, "frotar no suena a ametralladora");
 });
 
+test("el cepillado tiene un sonido corto y suave para cada cosa", async () => {
+  const { NOTAS_CEPILLADO } = await import("./casaSonido.ts");
+  const sonidos = Object.values(NOTAS_CEPILLADO);
+  assert.equal(new Set(sonidos.map((notas) => JSON.stringify(notas))).size, 6);
+  for (const notas of sonidos) for (const nota of notas) assert.ok(nota.volumen <= 0.1 && nota.retraso + nota.dura < 1.2);
+});
+
 test("cada cosa de la jaula de hámsters tiene su sonido, corto y suave", () => {
   const sonidos = Object.values(NOTAS_JAULA);
   assert.equal(new Set(sonidos.map((notas) => JSON.stringify(notas))).size, 8);

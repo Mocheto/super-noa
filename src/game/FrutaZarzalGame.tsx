@@ -23,14 +23,16 @@ type Props = {
 };
 
 type Caja = { x: number; y: number; ancho: number };
-type Disposicion = { ancho: number; alto: number; rey: Caja; cintas: [Caja, Caja]; cestas: Caja & { hueco: number; alto: number } };
+type Disposicion = { ancho: number; alto: number; rey: Caja; cintas: [number, number]; cestas: Caja & { hueco: number; alto: number } };
 /** Tableta vertical: el Rey arriba, las cintas en medio y las cestas abajo. Apaisado: el Rey a la izquierda. */
 const DISPOSICION: Record<"vertical" | "apaisado", Disposicion> = {
-  vertical: { ancho: 720, alto: 1080, rey: { x: 360, y: 390, ancho: 210 }, cintas: [{ x: 0, y: 500, ancho: 720 }, { x: 0, y: 670, ancho: 720 }], cestas: { x: 30, y: 805, ancho: 200, hueco: 30, alto: 245 } },
-  apaisado: { ancho: 960, alto: 540, rey: { x: 125, y: 500, ancho: 210 }, cintas: [{ x: 270, y: 80, ancho: 690 }, { x: 270, y: 210, ancho: 690 }], cestas: { x: 290, y: 330, ancho: 180, hueco: 40, alto: 204 } },
+  vertical: { ancho: 720, alto: 1080, rey: { x: 360, y: 390, ancho: 210 }, cintas: [500, 670], cestas: { x: 30, y: 805, ancho: 200, hueco: 30, alto: 245 } },
+  apaisado: { ancho: 960, alto: 540, rey: { x: 125, y: 500, ancho: 210 }, cintas: [80, 210], cestas: { x: 290, y: 330, ancho: 180, hueco: 40, alto: 204 } },
 };
 /** Margen fuera de la cinta por donde la fruta entra y sale. */
-const MARGEN = 65;
+const MARGEN = 70;
+/** Vuelta en px de la que sale la velocidad de las cintas: así la fruta corre igual en todas las pantallas. */
+const VUELTA_BASE = 860;
 /** Lo que hay que mover el dedo para que sea arrastrar y no tocar. */
 const ARRASTRE = 24;
 /** Hojas de casillas iguales en una fila. */
@@ -88,14 +90,20 @@ export function FrutaZarzalGame({ paused, muted, musicVolume, effectsVolume, red
   const escenaRef = useRef<HTMLDivElement>(null);
   const [vertical, setVertical] = useState(() => typeof matchMedia === "function" && matchMedia("(orientation: portrait)").matches);
   const [escala, setEscala] = useState(1);
+  // Lo que se ve a cada lado de la escena: las cintas llegan hasta el borde, para que la fruta entre y salga por él.
+  const [sobra, setSobra] = useState(0);
   const disposicion = DISPOSICION[vertical ? "vertical" : "apaisado"];
+  const vuelta = disposicion.ancho + 2 * (sobra + MARGEN);
   useLayoutEffect(() => {
     const medir = () => {
       const enVertical = typeof matchMedia === "function" && matchMedia("(orientation: portrait)").matches;
       setVertical(enVertical);
       const caja = marcoRef.current?.getBoundingClientRect();
       const d = DISPOSICION[enVertical ? "vertical" : "apaisado"];
-      if (caja) setEscala(Math.min(caja.width / d.ancho, caja.height / d.alto));
+      if (!caja) return;
+      const nueva = Math.min(caja.width / d.ancho, caja.height / d.alto);
+      setEscala(nueva);
+      setSobra(nueva > 0 ? Math.max(0, (caja.width / nueva - d.ancho) / 2) : 0);
     };
     medir();
     const observador = typeof ResizeObserver === "function" ? new ResizeObserver(medir) : null;
@@ -116,7 +124,7 @@ export function FrutaZarzalGame({ paused, muted, musicVolume, effectsVolume, red
     const paso = (ahora: number) => {
       const actual = estadoRef.current;
       if (actual && antes !== null) {
-        const siguiente = avanzar(actual, Math.min(0.05, (ahora - antes) / 1000));
+        const siguiente = avanzar(actual, Math.min(0.05, (ahora - antes) / 1000), VUELTA_BASE / vuelta);
         if (actual.cambio && !siguiente.cambio) setCambiando(true);
         poner(siguiente);
       }
@@ -125,7 +133,7 @@ export function FrutaZarzalGame({ paused, muted, musicVolume, effectsVolume, red
     };
     cuadro = requestAnimationFrame(paso);
     return () => cancelAnimationFrame(cuadro);
-  }, [modo, detenido, ganado, poner]);
+  }, [modo, detenido, ganado, poner, vuelta]);
 
   useEffect(() => {
     if (!cambiando) return;
@@ -221,11 +229,10 @@ export function FrutaZarzalGame({ paused, muted, musicVolume, effectsVolume, red
           {ganado ? <img className="fruta-rey" src={descansa} alt="" draggable={false} style={{ left: disposicion.rey.x, top: disposicion.rey.y, height: 300 }} />
             : <span className={`fruta-rey${avisando ? " is-avisa" : ""}`} aria-hidden="true"
               style={{ left: disposicion.rey.x, top: disposicion.rey.y, width: disposicion.rey.ancho, height: disposicion.rey.ancho * 389 / 324, ...celda(HOJA_REY, 4, rey) }} />}
-          {disposicion.cintas.map((cinta, i) => {
-            const vuelta = cinta.ancho + 2 * MARGEN;
+          {disposicion.cintas.map((y, i) => {
             const guia = estado?.frutas.find((fruta) => fruta.cinta === i);
             return <div key={i} className="fruta-cinta" aria-hidden="true"
-              style={{ left: cinta.x, top: cinta.y, width: cinta.ancho, backgroundSize: `${vuelta / TRAMOS}px 100%`, backgroundPositionX: (guia ? guia.x / VUELTA * vuelta : 0) - MARGEN }} />;
+              style={{ left: -sobra, top: y, width: disposicion.ancho + 2 * sobra, backgroundSize: `${vuelta / TRAMOS}px 100%`, backgroundPositionX: (guia ? guia.x / VUELTA * vuelta : 0) - MARGEN }} />;
           })}
 
           {estado?.cestas.map((cesta) => <button key={cesta.fruta} type="button"
@@ -241,12 +248,11 @@ export function FrutaZarzalGame({ paused, muted, musicVolume, effectsVolume, red
           </button>)}
 
           {estado?.frutas.map((fruta) => {
-            const cinta = disposicion.cintas[fruta.cinta];
             const cogida = estado.cogida === fruta.id;
             const enDedo = cogida && arrastre?.movido ? arrastre.en : null;
-            const x = enDedo ? enDedo.x : cinta.x - MARGEN + fruta.x / VUELTA * (cinta.ancho + 2 * MARGEN);
+            const x = enDedo ? enDedo.x : fruta.x / VUELTA * vuelta - sobra - MARGEN;
             return <button key={fruta.id} type="button" className={`fruta-pieza${cogida ? " is-cogida" : ""}`}
-              style={{ left: x, top: enDedo ? enDedo.y - 40 : cinta.y + 52, "--sentido": sentido(fruta.cinta) } as CSSProperties}
+              style={{ left: x, top: enDedo ? enDedo.y - 40 : disposicion.cintas[fruta.cinta] + 52, "--sentido": sentido(fruta.cinta) } as CSSProperties}
               aria-label={t(CLAVES[fruta.fruta].oculto)} aria-pressed={cogida} disabled={detenido}
               onPointerDown={(event) => {
                 if (event.button !== 0) return;

@@ -5,7 +5,7 @@
 .fruta-escena { position: absolute; top: 50%; left: 50%; transform-origin: 50% 50%; }
 .fruta-escena > * { position: absolute; }
 
-.fruta-rey { z-index: 3; transform: translate(-50%, -100%); background-repeat: no-repeat; image-rendering: pixelated; pointer-events: none; filter: drop-shadow(0 6px 4px #0006); }
+.fruta-rey { z-index: 1; transform: translate(-50%, -100%); background-repeat: no-repeat; image-rendering: pixelated; pointer-events: none; filter: drop-shadow(0 6px 4px #0006); }
 .fruta-rey.is-avisa { animation: fruta-meneo .4s ease-in-out infinite; }
 @keyframes fruta-meneo { 25% { rotate: -5deg; } 75% { rotate: 5deg; } }
 

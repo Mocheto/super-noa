@@ -73,10 +73,10 @@ export function empezarFruta(practica: boolean, azar: Azar = Math.random): Estad
 /** Las cintas van en sentidos contrarios. */
 export const sentido = (cinta: number): 1 | -1 => cinta % 2 ? -1 : 1;
 
-/** Pasa el tiempo: la fruta avanza (también la cogida, para no perder su hueco en la cinta) y, al acabar el aviso, las cestas cambian de sitio. */
-export function avanzar(estado: EstadoFruta, segundos: number): EstadoFruta {
+/** Pasa el tiempo (`ritmo` ajusta las cintas al largo que tienen en pantalla, sin tocar el aviso): la fruta avanza (también la cogida, para no perder su hueco en la cinta) y, al acabar el aviso, las cestas cambian de sitio. */
+export function avanzar(estado: EstadoFruta, segundos: number, ritmo = 1): EstadoFruta {
   if (completado(estado)) return estado;
-  const frutas = estado.frutas.map((fruta) => ({ ...fruta, x: (((fruta.x + sentido(fruta.cinta) * VELOCIDAD * segundos) % VUELTA) + VUELTA) % VUELTA }));
+  const frutas = estado.frutas.map((fruta) => ({ ...fruta, x: (((fruta.x + sentido(fruta.cinta) * VELOCIDAD * ritmo * segundos) % VUELTA) + VUELTA) % VUELTA }));
   let { cambio, cestas } = estado;
   if (cambio) {
     const resta = cambio.resta - segundos;

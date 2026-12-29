@@ -23,8 +23,7 @@ type Props = {
   onAbandon: () => void; onWin: (challengeCompleted: boolean) => void; playSound: (kind: SoundKind) => void; friendlyReplay?: boolean;
 };
 
-const FONDO = "./assets/worlds/castle-interior-background-v1.webp";
-const BICHOS = "./assets/atlases/castle-enemies-v1.webp";
+const HOJA_CONDE = "./assets/sprites/tiovivo-conde-v1.webp";
 const imagen = (src: string) => { const img = new Image(); img.src = src; return img; };
 
 type Modo = "juego" | "practica";
@@ -55,10 +54,12 @@ export function TiovivoCondeGame({ paused, muted, musicVolume, effectsVolume, re
 
   useEffect(() => {
     arteRef.current = {
-      fondo: imagen(FONDO), bichos: imagen(BICHOS), conde: Array.from({ length: 5 }, (_, i) => imagen(`${boss.assetPrefix}-${i}.webp`)),
+      vertical: imagen("./assets/worlds/tiovivo-fondo-v1.webp"), apaisado: imagen("./assets/worlds/tiovivo-fondo-apaisado-v1.webp"),
+      conde: imagen(HOJA_CONDE), techo: imagen("./assets/sprites/tiovivo-techo-v1.webp"), tarima: imagen("./assets/sprites/tiovivo-tarima-v1.webp"),
+      montura: imagen("./assets/sprites/tiovivo-montura-v1.webp"), cosas: imagen("./assets/sprites/tiovivo-cosas-v1.webp"),
       hoja: imagen(dibujoDeNoa(traje, "hoja").src), salto: imagen(dibujoDeNoa(traje, "salto").src), victoria: imagen(dibujoDeNoa(traje, "victoria").src),
     };
-  }, [traje, boss.assetPrefix]);
+  }, [traje]);
 
   const sonidoRef = useRef<SonidoTiovivo | null>(null);
   const ajustesRef = useRef({ silencio: muted, musica: musicVolume / 100, efectos: effectsVolume / 100 });
@@ -150,7 +151,7 @@ export function TiovivoCondeGame({ paused, muted, musicVolume, effectsVolume, re
 
   const leave = () => friendlyReplay && !modo ? onAbandon() : setMostrarSalir(true);
   const rotulo = pista ? "minijuegos.tiovivo.compas.salta.rotulo" : aviso?.clave;
-  const conde = (pose: number) => <img className="tiovivo-retrato" src={`${boss.assetPrefix}-${pose}.webp`} alt="" />;
+  const conde = (pose: number) => <span className="tiovivo-retrato" style={{ backgroundImage: `url("${HOJA_CONDE}")`, backgroundPositionX: `${pose * 100 / 3}%` }} aria-hidden="true" />;
 
   return <>
     <Dialog labelledBy="tiovivo-titulo" backdropClassName="boss-backdrop" className="boss-battle tiovivo-juego" gamepad={!jugando}>

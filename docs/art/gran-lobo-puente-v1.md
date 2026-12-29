@@ -4,15 +4,15 @@ Dossier del arte del duelo del puente. Ticket: [Prompts del arte del duelo del G
 
 ## Estado
 
-Prompts listos; faltan las láminas ([Generar las láminas del duelo del Gran Lobo](https://github.com/Mocheto/super-noa/issues/670)). Mientras tanto se juega con las poses del Gran Lobo de su duelo anterior y con el río, los pinos, las tablas y los faroles por código.
+Las tres láminas están generadas y montadas ([Montar el arte del duelo del Gran Lobo](https://github.com/Mocheto/super-noa/issues/673)) con `prototypes/tools/puente-lobo-recorte.py`. Dos arreglos en el recorte: las tablas van sin las cuerdas, que cortaban el camino de una a otra, y el río se une consigo mismo por una costura en lugar de darle la vuelta, para que los pinos no salgan del revés.
 
-## Qué hace falta
+## Qué hacía falta
 
 | # | Lámina | Archivo final |
 |---|---|---|
 | 1 | El Gran Lobo: cuatro poses | `sprites/puente-lobo-v1.webp` |
-| 2 | Piezas: dos tablas, farol apagado y encendido, y madriguera | `sprites/puente-piezas-v1.webp` |
-| 3 | El río y sus dos orillas, visto desde arriba | `worlds/puente-rio-v1.webp` |
+| 2 | Piezas: dos tablas, farol apagado y encendido, y madriguera | `sprites/puente-tabla-v1.webp`, `-tabla-paso-`, `-balsa-`, `-farol-` y `-madriguera-` |
+| 3 | El río y sus dos orillas, visto desde arriba | `worlds/puente-rio-v1.webp`, `sprites/puente-pino-v1.webp` y `-borde-` |
 
 No hacen falta: Noa (sus hojas y las de sus trajes ya sirven), los lobitos (son Carbón y Nube, los del bosque de la casa), el tronco (el del bosque de la casa) ni las salpicaduras, el brillo del farol y los rizos del agua, que se hacen por código porque se mueven.
 
@@ -45,7 +45,7 @@ Chunky, readable pixel art for a charming 16-bit game for young children: bold d
 
 - **Adjuntar:** `public/assets/worlds/world-3-hd-v1.webp`
 - **Formato:** horizontal 16:9.
-- El juego la repite río arriba dándole la vuelta una vez sí y otra no, para que los bordes casen; en vertical solo se ve el centro.
+- El juego la repite río arriba; en vertical solo se ve el centro.
 
 ```text
 Chunky, readable pixel art for a charming 16-bit game for young children: bold dark outlines, flat colors with at most two shading tones, crisp hard pixel edges, no blur, no anti-aliasing, no gradients, no painterly brush strokes. Everything original, nothing copied from any game. A top-down background, seen from directly above and slightly tilted, of a calm river at night in the SAME moonlit pine forest as in the attached image, same colors. The river runs perfectly straight from the bottom edge to the top edge, exactly centered, and takes the middle 46 percent of the image width, with straight vertical banks. The water is plain deep blue, calm and low contrast, almost empty, with only a few short lighter ripples, because a bridge and characters are drawn on top. On the left and on the right, two grassy forest banks in dark blue-green, with rounded stones and little white flowers along the water, and dense pine trees seen from above at a slight angle filling the rest up to the outer edges. The trees near the water are small and sparse. Everything keeps the same brightness from top to bottom, with no horizon and no sky. Welcoming, not scary: NO moon, NO moon reflection, NO bridge, NO logs, NO characters, NO animals, NO paw prints, NO path. Full-bleed image. No text, no letters, no numbers, no watermark.

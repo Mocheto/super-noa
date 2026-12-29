@@ -12,7 +12,7 @@
 .puente-controles { display: flex; justify-content: flex-end; align-items: center; gap: 12px; padding-top: 10px; }
 .puente-controles .puente-pausa { margin-right: auto; }
 /* El Gran Lobo en la previa y en el resultado. */
-.puente-retrato { display: block; flex: none; height: 160px; aspect-ratio: 420 / 640; margin-inline: auto; background: bottom / cover no-repeat; }
+.puente-retrato { display: block; flex: none; height: 160px; aspect-ratio: 356 / 394; margin-inline: auto; background: 0 0 / 400% 100% no-repeat; }
 
 @media (orientation: portrait) {
   .boss-battle.puente-juego { position: fixed; inset: 0; width: auto; height: auto; max-width: none; max-height: none; border: 0; border-radius: 0; box-shadow: none; padding: 8px 8px calc(12px + env(safe-area-inset-bottom, 0px)); }

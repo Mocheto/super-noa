@@ -24,7 +24,8 @@ type Props = {
 };
 
 const RUTA = "./assets/sprites/";
-const LOBO = `${RUTA}boss-gran-lobo-0.webp`, LOBO_RISA = `${RUTA}boss-gran-lobo-4.webp`;
+const HOJA_LOBO = `${RUTA}puente-lobo-v1.webp`;
+const RISA = 3;
 const imagen = (src: string) => { const img = new Image(); img.src = src; return img; };
 
 type Modo = "juego" | "practica";
@@ -70,8 +71,10 @@ export function PuenteLoboGame({ paused, muted, musicVolume, effectsVolume, redu
 
   useEffect(() => {
     arteRef.current = {
-      lobo: imagen(LOBO), aullido: imagen(`${RUTA}boss-gran-lobo-2.webp`), risa: imagen(LOBO_RISA),
-      carbon: imagen(`${RUTA}casa-bosque-carbon-v1.webp`), nube: imagen(`${RUTA}casa-bosque-nube-v1.webp`), tronco: imagen(`${RUTA}casa-bosque-tronco-v1.webp`), mata: imagen(`${RUTA}arbusto-merienda-v1.webp`),
+      rio: imagen("./assets/worlds/puente-rio-v1.webp"), lobo: imagen(HOJA_LOBO), farol: imagen(`${RUTA}puente-farol-v1.webp`), madriguera: imagen(`${RUTA}puente-madriguera-v1.webp`),
+      tabla: imagen(`${RUTA}puente-tabla-v1.webp`), tablaPaso: imagen(`${RUTA}puente-tabla-paso-v1.webp`), balsa: imagen(`${RUTA}puente-balsa-v1.webp`),
+      pino: imagen(`${RUTA}puente-pino-v1.webp`), borde: imagen(`${RUTA}puente-borde-v1.webp`),
+      carbon: imagen(`${RUTA}casa-bosque-carbon-v1.webp`), nube: imagen(`${RUTA}casa-bosque-nube-v1.webp`), tronco: imagen(`${RUTA}casa-bosque-tronco-v1.webp`),
       hoja: imagen(dibujoDeNoa(traje, "hoja").src), victoria: imagen(dibujoDeNoa(traje, "victoria").src),
     };
   }, [traje]);
@@ -182,7 +185,7 @@ export function PuenteLoboGame({ paused, muted, musicVolume, effectsVolume, redu
 
   const leave = () => friendlyReplay && !modo ? onAbandon() : setMostrarSalir(true);
   const rotulo = aviso?.uy ? aviso.clave : dice ? (dice === "pasa" ? "minijuegos.puente.compas.pasa.rotulo" : "minijuegos.puente.compas.espera.rotulo") : aviso?.clave;
-  const retrato = (src: string) => <span className="puente-retrato" style={{ backgroundImage: `url("${src}")` }} aria-hidden="true" />;
+  const lobo = (pose: number) => <span className="puente-retrato" style={{ backgroundImage: `url("${HOJA_LOBO}")`, backgroundPositionX: `${pose * 100 / 3}%` }} aria-hidden="true" />;
 
   return <>
     <Dialog labelledBy="puente-titulo" backdropClassName="boss-backdrop" className="boss-battle puente-juego" gamepad={!jugando}>
@@ -200,13 +203,13 @@ export function PuenteLoboGame({ paused, muted, musicVolume, effectsVolume, redu
       </div>}
     </Dialog>
 
-    {!modo && !mostrarSalir && <PantallaPrevia id="puente-previa" nombre="minijuegos.puente.previa.nombre.rotulo" guardian={retrato(LOBO)}
+    {!modo && !mostrarSalir && <PantallaPrevia id="puente-previa" nombre="minijuegos.puente.previa.nombre.rotulo" guardian={lobo(0)}
       regla={`${t("minijuegos.puente.previa.regla.juntos")} ${boss.challenge.label}`}
       practicaPrimero={!levelCompleted && !friendlyReplay && !practicado}
       onPracticar={() => empezar("practica")} onJugar={() => empezar("juego")} onSalir={leave} />}
 
     {ganado && vista && !mostrarSalir && <ResultadoMinijuego id="puente-resultado" titulo="minijuegos.puente.resultado.bravo.rotulo" gano onSalir={leave}
-      dibujo={retrato(LOBO_RISA)} frase={t(vista.reto ? "minijuegos.puente.resultado.reto.juntos" : "minijuegos.puente.resultado.bravo.juntos")}
+      dibujo={lobo(RISA)} frase={t(vista.reto ? "minijuegos.puente.resultado.reto.juntos" : "minijuegos.puente.resultado.bravo.juntos")}
       botones={<>
         {modo === "juego" && <Boton tipo="seguir" clave={friendlyReplay ? "minijuegos.puente.resultado.amigos.rotulo" : "minijuegos.puente.resultado.sigue.rotulo"} data-gamepad-default
           onClick={() => { playSound("goal"); onWin(vista.reto); }} />}

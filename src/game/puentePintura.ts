@@ -1,13 +1,13 @@
 /**
  * La escena de «El puente del Gran Lobo» sobre un lienzo (issue 671): el río visto desde arriba, el puente que sube por el
- * centro y las dos orillas con las madrigueras de los lobitos. La vista sigue a Noa río arriba. El río, las orillas, las
- * tablas y los faroles son provisionales, por código, hasta tener las láminas (issue 673).
+ * centro y las dos orillas con las madrigueras de los lobitos. La vista sigue a Noa río arriba. El arte sale de
+ * `prototypes/tools/puente-lobo-recorte.py` (issue 673); los lobitos y el tronco son los del bosque de la casa.
  */
 import { COLUMNAS, completado, esFarol, FILAS_POR_TRAMO, pista, SALIDA, SEGUNDOS_CHAPUZON, sitio, troncos, type Casilla, type EstadoPuente, type Paso } from "./puenteLobo.ts";
 
 /** La escena: 800 de ancho en vertical y 640 de alto en apaisado; `y` es dónde se ve la fila de la que parte la vista. */
 export type Escena = { ancho: number; alto: number; x: number; y: number };
-export type Arte = Record<"lobo" | "aullido" | "risa" | "carbon" | "nube" | "tronco" | "mata" | "hoja" | "victoria", HTMLImageElement>;
+export type Arte = Record<"rio" | "lobo" | "tabla" | "tablaPaso" | "balsa" | "farol" | "madriguera" | "pino" | "borde" | "carbon" | "nube" | "tronco" | "hoja" | "victoria", HTMLImageElement>;
 
 export function escenaPara(ancho: number, alto: number): Escena {
   if (!(ancho > 0 && alto > 0)) return escenaPara(800, 1200);
@@ -25,7 +25,12 @@ const TINTA = "#2f1d33";
 /** Medio río: de aquí para fuera, la orilla. */
 const MEDIO_RIO = 318;
 const ALTO_NOA = 150;
-const ALTO_LOBO = 250;
+const ALTO_LOBO = 196;
+/** Casillas de la hoja del Gran Lobo. */
+const LOBO = { quieto: 0, aulla: 1, brinca: 2, risa: 3 } as const;
+/** En la lámina del río, lo que mide de ancho el agua, y el color de su hierba. */
+const AGUA_DE_LA_LAMINA = 398;
+const HIERBA = "#1d443b";
 /** Lo que tarda el Gran Lobo en irse al farol siguiente, después de aullar. */
 const AULLIDO = 1.3;
 const BRINCO = 1.1;
@@ -54,69 +59,61 @@ function pintarCasilla(g: CanvasRenderingContext2D, hoja: HTMLImageElement, colu
   g.restore();
 }
 
-function pintarRio(g: CanvasRenderingContext2D, escena: Escena, vista: number, tiempo: number) {
+function pintarRio(g: CanvasRenderingContext2D, escena: Escena, vista: number, tiempo: number, rio: HTMLImageElement) {
   const { ancho, alto, x } = escena, baja = vista * FONDO_TABLA;
-  g.fillStyle = "#22406f"; g.fillRect(0, 0, ancho, alto);
+  g.fillStyle = "#1b2a5c"; g.fillRect(0, 0, ancho, alto);
+  if (lista(rio)) {
+    // La lámina casa consigo misma, así que se repite río arriba.
+    const escala = MEDIO_RIO * 2 / AGUA_DE_LA_LAMINA, w = rio.naturalWidth * escala, h = rio.naturalHeight * escala;
+    if (w < ancho) { g.fillStyle = "#17303a"; g.fillRect(0, 0, x - MEDIO_RIO, alto); g.fillRect(x + MEDIO_RIO, 0, x, alto); }
+    for (let y = ((baja % h) + h) % h - h; y < alto; y += h) g.drawImage(rio, x - w / 2, Math.floor(y), w, Math.ceil(h) + 1);
+  }
   // Rizos de luna que bajan despacio con la corriente.
-  const corriente = baja + tiempo * 26, cada = 74;
+  const corriente = baja + tiempo * 26, cada = 92;
+  g.fillStyle = "rgba(120,160,230,.4)";
   for (let i = Math.floor(-corriente / cada) - 1; i * cada + corriente < alto + cada; i++) {
-    const y = i * cada + corriente, largo = 40 + azarDe(i) * 70;
-    g.fillStyle = i % 3 ? "#315a92" : "#6f9bd1";
-    g.fillRect(x - MEDIO_RIO + 30 + azarDe(i + 0.5) * (MEDIO_RIO * 2 - 60 - largo), y, largo, 6);
-  }
-  for (const lado of [-1, 1]) {
-    const borde = x + lado * MEDIO_RIO, fuera = lado < 0 ? 0 : ancho;
-    g.fillStyle = "#1d3a3a"; g.fillRect(Math.min(borde, fuera), 0, Math.abs(fuera - borde), alto);
-    g.fillStyle = "#2d5548"; g.fillRect(Math.min(borde + lado * 14, fuera), 0, Math.max(0, Math.abs(fuera - borde) - 14), alto);
-    // Los pinos, por filas y de atrás adelante.
-    const hueco = 150;
-    for (let i = Math.floor(-baja / hueco) - 1; i * hueco + baja < alto + 220; i++) {
-      for (let fondo = 0; fondo * 120 < Math.abs(fuera - borde); fondo++) {
-        const n = i * 17 + fondo * 5 + lado;
-        pintarPino(g, borde + lado * (62 + fondo * 120 + azarDe(n) * 30), i * hueco + baja + azarDe(n + 0.3) * 60, 130 + azarDe(n + 0.7) * 50);
-      }
-    }
+    const largo = 30 + azarDe(i) * 50;
+    g.fillRect(x - MEDIO_RIO + 40 + azarDe(i + 0.5) * (MEDIO_RIO * 2 - 80 - largo), i * cada + corriente, largo, 5);
   }
 }
 
-function pintarPino(g: CanvasRenderingContext2D, x: number, y: number, alto: number) {
-  g.fillStyle = TINTA; g.fillRect(x - 8, y - 18, 16, 20);
-  for (const [abajo, ancho, color] of [[0.1, 0.36, "#173130"], [0.36, 0.29, "#1f4440"], [0.6, 0.2, "#2a5a4e"]] as const) {
-    g.beginPath(); g.moveTo(x - alto * ancho, y - alto * abajo); g.lineTo(x + alto * ancho, y - alto * abajo); g.lineTo(x, y - alto * (abajo + 0.42)); g.closePath();
-    g.fillStyle = color; g.fill(); g.strokeStyle = TINTA; g.lineWidth = 4; g.stroke();
-  }
-}
-
-/** La hierba de la salida y la de la llegada, de orilla a orilla. */
-function pintarPrados(g: CanvasRenderingContext2D, escena: Escena, vista: number, ultima: number) {
+/** La hierba de la salida y la de la llegada, de orilla a orilla, con su borde y unos pinos. */
+function pintarPrados(g: CanvasRenderingContext2D, escena: Escena, vista: number, ultima: number, { borde, pino }: Arte) {
   const salida = aPantalla(escena, vista, { fila: -0.75, columna: 0 }).y, llegada = aPantalla(escena, vista, { fila: ultima + 0.75, columna: 0 }).y;
-  g.fillStyle = "#2d5548";
-  if (salida < escena.alto) { g.fillRect(0, salida, escena.ancho, escena.alto - salida); g.fillStyle = "#1d3a3a"; g.fillRect(escena.x - MEDIO_RIO, salida, MEDIO_RIO * 2, 12); }
-  for (let i = -3; i <= 3; i++) if (i) pintarPino(g, escena.x + i * 105, salida + 150 + azarDe(i) * 70, 130 + azarDe(i + 0.5) * 40);
-  g.fillStyle = "#2d5548";
-  if (llegada > 0) { g.fillRect(0, 0, escena.ancho, llegada); g.fillStyle = "#1d3a3a"; g.fillRect(escena.x - MEDIO_RIO, llegada - 12, MEDIO_RIO * 2, 12); }
-  for (let i = -3; i <= 3; i++) pintarPino(g, escena.x + i * 105, llegada - 60 - azarDe(i) * 70, 130 + azarDe(i + 0.5) * 40);
-}
-
-function pintarTabla(g: CanvasRenderingContext2D, x: number, y: number, ancho: number, paso: boolean) {
-  const w = ancho - 6, h = FONDO_TABLA - 10;
-  g.fillStyle = "rgba(10,16,40,.4)"; g.fillRect(x - w / 2 + 4, y - h / 2 + 12, w, h);
-  caja(g, x - w / 2, y - h / 2, w, h, paso ? "#8a5a36" : "#b9814b", 8);
-  g.fillStyle = paso ? "#6f4529" : "#9a6638";
-  for (const parte of [1, 2]) g.fillRect(x - w / 2 + 4, y - h / 2 + parte * h / 3 - 2, w - 8, 4);
-  g.fillStyle = TINTA;
-  for (const lado of [-1, 1]) for (const parte of [0.17, 0.5, 0.83]) g.fillRect(x + lado * (w / 2 - 14) - 3, y - h / 2 + parte * h - 3, 6, 6);
-}
-
-function pintarFarol(g: CanvasRenderingContext2D, x: number, y: number, encendido: boolean) {
-  if (encendido) {
-    const luz = g.createRadialGradient(x, y - 118, 10, x, y - 118, 130);
-    luz.addColorStop(0, "rgba(255,217,90,.6)"); luz.addColorStop(1, "rgba(255,217,90,0)");
-    g.fillStyle = luz; g.fillRect(x - 130, y - 248, 260, 260);
+  const izquierda = escena.x - MEDIO_RIO, w = MEDIO_RIO * 2;
+  const prado = (y: number, alto: number, filo: number, giro: 1 | -1) => {
+    g.fillStyle = HIERBA; g.fillRect(izquierda - 40, y, w + 80, alto);
+    if (lista(borde)) { g.save(); g.translate(0, filo); g.scale(1, giro); g.drawImage(borde, izquierda, -34, w, w * borde.naturalHeight / borde.naturalWidth); g.restore(); }
+  };
+  const pinar = (y: number, hileras: number) => {
+    for (let hilera = 0; hilera < hileras; hilera++) for (let i = -2; i <= 2; i++) {
+      const n = hilera * 7 + i;
+      pintarCasilla(g, pino, 1, 0, escena.x + (i + (hilera % 2) / 2 - 0.25) * 124 + azarDe(n) * 26, y + hilera * 130 + azarDe(n + 0.5) * 40, 150);
+    }
+  };
+  if (salida < escena.alto + 40) {
+    prado(salida, escena.alto - salida + 40, salida, 1);
+    pinar(salida + 190, 1);
   }
-  caja(g, x - 8, y - 92, 16, 96, "#6f4529", 4);
-  caja(g, x - 22, y - 142, 44, 52, encendido ? "#ffd95a" : "#5a6480", 8);
-  caja(g, x - 28, y - 154, 56, 16, "#8a5a36", 6);
+  if (llegada > -40) {
+    prado(-40, llegada + 40, llegada, -1);
+    pinar(llegada - 110 - 4 * 130, 5);
+  }
+}
+
+function pintarTabla(g: CanvasRenderingContext2D, x: number, y: number, ancho: number, dibujo: HTMLImageElement) {
+  const w = ancho - 4, h = FONDO_TABLA - 10;
+  g.fillStyle = "rgba(8,12,34,.45)"; g.fillRect(x - w / 2 + 4, y - h / 2 + 10, w - 4, h);
+  if (lista(dibujo)) g.drawImage(dibujo, x - w / 2, y - h / 2, w, h);
+}
+
+function pintarFarol(g: CanvasRenderingContext2D, x: number, y: number, encendido: boolean, dibujo: HTMLImageElement) {
+  if (encendido) {
+    const luz = g.createRadialGradient(x, y - 128, 10, x, y - 128, 130);
+    luz.addColorStop(0, "rgba(255,217,90,.6)"); luz.addColorStop(1, "rgba(255,217,90,0)");
+    g.fillStyle = luz; g.fillRect(x - 130, y - 258, 260, 260);
+  }
+  pintarCasilla(g, dibujo, 2, Number(encendido), x, y, 172);
 }
 
 /** Los lobitos de un paso: duermen en su madriguera, avisan dando golpecitos y cruzan montados en su tronco. */
@@ -126,7 +123,7 @@ function pintarPaso(g: CanvasRenderingContext2D, escena: Escena, vista: number, 
   const y = aPantalla(escena, vista, { fila, columna: 0 }).y;
   const columnaDe = (recorrido: number) => paso.lado === 1 ? recorrido : COLUMNAS - 1 - recorrido;
   const casa = aPantalla(escena, vista, { fila, columna: columnaDe(SALIDA - 0.25) }).x;
-  if (lista(arte.mata)) { const w = 210, h = w * arte.mata.naturalHeight / arte.mata.naturalWidth; g.drawImage(arte.mata, casa - paso.lado * 34 - w / 2, y + 34 - h, w, h); }
+  pintarCasilla(g, arte.madriguera, 1, 0, casa - paso.lado * 34, y + 38, 126);
   const montado = (columna: number, pose: number, tiembla: number, claro: number) => {
     const x = aPantalla(escena, vista, { fila, columna }).x + tiembla;
     g.save(); g.globalAlpha = claro;
@@ -170,8 +167,8 @@ function pintarLobo(g: CanvasRenderingContext2D, escena: Escena, vista: number, 
   const { fila, brinco, aulla } = sitioDelLobo(estado);
   const { x, y } = aPantalla(escena, vista, { fila, columna: COLUMNAS - 0.08 });
   if (!brinco) { g.fillStyle = "rgba(10,16,40,.4)"; g.beginPath(); g.ellipse(x, y + 24, 66, 15, 0, 0, Math.PI * 2); g.fill(); }
-  // Sus dibujos dejan un margen por debajo.
-  pintarCasilla(g, completado(estado) ? arte.risa : aulla ? arte.aullido : arte.lobo, 1, 0, x, y + 62 - brinco * 90, ALTO_LOBO, -1);
+  const pose = completado(estado) ? LOBO.risa : aulla ? LOBO.aulla : brinco ? LOBO.brinca : LOBO.quieto;
+  pintarCasilla(g, arte.lobo, 4, pose, x, y + 28 - brinco * 90, ALTO_LOBO);
 }
 
 function pintarNoa(g: CanvasRenderingContext2D, escena: Escena, vista: number, estado: EstadoPuente, arte: Arte, quieto: boolean) {
@@ -214,14 +211,14 @@ function pintarNoa(g: CanvasRenderingContext2D, escena: Escena, vista: number, e
 
 export function pintar(g: CanvasRenderingContext2D, escena: Escena, vista: number, estado: EstadoPuente, arte: Arte, tocada: { casilla: Casilla; claro: number } | null, quieto: boolean) {
   const { filas, tiempo } = estado, ultima = filas.length - 1;
-  pintarRio(g, escena, vista, quieto ? 0 : tiempo);
-  pintarPrados(g, escena, vista, ultima);
+  pintarRio(g, escena, vista, quieto ? 0 : tiempo, arte.rio);
+  pintarPrados(g, escena, vista, ultima, arte);
   const primera = Math.max(0, Math.floor(aPuente(escena, vista, 0, escena.alto + 60).fila)), final = Math.min(ultima, Math.ceil(aPuente(escena, vista, 0, 0).fila + 1));
   for (let fila = final; fila >= primera; fila--) {
     const y = aPantalla(escena, vista, { fila, columna: 0 }).y;
     // Las balsas de los faroles son más anchas: caben el farol y el Gran Lobo.
-    if (esFarol(fila)) pintarTabla(g, escena.x, y, ANCHO_TABLA * (COLUMNAS + 1.7), false);
-    else for (const columna of filas[fila].tablas) pintarTabla(g, aPantalla(escena, vista, { fila, columna }).x, y, ANCHO_TABLA, Boolean(filas[fila].paso));
+    if (esFarol(fila)) pintarTabla(g, escena.x, y, ANCHO_TABLA * (COLUMNAS + 1.7), arte.balsa);
+    else for (const columna of filas[fila].tablas) pintarTabla(g, aPantalla(escena, vista, { fila, columna }).x, y, ANCHO_TABLA, filas[fila].paso ? arte.tablaPaso : arte.tabla);
   }
   const marca = (casilla: Casilla, color: string, crece: number) => {
     const { x, y } = aPantalla(escena, vista, casilla);
@@ -234,7 +231,7 @@ export function pintar(g: CanvasRenderingContext2D, escena: Escena, vista: numbe
   // De atrás adelante, para que cada cual tape lo que tiene detrás.
   const deNoa = Math.floor(estado.chapuzon?.fila ?? sitio(estado).fila), deLobo = Math.floor(sitioDelLobo(estado).fila);
   for (let fila = Math.max(final, deLobo); fila >= Math.min(primera, deNoa); fila--) {
-    if (filas[fila] && esFarol(fila) && fila > 0) pintarFarol(g, aPantalla(escena, vista, { fila, columna: -0.95 }).x, aPantalla(escena, vista, { fila, columna: 0 }).y + 20, estado.faroles * FILAS_POR_TRAMO >= fila);
+    if (filas[fila] && esFarol(fila) && fila > 0) pintarFarol(g, aPantalla(escena, vista, { fila, columna: -0.95 }).x, aPantalla(escena, vista, { fila, columna: 0 }).y + 20, estado.faroles * FILAS_POR_TRAMO >= fila, arte.farol);
     if (fila === deLobo) pintarLobo(g, escena, vista, estado, arte);
     const paso = filas[fila]?.paso;
     if (paso) pintarPaso(g, escena, vista, fila, paso, estado, arte, quieto);

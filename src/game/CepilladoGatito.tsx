@@ -1,7 +1,7 @@
 import "../textos/zonas/casa";
 import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent } from "react";
-import { avanzarCepillado, BOCA, cepilladoNuevo, DIENTES_POR_FILA, diente, frotarCepillo, ponerPasta, RADIO_BICHITO, RADIO_GORDO, TANDAS, type Bichito, type Cepillado, type Punto } from "./casaCepillado";
-import { PALETAS_GATITOS } from "./casaGatoArte";
+import { avanzarCepillado, BOCA, cepilladoNuevo, DIENTES_POR_FILA, diente, frotarCepillo, ponerPasta, TANDAS, type Bichito, type Cepillado, type Punto } from "./casaCepillado";
+import { hojaPintada } from "./casaGatoArte";
 import type { SonidoCepillado } from "./casaSonido";
 import { useTemporizadores } from "./useTemporizadores";
 import { t } from "../textos/index.ts";
@@ -17,33 +17,50 @@ type Props = {
 };
 
 const SONRISA_MS = 2200;
-const COLORES_BICHITO = ["#9BC53D", "#B98CF0", "#6FD6D0", "#F59BC0"];
-const CONTORNO = "#2f1d33";
-const rgb = (color: readonly number[]) => `rgb(${color.join(" ")})`;
+/** Láminas (docs/art/cepillado-v1.md, de `prototypes/tools/casa-cepillado-recorte.py`) y sus celdas en píxeles. */
+const CARA = { src: "./assets/sprites/casa-cepillado-cara-v1.webp", ancho: 626, alto: 606, columnas: 2, filas: 1 };
+const DIENTES = { src: "./assets/sprites/casa-cepillado-dientes-v1.webp", ancho: 96, alto: 128, columnas: 4, filas: 2 };
+const BICHITOS = { src: "./assets/sprites/casa-cepillado-bichitos-v1.webp", ancho: 160, alto: 160, columnas: 4, filas: 4 };
+const GORDO = { src: "./assets/sprites/casa-cepillado-gordo-v1.webp", ancho: 256, alto: 256, columnas: 4, filas: 1 };
+const UTENSILIOS = { src: "./assets/sprites/casa-cepillado-utensilios-v1.webp", ancho: 192, alto: 192, columnas: 3, filas: 1 };
+/** La espuma y los brillos son los del baño: cuatro filas de cuatro celdas. */
+const EFECTOS = { src: "./assets/sprites/casa-bano-efectos-v1.webp", ancho: 128, alto: 128, columnas: 4, filas: 4 };
+type Lamina = typeof CARA;
 
-/** Lo que se ve irse: las burbujas revientan donde estaba; el que corre sale por un lado. */
-type Adios = { id: number; x: number; y: number; gordo: boolean; corre: boolean; color: string };
-
-function DibujoBichito({ x, y, radio, color }: Punto & { radio: number; color: string }) {
-  const lados = [-1, 1];
-  return <g transform={`translate(${x} ${y})`} stroke={CONTORNO} strokeWidth="6">
-    {lados.map((l) => <g key={l}>
-      <path d={`M${l * radio * 0.4} ${-radio * 0.7}L${l * radio * 0.7} ${-radio * 1.25}`} />
-      <circle cx={l * radio * 0.7} cy={-radio * 1.25} r={radio * 0.12} fill={color} />
-      <circle cx={l * radio * 0.45} cy={radio * 0.95} r={radio * 0.2} fill={color} />
-    </g>)}
-    <circle r={radio} fill={color} />
-    {lados.map((l) => <g key={l}>
-      <circle cx={l * radio * 0.34} cy={-radio * 0.15} r={radio * 0.24} fill="#fff" strokeWidth="3" />
-      <circle cx={l * radio * 0.3} cy={-radio * 0.12} r={radio * 0.11} fill={CONTORNO} stroke="none" />
-      <path d={`M${l * radio * 0.62} ${-radio * 0.56}L${l * radio * 0.14} ${-radio * 0.38}`} />
-    </g>)}
-    <path d={`M${-radio * 0.34} ${radio * 0.3}Q0 ${radio * 0.72} ${radio * 0.34} ${radio * 0.3}`} fill="none" />
+/** Una celda de una lámina, en el sitio y con el tamaño dados (en el espacio de la boca). */
+function Celda({ lamina, col, fila = 0, x, y, ancho, alto, espejo, className }: { lamina: Lamina; col: number; fila?: number; x: number; y: number; ancho: number; alto: number; espejo?: boolean; className?: string }) {
+  return <g className={className} transform={espejo ? `translate(${2 * x + ancho} 0) scale(-1 1)` : undefined}>
+    <svg x={x} y={y} width={ancho} height={alto} viewBox={`${col * lamina.ancho} ${fila * lamina.alto} ${lamina.ancho} ${lamina.alto}`} overflow="hidden">
+      <image href={lamina.src} width={lamina.ancho * lamina.columnas} height={lamina.alto * lamina.filas} />
+    </svg>
   </g>;
 }
 
+/** Lo que se ve irse: las burbujas revientan donde estaba; el que corre sale por un lado. */
+type Adios = { id: number; x: number; y: number; gordo: boolean; corre: boolean; fila: number };
+
+const LADO_BICHITO = 128;
+const LADO_GORDO = 230;
+
+/** El cuerpo del bichito queda en (x, y): en su celda está un poco por debajo del centro. */
+function Bicho({ x, y, gordo, fila, pose, espejo }: Punto & { gordo: boolean; fila: number; pose: number; espejo?: boolean }) {
+  return gordo
+    ? <Celda lamina={GORDO} col={pose} x={x - LADO_GORDO / 2} y={y - LADO_GORDO * 0.62} ancho={LADO_GORDO} alto={LADO_GORDO} espejo={espejo} />
+    : <Celda lamina={BICHITOS} col={pose} fila={fila} x={x - LADO_BICHITO / 2} y={y - LADO_BICHITO * 0.58} ancho={LADO_BICHITO} alto={LADO_BICHITO} espejo={espejo} />;
+}
+
+/** Qué pose toca: las cosquillas mandan; el gordo anda hacia donde va y los pequeños saltan o guiñan de vez en cuando. */
+function poseDe(bichito: Bichito, tranquilo: boolean) {
+  if (bichito.gordo) return bichito.cosquillas > 0 ? 2 : Math.cos(bichito.paseo * 1.1) > 0 ? 1 : 0;
+  if (bichito.salto) return 2;
+  if (bichito.cosquillas > 0) return 3;
+  return !tranquilo && bichito.espera % 1500 < 220 ? 1 : 0;
+}
+
+const colorDe = (bichito: Bichito) => bichito.id % BICHITOS.filas;
+
 /**
- * El cepillado, con dibujos provisionales (se montan en «Montar el arte del cepillado»): la boca del gatito en grande,
+ * El cepillado: la boca del gatito en grande (una para todos, teñida con sus colores),
  * el tubo de pasta y los bichitos. Se toca el tubo y se frota con el dedo, que lleva el cepillo; con teclado, Intro pone
  * la pasta y, al mantenerlo, cepilla al primer bichito.
  */
@@ -57,6 +74,12 @@ export function CepilladoGatito({ nombre, mundo, reduceMotion, onTerminar, onSon
   const avisosRef = useRef({ onTerminar, onSonido });
   useEffect(() => { avisosRef.current = { onTerminar, onSonido }; });
   const temporizadores = useTemporizadores();
+  const [cara, setCara] = useState<string>();
+  useEffect(() => {
+    let vivo = true;
+    void hojaPintada(CARA.src, mundo, { sucio: false, mejorAmigo: false }).then((url) => { if (vivo) setCara(url); });
+    return () => { vivo = false; };
+  }, [mundo]);
   const opciones = () => ({ tranquilo: reduceMotion, azar: Math.random });
   const poner = (siguiente: Cepillado) => { estadoRef.current = siguiente; setEstado(siguiente); };
 
@@ -75,7 +98,7 @@ export function CepilladoGatito({ nombre, mundo, reduceMotion, onTerminar, onSon
     else avisosRef.current.onSonido?.(bichito.gordo ? "gordoSeVa" : "seVa");
     if (respuesta === "terminado") avisosRef.current.onSonido?.("sonrisa");
     if (seVa) {
-      const adios = { id: bichito.id, x: bichito.x, y: bichito.y, gordo: bichito.gordo, corre: bichito.gordo || Math.random() < 0.4, color: colorDe(bichito) };
+      const adios = { id: bichito.id, x: bichito.x, y: bichito.y, gordo: bichito.gordo, corre: bichito.gordo || Math.random() < 0.4, fila: colorDe(bichito) };
       setAdioses((actuales) => [...actuales, adios]);
       temporizadores.despues(1100, () => setAdioses((actuales) => actuales.filter((otro) => otro.id !== adios.id)));
     }
@@ -126,8 +149,6 @@ export function CepilladoGatito({ nombre, mundo, reduceMotion, onTerminar, onSon
   };
   const soltarTecla = () => { tecladoRef.current = false; setCepillo(null); };
 
-  const paleta = PALETAS_GATITOS[mundo] ?? PALETAS_GATITOS[1];
-  const pelo = rgb(paleta.pelo);
   const fin = estado.fase === "fin";
   const limpia = (fila: number) => fin || estado.tanda > fila;
 
@@ -136,52 +157,26 @@ export function CepilladoGatito({ nombre, mundo, reduceMotion, onTerminar, onSon
     <svg ref={bocaRef} className="casa-cepillado-boca" viewBox={`0 0 ${BOCA.ancho} ${BOCA.alto}`} role="button" tabIndex={0} aria-label={t("casa.bano.cepillado.boca.oculto", { nombre })}
       onPointerDown={(event) => { event.currentTarget.setPointerCapture(event.pointerId); const punto = enBoca(event); if (punto && estado.fase === "frotar") setCepillo(punto); }}
       onPointerMove={mover} onPointerUp={() => setCepillo(null)} onPointerCancel={() => setCepillo(null)} onKeyDown={tecla} onKeyUp={soltarTecla} onBlur={soltarTecla}>
-      <g stroke={CONTORNO} strokeWidth="6" strokeLinejoin="round">
-        <path d="M40 250L60 0L260 90Z" fill={pelo} />
-        <path d="M720 250L700 0L500 90Z" fill={pelo} />
-        <ellipse cx="380" cy="340" rx="372" ry="296" fill={pelo} />
-        {fin
-          ? [200, 560].map((x) => <path key={x} d={`M${x - 34} 136Q${x} 80 ${x + 34} 136`} fill="none" strokeWidth="12" strokeLinecap="round" />)
-          : [200, 560].map((x) => <g key={x}><circle cx={x} cy="122" r="38" fill="#fff" /><circle cx={x} cy="126" r="22" fill={rgb(paleta.ojos)} stroke="none" /><circle cx={x} cy="126" r="11" fill={CONTORNO} stroke="none" /></g>)}
-        <path d="M352 150H408L380 180Z" fill={rgb(paleta.orejas)} />
-        <rect x="108" y="196" width="544" height="394" rx="130" fill="#7a2b45" strokeWidth="10" />
-        <path d="M128 250Q380 150 632 250" fill="none" stroke="#e9869e" strokeWidth="36" strokeLinecap="round" />
-        <path d="M180 560Q380 640 580 560" fill="none" stroke="#e9869e" strokeWidth="36" strokeLinecap="round" />
-        <ellipse cx="380" cy="530" rx="150" ry="52" fill="#f4718f" stroke="none" />
-        {([0, 1] as const).flatMap((fila) => Array.from({ length: DIENTES_POR_FILA }, (_, hueco) => {
-          const { x, y, colmillo } = diente(fila, hueco);
-          const sentido = fila === 0 ? 1 : -1;
-          const base = y - sentido * 30;
-          const punta = base + sentido * (colmillo ? 100 : 70);
-          return <path key={`${fila}-${hueco}`} d={colmillo
-            ? `M${x - 31} ${base}Q${x - 22} ${punta} ${x} ${punta}Q${x + 22} ${punta} ${x + 31} ${base}Z`
-            : `M${x - 31} ${base}V${punta - sentido * 16}Q${x - 31} ${punta} ${x} ${punta}Q${x + 31} ${punta} ${x + 31} ${punta - sentido * 16}V${base}Z`} fill={limpia(fila) ? "#fff" : "#f6ebb8"} strokeWidth="4" />;
-        }))}
-      </g>
-      {estado.bichitos.map((b) => <DibujoBichito key={b.id} x={b.x} y={b.y} radio={(b.gordo ? RADIO_GORDO : RADIO_BICHITO) * (1 - b.frotado * 0.3)} color={colorDe(b)} />)}
+      {cara && <Celda lamina={{ ...CARA, src: cara }} col={fin ? 1 : 0} x={0} y={0} ancho={BOCA.ancho} alto={BOCA.alto} />}
+      {([0, 1] as const).flatMap((fila) => Array.from({ length: DIENTES_POR_FILA }, (_, hueco) => {
+        const { x, y, colmillo } = diente(fila, hueco);
+        const ancho = fila === 0 ? 62 : 54;
+        const alto = ancho * DIENTES.alto / DIENTES.ancho;
+        return <Celda key={`${fila}-${hueco}`} lamina={DIENTES} col={fila * 2 + (colmillo ? 1 : 0)} fila={limpia(fila) ? 0 : 1} x={x - ancho / 2} y={fila === 0 ? y : y - alto} ancho={ancho} alto={alto} />;
+      }))}
+      {estado.bichitos.map((b) => <Bicho key={b.id} x={b.x} y={b.y} gordo={b.gordo} fila={colorDe(b)} pose={poseDe(b, reduceMotion)} />)}
       {adioses.map((adios) => adios.corre && !reduceMotion
-        ? <g key={adios.id} className={`casa-cepillado-corre${adios.x < 380 ? " a-la-izquierda" : ""}`}><DibujoBichito x={adios.x} y={adios.y} radio={(adios.gordo ? RADIO_GORDO : RADIO_BICHITO) * 0.7} color={adios.color} /></g>
-        : <g key={adios.id} className="casa-cepillado-burbujas" fill="#e8fbff" stroke="#6fb8d6" strokeWidth="4">
-          {[[0, 0, 30], [-44, -20, 18], [40, -34, 22], [-22, 36, 14], [36, 28, 16]].map(([dx, dy, r]) => <circle key={`${dx}${dy}`} cx={adios.x + dx} cy={adios.y + dy} r={r} />)}
+        ? <g key={adios.id} className={`casa-cepillado-corre${adios.x < 380 ? " a-la-izquierda" : ""}`}><Bicho x={adios.x} y={adios.y} gordo={adios.gordo} fila={adios.fila} pose={adios.gordo ? 3 : 2} espejo={adios.x < 380} /></g>
+        : <g key={adios.id} className="casa-cepillado-burbujas">
+          {[[0, 0, 3], [-44, -20, 1], [40, -34, 2], [-22, 36, 0], [36, 28, 1]].map(([dx, dy, tam]) => <Celda key={`${dx}${dy}`} lamina={EFECTOS} col={tam} x={adios.x + dx - 40} y={adios.y + dy - 40} ancho={80} alto={80} />)}
         </g>)}
-      {fin && [[170, 270], [520, 250], [240, 510], [450, 520], [590, 500]].map(([x, y]) => <path key={x} className="casa-cepillado-brillo" d={`M${x} ${y - 34}L${x + 8} ${y - 8}L${x + 34} ${y}L${x + 8} ${y + 8}L${x} ${y + 34}L${x - 8} ${y + 8}L${x - 34} ${y}L${x - 8} ${y - 8}Z`} fill="#fff6b0" stroke="#e0a92e" strokeWidth="3" />)}
-      {cepillo && !fin && <g transform={`translate(${cepillo.x} ${cepillo.y}) rotate(20)`} stroke={CONTORNO} strokeWidth="5" pointerEvents="none">
-        <rect x="30" y="4" width="170" height="30" rx="15" fill="#3d8be0" />
-        <rect x="-52" y="6" width="104" height="24" rx="10" fill="#3d8be0" />
-        {[0, 1, 2, 3, 4, 5].map((i) => <rect key={i} x={-48 + i * 16} y="-28" width="13" height="34" rx="5" fill="#fff" strokeWidth="3" />)}
-        <rect x="-46" y="-44" width="92" height="20" rx="10" fill="#7fe0d0" strokeWidth="4" />
-      </g>}
+      {fin && [[200, 440], [520, 430], [270, 640], [440, 650], [560, 610]].map(([x, y]) => <Celda key={x} className="casa-cepillado-brillo" lamina={EFECTOS} col={2} fila={3} x={x - 60} y={y - 60} ancho={120} alto={120} />)}
+      {cepillo && !fin && <g pointerEvents="none"><Celda lamina={UTENSILIOS} col={1} x={cepillo.x - 50} y={cepillo.y - 130} ancho={240} alto={240} /></g>}
     </svg>
     <div className="casa-bano-bandeja">
       <button type="button" className={`casa-bano-boton${estado.fase === "pasta" ? " is-toca" : " is-cogido"}`} aria-label={t("casa.bano.cepillado.pasta.oculto")} onClick={pasta} disabled={estado.fase !== "pasta"}>
-        <svg viewBox="-50 -50 100 100" width="56" height="56" aria-hidden="true" stroke={CONTORNO} strokeWidth="4">
-          <g transform="rotate(-35)"><path d="M-36 -20L20 -14V14L-36 20Z" fill="#f2646e" /><rect x="20" y="-8" width="12" height="16" fill="#fff" /><circle cx="40" r="7" fill="#7fe0d0" /></g>
-        </svg>
+        <svg viewBox="0 0 100 100" width="64" height="64" aria-hidden="true"><Celda lamina={UTENSILIOS} col={2} x={0} y={0} ancho={100} alto={100} /></svg>
       </button>
     </div>
   </div>;
-}
-
-function colorDe(bichito: Bichito) {
-  return bichito.gordo ? "#f5a623" : COLORES_BICHITO[bichito.id % COLORES_BICHITO.length];
 }

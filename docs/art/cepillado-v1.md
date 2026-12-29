@@ -2,6 +2,13 @@
 
 Dossier del arte del cepillado. Ticket: [Prompts del arte del cepillado](https://github.com/Mocheto/super-noa/issues/595), del mapa [El cepillado de dientes de los gatitos](https://github.com/Mocheto/super-noa/issues/593). Cómo se juega está decidido en [Cómo se juega el cepillado](https://github.com/Mocheto/super-noa/issues/594) y se ve en `prototypes/cepillado-prototipo.html`. Mismo estilo que el [gato base](casa-gato-base-v1.md) y el [baño](casa-bano-v1.md).
 
+## Estado
+
+- **Montado** ([Montar el arte del cepillado](https://github.com/Mocheto/super-noa/issues/599)): las originales están en `../super-noa-arte-original/casa-cepillado-v1/` y se recortan con `uv run --with pillow --with numpy --with scipy python prototypes/tools/casa-cepillado-recorte.py ../super-noa-arte-original/casa-cepillado-v1`.
+- La cara salió con la boca más pequeña que en el prototipo: el juego junta más los dientes (abajo, más que arriba) y el gordo pasea menos.
+- El bichito verde oliva se confundía con el fondo: la lámina de bichitos se recorta por cercanía al verde del fondo, no por tono.
+- El recorte añade a los dientes una fila amarillenta (antes de cepillar).
+
 ## Qué hace falta
 
 - **Una sola boca para todos los gatitos**, pintada con los colores clave del gato base: el juego la tiñe con la paleta de cada uno.

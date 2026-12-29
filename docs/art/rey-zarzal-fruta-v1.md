@@ -2,7 +2,11 @@
 
 Dossier del arte del minijuego de clasificar fruta. Ticket: [Prompts del arte del duelo del Rey Zarzal](https://github.com/Mocheto/super-noa/issues/631), del mapa [Rey Zarzal](https://github.com/Mocheto/super-noa/issues/629). Reglas decididas en [Cómo se juega](https://github.com/Mocheto/super-noa/issues/630): 2 cintas, 3 cestas (manzana, pera, naranja), 4 frutas por cesta y el Rey cambia cestas cada 2 aciertos.
 
-## Qué hace falta
+## Estado
+
+Las cuatro láminas están generadas y montadas ([Montar el arte del duelo del Rey Zarzal](https://github.com/Mocheto/super-noa/issues/635)) con `prototypes/tools/fruta-zarzal-recorte.py`. La hoja de frutas publicada es `sprites/fruta-frutas-v1.webp` y el tramo de cinta, `sprites/fruta-cinta-v1.webp`.
+
+## Qué hacía falta
 
 | # | Lámina | Archivo final |
 |---|---|---|

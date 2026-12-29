@@ -54,6 +54,9 @@ export function DueloDelGuardian({ level, levelRun, paused, muted, musicVolume, 
       /> : level.boss === "bramble-king" ? <FrutaZarzalGame
         key={`fruta-zarzal-${level.id}-${levelRun}`}
         paused={paused}
+        muted={muted}
+        musicVolume={musicVolume}
+        effectsVolume={effectsVolume}
         reduceMotion={reduceMotion}
         levelCompleted={levelCompleted}
         onAbandon={bossReplay ? onFinishReplay : onAbandon}

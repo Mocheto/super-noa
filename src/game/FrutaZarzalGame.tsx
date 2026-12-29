@@ -8,6 +8,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProp
 import { bossCatalog } from "./bosses";
 import { Dialog } from "./Dialog";
 import { avanzar, coger, completado, empezarFruta, entregar, POR_CESTA, retoConseguido, sentido, soltar, VUELTA, type EstadoFruta, type Fruta } from "./frutaZarzal";
+import { crearSonidoFruta, type SonidoFruta } from "./frutaZarzalSonido";
 import type { SoundKind } from "./GameCanvas";
 import { PantallaPrevia, ResultadoMinijuego } from "./minijuegoComun";
 import { Ventana } from "./Ventana";
@@ -16,7 +17,7 @@ import { Boton, BotonControl, Texto } from "../textos/Texto";
 import "./frutaZarzal.css";
 
 type Props = {
-  paused: boolean; reduceMotion: boolean; levelCompleted: boolean;
+  paused: boolean; muted: boolean; musicVolume: number; effectsVolume: number; reduceMotion: boolean; levelCompleted: boolean;
   onAbandon: () => void; onWin: (challengeCompleted: boolean) => void; playSound: (kind: SoundKind) => void; friendlyReplay?: boolean;
 };
 
@@ -52,7 +53,7 @@ function DibujoFruta({ fruta }: { fruta: Fruta }) {
 type Modo = "juego" | "practica";
 type Arrastre = { dedo: number; desde: { x: number; y: number }; en: { x: number; y: number }; movido: boolean };
 
-export function FrutaZarzalGame({ paused, reduceMotion, levelCompleted, onAbandon, onWin, playSound, friendlyReplay = false }: Props) {
+export function FrutaZarzalGame({ paused, muted, musicVolume, effectsVolume, reduceMotion, levelCompleted, onAbandon, onWin, playSound, friendlyReplay = false }: Props) {
   const boss = bossCatalog["bramble-king"];
   const [modo, setModo] = useState<Modo | null>(null);
   const [estado, setEstado] = useState<EstadoFruta | null>(null);
@@ -64,6 +65,18 @@ export function FrutaZarzalGame({ paused, reduceMotion, levelCompleted, onAbando
   const arrastreRef = useRef<Arrastre | null>(null);
   const poner = useCallback((siguiente: EstadoFruta | null) => { estadoRef.current = siguiente; setEstado(siguiente); }, []);
   const moverArrastre = useCallback((siguiente: Arrastre | null) => { arrastreRef.current = siguiente; setArrastre(siguiente); }, []);
+
+  const sonidoRef = useRef<SonidoFruta | null>(null);
+  const ajustesRef = useRef({ silencio: muted, musica: musicVolume / 100, efectos: effectsVolume / 100 });
+  useEffect(() => {
+    const sonido = crearSonidoFruta(ajustesRef.current);
+    sonidoRef.current = sonido;
+    return () => { sonido.cerrar(); sonidoRef.current = null; };
+  }, []);
+  useEffect(() => {
+    ajustesRef.current = { silencio: muted, musica: musicVolume / 100, efectos: effectsVolume / 100 };
+    sonidoRef.current?.ajustar(ajustesRef.current);
+  }, [muted, musicVolume, effectsVolume]);
 
   const marcoRef = useRef<HTMLDivElement>(null);
   const escenaRef = useRef<HTMLDivElement>(null);
@@ -85,7 +98,7 @@ export function FrutaZarzalGame({ paused, reduceMotion, levelCompleted, onAbando
     return () => { observador?.disconnect(); window.removeEventListener("resize", medir); };
   }, []);
 
-  const empezar = (nuevo: Modo) => { setModo(nuevo); setRespuesta(null); moverArrastre(null); setMostrarSalir(false); poner(empezarFruta(nuevo === "practica")); };
+  const empezar = (nuevo: Modo) => { sonidoRef.current?.despertar(); setModo(nuevo); setRespuesta(null); moverArrastre(null); setMostrarSalir(false); poner(empezarFruta(nuevo === "practica")); };
   const dejar = () => { setModo(null); setPracticado(true); moverArrastre(null); poner(null); };
   const ganado = Boolean(estado && completado(estado));
   const detenido = paused || mostrarSalir;
@@ -110,11 +123,20 @@ export function FrutaZarzalGame({ paused, reduceMotion, levelCompleted, onAbando
     return () => window.clearTimeout(temporizador);
   }, [respuesta]);
 
+  // La marcha suena mientras se juega: se para con la pausa y al terminar.
   useEffect(() => {
-    if (ganado) playSound("checkpoint");
-  }, [ganado, playSound]);
+    if (modo && !detenido && !ganado) sonidoRef.current?.empezarMusica();
+    else sonidoRef.current?.pararMusica();
+  }, [modo, detenido, ganado]);
+  useEffect(() => { if (ganado) sonidoRef.current?.efecto("final"); }, [ganado]);
+  // El aviso suena al anunciar el cambio y el otro cuando las cestas se mueven.
   const avisando = Boolean(estado?.cambio);
-  useEffect(() => { if (avisando) playSound("snort"); }, [avisando, playSound]);
+  const avisabaRef = useRef(false);
+  useEffect(() => {
+    if (avisando) sonidoRef.current?.efecto("aviso");
+    else if (avisabaRef.current && modo && !ganado) sonidoRef.current?.efecto("cambio");
+    avisabaRef.current = avisando;
+  }, [avisando, modo, ganado]);
 
   const punto = (event: { clientX: number; clientY: number }) => {
     const caja = escenaRef.current!.getBoundingClientRect();
@@ -125,7 +147,7 @@ export function FrutaZarzalGame({ paused, reduceMotion, levelCompleted, onAbando
   const coge = (id: number) => {
     const actual = estadoRef.current;
     if (!actual || detenido) return;
-    playSound("jump");
+    sonidoRef.current?.efecto("coger");
     poner(coger(actual, id));
   };
   const echa = useCallback((en: Fruta) => {
@@ -135,8 +157,8 @@ export function FrutaZarzalGame({ paused, reduceMotion, levelCompleted, onAbando
     poner(siguiente);
     if (entrega === "nada") return;
     setRespuesta({ cual: entrega, en });
-    playSound(entrega === "bien" ? "apple" : "block");
-  }, [poner, playSound]);
+    sonidoRef.current?.efecto(entrega);
+  }, [poner]);
 
   // Arrastrar: el dedo puede salirse de la fruta, así que se sigue en toda la ventana.
   const arrastrando = arrastre !== null;

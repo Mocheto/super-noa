@@ -150,7 +150,7 @@ Minijuego del baño de un gatito: con su boca en grande, Noa le frota los diente
 _Avoid_: Lavado de dientes, duelo
 
 **Bichito de los dientes**:
-Bacteria traviesa que se posa en los dientes de un gatito durante el cepillado y que, al frotarla, explota en burbujas o sale corriendo.
+Bacteria traviesa que se posa en los dientes de un gatito durante el cepillado, salta de un diente a otro y, al frotarla, explota en burbujas o sale corriendo. El gordo pasea por toda la boca.
 _Avoid_: Bacteria, microbio, monstruo (en lo que ve Noa); matar
 
 **Decorar**:

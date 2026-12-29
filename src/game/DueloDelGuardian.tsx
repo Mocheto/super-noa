@@ -12,6 +12,7 @@ const NidoReinaGame = lazy(() => import("./NidoReinaGame").then((module) => ({ d
 const VueloAuroraGame = lazy(() => import("./VueloAuroraGame").then((module) => ({ default: module.VueloAuroraGame })));
 const ArmoniaDrumGame = lazy(() => import("./ArmoniaDrumGame").then((module) => ({ default: module.ArmoniaDrumGame })));
 const MeriendaJabatosGame = lazy(() => import("./MeriendaJabatosGame").then((module) => ({ default: module.MeriendaJabatosGame })));
+const FrutaZarzalGame = lazy(() => import("./FrutaZarzalGame").then((module) => ({ default: module.FrutaZarzalGame })));
 const BeeNinjaGame = lazy(() => import("./BeeNinjaGame").then((module) => ({ default: module.BeeNinjaGame })));
 const SantaBossBattle = lazy(() => import("./SantaBossBattle").then((module) => ({ default: module.SantaBossBattle })));
 
@@ -39,7 +40,7 @@ type Props = {
   playSound: (sound: SoundKind) => void;
 };
 
-/** El duelo del guardián de la pantalla: la batalla de saltos, un minijuego rítmico o de memoria, un juego de guardián o piedra, papel o tijera. */
+/** El duelo del guardián de la pantalla: la batalla de saltos, el de la fruta, un minijuego rítmico o de memoria, un juego de guardián o piedra, papel o tijera. */
 export function DueloDelGuardian({ level, levelRun, paused, muted, musicVolume, effectsVolume, reduceMotion, levelCompleted, apples, power, traje, bossReplay,
   onSpendApple, onRestartLevel, onAbandon, onFinishReplay, onWin, playSound }: Props) {
   return <Suspense fallback={<p className="lazy-loading lazy-loading-game" role="status"><Texto clave="partida.hud.cargando.rotulo" /></p>}>
@@ -50,6 +51,15 @@ export function DueloDelGuardian({ level, levelRun, paused, muted, musicVolume, 
         bossId={level.boss}
         paused={paused} apples={apples} onSpendApple={onSpendApple} onRestartLevel={onRestartLevel}
         onAbandon={onAbandon} onWin={onWin} playSound={playSound}
+      /> : level.boss === "bramble-king" ? <FrutaZarzalGame
+        key={`fruta-zarzal-${level.id}-${levelRun}`}
+        paused={paused}
+        reduceMotion={reduceMotion}
+        levelCompleted={levelCompleted}
+        onAbandon={bossReplay ? onFinishReplay : onAbandon}
+        onWin={bossReplay ? onFinishReplay : onWin}
+        playSound={playSound}
+        friendlyReplay={bossReplay}
       /> : level.boss === "queen-bee" ? <BeeNinjaGame
         key={`bee-ninja-${level.id}-${levelRun}`}
         paused={paused}

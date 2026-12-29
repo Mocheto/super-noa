@@ -7,6 +7,7 @@ import "../textos/zonas/minijuegos.cofres";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { bossCatalog } from "./bosses";
 import { adaptar, avanzar, completado, empezarCofres, HONDURA_BARCO, meta, MEDIO_BARCO, mundoPara, retoConseguido, type EstadoCofres, type Mundo, type Punto, type Suceso } from "./cofresAleta";
+import { crearSonidoCofres, type SonidoCofres } from "./cofresAletaSonido";
 import { Dialog } from "./Dialog";
 import type { SoundKind } from "./GameCanvas";
 import { firstConnectedGamepad } from "./gamepad";
@@ -18,7 +19,7 @@ import { Boton, BotonControl, Texto } from "../textos/Texto";
 import "./cofresAleta.css";
 
 type Props = {
-  paused: boolean; reduceMotion: boolean; levelCompleted: boolean; traje: TrajeId;
+  paused: boolean; muted: boolean; musicVolume: number; effectsVolume: number; reduceMotion: boolean; levelCompleted: boolean; traje: TrajeId;
   onAbandon: () => void; onWin: (challengeCompleted: boolean) => void; playSound: (kind: SoundKind) => void; friendlyReplay?: boolean;
 };
 
@@ -117,7 +118,6 @@ const ROTULOS: Record<Exclude<Suceso, "final">, ClaveTexto> = {
   coge: "minijuegos.cofres.compas.sube.rotulo", entrega: "minijuegos.cofres.compas.bien.rotulo",
   choca: "minijuegos.cofres.compas.uy.rotulo", travesura: "minijuegos.cofres.compas.ojo.rotulo",
 };
-const SONIDOS: Record<Suceso, SoundKind> = { coge: "apple", entrega: "checkpoint", choca: "stomp", travesura: "countdown", final: "goal" };
 const vistaDe = (estado: EstadoCofres): Vista => ({ subidos: estado.subidos, total: meta(estado), ganado: completado(estado), reto: retoConseguido(estado) });
 const FLECHAS: Record<string, Punto> = { ArrowLeft: { x: -1, y: 0 }, ArrowRight: { x: 1, y: 0 }, ArrowUp: { x: 0, y: -1 }, ArrowDown: { x: 0, y: 1 } };
 
@@ -134,7 +134,7 @@ function direccionDe(teclas: ReadonlySet<string>): Punto | null {
   return x || y ? { x, y } : null;
 }
 
-export function CofresAletaGame({ paused, reduceMotion, levelCompleted, traje, onAbandon, onWin, playSound, friendlyReplay = false }: Props) {
+export function CofresAletaGame({ paused, muted, musicVolume, effectsVolume, reduceMotion, levelCompleted, traje, onAbandon, onWin, playSound, friendlyReplay = false }: Props) {
   const boss = bossCatalog["shark-captain"];
   const [modo, setModo] = useState<Modo | null>(null);
   const [vista, setVista] = useState<Vista | null>(null);
@@ -159,10 +159,28 @@ export function CofresAletaGame({ paused, reduceMotion, levelCompleted, traje, o
     };
   }, [traje, boss.assetPrefix]);
 
+  const sonidoRef = useRef<SonidoCofres | null>(null);
+  const ajustesRef = useRef({ silencio: muted, musica: musicVolume / 100, efectos: effectsVolume / 100 });
+  useEffect(() => {
+    const sonido = crearSonidoCofres(ajustesRef.current);
+    sonidoRef.current = sonido;
+    return () => { sonido.cerrar(); sonidoRef.current = null; };
+  }, []);
+  useEffect(() => {
+    ajustesRef.current = { silencio: muted, musica: musicVolume / 100, efectos: effectsVolume / 100 };
+    sonidoRef.current?.ajustar(ajustesRef.current);
+  }, [muted, musicVolume, effectsVolume]);
+  // El vals suena mientras se juega: se para con la pausa y al terminar.
+  useEffect(() => {
+    if (jugando) sonidoRef.current?.empezarMusica();
+    else sonidoRef.current?.pararMusica();
+  }, [jugando]);
+
   const soltarMandos = useCallback(() => { dedoRef.current = null; pulsadoRef.current = null; teclasRef.current.clear(); }, []);
   useEffect(() => { if (!jugando) soltarMandos(); }, [jugando, soltarMandos]);
 
   const empezar = (nuevo: Modo) => {
+    sonidoRef.current?.despertar();
     const estado = empezarCofres(mundoRef.current, nuevo === "practica");
     estadoRef.current = estado;
     setModo(nuevo); setVista(vistaDe(estado)); setAviso(null); setMostrarSalir(false);
@@ -193,7 +211,7 @@ export function CofresAletaGame({ paused, reduceMotion, levelCompleted, traje, o
         const { estado: siguiente, sucesos } = avanzar(estado, segundos, { destino: dedoRef.current, direccion });
         estado = siguiente;
         for (const suceso of sucesos) {
-          playSound(SONIDOS[suceso]);
+          sonidoRef.current?.efecto(suceso);
           // Sin levantar el dedo sigue mandando él; con un toque suelto, el sitio al que iba ya no vale.
           if (pulsadoRef.current === null || suceso === "choca") dedoRef.current = null;
           if (suceso !== "final") setAviso({ clave: ROTULOS[suceso], uy: suceso === "choca" });
@@ -209,7 +227,7 @@ export function CofresAletaGame({ paused, reduceMotion, levelCompleted, traje, o
     };
     cuadro = requestAnimationFrame(paso);
     return () => cancelAnimationFrame(cuadro);
-  }, [jugando, reduceMotion, playSound]);
+  }, [jugando, reduceMotion]);
 
   useEffect(() => {
     if (!aviso) return;

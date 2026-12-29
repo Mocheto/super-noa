@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { adaptar, avanzar, BICHOS, CHOQUES_DEL_RETO, COFRES, COFRES_PRACTICA, completado, empezarCofres, mundoPara, retoConseguido, type EstadoCofres, type Suceso } from "./cofresAleta.ts";
 import { bossCatalog } from "./bosses.ts";
+import { BAJOS, bajo, COMPAS, MELODIA } from "./cofresAletaSonido.ts";
+import { musicaDePantalla } from "./musicaDePantalla.ts";
 import { levels } from "./levels.ts";
 
 /** Azar repetible. */
@@ -101,6 +103,14 @@ test("la práctica son dos cofres con un solo pez, sin travesuras ni reto", () =
   assert.equal(estado.subidos, COFRES_PRACTICA);
   assert.ok(!sucesos.includes("travesura"));
   assert.ok(!retoConseguido(estado));
+});
+
+test("el vals de la laguna cuadra en compases de tres y la música del mundo calla", () => {
+  assert.equal(MELODIA.length, BAJOS.length * COMPAS);
+  assert.equal(bajo(0), BAJOS[0]);
+  assert.equal(bajo(1), 0);
+  assert.equal(bajo(COMPAS), BAJOS[1]);
+  assert.equal(musicaDePantalla("boss", { world: 8, boss: "shark-captain" }, { shopActive: false, paused: false, muted: false, musicVolume: 100, starActive: false }).mundo.playing, false);
 });
 
 test("al girar la tableta todo sigue dentro de la escena", () => {

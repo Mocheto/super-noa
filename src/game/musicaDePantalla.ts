@@ -4,8 +4,8 @@ import type { BossId, Level } from "./types";
 
 export const PISTA_ESTRELLA = "./assets/music/noa-estelar.mp3";
 
-/** Duelos con su propia canción (rítmicos, de memoria y el de la fruta): mientras duran, la música del mundo calla. */
-export const duelosConCancion: readonly BossId[] = ["queen-bee", "maestra-armonia", "great-boar", "aurora-celeste", "triceratops-queen", "bramble-king"];
+/** Duelos con su propia canción (rítmicos, de memoria el de la fruta y el de los cofres): mientras duran, la música del mundo calla. */
+export const duelosConCancion: readonly BossId[] = ["queen-bee", "maestra-armonia", "great-boar", "aurora-celeste", "triceratops-queen", "bramble-king", "shark-captain"];
 
 export type Pista = { source: string; volume: number; playing: boolean };
 

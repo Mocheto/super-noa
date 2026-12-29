@@ -3,8 +3,8 @@
  * canción suave en 4/4 a 90 pulsos que solo suena mientras la guardiana enseña. Todo generado por código, por el bus de
  * la zona, con el volumen de música (canción) y de efectos (notas).
  */
-import { busDeZona, contextoAudio, despertarAudio, soltarBus } from "./audio";
-import { MS_POR_PULSO, type Sitio } from "./memoriaDuelo";
+import { busDeZona, contextoAudio, despertarAudio, soltarBus } from "./audio.ts";
+import { MS_POR_PULSO, type Sitio } from "./memoriaDuelo.ts";
 
 export type Timbre = "celesta" | "marimba";
 export type EstiloCancion = "cuna" | "calipso";

@@ -2,6 +2,8 @@ import "../textos/zonas/casa";
 import { useEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from "react";
 import { aspectoDelGatito, banoNuevo, frotarBano, pasoActual, PASOS_BANO, terminado, UTENSILIOS, utensilioQueToca, type Bano, type RespuestaBano, type Utensilio } from "./casaBano";
 import { ANIMACIONES_GATO, cuadroDe, type AnimacionGato } from "./casaGatoArte";
+import { CepilladoGatito } from "./CepilladoGatito";
+import type { SonidoCepillado } from "./casaSonido";
 import { Ventana } from "./Ventana";
 import { useTemporizadores } from "./useTemporizadores";
 import { cssAssetUrl } from "./assets";
@@ -10,6 +12,8 @@ import { Boton, BotonControl } from "../textos/Texto";
 
 type Props = {
   nombre: string;
+  /** Mundo del gatito: sus colores en la boca del cepillado. */
+  mundo: number;
   /** Hoja del gato pintada con la paleta del gatito, con su barro. */
   hoja: string | undefined;
   /** La misma sin barro, para después de aclarar; mientras se pinta, la de arriba. */
@@ -19,6 +23,7 @@ type Props = {
   onTerminar: () => void;
   /** Avisos para el sonido del baño («nada» al soltar el utensilio). */
   onSonido?: (evento: RespuestaBano | "frotando", utensilio: Utensilio | null) => void;
+  onSonidoCepillado?: (sonido: SonidoCepillado) => void;
 };
 
 /** Cuánto se ve la cara de «ese todavía no» y cuánto canta al acabar antes de la ventana. */
@@ -41,14 +46,15 @@ const ARTE_BANO = {
 
 /**
  * Pantalla de baño: el gatito en la bañera y la bandeja de utensilios. Se arrastra el utensilio que brilla sobre el
- * gatito y se frota; cada paso se ve (mojado, espuma, esponjoso, brillo) y al acabar el gatito canta y sale la
- * ventana común.
+ * gatito y se frota; cada paso se ve (mojado, espuma, esponjoso, brillo); tras peinar se le cepillan los dientes
+ * (`CepilladoGatito`) y al acabar el gatito canta y sale la ventana común.
  */
-export function BanoGatito({ nombre, hoja, hojaLimpia, reduceMotion, onSalir, onTerminar, onSonido }: Props) {
+export function BanoGatito({ nombre, mundo, hoja, hojaLimpia, reduceMotion, onSalir, onTerminar, onSonido, onSonidoCepillado }: Props) {
   const [bano, setBano] = useState<Bano>(banoNuevo);
   const [arrastre, setArrastre] = useState<{ utensilio: Utensilio; x: number; y: number } | null>(null);
   const [cara, setCara] = useState<{ animacion: AnimacionGato; desde: number; hasta: number } | null>(null);
   const [fin, setFin] = useState(false);
+  const [cepillando, setCepillando] = useState(false);
   // El final del canto se cancela si se cierra el baño antes (issue 309).
   const temporizadores = useTemporizadores();
   const [ahora, setAhora] = useState(() => performance.now());
@@ -92,9 +98,8 @@ export function BanoGatito({ nombre, hoja, hojaLimpia, reduceMotion, onSalir, on
       }
       else if (respuesta === "terminado") {
         setArrastre(null);
-        setCara({ animacion: "cantar", desde: momento, hasta: momento + CANTA_MS });
-        onSonido?.("terminado", null);
-        temporizadores.despues(reduceMotion ? 0 : CANTA_MS, () => setFin(true));
+        onSonido?.("pasoHecho", arrastre.utensilio);
+        setCepillando(true);
       }
     };
     const soltar = () => { setArrastre(null); anteriorRef.current = null; onSonido?.("nada", null); };
@@ -107,6 +112,16 @@ export function BanoGatito({ nombre, hoja, hojaLimpia, reduceMotion, onSalir, on
       window.removeEventListener("pointercancel", soltar);
     };
   });
+
+  /** Con los dientes limpios, el gatito canta en la bañera y sale la ventana. */
+  const cepillado = () => {
+    const momento = performance.now();
+    setCepillando(false);
+    setAhora(momento);
+    setCara({ animacion: "cantar", desde: momento, hasta: momento + CANTA_MS });
+    onSonido?.("terminado", null);
+    temporizadores.despues(reduceMotion ? 0 : CANTA_MS, () => setFin(true));
+  };
 
   const coger = (utensilio: Utensilio) => (event: ReactPointerEvent<HTMLButtonElement>) => {
     if (fin || terminado(bano) || event.button !== 0) return;
@@ -132,6 +147,7 @@ export function BanoGatito({ nombre, hoja, hojaLimpia, reduceMotion, onSalir, on
 
   return <div className="casa-bano" style={ARTE_BANO} role="dialog" aria-label={t("casa.bano.titulo.oculto", { nombre })}>
     <BotonControl className="casa-bano-salir" pictograma="vuelve" etiqueta="casa.bano.salir.oculto" onClick={onSalir} disabled={fin} />
+    {cepillando ? <CepilladoGatito nombre={nombre} mundo={mundo} reduceMotion={reduceMotion} onTerminar={cepillado} onSonido={onSonidoCepillado} /> : <>
     <div className="casa-bano-escena">
     <div className="casa-bano-lienzo" ref={escenaRef}>
       <span className="casa-bano-trasera" />
@@ -162,6 +178,7 @@ export function BanoGatito({ nombre, hoja, hojaLimpia, reduceMotion, onSalir, on
         <i className={`casa-bano-utensilio is-${utensilio}`} />
       </button>)}
     </div>}
+    </>}
     {fin && <Ventana id="casa-bano-fin" titulo="casa.bano.fin.titulo.rotulo" celebracion onClose={onTerminar}
       botones={<Boton tipo="seguir" clave="casa.bano.fin.sigue.rotulo" data-gamepad-default onClick={onTerminar} />}>
       <p className="juntos">{t("casa.bano.fin.frase.juntos", { nombre })}</p>

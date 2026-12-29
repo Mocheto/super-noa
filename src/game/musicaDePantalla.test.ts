@@ -35,7 +35,7 @@ test("calla en los duelos con canción propia (abeja, tambor, merienda y los de 
     assert.ok(duelosConCancion.includes(boss));
     assert.equal(musicaDePantalla("boss", { world: 1, boss }, tranquila).mundo.playing, false, boss);
   }
-  assert.equal(musicaDePantalla("boss", { world: 1, boss: "bramble-king" }, tranquila).mundo.playing, true);
+  assert.equal(musicaDePantalla("boss", { world: 1, boss: "mist-countess" }, tranquila).mundo.playing, true);
   // En la partida de la pantalla del duelo (antes de llegar al guardián) sí suena.
   assert.equal(musicaDePantalla("game", { world: 11, boss: "queen-bee" }, tranquila).mundo.playing, true);
 });

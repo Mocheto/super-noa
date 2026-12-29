@@ -35,8 +35,8 @@ export const guardianes = {
   },
   "vampire-count": {
     nombre: { rotulo: "CONDE VAMPIRO", juntos: "Conde Vampiro" },
-    presentacion: { juntos: "El conde del castillo te reta a un duelo de ingenio." },
-    reto: { juntos: "Gana 2–0 para conseguir su marco lunar." },
+    presentacion: { juntos: "El conde del castillo te invita a subir a su tiovivo." },
+    reto: { juntos: "Choca dos veces como mucho para conseguir su marco lunar." },
   },
   "rainbow-queen": {
     nombre: { rotulo: "REINA ARCOIRIS", juntos: "Reina Arcoíris" },

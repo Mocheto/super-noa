@@ -670,6 +670,20 @@ _Avoid_: Enemigo
 Lo que hace cada dos cofres subidos: mueve el barco al otro lado y manda otro bicho del mar.
 _Avoid_: Ataque
 
+## El tiovivo del Conde Vampiro
+
+**El tiovivo del Conde Vampiro**:
+Duelo de saltos de la 6-3 en el que el tiovivo del castillo gira y Noa salta lo que llega hasta ella.
+_Avoid_: Carrusel, noria
+
+**Luna del tiovivo**:
+Marcador del tiovivo: cada salto la llena un cuarto y hacen falta tres lunas llenas.
+_Avoid_: Vida, punto
+
+**Travesura del Conde**:
+Lo que hace con cada luna llena: manda fantasmas con más prisa o hace girar el tiovivo al revés.
+_Avoid_: Ataque
+
 ## Piedra, papel o tijera
 
 **Bocadillo del guardián**:

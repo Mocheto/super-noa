@@ -68,6 +68,9 @@ export function DueloDelGuardian({ level, levelRun, paused, muted, musicVolume, 
         key={`cofres-aleta-${level.id}-${levelRun}`}
         traje={traje}
         paused={paused}
+        muted={muted}
+        musicVolume={musicVolume}
+        effectsVolume={effectsVolume}
         reduceMotion={reduceMotion}
         levelCompleted={levelCompleted}
         onAbandon={bossReplay ? onFinishReplay : onAbandon}

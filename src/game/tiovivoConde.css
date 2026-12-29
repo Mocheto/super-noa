@@ -1,0 +1,30 @@
+/* «El tiovivo del Conde Vampiro» (issue 649): la escena se pinta en un lienzo que llena el marco; encima, las lunas y los avisos. */
+.tiovivo-juego { display: flex; flex-direction: column; width: min(1100px, 100%); height: min(760px, calc(100dvh - 24px)); padding: 10px; background: #2c1b52; }
+.tiovivo-marco { position: relative; flex: 1; min-height: 0; overflow: hidden; border: 4px solid var(--ciruela, #2f1d33); border-radius: 14px; background: #1c1238; user-select: none; -webkit-user-select: none; }
+.tiovivo-marco canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: pointer; }
+.tiovivo-lunas { position: absolute; left: 10px; top: 10px; display: flex; gap: 8px; padding: 8px 10px; border: 3px solid var(--ciruela, #2f1d33); border-radius: 12px; background: #fff6e3; pointer-events: none; }
+/* Cada luna se llena por cuartos, en el sentido de las agujas del reloj. */
+.tiovivo-lunas i { width: 36px; height: 36px; border: 3px solid var(--ciruela, #2f1d33); border-radius: 50%; background: conic-gradient(#ffd95a calc(var(--llena) * 90deg), #8f82ad 0); }
+.tiovivo-rotulo { position: absolute; left: 50%; top: 9%; transform: translateX(-50%); padding: 6px 16px; border: 3px solid var(--ciruela, #2f1d33); border-radius: 14px; background: #fff6e3; color: var(--ciruela, #2f1d33); font-family: var(--letra-noa); font-size: 28px; white-space: nowrap; pointer-events: none; }
+.tiovivo-rotulo.is-uy { background: #ffd6a0; }
+
+.tiovivo-controles { display: flex; justify-content: flex-end; align-items: center; gap: 12px; padding-top: 10px; }
+.tiovivo-controles .tiovivo-pausa { margin-right: auto; }
+.tiovivo-controles .tiovivo-salta { touch-action: none; }
+.tiovivo-retrato { display: block; flex: none; width: auto; height: 150px; margin-inline: auto; }
+
+@media (orientation: portrait) {
+  .boss-battle.tiovivo-juego { position: fixed; inset: 0; width: auto; height: auto; max-width: none; max-height: none; border: 0; border-radius: 0; box-shadow: none; padding: 8px 8px calc(12px + env(safe-area-inset-bottom, 0px)); }
+  .tiovivo-controles .boton-control { --control: 64px; }
+}
+@media (orientation: landscape) and (max-height: 540px) {
+  .tiovivo-retrato { height: 64px; }
+  .tiovivo-rotulo { top: 6px; font-size: 20px; }
+  .tiovivo-lunas { left: 6px; top: 6px; gap: 5px; padding: 5px 7px; }
+  .tiovivo-lunas i { width: 24px; height: 24px; border-width: 2px; }
+  .boss-battle.tiovivo-juego { position: fixed; inset: 0; width: auto; height: auto; max-height: none; display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: minmax(0, 1fr); column-gap: 8px; border: 0; border-radius: 0; box-shadow: none; padding: 6px max(8px, env(safe-area-inset-right, 0px)) 6px max(8px, env(safe-area-inset-left, 0px)); }
+  .boss-battle.tiovivo-juego > .sr-only { position: absolute; }
+  .boss-battle.tiovivo-juego .tiovivo-marco { grid-column: 1; grid-row: 1; align-self: stretch; height: auto; }
+  .tiovivo-controles { grid-column: 2; grid-row: 1; flex-direction: column; justify-content: center; padding-top: 0; }
+  .tiovivo-controles .tiovivo-pausa { margin-right: 0; }
+}

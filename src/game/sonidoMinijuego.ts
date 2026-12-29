@@ -1,5 +1,5 @@
 /**
- * Sonido por código de los duelos sin partitura (la fruta del Rey Zarzal y los cofres de Don Aleta): una canción en
+ * Sonido por código de los duelos sin partitura (la fruta del Rey Zarzal, los cofres de Don Aleta y el tiovivo del Conde Vampiro): una canción en
  * bucle mientras se juega, con el volumen de música, y un sonido corto por cada cosa que pasa, con el de efectos.
  */
 import { busDeZona, contextoAudio, despertarAudio, soltarBus } from "./audio.ts";

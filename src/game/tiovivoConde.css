@@ -11,7 +11,8 @@
 .tiovivo-controles { display: flex; justify-content: flex-end; align-items: center; gap: 12px; padding-top: 10px; }
 .tiovivo-controles .tiovivo-pausa { margin-right: auto; }
 .tiovivo-controles .tiovivo-salta { touch-action: none; }
-.tiovivo-retrato { display: block; flex: none; width: auto; height: 150px; margin-inline: auto; }
+/* El Conde en la previa y en el resultado, de su hoja de casillas. */
+.tiovivo-retrato { display: block; flex: none; height: 140px; aspect-ratio: 352 / 460; margin-inline: auto; background: 0 0 / 400% 100% no-repeat; }
 
 @media (orientation: portrait) {
   .boss-battle.tiovivo-juego { position: fixed; inset: 0; width: auto; height: auto; max-width: none; max-height: none; border: 0; border-radius: 0; box-shadow: none; padding: 8px 8px calc(12px + env(safe-area-inset-bottom, 0px)); }

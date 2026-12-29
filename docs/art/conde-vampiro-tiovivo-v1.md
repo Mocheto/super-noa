@@ -4,9 +4,9 @@ Dossier del arte del duelo de saltos. Ticket: [Prompts del arte del duelo del Co
 
 ## Estado
 
-Faltan por generar las cinco láminas. El duelo ya se juega con dibujos provisionales.
+Las cinco láminas están generadas y montadas ([Montar el arte del duelo del Conde Vampiro](https://github.com/Mocheto/super-noa/issues/651)) con `prototypes/tools/tiovivo-conde-recorte.py`.
 
-## Qué hace falta
+## Qué hacía falta
 
 | # | Lámina | Archivo final |
 |---|---|---|

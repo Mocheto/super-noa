@@ -20,8 +20,8 @@ export const guardianes = {
   },
   "great-wolf": {
     nombre: { rotulo: "GRAN LOBO", juntos: "Gran Lobo" },
-    presentacion: { juntos: "El rey de las huellas te espera para el último duelo." },
-    reto: { juntos: "Termina con piedra para conseguir su marco de luna." },
+    presentacion: { juntos: "El rey de las huellas te reta a cruzar el puente de los lobitos." },
+    reto: { juntos: "Cae al agua dos veces como mucho para conseguir su marco de luna." },
   },
   "great-boar": {
     nombre: { rotulo: "GRAN JABALI", juntos: "Gran Jabalí" },

@@ -147,8 +147,8 @@ test("la escena cabe en cualquier pantalla y cada muro se toca en su carril", ()
   for (const [ancho, alto] of [[800, 1200], [360, 640], [740, 340], [1280, 760], [600, 590]]) {
     const escena = escenaPara(ancho, alto);
     assert.ok(detras(escena, 0).x - 110 * escena.talla >= 0 && delante(escena, 2).x + 70 <= escena.ancho, `${ancho}×${alto}`);
-    // Quepa entera la Osa, con su aviso encima.
-    assert.ok(escena.lejos - (300 + 62) * escena.talla > -10 && escena.cerca < escena.alto);
+    // Quepa entera la Osa, con la bola en alto.
+    assert.ok(escena.lejos - 270 / 0.7 * escena.talla >= 0 && escena.cerca < escena.alto);
     for (const carril of [0, 1, 2]) {
       assert.equal(carrilTocado(escena, detras(escena, carril).x, escena.lejos - 90), carril);
       assert.equal(carrilTocado(escena, delante(escena, carril).x, escena.cerca), carril);

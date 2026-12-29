@@ -4,9 +4,9 @@ Dossier del arte del duelo de bolas de nieve. Ticket: [Prompts del arte del duel
 
 ## Estado
 
-Prompts listos; faltan las láminas ([Generar las láminas del duelo de la Osa Boreal](https://github.com/Mocheto/super-noa/issues/679)). El juego usa dibujos provisionales con los nombres finales.
+Las cinco láminas están generadas y montadas ([Montar el arte del duelo de la Osa Boreal](https://github.com/Mocheto/super-noa/issues/682)) con `prototypes/tools/nieve-osa-recorte.py`. Al fondo apaisado se le quita algo de cielo, para que los muros queden sobre la nieve.
 
-## Qué hace falta
+## Qué hacía falta
 
 | # | Lámina | Archivo final |
 |---|---|---|

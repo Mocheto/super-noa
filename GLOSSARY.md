@@ -684,6 +684,28 @@ _Avoid_: Vida, punto
 Lo que hace con cada luna llena: manda fantasmas con más prisa o hace girar el tiovivo al revés.
 _Avoid_: Ataque
 
+## El puente del Gran Lobo
+
+**El puente del Gran Lobo**:
+Duelo de la 3-3 en el que Noa cruza un puente que da vueltas río arriba, tabla a tabla, mientras los lobitos pasan de lado montados en troncos.
+_Avoid_: Troncos (como nombre del duelo), laberinto
+
+**Paso de troncos**:
+Fila del puente, de una sola tabla oscura, por la que cruzan los lobitos en su tronco, sobre un carril de orilla a orilla; entre dos pasos siempre hay un descanso.
+_Avoid_: Trampa, peligro
+
+**Farol del puente**:
+Marcador del duelo: se enciende al llegar a su balsa y Noa vuelve a él si la empujan al agua; con tres se cruza el río.
+_Avoid_: Checkpoint, bandera
+
+**Chapuzón**:
+Lo que pasa cuando un tronco empuja a Noa: cae al agua y vuelve al último farol, sin perder nada.
+_Avoid_: Caída, vida, fallo
+
+**Travesura del Gran Lobo**:
+Lo que hace con cada farol encendido: aúlla y los lobitos salen de las dos orillas o de dos en dos, con más prisa.
+_Avoid_: Ataque
+
 ## La nieve de la Osa Boreal
 
 **La nieve de la Osa Boreal**:

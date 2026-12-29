@@ -14,7 +14,7 @@ import { testScreens } from "./game/testScreens";
 const devTestName = import.meta.env.DEV ? new URLSearchParams(window.location.search).get("prueba") ?? "" : "";
 /** En desarrollo, `?prueba=<pantalla>&duelo` abre directamente el duelo del guardián de esa pantalla, `?prueba=fiesta` la fiesta de los gatitos y `?prueba=casa` la casa de los gatitos (con `&paletas`, las paletas de sus gatitos, y con `&gatitos=6`, con los gatitos de los mundos 1 a 6). */
 /** En desarrollo, `?prueba=vuelo` y `?prueba=nido` abren directamente los duelos de memoria de Aurora Celeste y de la Reina Tricera. */
-const devMemoria = devTestName === "vuelo" ? "aurora-celeste" : devTestName === "nido" ? "triceratops-queen" : devTestName === "fruta" ? "bramble-king" : devTestName === "cofres" ? "shark-captain" : devTestName === "tiovivo" ? "vampire-count" : devTestName === "nieve" ? "polar-bear" : null;
+const devMemoria = devTestName === "vuelo" ? "aurora-celeste" : devTestName === "nido" ? "triceratops-queen" : devTestName === "fruta" ? "bramble-king" : devTestName === "cofres" ? "shark-captain" : devTestName === "tiovivo" ? "vampire-count" : devTestName === "puente" ? "great-wolf" : devTestName === "nieve" ? "polar-bear" : null;
 const devDuel = import.meta.env.DEV && (new URLSearchParams(window.location.search).has("duelo") || devMemoria !== null);
 const devTestLevel = devMemoria ? levels.find((level) => level.boss === devMemoria)
   : devTestName ? testScreens[devTestName] ?? [...levels, ...detourLevels, ...restStopLevels].find((level) => level.id === devTestName) : undefined;

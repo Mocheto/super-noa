@@ -26,6 +26,8 @@ export function escenaPara(ancho: number, alto: number): Escena {
 const TINTA = "#2f1d33";
 const ALTO_NOA = 200;
 const ALTO_MURO = 118;
+/** La parte de su casilla que ocupa el cuerpo: por encima solo llega la bola en alto. */
+const CUERPO = { osa: 0.7, amigos: 0.7 };
 const lista = (img: HTMLImageElement) => img.complete && img.naturalWidth > 0;
 const CENTRO = (CARRILES - 1) / 2;
 export const delante = (escena: Escena, carril: number) => ({ x: escena.x + (carril - CENTRO) * escena.pasoCerca, y: escena.cerca });
@@ -52,7 +54,8 @@ function pintarFondo(g: CanvasRenderingContext2D, { ancho, alto }: Escena, arte:
   const fondo = ancho < alto ? arte.vertical : arte.apaisado;
   if (!lista(fondo)) return;
   const escala = Math.max(ancho / fondo.naturalWidth, alto / fondo.naturalHeight), w = fondo.naturalWidth * escala, h = fondo.naturalHeight * escala;
-  g.drawImage(fondo, (ancho - w) / 2, (alto - h) / 2, w, h);
+  // En apaisado sobra cielo por arriba: los muros tienen que quedar sobre la nieve.
+  g.drawImage(fondo, (ancho - w) / 2, (alto - h) * (ancho < alto ? 0.5 : 1), w, h);
 }
 
 function pintarCopos(g: CanvasRenderingContext2D, { ancho, alto }: Escena, tiempo: number) {
@@ -74,7 +77,7 @@ export function seVe({ fase, desde }: Rival, tiempo: number) {
 
 function pintarMuro(g: CanvasRenderingContext2D, escena: Escena, carril: number, estado: EstadoNieve, arte: Arte, quieto: boolean) {
   const { x, y } = detras(escena, carril), { talla } = escena, rival = estado.rivales[carril], fin = completado(estado);
-  const osa = RIVALES[carril] === "osa", alto = (osa ? 300 : 240) * talla, muro = ALTO_MURO * talla;
+  const osa = RIVALES[carril] === "osa", alto = (osa ? 270 / CUERPO.osa : 230 / CUERPO.amigos) * talla, muro = ALTO_MURO * talla;
   // Tras cada muñeco, la Osa asoma riéndose.
   const rie = osa && estado.tiempo - estado.travesura < 1.5, visto = fin || rie ? 1 : seVe(rival, estado.tiempo);
   sombra(g, x, y - 4, 132 * talla);
@@ -91,10 +94,11 @@ function pintarMuro(g: CanvasRenderingContext2D, escena: Escena, carril: number,
   }
   pintarCasilla(g, arte.muro, 1, 1, 0, 0, x, y, muro);
   if (rival.fase === "avisa") {
-    const w = 44 * talla, arriba = y - alto - 62 * talla;
-    g.beginPath(); g.roundRect(x - w / 2, arriba, w, 50 * talla, 10);
+    // A un lado de la bola que tiene en alto.
+    const w = 44 * talla, arriba = y - alto + 10 * talla, medio = x + 92 * talla;
+    g.beginPath(); g.roundRect(medio - w / 2, arriba, w, 50 * talla, 10);
     g.fillStyle = rival.bolon ? "#ffb45a" : "#ffd95a"; g.fill(); g.strokeStyle = TINTA; g.lineWidth = 5; g.stroke();
-    g.fillStyle = TINTA; g.fillRect(x - 4, arriba + 8 * talla, 8, 20 * talla); g.fillRect(x - 4, arriba + 33 * talla, 8, 8);
+    g.fillStyle = TINTA; g.fillRect(medio - 4, arriba + 8 * talla, 8, 20 * talla); g.fillRect(medio - 4, arriba + 33 * talla, 8, 8);
   }
 }
 

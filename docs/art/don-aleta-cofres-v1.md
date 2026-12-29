@@ -2,7 +2,11 @@
 
 Dossier del arte del duelo de buceo. Ticket: [Prompts del arte del duelo de Don Aleta](https://github.com/Mocheto/super-noa/issues/639), del mapa [Don Aleta](https://github.com/Mocheto/super-noa/issues/637). Reglas decididas en [Cómo se juega](https://github.com/Mocheto/super-noa/issues/638): Noa nada hacia el dedo, sube seis cofres al barco de uno en uno y, cada dos, Don Aleta mueve el barco y manda otro bicho.
 
-## Qué hace falta
+## Estado
+
+Las cinco láminas están generadas y montadas ([Montar el arte del duelo de Don Aleta](https://github.com/Mocheto/super-noa/issues/643)) con `prototypes/tools/cofres-aleta-recorte.py`.
+
+## Qué hacía falta
 
 | # | Lámina | Archivo final |
 |---|---|---|
@@ -12,7 +16,7 @@ Dossier del arte del duelo de buceo. Ticket: [Prompts del arte del duelo de Don 
 | 4 | Cofre cerrado y cofre abierto | `sprites/cofres-cofre-v1.webp` |
 | 5 | Fondo submarino vertical | `worlds/cofres-aleta-fondo-v1.webp` |
 
-No hacen falta: Noa nadando (`noa-swim-v1.webp` y las de sus trajes ya sirven), la reverencia de Don Aleta del final (`boss-don-aleta-4.webp`) ni el fondo apaisado (`worlds/world-8.webp`). Las burbujas, los brillos y el balanceo del barco se hacen por código.
+No hacían falta: Noa nadando (`noa-swim-v1.webp` y las de sus trajes ya sirven) ni el fondo apaisado (`worlds/world-8.webp`). Las burbujas, los brillos y el balanceo del barco se hacen por código.
 
 ## Cómo trabajar
 

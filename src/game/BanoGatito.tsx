@@ -2,7 +2,8 @@ import "../textos/zonas/casa";
 import { useEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from "react";
 import { aspectoDelGatito, banoNuevo, frotarBano, terminado, UTENSILIOS, utensilioQueToca, type Bano, type RespuestaBano, type Utensilio } from "./casaBano";
 import { ANIMACIONES_GATO, cuadroDe, type AnimacionGato } from "./casaGatoArte";
-import { CepilladoGatito, type EventoCepillado } from "./CepilladoGatito";
+import { CepilladoGatito } from "./CepilladoGatito";
+import type { SonidoCepillado } from "./casaSonido";
 import { Ventana } from "./Ventana";
 import { useTemporizadores } from "./useTemporizadores";
 import { cssAssetUrl } from "./assets";
@@ -20,7 +21,7 @@ type Props = {
   onTerminar: () => void;
   /** Avisos para el sonido del baño («nada» al soltar el utensilio). */
   onSonido?: (evento: RespuestaBano | "frotando", utensilio: Utensilio | null) => void;
-  onSonidoCepillado?: (evento: EventoCepillado) => void;
+  onSonidoCepillado?: (sonido: SonidoCepillado) => void;
 };
 
 /** Cuánto se ve la cara de «ese todavía no» y cuánto canta al acabar antes de la ventana. */

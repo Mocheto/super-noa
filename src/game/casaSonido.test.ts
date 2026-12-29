@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { existsSync } from "node:fs";
-import { CANCION, MAULLIDOS, notaHz, NOTAS_CONEJOS, NOTAS_ESCONDITE, NOTAS_JAULA, PIDE_CADA_MS, tonoDe } from "./casaSonido.ts";
+import { CANCION, MAULLIDO_PIDE, notaHz, NOTAS_CONEJOS, NOTAS_ESCONDITE, NOTAS_JAULA, PIDE_CADA_MS, tonoDe } from "./casaSonido.ts";
+import { RONRONEO, VOCES_ANIMALES } from "./casaVoces.ts";
 import { MUNDOS_CASA } from "./casaRescate.ts";
 
 test("cada gatito de la casa maúlla en su tono: Bruma más grave y Pino más agudo que Miel", () => {
@@ -11,10 +12,20 @@ test("cada gatito de la casa maúlla en su tono: Bruma más grave y Pino más ag
   assert.equal(tonoDe(99), 1, "un gatito sin tono usa el de Miel");
 });
 
-test("los maullidos usan los samples de la fiesta y «gracias» suena más alegre que «ahora no»", () => {
-  for (const { sample } of Object.values(MAULLIDOS)) assert.ok(existsSync(new URL(`../../public/assets/audio/gatitos/${sample}.wav`, import.meta.url)), sample);
-  assert.ok(MAULLIDOS.gracias.tono > MAULLIDOS.ahoraNo.tono);
+test("pedir maúlla con el sample y «gracias» suena más agudo y alegre que «ahora no»", () => {
+  assert.ok(existsSync(new URL(`../../public/assets/audio/gatitos/${MAULLIDO_PIDE.sample}.wav`, import.meta.url)));
+  const { gracias, ahoraNo } = VOCES_ANIMALES;
+  assert.ok(gracias.at(-1)!.f!.at(-1)! > gracias[0].f![0], "gracias sube");
+  assert.ok(ahoraNo[0].f!.at(-1)! < ahoraNo[0].f![0], "ahora no baja");
   assert.ok(PIDE_CADA_MS >= 5000, "pedir no maúlla sin parar");
+});
+
+test("las voces de los animales son cortas, sin saturar y con valores que el audio admite", () => {
+  for (const [animal, voces] of Object.entries(VOCES_ANIMALES)) {
+    assert.ok(voces.length > 0, animal);
+    assert.ok(voces.every((v) => v.g > 0 && v.g <= 0.9 && (v.t ?? 0) + v.d <= 1.1 && (v.f ?? []).every((hz) => hz > 0)), animal);
+  }
+  assert.ok(RONRONEO.at(-1)!.t! + RONRONEO.at(-1)!.d >= 5, "el ronroneo dura más que la respuesta a la caricia");
 });
 
 test("la canción tiene cuatro notas en la tonalidad de cada gatito", () => {
@@ -39,7 +50,7 @@ test("el baño suena: agua y secador mientras se frota, burbujas, cepillo y camp
 
 test("cada cosa de la jaula de hámsters tiene su sonido, corto y suave", () => {
   const sonidos = Object.values(NOTAS_JAULA);
-  assert.equal(new Set(sonidos.map((notas) => JSON.stringify(notas))).size, 9);
+  assert.equal(new Set(sonidos.map((notas) => JSON.stringify(notas))).size, 8);
   for (const notas of sonidos) {
     assert.ok(notas.length > 0);
     assert.ok(notas.every((n) => n.volumen <= 0.1 && n.retraso + n.dura <= 0.6 && n.desde > 0 && n.hasta > 0));

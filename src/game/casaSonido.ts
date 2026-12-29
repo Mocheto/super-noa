@@ -1,6 +1,6 @@
 /**
- * Sonido de la casa de los gatitos: maullidos con los samples de la fiesta (`miau-gatito-1/2`) en un tono distinto
- * para cada gatito, el ronroneo de la caricia, el bote de la pelota y una canción corta, generada por código,
+ * Sonido de la casa de los gatitos: el maullido de pedir con el sample de la fiesta (`miau-gatito-2`) y las voces de
+ * `casaVoces.ts` («gracias», «ahora no», el ronroneo y varios animales), los gatitos cada uno en su tono, el bote de la pelota y una canción corta, generada por código,
  * cuando un gatito canta (si cantan dos a la vez, suenan a coro). Respeta el silencio y el volumen de efectos.
  */
 import type { SonidoPecera } from "./casaPecera.ts";
@@ -8,6 +8,7 @@ import type { SonidoJaula } from "./casaHamsters.ts";
 import type { SonidoConejos } from "./casaConejos.ts";
 import type { SampleBank } from "./catPartySamples";
 import { busDeZona, contextoAudio, soltarBus } from "./audio.ts";
+import { RONRONEO, tocarVoces, VOCES_ANIMALES } from "./casaVoces.ts";
 
 export type Maullido = "pide" | "gracias" | "ahoraNo";
 
@@ -21,12 +22,8 @@ export const TONO_GATITO: Readonly<Record<number, number>> = {
 };
 export const tonoDe = (mundo: number) => TONO_GATITO[mundo] ?? 1;
 
-/** Cada maullido usa su sample y un ajuste de tono: «gracias» sube, «ahora no» baja. */
-export const MAULLIDOS: Readonly<Record<Maullido, { sample: "miau-gatito-1" | "miau-gatito-2"; tono: number; volumen: number }>> = {
-  pide: { sample: "miau-gatito-2", tono: 1, volumen: 0.5 },
-  gracias: { sample: "miau-gatito-1", tono: 1.15, volumen: 0.55 },
-  ahoraNo: { sample: "miau-gatito-2", tono: 0.8, volumen: 0.4 },
-};
+/** El maullido de pedir es un sample; «gracias» y «ahora no» son voces (`VOCES_ANIMALES`). */
+export const MAULLIDO_PIDE = { sample: "miau-gatito-2", volumen: 0.5 } as const;
 
 /** Un gatito que pide no vuelve a maullar hasta pasado este tiempo. */
 export const PIDE_CADA_MS = 9000;
@@ -39,6 +36,13 @@ export const notaHz = (mundo: number, semitonos: number) => NOTA_BASE_HZ * tonoD
 
 /** Los sonidos del bosque (mapa «El bosque de la casa»): cortos y suaves, todos por código. */
 export type SonidoBosque = "aullido" | "ganido" | "ulu" | "ardilla" | "pop" | "hojas" | "pio" | "palo" | "nada" | "pasitos" | "aleteo" | "risita" | "erizo" | "rana" | "raton" | "brillo" | "bravo" | "croac" | "croacLejos" | "chapuzon" | "nam" | "berrido" | "grunido" | "zumbido" | "estornudo" | "chapoteo" | "chillido";
+
+/** Los que no son notas sueltas: suenan con su voz de `casaVoces.ts`. */
+const VOZ_BOSQUE = { ganido: "ganido", ulu: "ulu", ardilla: "ardilla", croac: "croac", croacLejos: "croac", rana: "croac", berrido: "berrido", grunido: "grunido", pio: "pio" } as const;
+type BosqueConVoz = keyof typeof VOZ_BOSQUE;
+const tieneVoz = (tipo: SonidoBosque): tipo is BosqueConVoz => tipo in VOZ_BOSQUE;
+/** La rana que croa a lo lejos suena a un tercio. */
+const LEJOS = 1 / 3;
 
 type Ajustes = { silencio: boolean; volumen: number };
 
@@ -84,7 +88,7 @@ export const NOTAS_PECERA: Readonly<Record<SonidoPecera, readonly NotaPecera[]>>
 
 const nota = (onda: OscillatorType, desde: number, hasta: number, dura: number, volumen: number, retraso = 0): NotaPecera => ({ onda, desde, hasta, dura, volumen, retraso });
 /** Un sonido corto propio para cada cosa de la jaula de hámsters (mapa «Jaula de hamsters en la casa de los gatitos»). */
-export const NOTAS_JAULA: Readonly<Record<SonidoJaula, readonly NotaPecera[]>> = {
+export const NOTAS_JAULA: Readonly<Record<Exclude<SonidoJaula, "hamster">, readonly NotaPecera[]>> = {
   // Tubo: un «uuuiii» hueco que sube.
   tubo: [nota("sine", 320, 860, 0.22, 0.09), nota("sine", 480, 1290, 0.2, 0.04, 0.03)],
   // Rueda: tic tic tic de madera.
@@ -101,19 +105,13 @@ export const NOTAS_JAULA: Readonly<Record<SonidoJaula, readonly NotaPecera[]>> =
   escapa: [nota("triangle", 1100, 700, 0.12, 0.09), nota("triangle", 950, 550, 0.12, 0.09, 0.14), nota("triangle", 800, 420, 0.18, 0.09, 0.28)],
   // Vuelta: tres notas alegres hacia arriba.
   vuelve: [523, 659, 784].map((hz, i) => nota("triangle", hz, hz, 0.14, 0.09, i * 0.11)),
-  // Un hámster: chillidito.
-  hamster: [nota("sine", 1700, 2300, 0.07, 0.06), nota("sine", 2100, 1700, 0.08, 0.05, 0.08)],
 };
 
-/** El bosque: aullido de cachorro, gañido de zorrito, ululato, chillido de ardilla, «pop» al recoger, hojas y pío. */
-export const NOTAS_BOSQUE: Readonly<Record<SonidoBosque, readonly NotaPecera[]>> = {
+/** El bosque: aullido de cachorro, «pop» al recoger, hojas y demás. */
+export const NOTAS_BOSQUE: Readonly<Record<Exclude<SonidoBosque, BosqueConVoz>, readonly NotaPecera[]>> = {
   aullido: [nota("sine", 420, 780, 0.28, 0.1), nota("sine", 780, 660, 0.5, 0.09, 0.26), nota("triangle", 660, 480, 0.3, 0.05, 0.7)],
-  ganido: [nota("triangle", 900, 1400, 0.08, 0.08), nota("triangle", 1300, 800, 0.12, 0.07, 0.1)],
-  ulu: [nota("sine", 390, 370, 0.22, 0.13), nota("sine", 340, 310, 0.45, 0.12, 0.34)],
-  ardilla: [0, 0.07, 0.14, 0.21].map((retraso) => nota("square", 1900, 2400, 0.035, 0.03, retraso)),
   pop: [nota("sine", 320, 900, 0.09, 0.14)],
   hojas: [0, 0.05, 0.09, 0.15, 0.2, 0.27].map((retraso, i) => nota("sawtooth", 600 - i * 50, 200, 0.05, 0.025, retraso)),
-  pio: [nota("sine", 2300, 3100, 0.07, 0.05), nota("sine", 2600, 3300, 0.07, 0.05, 0.1)],
   palo: [nota("triangle", 220, 130, 0.1, 0.12)],
   nada: [nota("sine", 220, 200, 0.12, 0.05)],
   // Las mejoras: pasitos de las escenas, el aleteo de Ulu, la risita del escondite, los animalitos y el «¡bravo!».
@@ -121,19 +119,13 @@ export const NOTAS_BOSQUE: Readonly<Record<SonidoBosque, readonly NotaPecera[]>>
   aleteo: [0, 0.22, 0.44].map((retraso) => nota("triangle", 320, 140, 0.1, 0.05, retraso)),
   risita: [0, 0.1, 0.2, 0.3].map((retraso, i) => nota("sine", 880 + (i % 2) * 220, 1000 + (i % 2) * 220, 0.07, 0.06, retraso)),
   erizo: [nota("square", 700, 900, 0.06, 0.03), nota("square", 800, 1000, 0.06, 0.03, 0.1)],
-  rana: [nota("sawtooth", 180, 260, 0.1, 0.05), nota("sawtooth", 200, 300, 0.16, 0.05, 0.16)],
   raton: [nota("sine", 1700, 2200, 0.06, 0.05), nota("sine", 1900, 2400, 0.06, 0.05, 0.12)],
   brillo: [1319, 1568, 2093].map((hz, i) => nota("sine", hz, hz, 0.12, 0.05, i * 0.09)),
   bravo: [523, 659, 784, 1047].map((hz, i) => nota("triangle", hz, hz, 0.18, 0.09, i * 0.12)),
-  // El estanque: «croac» de rana (dos golpes graves), el mismo de lejos y bajito, el chapuzón y el bocado.
-  croac: [nota("sawtooth", 150, 230, 0.09, 0.06), nota("sawtooth", 190, 140, 0.16, 0.06, 0.12)],
-  croacLejos: [nota("sawtooth", 150, 230, 0.09, 0.02), nota("sawtooth", 190, 140, 0.16, 0.02, 0.12)],
+  // El estanque: el chapuzón y el bocado.
   chapuzon: [nota("sine", 700, 160, 0.22, 0.1), nota("triangle", 1100, 400, 0.12, 0.04, 0.04)],
   nam: [nota("square", 420, 220, 0.05, 0.04), nota("square", 520, 300, 0.05, 0.04, 0.08)],
-  // El berrido de cervatillo: dos balidos cortos y temblones.
-  berrido: [nota("triangle", 620, 760, 0.1, 0.08), nota("triangle", 760, 540, 0.22, 0.07, 0.1), nota("triangle", 660, 520, 0.14, 0.05, 0.38)],
-  // Los osos: un gruñido suave, el zumbido de las abejas y el estornudo de Turrón.
-  grunido: [nota("sawtooth", 130, 95, 0.22, 0.05), nota("triangle", 180, 110, 0.3, 0.09, 0.12)],
+  // Los osos: el zumbido de las abejas y el estornudo de Turrón.
   zumbido: [0, 0.12, 0.24, 0.36].map((retraso, i) => nota("sawtooth", 230 + (i % 2) * 25, 250 - (i % 2) * 25, 0.13, 0.03, retraso)),
   estornudo: [nota("triangle", 300, 620, 0.22, 0.07), nota("sawtooth", 900, 160, 0.14, 0.07, 0.3)],
   // El chapoteo suave de la tortuga y el chillido del águila, lejano.
@@ -234,7 +226,14 @@ export function crearSonidoCasa(ajustesIniciales: Ajustes) {
     }
   };
 
-  const tocarSample = (id: "miau-gatito-1" | "miau-gatito-2" | "plop-ovillo", tono: number, volumen: number) => {
+  /** Toca una voz de animal; `nivel` la aleja. */
+  const tocarVoz = (animal: keyof typeof VOCES_ANIMALES, tono = 1, nivel = 1) => {
+    const ctx = listo();
+    if (!ctx || !salida) return;
+    tocarVoces(ctx, salida, nivel === 1 ? VOCES_ANIMALES[animal] : VOCES_ANIMALES[animal].map((v) => ({ ...v, g: v.g * nivel })), tono);
+  };
+
+  const tocarSample = (id: "miau-gatito-2" | "plop-ovillo", tono: number, volumen: number) => {
     const ctx = listo();
     const buffer = samples?.[id];
     if (!ctx || !salida) return;
@@ -275,8 +274,8 @@ export function crearSonidoCasa(ajustesIniciales: Ajustes) {
         if (ahora - ultimo < PIDE_CADA_MS) return;
         ultimoPide.set(mundo, ahora);
       }
-      const maullido = MAULLIDOS[tipo];
-      tocarSample(maullido.sample, tonoDe(mundo) * maullido.tono, maullido.volumen);
+      if (tipo === "pide") tocarSample(MAULLIDO_PIDE.sample, tonoDe(mundo), MAULLIDO_PIDE.volumen);
+      else tocarVoz(tipo, tonoDe(mundo));
     },
     bote() { tocarSample("plop-ovillo", 1, 0.5); },
     /** «Fiu» de la pluma al moverla deprisa: un silbido corto que sube. */
@@ -313,29 +312,16 @@ export function crearSonidoCasa(ajustesIniciales: Ajustes) {
         osc.stop(inicio + NOTA_S);
       });
     },
-    /** Ronroneo grave y ondulado de la caricia; se para con `ronronear(false)`. */
+    /** Ronroneo de la caricia, que respira; se para con `ronronear(false)`. */
     ronronear(activo: boolean) {
       if (!activo) { ronroneo?.parar(); ronroneo = null; return; }
       if (ronroneo) return;
       const ctx = listo();
       if (!ctx || !salida) return;
-      const osc = ctx.createOscillator();
-      const lfo = ctx.createOscillator();
-      const profundidad = ctx.createGain();
       const gain = ctx.createGain();
-      osc.type = "sawtooth";
-      osc.frequency.value = 48;
-      lfo.frequency.value = 22;
-      profundidad.gain.value = 0.06;
-      gain.gain.value = 0.06;
-      lfo.connect(profundidad).connect(gain.gain);
-      const filtro = ctx.createBiquadFilter();
-      filtro.type = "lowpass";
-      filtro.frequency.value = 260;
-      osc.connect(filtro).connect(gain).connect(salida);
-      osc.start();
-      lfo.start();
-      ronroneo = { parar: () => { gain.gain.setTargetAtTime(0, ctx.currentTime, 0.05); osc.stop(ctx.currentTime + 0.2); lfo.stop(ctx.currentTime + 0.2); } };
+      gain.connect(salida);
+      tocarVoces(ctx, gain, RONRONEO);
+      ronroneo = { parar: () => { gain.gain.setTargetAtTime(0, ctx.currentTime, 0.05); setTimeout(() => gain.disconnect(), 300); } };
     },
     /** Sonido continuo del baño (agua o secador); `null` lo para. */
     bucleBano(tipo: BucleBano | null) {
@@ -439,7 +425,8 @@ export function crearSonidoCasa(ajustesIniciales: Ajustes) {
     },
     /** Sonidos del bosque. */
     bosque(tipo: SonidoBosque) {
-      tocarNotas(NOTAS_BOSQUE[tipo]);
+      if (tieneVoz(tipo)) tocarVoz(VOZ_BOSQUE[tipo], 1, tipo === "croacLejos" ? LEJOS : 1);
+      else tocarNotas(NOTAS_BOSQUE[tipo]);
     },
     /** Sonidos de la madriguera de los conejos. */
     conejos(tipo: SonidoConejos) {
@@ -447,7 +434,8 @@ export function crearSonidoCasa(ajustesIniciales: Ajustes) {
     },
     /** Sonidos de la jaula de hámsters, por el mismo bus que lo demás. */
     jaula(tipo: SonidoJaula) {
-      tocarNotas(NOTAS_JAULA[tipo]);
+      if (tipo === "hamster") tocarVoz("hamster");
+      else tocarNotas(NOTAS_JAULA[tipo]);
     },
     cerrar() {
       ronroneo?.parar();

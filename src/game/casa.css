@@ -290,7 +290,7 @@
 @media (prefers-reduced-motion: reduce) { .casa-bano-boton.is-toca, .casa-bano-efecto { animation: none; } }
 /* Cepillado: la boca ocupa el sitio de la bañera. */
 .casa-cepillado { display: contents; }
-.casa-cepillado-boca { width: min(calc(100vw - 24px), 860px, calc((100dvh - 200px) * 760 / 640)); aspect-ratio: 760 / 640; overflow: visible; touch-action: none; user-select: none; cursor: grab; }
+.casa-cepillado-boca { width: min(calc(100vw - 24px), 860px, calc((100dvh - 200px) * 760 / 736)); aspect-ratio: 760 / 736; image-rendering: pixelated; overflow: visible; touch-action: none; user-select: none; cursor: grab; }
 .casa-cepillado-tandas { position: absolute; top: 20px; right: 20px; display: flex; gap: 10px; }
 .casa-cepillado-tandas i { width: 18px; height: 18px; border: 3px solid #2f1d33; border-radius: 50%; background: #ffffff33; }
 .casa-cepillado-tandas i.is-hecha { background: #ffd76a; }
@@ -308,7 +308,7 @@
   .casa-bano { grid-template-rows: 1fr; grid-template-columns: 1fr auto; padding: 8px 12px 8px 72px; }
   .casa-bano-escena { width: min(calc(100vw - 200px), calc((100dvh - 24px) * 4 / 3)); }
   .casa-bano-bandeja { flex-direction: column; }
-  .casa-cepillado-boca { width: min(calc(100vw - 200px), calc((100dvh - 24px) * 760 / 640)); }
+  .casa-cepillado-boca { width: min(calc(100vw - 200px), calc((100dvh - 24px) * 760 / 736)); }
 }
 
 /* Solo en desarrollo: la prueba de las paletas de los gatitos. */

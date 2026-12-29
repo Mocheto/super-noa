@@ -684,6 +684,28 @@ _Avoid_: Vida, punto
 Lo que hace con cada luna llena: manda fantasmas con más prisa o hace girar el tiovivo al revés.
 _Avoid_: Ataque
 
+## La nieve de la Osa Boreal
+
+**La nieve de la Osa Boreal**:
+Duelo de bolas de nieve de la 12-3 en el que Noa lanza a la Osa, al pingüino y al zorro cuando asoman detrás de sus muros y se aparta de lo que le lanzan.
+_Avoid_: Batalla, pelea
+
+**Bolazo**:
+Lo que pasa cuando una bola le da a Noa: se sacude la nieve un momento y sigue, sin perder nada.
+_Avoid_: Golpe (reservado al ritmo), vida, fallo
+
+**Bolón**:
+Bola enorme que la Osa echa a rodar y que ocupa dos de los tres carriles; siempre queda uno libre.
+_Avoid_: Avalancha, bola gigante
+
+**Muñeco de nieve del marcador**:
+Marcador del duelo: cada acierto le pone una pieza (cuerpo, tripa, cabeza y gorro con bufanda) y hacen falta tres enteros.
+_Avoid_: Vida, punto
+
+**Travesura de la Osa**:
+Lo que hace con cada muñeco terminado: asoman de dos en dos o echa a rodar el bolón.
+_Avoid_: Ataque
+
 ## Piedra, papel o tijera
 
 **Bocadillo del guardián**:

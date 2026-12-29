@@ -1,0 +1,32 @@
+/* «La nieve de la Osa Boreal» (issue 680): la escena se pinta en un lienzo que llena el marco; encima, los muñecos y los avisos. */
+.nieve-juego { display: flex; flex-direction: column; width: min(1100px, 100%); height: min(760px, calc(100dvh - 24px)); padding: 10px; background: #24407e; }
+.nieve-marco { position: relative; flex: 1; min-height: 0; overflow: hidden; border: 4px solid var(--ciruela, #2f1d33); border-radius: 14px; background: #dcebff; user-select: none; -webkit-user-select: none; }
+.nieve-marco canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: pointer; }
+.nieve-munecos { position: absolute; left: 10px; top: 10px; display: flex; gap: 8px; padding: 8px 10px; border: 3px solid var(--ciruela, #2f1d33); border-radius: 12px; background: #fff6e3; pointer-events: none; }
+/* Cada muñeco se hace con cuatro piezas: las que faltan se ven en gris. */
+.nieve-munecos svg { display: block; width: 40px; height: 52px; }
+.nieve-munecos .is-falta { opacity: .22; }
+.nieve-rotulo { position: absolute; left: 50%; top: 9%; transform: translateX(-50%); padding: 6px 16px; border: 3px solid var(--ciruela, #2f1d33); border-radius: 14px; background: #fff6e3; color: var(--ciruela, #2f1d33); font-family: var(--letra-noa); font-size: 28px; white-space: nowrap; pointer-events: none; }
+.nieve-rotulo.is-uy { background: #ffd6a0; }
+
+.nieve-controles { display: flex; justify-content: flex-end; align-items: center; gap: 12px; padding-top: 10px; }
+.nieve-controles .nieve-pausa { margin-right: auto; }
+/* La Osa en la previa y en el resultado, de su hoja de casillas. */
+.nieve-retrato { display: block; flex: none; height: 140px; aspect-ratio: 1 / 1; margin-inline: auto; background: 0 0 / 500% 100% no-repeat; }
+
+@media (orientation: portrait) {
+  .boss-battle.nieve-juego { position: fixed; inset: 0; width: auto; height: auto; max-width: none; max-height: none; border: 0; border-radius: 0; box-shadow: none; padding: 8px 8px calc(12px + env(safe-area-inset-bottom, 0px)); }
+  .nieve-controles .boton-control { --control: 64px; }
+}
+@media (orientation: landscape) and (max-height: 540px) {
+  .nieve-retrato { height: 64px; }
+  /* A un lado: en el centro taparía a la Osa. */
+  .nieve-rotulo { top: 6px; left: auto; right: 6px; transform: none; font-size: 20px; }
+  .nieve-munecos { left: 6px; top: 6px; gap: 5px; padding: 5px 7px; }
+  .nieve-munecos svg { width: 26px; height: 34px; }
+  .boss-battle.nieve-juego { position: fixed; inset: 0; width: auto; height: auto; max-height: none; display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: minmax(0, 1fr); column-gap: 8px; border: 0; border-radius: 0; box-shadow: none; padding: 6px max(8px, env(safe-area-inset-right, 0px)) 6px max(8px, env(safe-area-inset-left, 0px)); }
+  .boss-battle.nieve-juego > .sr-only { position: absolute; }
+  .boss-battle.nieve-juego .nieve-marco { grid-column: 1; grid-row: 1; align-self: stretch; height: auto; }
+  .nieve-controles { grid-column: 2; grid-row: 1; flex-direction: column; justify-content: center; padding-top: 0; }
+  .nieve-controles .nieve-pausa { margin-right: 0; }
+}

@@ -1,14 +1,14 @@
 import type { BossId } from "./types";
 import { conTextos } from "../textos/index.ts";
 
-export type BossChallengeId = "clean-sweep" | "no-apple" | "finish-rock" | "tie-then-win" | "finish-scissors" | "finish-paper" | "perfect-game";
+export type BossChallengeId = "clean-sweep" | "no-apple" | "finish-rock" | "tie-then-win" | "finish-scissors" | "perfect-game";
 
 type BossDatos = { assetPrefix: string; assetAtlas?: string; challenge: { id: BossChallengeId } };
 export type BossDefinition = { name: string; assetPrefix: string; assetAtlas?: string; intro: string; challenge: { id: BossChallengeId; label: string } };
 
 /** Guardianes tal como se declaran: sin textos. Nombre, presentación y reto salen del catálogo (`guardianes.<id>.nombre.rotulo`, `.presentacion.juntos`, `.reto.juntos`). */
 const datosGuardianes: Record<BossId, BossDatos> = {
-  "shark-captain": { assetPrefix: "./assets/sprites/boss-don-aleta", challenge: { id: "finish-paper" } },
+  "shark-captain": { assetPrefix: "./assets/sprites/boss-don-aleta", challenge: { id: "clean-sweep" } },
   "bramble-king": { assetPrefix: "./assets/sprites/boss-rey-zarzal", challenge: { id: "clean-sweep" } },
   "mist-countess": { assetPrefix: "./assets/sprites/boss-condesa-niebla", challenge: { id: "no-apple" } },
   "great-wolf": { assetPrefix: "./assets/sprites/boss-gran-lobo", challenge: { id: "finish-rock" } },

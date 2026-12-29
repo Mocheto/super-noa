@@ -656,6 +656,20 @@ _Avoid_: Golpe (reservado al ritmo), embestida
 Marcador del nido de la Reina: cada ronda ganada abre un huevo y la cría sale a trotar en fila detrás de la Reina.
 _Avoid_: Huevos del marcador, estrellas
 
+## Los cofres de Don Aleta
+
+**Los cofres de Don Aleta**:
+Duelo de buceo de la A-3 en el que Noa baja a por seis cofres, de uno en uno, y los sube al barco de Don Aleta.
+_Avoid_: Tesoro, buceo (como nombre del duelo)
+
+**Bicho del mar**:
+Pez, calamar o erizo que estorba en los cofres de Don Aleta: al chocar con él, a Noa se le cae el cofre.
+_Avoid_: Enemigo
+
+**Travesura de Don Aleta**:
+Lo que hace cada dos cofres subidos: mueve el barco al otro lado y manda otro bicho del mar.
+_Avoid_: Ataque
+
 ## Piedra, papel o tijera
 
 **Bocadillo del guardián**:

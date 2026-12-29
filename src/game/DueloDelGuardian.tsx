@@ -13,6 +13,7 @@ const VueloAuroraGame = lazy(() => import("./VueloAuroraGame").then((module) => 
 const ArmoniaDrumGame = lazy(() => import("./ArmoniaDrumGame").then((module) => ({ default: module.ArmoniaDrumGame })));
 const MeriendaJabatosGame = lazy(() => import("./MeriendaJabatosGame").then((module) => ({ default: module.MeriendaJabatosGame })));
 const FrutaZarzalGame = lazy(() => import("./FrutaZarzalGame").then((module) => ({ default: module.FrutaZarzalGame })));
+const CofresAletaGame = lazy(() => import("./CofresAletaGame").then((module) => ({ default: module.CofresAletaGame })));
 const BeeNinjaGame = lazy(() => import("./BeeNinjaGame").then((module) => ({ default: module.BeeNinjaGame })));
 const SantaBossBattle = lazy(() => import("./SantaBossBattle").then((module) => ({ default: module.SantaBossBattle })));
 
@@ -40,7 +41,7 @@ type Props = {
   playSound: (sound: SoundKind) => void;
 };
 
-/** El duelo del guardián de la pantalla: la batalla de saltos, el de la fruta, un minijuego rítmico o de memoria, un juego de guardián o piedra, papel o tijera. */
+/** El duelo del guardián de la pantalla: la batalla de saltos, el de la fruta, el de los cofres, un minijuego rítmico o de memoria, un juego de guardián o piedra, papel o tijera. */
 export function DueloDelGuardian({ level, levelRun, paused, muted, musicVolume, effectsVolume, reduceMotion, levelCompleted, apples, power, traje, bossReplay,
   onSpendApple, onRestartLevel, onAbandon, onFinishReplay, onWin, playSound }: Props) {
   return <Suspense fallback={<p className="lazy-loading lazy-loading-game" role="status"><Texto clave="partida.hud.cargando.rotulo" /></p>}>
@@ -57,6 +58,16 @@ export function DueloDelGuardian({ level, levelRun, paused, muted, musicVolume, 
         muted={muted}
         musicVolume={musicVolume}
         effectsVolume={effectsVolume}
+        reduceMotion={reduceMotion}
+        levelCompleted={levelCompleted}
+        onAbandon={bossReplay ? onFinishReplay : onAbandon}
+        onWin={bossReplay ? onFinishReplay : onWin}
+        playSound={playSound}
+        friendlyReplay={bossReplay}
+      /> : level.boss === "shark-captain" ? <CofresAletaGame
+        key={`cofres-aleta-${level.id}-${levelRun}`}
+        traje={traje}
+        paused={paused}
         reduceMotion={reduceMotion}
         levelCompleted={levelCompleted}
         onAbandon={bossReplay ? onFinishReplay : onAbandon}

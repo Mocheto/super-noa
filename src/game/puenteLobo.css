@@ -1,0 +1,31 @@
+/* «El puente del Gran Lobo» (issue 671): la escena se pinta en un lienzo que llena el marco; encima, los faroles y los avisos. */
+.puente-juego { display: flex; flex-direction: column; width: min(1100px, 100%); height: min(760px, calc(100dvh - 24px)); padding: 10px; background: #1f3a4a; }
+.puente-marco { position: relative; flex: 1; min-height: 0; overflow: hidden; border: 4px solid var(--ciruela, #2f1d33); border-radius: 14px; background: #22406f; user-select: none; -webkit-user-select: none; }
+.puente-marco canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: pointer; }
+.puente-faroles { position: absolute; left: 10px; top: 10px; display: flex; gap: 8px; padding: 8px 10px; border: 3px solid var(--ciruela, #2f1d33); border-radius: 12px; background: #fff6e3; pointer-events: none; }
+/* Cada farol se enciende al llegar a él. */
+.puente-faroles i { width: 28px; height: 36px; border: 3px solid var(--ciruela, #2f1d33); border-radius: 8px; background: #8b93a8; }
+.puente-faroles i.is-si { background: #ffd95a; box-shadow: 0 0 10px #ffb52e; }
+.puente-rotulo { position: absolute; left: 50%; top: 9%; transform: translateX(-50%); padding: 6px 16px; border: 3px solid var(--ciruela, #2f1d33); border-radius: 14px; background: #fff6e3; color: var(--ciruela, #2f1d33); font-family: var(--letra-noa); font-size: 28px; white-space: nowrap; pointer-events: none; }
+.puente-rotulo.is-uy { background: #ffd6a0; }
+
+.puente-controles { display: flex; justify-content: flex-end; align-items: center; gap: 12px; padding-top: 10px; }
+.puente-controles .puente-pausa { margin-right: auto; }
+/* El Gran Lobo en la previa y en el resultado. */
+.puente-retrato { display: block; flex: none; height: 160px; aspect-ratio: 356 / 394; margin-inline: auto; background: 0 0 / 400% 100% no-repeat; }
+
+@media (orientation: portrait) {
+  .boss-battle.puente-juego { position: fixed; inset: 0; width: auto; height: auto; max-width: none; max-height: none; border: 0; border-radius: 0; box-shadow: none; padding: 8px 8px calc(12px + env(safe-area-inset-bottom, 0px)); }
+  .puente-controles .boton-control { --control: 64px; }
+}
+@media (orientation: landscape) and (max-height: 540px) {
+  .puente-retrato { height: 72px; }
+  .puente-rotulo { top: 6px; font-size: 20px; }
+  .puente-faroles { left: 6px; top: 6px; gap: 5px; padding: 5px 7px; }
+  .puente-faroles i { width: 20px; height: 26px; border-width: 2px; }
+  .boss-battle.puente-juego { position: fixed; inset: 0; width: auto; height: auto; max-height: none; display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: minmax(0, 1fr); column-gap: 8px; border: 0; border-radius: 0; box-shadow: none; padding: 6px max(8px, env(safe-area-inset-right, 0px)) 6px max(8px, env(safe-area-inset-left, 0px)); }
+  .boss-battle.puente-juego > .sr-only { position: absolute; }
+  .boss-battle.puente-juego .puente-marco { grid-column: 1; grid-row: 1; align-self: stretch; height: auto; }
+  .puente-controles { grid-column: 2; grid-row: 1; flex-direction: column; justify-content: center; padding-top: 0; }
+  .puente-controles .puente-pausa { margin-right: 0; }
+}

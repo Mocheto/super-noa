@@ -130,7 +130,7 @@ export function relojCasa(ajustes: AjustesCasa, ahora = new Date()): Date {
 }
 
 /** Lo que puede recibir un toque sin mover el dedo en la escena (fuera de los gatitos, que tienen su menú). */
-export type Toque = "subir" | "conejo" | "bajar" | "portillo" | "caja" | "mueble" | "lampara" | "puertas" | "pecera" | "jaula" | "visitante" | "mariposa" | "puesto" | "juguete" | "puerta";
+export type Toque = "subir" | "conejo" | "bajar" | "portillo" | "caja" | "mueble" | "lampara" | "puertas" | "pecera" | "jaula" | "visitante" | "mariposa" | "puesto" | "juguete" | "estanteria" | "puerta";
 
 /**
  * Qué recibe un toque, por orden: lo que se dibuja delante gana. `sitio` dice sobre qué cae el toque (cada sitio, con
@@ -156,6 +156,7 @@ export function queSeToca(
   if (sitio.juguete) return ["juguete"];
   // Las puertas del mueble de la pecera son del escondite: van antes que la pecera.
   if (sitio.puertas) return ["puertas"];
+  if (sitio.estanteria) return ["estanteria"];
   return ["pecera", "jaula", ...resto];
 }
 

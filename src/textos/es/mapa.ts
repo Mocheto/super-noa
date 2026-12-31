@@ -58,6 +58,7 @@ export const mapa = {
   },
   caminoNuevo: { rotulo: "{pictograma:secreto} ¡CAMINO NUEVO!" },
   tarjeta: {
+    encargo: { oculto: "Aquí está lo que ha perdido tu amigo" },
     sorpresa: { rotulo: "{pictograma:regalo} ¡SORPRESA!" },
     jugarPantalla: { oculto: "Jugar {titulo}" },
     cerradaPantalla: { oculto: "{titulo}: cerrada" },

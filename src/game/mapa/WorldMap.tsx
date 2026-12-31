@@ -4,6 +4,8 @@ import { LevelSelectCard } from "./LevelSelectCard";
 import { PixelIcon } from "../interfaz/PixelIcon";
 import { nivelesCampana as levels } from "../niveles/nivelesIndice";
 import { campaignLevels } from "../niveles/routes";
+import { encargoDeHoy, encargoPorDar } from "../progreso/encargos";
+import { sitioDelAmigo } from "./encargoMapa";
 import type { Progress } from "../progreso/progress";
 import { dibujoDeNoa, trajePuesto, type TrajeId } from "../progreso/trajes";
 import { getWorldSecretShopBadge } from "../minijuegos/secretShopProgress";
@@ -21,6 +23,11 @@ import { Boton, BotonControl, Pictograma, Texto } from "../../textos/Texto";
 
 // El elegidor va en su propio bloque, con sus textos (zona `trajes`).
 const ElegidorTrajes = lazy(() => import("../progreso/ElegidorTrajes").then((module) => ({ default: module.ElegidorTrajes })));
+
+// Los encargos llevan sus textos y el dibujo de los amigos: en su propio bloque.
+const AmigoDelMapa = lazy(() => import("./EncargoMapa").then((module) => ({ default: module.AmigoDelMapa })));
+const VentanaPide = lazy(() => import("./EncargoMapa").then((module) => ({ default: module.VentanaPide })));
+const VentanaGracias = lazy(() => import("./EncargoMapa").then((module) => ({ default: module.VentanaGracias })));
 
 export type WorldSummary = {
   complete: number; total: number; stickers: number; stickerTotal: number;
@@ -41,13 +48,17 @@ type WorldMapProps = {
   onOpenCasa?: () => void;
   /** Guarda el traje elegido; sin él, no hay botón TRAJES. */
   onPonerTraje?: (traje: TrajeId) => void;
+  /** Le devuelve a su amigo lo que llevaba encima (con `funciones.encargos`). */
+  onDevolverEncargo?: () => void;
+  /** Abre la casa por la estantería de recuerdos. */
+  onVerRecuerdos?: () => void;
   /** Hay un regalo sin abrir: el botón CASA lleva un lazo. */
   regaloEnCasa?: boolean;
   /** Menú para adultos abierto (issue 333): vista de lista, zoom, ver todo y la ayuda. Para Noa quedan NOA y CASA. */
   menuAdultos?: boolean;
 };
 
-export function WorldMap({ progress, startingWorld, summaries, isLevelUnlocked, onBeginLevel, onOpenCatParty, reduceMotion, onDetourReveal, onOpenAvioneta, onOpenCasa, regaloEnCasa = false, menuAdultos = false, onPonerTraje }: WorldMapProps) {
+export function WorldMap({ progress, startingWorld, summaries, isLevelUnlocked, onBeginLevel, onOpenCatParty, reduceMotion, onDetourReveal, onOpenAvioneta, onOpenCasa, regaloEnCasa = false, menuAdultos = false, onPonerTraje, onDevolverEncargo, onVerRecuerdos }: WorldMapProps) {
   const [eligiendoTraje, setEligiendoTraje] = useState(false);
   const traje = trajePuesto(progress.traje, funciones.trajes);
   const [view, setView] = useState<"map" | "list">("map");
@@ -70,6 +81,12 @@ export function WorldMap({ progress, startingWorld, summaries, isLevelUnlocked, 
   const camera = useMapCamera(viewportRef, noaPosition, () => { followNoa.current = false; });
   const systemReduceMotionRef = useRef(false);
   const selected = worldCatalog.find((world) => world.id === selectedWorld);
+  // Un amigo pide algo, o espera lo que Noa ya le ha encontrado.
+  const [hoy] = useState(() => new Date());
+  const [pidiendo, setPidiendo] = useState(false);
+  const porDar = onDevolverEncargo ? encargoPorDar(progress.encargos) : null;
+  const encargo = onDevolverEncargo ? porDar ?? encargoDeHoy(progress.encargos, progress.levelStats, hoy) : null;
+  const mundoDelEncargo = worldCatalog.find((world) => world.id === encargo?.mundo);
   const noaLocation = worldCatalog.find((world) => world.id === noaWorld)!;
   const discoveredDetours = detourCatalog.filter((entry) => progress.detours?.[entry.id]?.discovered);
   const newDetours = discoveredDetours.filter((entry) => !progress.detours?.[entry.id]?.revealed).map((entry) => entry.id);
@@ -190,7 +207,9 @@ export function WorldMap({ progress, startingWorld, summaries, isLevelUnlocked, 
   }, [closeWorld, openObjectives, selectedWorld]);
 
   const worldLevels = selected ? levels.map((level, index) => ({ level, index })).filter(({ level }) => level.world === selected.id) : [];
-  const suggestedLevel = worldLevels.find(({ level, index }) => isLevelUnlocked(index) && !progress.levelStats[level.id]?.completed)?.index
+  const encargoAqui = encargo && !porDar && encargo.mundo === selectedWorld ? encargo : null;
+  const suggestedLevel = worldLevels.find(({ level }) => level.id === encargoAqui?.pantalla)?.index
+    ?? worldLevels.find(({ level, index }) => isLevelUnlocked(index) && !progress.levelStats[level.id]?.completed)?.index
     ?? worldLevels.find(({ index }) => isLevelUnlocked(index))?.index;
 
   return (
@@ -288,6 +307,10 @@ export function WorldMap({ progress, startingWorld, summaries, isLevelUnlocked, 
               aria-label={t("mapa.avioneta.oculto", { n: best, total: TOTAL_STARS })}>✈<span>★ {best}</span></button>;
           })()}
         </div>
+        {encargo && mundoDelEncargo && !camera.overview && camera.viewport.width > 0 && <Suspense fallback={null}>
+          <AmigoDelMapa encargo={encargo} sitio={sitioDelAmigo(camera.frame, camera.viewport, mundoDelEncargo)} disabled={moving}
+            onIr={() => camera.showNear(mundoDelEncargo)} onAbrir={(event) => { openerRef.current = event.currentTarget; setPidiendo(true); }} />
+        </Suspense>}
       </div>
       <div className="map-cards" inert={selectedWorld !== null} hidden={view !== "list"} aria-label={t("mapa.mundos.oculto")}>
         {worldCatalog.map((world) => {
@@ -312,6 +335,15 @@ export function WorldMap({ progress, startingWorld, summaries, isLevelUnlocked, 
       <p className="map-location" aria-live="polite">{moving ? <Texto clave="mapa.ubicacion.enCamino.rotulo" /> : <><Texto clave="mapa.ubicacion.aqui.rotulo" /> <strong>{noaLocation.name}</strong> <span aria-label={t("mapa.mundo.progreso.oculto", { n: summaries[noaWorld].complete, total: summaries[noaWorld].total })}>{puntos(summaries[noaWorld].complete, summaries[noaWorld].total)}</span></>}</p>
       {newDetours.length > 0 && <p className="map-camino-nuevo" role="status"><Texto clave="mapa.caminoNuevo.rotulo" /> {discoveredDetours.filter((entry) => newDetours.includes(entry.id)).map((entry) => entry.title).join(", ")}</p>}
 
+      {encargo && porDar && view === "map" && <Suspense fallback={null}>
+        <VentanaGracias encargo={encargo} nuevo={!progress.encargos?.recuerdos.includes(encargo.id)} onVale={() => onDevolverEncargo?.()}
+          onCasa={onVerRecuerdos && (() => { onDevolverEncargo?.(); onVerRecuerdos(); })} />
+      </Suspense>}
+      {encargo && !porDar && pidiendo && mundoDelEncargo && <Suspense fallback={null}>
+        <VentanaPide encargo={encargo} onCerrar={() => setPidiendo(false)}
+          onAyudar={() => { setPidiendo(false); if (openerRef.current) openWorld(mundoDelEncargo, openerRef.current); }} />
+      </Suspense>}
+
       {selected && (
         <div className="modal-backdrop map-detail-backdrop">
           <div className="map-world-panel" role="dialog" aria-modal="true" aria-labelledby="map-world-title" aria-describedby="map-world-description" ref={panelRef}>
@@ -335,7 +367,7 @@ export function WorldMap({ progress, startingWorld, summaries, isLevelUnlocked, 
             <div className="level-row">
               {worldLevels.map(({ level, index }) => <LevelSelectCard key={level.id}
                 level={level} index={index} unlocked={isLevelUnlocked(index)} suggested={index === suggestedLevel}
-                progress={progress} onBeginLevel={onBeginLevel}
+                progress={progress} encargo={level.id === encargoAqui?.pantalla ? encargoAqui.id : undefined} onBeginLevel={onBeginLevel}
                 details={openObjectives?.levelId === level.id ? openObjectives : null}
                 onOpenDetails={(pinned) => setOpenObjectives((current) => !pinned && current?.pinned ? current : { levelId: level.id, pinned })}
                 onCloseDetails={() => setOpenObjectives((current) => current?.levelId === level.id ? null : current)}

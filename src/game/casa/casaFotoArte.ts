@@ -19,6 +19,8 @@ import { CELDAS_MACETEROS, HOJA_MACETEROS, JARDIN, luciernagasDelJardin } from "
 import { ESCENA_BOSQUE, SITIOS_BOSQUE } from "../bosque/casaBosque.ts";
 import { estanqueDeFoto } from "../bosque/casaEstanque.ts";
 import { tortugasDeFoto } from "../bosque/casaFauna.ts";
+import { ALTO_BALDA, BALDAS, ESTANTERIA, LADO_RECUERDO, recuerdosConCelda, sitioDelRecuerdo } from "./casaEstanteria.ts";
+import { COLUMNAS_ENCARGOS, LAMINA_ENCARGOS } from "../progreso/encargos.ts";
 import { CASTILLO, ESTRELLAS, PROYECTOR, PUESTO, TREN, trenEn } from "./casaPuesto.ts";
 import { ALCOBA, CAMA_NOA, CELDA_NOA, hojaDeNoa, PIES_NOA } from "./casaNoa.ts";
 import { cargarArteBosque, pintarClaro, pintarCopas, pintarPantalla, pintarPajarito, pintarArdilla, pintarPortillo } from "../bosque/casaBosqueArte.ts";
@@ -210,6 +212,27 @@ export async function dibujarFoto(lienzo: HTMLCanvasElement, foto: FotoCasa): Pr
     contexto.restore();
   }
   for (const mueble of enJardin ? [] : DELANTE_DE_LA_VENTANA) await pintarMueble(mueble);
+
+  // La estantería de recuerdos.
+  if (!enJardin && foto.recuerdos) {
+    contexto.save();
+    contexto.scale(escala, escala);
+    contexto.translate(-foto.vista.x, 0);
+    for (const y of BALDAS) {
+      contexto.fillStyle = "#3d2030";
+      contexto.fillRect(ESTANTERIA.left, ESTANTERIA.top + y, ESTANTERIA.width, ALTO_BALDA);
+      contexto.fillStyle = "#a9683a";
+      contexto.fillRect(ESTANTERIA.left + 4, ESTANTERIA.top + y + 4, ESTANTERIA.width - 8, ALTO_BALDA - 8);
+    }
+    contexto.restore();
+    const lamina = foto.recuerdos.length ? await cargar(LAMINA_ENCARGOS) : null;
+    if (lamina) recuerdosConCelda(foto.recuerdos).forEach(({ celda }, n) => {
+      const lado = lamina.naturalWidth / COLUMNAS_ENCARGOS;
+      const { x, y } = sitioDelRecuerdo(n);
+      pintar(lamina, { x: (celda % COLUMNAS_ENCARGOS) * lado, y: Math.floor(celda / COLUMNAS_ENCARGOS) * lado, ancho: lado, alto: lado },
+        { x: ESTANTERIA.left + x, y: ESTANTERIA.top + y, ancho: LADO_RECUERDO, alto: LADO_RECUERDO });
+    });
+  }
 
   // Los juguetes del puesto: el proyector, en su estante; el castillo y el tren, entre los gatitos según su profundidad.
   const juguetes = enJardin ? [] : foto.puesto?.juguetes ?? [];

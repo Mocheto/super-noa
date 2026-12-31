@@ -50,6 +50,7 @@ function mount(overrides: Partial<Props> = {}) {
       },
     },
     "react/jsx-runtime": jsxRuntime,
+    "../progreso/DibujoEncargo": { DibujoEncargo: () => null },
     "../interfaz/GameAssetIcon": { GameAssetIcon: () => null },
     "../interfaz/PixelIcon": { PixelIcon: () => null },
     "../niveles/levelObjectives": { getLevelObjectives },

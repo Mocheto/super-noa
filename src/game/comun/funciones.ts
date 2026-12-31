@@ -10,13 +10,14 @@
  * - `trajes`: los trajes de Noa (botón TRAJES del mapa y su dibujo). Encendidos desde que está montado el arte.
  * - `taller`: el mundo 18, el Taller de las Pociones, con las transformaciones. Encendido desde que tiene su arte.
  * - `puesto`: el puesto de manzanas del jardín de la casa y lo que se compra en él. Encendido desde que tiene su arte.
+ * - `encargos`: un amigo pide en el mapa algo que ha perdido, y sus recuerdos en la casa. Apagado hasta tener su arte.
  *
  * Los amigos y los paseos están apagados mientras se rehace la parte de amigos. Para probarlos, también en la web
  * publicada, se encienden a petición con `?funciones=amigos,paseos` en la dirección.
  */
-export type Funcion = "amigos" | "paseos" | "casa" | "regalos" | "trajes" | "taller" | "puesto";
+export type Funcion = "amigos" | "paseos" | "casa" | "regalos" | "trajes" | "taller" | "puesto" | "encargos";
 
-export const FUNCIONES_POR_DEFECTO: Readonly<Record<Funcion, boolean>> = { amigos: false, paseos: false, casa: true, regalos: true, trajes: true, taller: true, puesto: true };
+export const FUNCIONES_POR_DEFECTO: Readonly<Record<Funcion, boolean>> = { amigos: false, paseos: false, casa: true, regalos: true, trajes: true, taller: true, puesto: true, encargos: false };
 
 /** Funciones activas: las de por defecto más las que pide `?funciones=`. */
 export function leerFunciones(busqueda: string | null, base: Readonly<Record<Funcion, boolean>> = FUNCIONES_POR_DEFECTO): Record<Funcion, boolean> {

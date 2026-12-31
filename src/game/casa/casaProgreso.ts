@@ -332,6 +332,8 @@ export type FotoCasa = {
   noa?: { x: number; y: number; cuadro: number; mira: 1 | -1; ropa: "peto" | "exploradora" | "pirata" | "caballera" | "pijama"; arropada?: boolean };
   /** Con el puesto de manzanas: en el jardín sale su puestecito y en la habitación, los juguetes, el tren (a los `tren` ms de viaje) y las estrellas. */
   puesto?: { juguetes: Juguete[]; tren: number; estrellas: boolean };
+  /** Lo que había en la estantería de recuerdos de los amigos (identificadores de `ENCARGOS`); sin él, no había estantería. */
+  recuerdos?: string[];
 };
 
 /** Lo que el jardín (el portillo del bosque) y la habitación (la alcoba de Noa) se amplían por la derecha. */
@@ -417,6 +419,7 @@ export function normalizeFotos(raw: unknown): FotoCasa[] {
       ...(bosque ? { bosque } : {}),
       ...(noa ? { noa } : {}),
       ...(puesto ? { puesto } : {}),
+      ...(Array.isArray(foto.recuerdos) ? { recuerdos: foto.recuerdos.filter((id): id is string => typeof id === "string" && /^[a-z]{1,20}$/.test(id)).slice(0, 10) } : {}),
     }];
   }).slice(0, MAX_FOTOS);
 }

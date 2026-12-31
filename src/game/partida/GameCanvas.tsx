@@ -49,6 +49,9 @@ import { camaraAlReaparecer, camaraInicial, metaAlcanzada, seguirCamara, superfi
 import { ANCHO_VERTICAL, ponerVista, recorteObjetivo, vista } from "./vista";
 import { drawContornos, drawHalo, drawVelo, opacidadInvencible } from "./halo";
 import { crearEfectos, drawEfectos } from "../comun/efectos";
+import { avanzarEncargo, crearEncargo, pistaDelEncargo, type EncargoEnPartida } from "./encargoPartida";
+import { drawEncargo, drawPistaEncargo } from "./encargoRendering";
+import { LAMINA_ENCARGOS } from "../progreso/encargos";
 import {
   createInitialPlayer, enemyY, positiveModulo, waterJumperState, type LiveEnemy, type LiveItem, type LiveWaterJumper,
   type Projectile, type LiveCannon, type Cannonball, type PixelBurst,
@@ -81,6 +84,9 @@ type GameCanvasProps = {
   onDetourComplete?: (id: DetourId) => void;
   onDetourActiveChange?: (id: DetourId | null) => void;
   onFriendGreeted?: (world: number, kind: string) => void;
+  /** Lo que ha perdido un amigo en esta pantalla; se toma al montar la partida. */
+  encargo?: EncargoEnPartida | null;
+  onEncargo?: (id: string) => void;
   onReturn?: () => void;
   reduceMotion?: boolean;
   playSound: (kind: SoundKind) => void;
@@ -149,10 +155,11 @@ function drawTransitionLayer(context: CanvasRenderingContext2D, capa: CapaTransi
   context.restore();
 }
 
-export function GameCanvas({ level, hud, running, onLoseLife, onComplete, onBossEncounter, onSecretExit, onWaterExit, onSnapshot, onAppleCollected, onShopVisit, onShopWin, onShopActiveChange, onDetourVisit, onDetourComplete, onDetourActiveChange, onFriendGreeted, onReturn, reduceMotion = false, playSound, traje = TRAJE_DE_SIEMPRE }: GameCanvasProps) {
+export function GameCanvas({ level, hud, running, onLoseLife, onComplete, onBossEncounter, onSecretExit, onWaterExit, onSnapshot, onAppleCollected, onShopVisit, onShopWin, onShopActiveChange, onDetourVisit, onDetourComplete, onDetourActiveChange, onFriendGreeted, encargo = null, onEncargo, onReturn, reduceMotion = false, playSound, traje = TRAJE_DE_SIEMPRE }: GameCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   // Fijo mientras dure la partida: si otra pestaña cambia de traje, no se reinicia la pantalla.
   const [trajePartida] = useState(traje);
+  const [encargoPartida] = useState(encargo);
   const statusRef = useRef<HTMLParagraphElement>(null);
   const [shopOpen, setShopOpen] = useState(false);
   const [doorAvailable, setDoorAvailable] = useState(false);
@@ -171,12 +178,12 @@ export function GameCanvas({ level, hud, running, onLoseLife, onComplete, onBoss
   const { inputRef, handleTouchStart, handleTouchEnd, handleTouchCancel } = useGameInput(activeRunning);
   const runningRef = useRef(running);
   const gameLoopRef = useRef<GameLoop | null>(null);
-  const callbacksRef = useRef({ onLoseLife, onComplete, onBossEncounter, onSecretExit, onWaterExit, onSnapshot, onAppleCollected, onShopVisit, onShopWin, onShopActiveChange, onDetourVisit, onDetourActiveChange, onFriendGreeted, playSound });
+  const callbacksRef = useRef({ onLoseLife, onComplete, onBossEncounter, onSecretExit, onWaterExit, onSnapshot, onAppleCollected, onShopVisit, onShopWin, onShopActiveChange, onDetourVisit, onDetourActiveChange, onFriendGreeted, onEncargo, playSound });
 
   useEffect(() => {
-    callbacksRef.current = { onLoseLife, onComplete, onBossEncounter, onSecretExit, onWaterExit, onSnapshot, onAppleCollected, onShopVisit, onShopWin, onShopActiveChange, onDetourVisit, onDetourActiveChange, onFriendGreeted, playSound };
+    callbacksRef.current = { onLoseLife, onComplete, onBossEncounter, onSecretExit, onWaterExit, onSnapshot, onAppleCollected, onShopVisit, onShopWin, onShopActiveChange, onDetourVisit, onDetourActiveChange, onFriendGreeted, onEncargo, playSound };
     motionRef.current = reduceMotion;
-  }, [onLoseLife, onComplete, onBossEncounter, onSecretExit, onWaterExit, onSnapshot, onAppleCollected, onShopVisit, onShopWin, onShopActiveChange, onDetourVisit, onDetourActiveChange, onFriendGreeted, reduceMotion, playSound]);
+  }, [onLoseLife, onComplete, onBossEncounter, onSecretExit, onWaterExit, onSnapshot, onAppleCollected, onShopVisit, onShopWin, onShopActiveChange, onDetourVisit, onDetourActiveChange, onFriendGreeted, onEncargo, reduceMotion, playSound]);
 
   useEffect(() => {
     runningRef.current = activeRunning;
@@ -195,6 +202,8 @@ export function GameCanvas({ level, hud, running, onLoseLife, onComplete, onBoss
     const raster = getLevelAssets(level, trajePartida);
     const player = createInitialPlayer(level);
     let enemies: LiveEnemy[] = level.enemies.map((item, index) => ({ ...item, vx: item.speed, active: true, phase: index }));
+    const perdido = encargoPartida ? crearEncargo(encargoPartida) : null;
+    const laminaEncargos = perdido ? getImage(LAMINA_ENCARGOS) : null;
     const items: LiveItem[] = level.items.map((item) => ({ ...item, age: 99, rise: 1, fromBlock: false }));
     const collected = new Set<string>();
     const collectedStickers = new Set<string>();
@@ -598,6 +607,13 @@ export function GameCanvas({ level, hud, running, onLoseLife, onComplete, onBoss
           if (statusRef.current) statusRef.current.textContent = t("partida.avisos.insignia.oculto");
           palabras.recoger("sticker");
         }
+      }
+
+      if (perdido && avanzarEncargo(perdido, player, level.goalX, delta)) {
+        efectos.lanzar("recoger", perdido.x, perdido.y - 30);
+        efectos.lanzar("fuente", player.x + player.width / 2, player.y + player.height - 30);
+        callbacksRef.current.playSound("sticker");
+        callbacksRef.current.onEncargo?.(perdido.id);
       }
 
       if (restStop) {
@@ -1096,6 +1112,7 @@ export function GameCanvas({ level, hud, running, onLoseLife, onComplete, onBoss
           drawSticker(context, x, y + bob, Math.floor(frame / 12) % 2, raster.collectibles, sticker ? raster.stickerSheets[level.world] : undefined, sticker?.column);
         }
       });
+      if (perdido && laminaEncargos) drawEncargo(context, perdido, laminaEncargos, cameraX, frame, motionRef.current);
       enemies.forEach((enemy) => {
         const hop = restStop ? Math.sin(Math.min(1, (friendHops.get(enemy.id) ?? 0) / .5) * Math.PI) * 26 : 0;
         // Halo rojizo en lo que hace daño (issue 325); en el paseo de los amigos nadie muerde.
@@ -1216,6 +1233,8 @@ export function GameCanvas({ level, hud, running, onLoseLife, onComplete, onBoss
       }
       // Carteles encima de todo: una sola pista bajo el HUD y, debajo, los de las cajas sin pisarse (issue 317).
       if (frame % 30 === 0) techoCartel = medirTechoCartel();
+      if (perdido && laminaEncargos && !completed) drawPistaEncargo(context, perdido, pistaDelEncargo(perdido, player), laminaEncargos,
+        { x: player.x + player.width / 2 - cameraX, cabeza: player.y - cameraY }, { x: cameraX, y: cameraY }, techoCartel, frame, motionRef.current);
       const ocupadas: Caja[] = [];
       const pista = pistaDeLaPartida({
         levelId: level.id, world: level.world, screen: level.screen, vertical: level.orientation === "vertical", detour: Boolean(level.detour),
@@ -1288,7 +1307,7 @@ export function GameCanvas({ level, hud, running, onLoseLife, onComplete, onBoss
       callbacksRef.current.onShopActiveChange?.(false);
       callbacksRef.current.onDetourActiveChange?.(null);
     };
-  }, [level, inputRef, trajePartida]);
+  }, [level, inputRef, trajePartida, encargoPartida]);
 
   return (
     <>

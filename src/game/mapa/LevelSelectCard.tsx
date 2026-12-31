@@ -5,6 +5,7 @@ import type { Progress } from "../progreso/progress";
 import { getSecretShopBadge } from "../minijuegos/secretShopProgress";
 import type { NivelResumen } from "../niveles/nivelesIndice";
 import { puntos, sinPictogramas, t, tClave } from "../../textos";
+import { DibujoEncargo } from "../progreso/DibujoEncargo";
 import { Pictograma, Pictogramas, Texto } from "../../textos/Texto";
 
 type LevelSelectCardProps = {
@@ -13,13 +14,15 @@ type LevelSelectCardProps = {
   unlocked: boolean;
   suggested: boolean;
   progress: Progress;
+  /** Lo que ha perdido un amigo en esta pantalla. */
+  encargo?: string;
   details: { pinned: boolean } | null;
   onBeginLevel: (index: number) => void;
   onOpenDetails: (pinned: boolean) => void;
   onCloseDetails: () => void;
 };
 
-export function LevelSelectCard({ level, index, unlocked, suggested, progress, details, onBeginLevel, onOpenDetails, onCloseDetails }: LevelSelectCardProps) {
+export function LevelSelectCard({ level, index, unlocked, suggested, progress, encargo, details, onBeginLevel, onOpenDetails, onCloseDetails }: LevelSelectCardProps) {
   const entryRef = useRef<HTMLDivElement>(null);
   const hoverTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const stats = progress.levelStats[level.id];
@@ -74,6 +77,7 @@ export function LevelSelectCard({ level, index, unlocked, suggested, progress, d
       if (!details?.pinned) onCloseDetails();
     }}>
     <div className={`level-card-row ${stats?.completed ? "is-complete" : ""} ${unlocked ? "" : "is-locked"}`}>
+      {encargo && <span className="level-encargo" role="img" aria-label={t("mapa.tarjeta.encargo.oculto")}><DibujoEncargo id={encargo} /></span>}
       <span className="level-id">{unlocked ? level.id : <PixelIcon kind="lock" />}
         {shop && <span className={`shop-visit-badge level-shop-badge is-${shop.state}`} style={{ backgroundImage: "url('./assets/sprites/secret-shop-door-v1.webp')" }} role="img" aria-label={shop.label} title={shop.label} />}
       </span>

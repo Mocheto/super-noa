@@ -11,19 +11,10 @@ export const puente = {
     uy: { rotulo: "¡UY!" },
     ojo: { rotulo: "¡OJO!" },
   },
-  practica: { termina: { rotulo: "TERMINA" } },
   escena: { oculto: "El puente del río. Faroles encendidos: {n} de {total}. Se anda tocando las tablas o con las flechas." },
   resultado: {
-    bravo: { rotulo: "{pictograma:bravo} ¡BRAVO, NOA!", juntos: "Has cruzado el río y los lobitos aúllan contentos con el Gran Lobo." },
+    bravo: { juntos: "Has cruzado el río y los lobitos aúllan contentos con el Gran Lobo." },
     reto: { juntos: "¡Qué bien cruzas! Has conseguido el marco de luna." },
-    sigue: { rotulo: "{pictograma:jugar} SIGUE" },
-    otraVez: { rotulo: "{pictograma:otra-vez} OTRA VEZ" },
-    mapa: { rotulo: "{pictograma:mapa} MAPA" },
-    amigos: { rotulo: "{pictograma:amigos} AMIGOS" },
   },
-  salir: {
-    titulo: { rotulo: "{pictograma:mapa} ¿AL MAPA?" },
-    juntos: { juntos: "Podrás volver a cruzar el puente cuando quieras." },
-    seguir: { rotulo: "{pictograma:jugar} SIGUE" },
-  },
+  salir: { juntos: "Podrás volver a cruzar el puente cuando quieras." },
 };

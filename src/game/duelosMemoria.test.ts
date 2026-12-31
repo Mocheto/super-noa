@@ -9,8 +9,8 @@ const read = (ruta: string) => readFileSync(new URL(ruta, import.meta.url), "utf
 
 test("el duelo de Aurora Celeste es «El vuelo de Aurora» y el de la Reina Tricera, «El nido de la Reina»", () => {
   const duelo = read("./DueloDelGuardian.tsx");
-  assert.match(duelo, /level\.boss === "aurora-celeste" \? <VueloAuroraGame/);
-  assert.match(duelo, /level\.boss === "triceratops-queen" \? <NidoReinaGame/);
+  assert.match(duelo, /"aurora-celeste": lazy\(\(\) => import\("\.\/VueloAuroraGame"\)/);
+  assert.match(duelo, /"triceratops-queen": lazy\(\(\) => import\("\.\/NidoReinaGame"\)/);
   assert.equal(musicaDePantalla("boss", { world: 1, boss: "aurora-celeste" }, { shopActive: false, paused: false, muted: false, musicVolume: 100, starActive: false }).mundo.playing, false, "la música del mundo se silencia durante el duelo");
   assert.equal(musicaDePantalla("boss", { world: 1, boss: "triceratops-queen" }, { shopActive: false, paused: false, muted: false, musicVolume: 100, starActive: false }).mundo.playing, false, "la música del mundo se silencia durante el duelo");
   for (const id of ["aurora-celeste", "triceratops-queen"] as const) {

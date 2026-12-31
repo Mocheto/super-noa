@@ -1,4 +1,5 @@
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, type ComponentType } from "react";
+import type { PropsDuelo, PropsDueloConTraje } from "./duelo";
 import type { SoundKind } from "./GameCanvas";
 import { isGuardianGameId } from "./guardianGameIds";
 import type { BossId, Power } from "./types";
@@ -8,17 +9,21 @@ import { Texto } from "../textos/Texto";
 // Cada duelo va en su propio bloque, con sus textos (zonas `duelos`, `juegos` y la de cada minijuego).
 const BossBattle = lazy(() => import("./BossBattle").then((module) => ({ default: module.BossBattle })));
 const GuardianMiniGame = lazy(() => import("./GuardianMiniGame").then((module) => ({ default: module.GuardianMiniGame })));
-const NidoReinaGame = lazy(() => import("./NidoReinaGame").then((module) => ({ default: module.NidoReinaGame })));
-const VueloAuroraGame = lazy(() => import("./VueloAuroraGame").then((module) => ({ default: module.VueloAuroraGame })));
-const ArmoniaDrumGame = lazy(() => import("./ArmoniaDrumGame").then((module) => ({ default: module.ArmoniaDrumGame })));
-const MeriendaJabatosGame = lazy(() => import("./MeriendaJabatosGame").then((module) => ({ default: module.MeriendaJabatosGame })));
-const FrutaZarzalGame = lazy(() => import("./FrutaZarzalGame").then((module) => ({ default: module.FrutaZarzalGame })));
-const CofresAletaGame = lazy(() => import("./CofresAletaGame").then((module) => ({ default: module.CofresAletaGame })));
-const TiovivoCondeGame = lazy(() => import("./TiovivoCondeGame").then((module) => ({ default: module.TiovivoCondeGame })));
-const PuenteLoboGame = lazy(() => import("./PuenteLoboGame").then((module) => ({ default: module.PuenteLoboGame })));
-const NieveOsaGame = lazy(() => import("./NieveOsaGame").then((module) => ({ default: module.NieveOsaGame })));
-const BeeNinjaGame = lazy(() => import("./BeeNinjaGame").then((module) => ({ default: module.BeeNinjaGame })));
 const SantaBossBattle = lazy(() => import("./SantaBossBattle").then((module) => ({ default: module.SantaBossBattle })));
+
+/** Los duelos que se ganan sin castigo: reciben todos lo mismo. Uno nuevo se añade aquí y nada más. */
+const DUELOS: Partial<Record<BossId, ComponentType<PropsDueloConTraje>>> = {
+  "bramble-king": lazy(() => import("./FrutaZarzalGame").then((module) => ({ default: module.FrutaZarzalGame }))),
+  "shark-captain": lazy(() => import("./CofresAletaGame").then((module) => ({ default: module.CofresAletaGame }))),
+  "vampire-count": lazy(() => import("./TiovivoCondeGame").then((module) => ({ default: module.TiovivoCondeGame }))),
+  "great-wolf": lazy(() => import("./PuenteLoboGame").then((module) => ({ default: module.PuenteLoboGame }))),
+  "polar-bear": lazy(() => import("./NieveOsaGame").then((module) => ({ default: module.NieveOsaGame }))),
+  "queen-bee": lazy(() => import("./BeeNinjaGame").then((module) => ({ default: module.BeeNinjaGame }))),
+  "maestra-armonia": lazy(() => import("./ArmoniaDrumGame").then((module) => ({ default: module.ArmoniaDrumGame }))),
+  "great-boar": lazy(() => import("./MeriendaJabatosGame").then((module) => ({ default: module.MeriendaJabatosGame }))),
+  "aurora-celeste": lazy(() => import("./VueloAuroraGame").then((module) => ({ default: module.VueloAuroraGame }))),
+  "triceratops-queen": lazy(() => import("./NidoReinaGame").then((module) => ({ default: module.NidoReinaGame }))),
+};
 
 type Props = {
   level: { id: string; boss: BossId };
@@ -44,166 +49,24 @@ type Props = {
   playSound: (sound: SoundKind) => void;
 };
 
-/** El duelo del guardián de la pantalla: la batalla de saltos, el de la fruta, el de los cofres, el del tiovivo, el del puente, el de la nieve, un minijuego rítmico o de memoria, un juego de guardián o piedra, papel o tijera. */
+/** El duelo del guardián de la pantalla: uno de `DUELOS`, un juego de guardián, piedra, papel o tijera, o la batalla de saltos. */
 export function DueloDelGuardian({ level, levelRun, paused, muted, musicVolume, effectsVolume, reduceMotion, levelCompleted, apples, power, traje, bossReplay,
   onSpendApple, onRestartLevel, onAbandon, onFinishReplay, onWin, playSound }: Props) {
+  const { boss } = level, clave = `${level.id}-${levelRun}`;
+  const Duelo = DUELOS[boss];
+  // En la revancha se vuelve al álbum, se gane o se deje.
+  const final: Pick<PropsDuelo, "paused" | "playSound" | "onAbandon" | "onWin" | "friendlyReplay"> = {
+    paused, playSound, friendlyReplay: bossReplay,
+    onAbandon: bossReplay ? onFinishReplay : onAbandon,
+    onWin: bossReplay ? onFinishReplay : onWin,
+  };
+  const manzanas = { apples: bossReplay ? 0 : apples, protectedByApple: !bossReplay && power === "apple", onSpendApple, onRestartLevel };
   return <Suspense fallback={<p className="lazy-loading lazy-loading-game" role="status"><Texto clave="partida.hud.cargando.rotulo" /></p>}>
-      {
-      (level.boss === "santa-claus" || level.boss === "siroco" || level.boss === "don-silbato") ? <SantaBossBattle
-        key={`santa-boss-${level.id}-${levelRun}`}
-        traje={traje}
-        bossId={level.boss}
-        paused={paused} apples={apples} onSpendApple={onSpendApple} onRestartLevel={onRestartLevel}
-        onAbandon={onAbandon} onWin={onWin} playSound={playSound}
-      /> : level.boss === "bramble-king" ? <FrutaZarzalGame
-        key={`fruta-zarzal-${level.id}-${levelRun}`}
-        paused={paused}
-        muted={muted}
-        musicVolume={musicVolume}
-        effectsVolume={effectsVolume}
-        reduceMotion={reduceMotion}
-        levelCompleted={levelCompleted}
-        onAbandon={bossReplay ? onFinishReplay : onAbandon}
-        onWin={bossReplay ? onFinishReplay : onWin}
-        playSound={playSound}
-        friendlyReplay={bossReplay}
-      /> : level.boss === "shark-captain" ? <CofresAletaGame
-        key={`cofres-aleta-${level.id}-${levelRun}`}
-        traje={traje}
-        paused={paused}
-        muted={muted}
-        musicVolume={musicVolume}
-        effectsVolume={effectsVolume}
-        reduceMotion={reduceMotion}
-        levelCompleted={levelCompleted}
-        onAbandon={bossReplay ? onFinishReplay : onAbandon}
-        onWin={bossReplay ? onFinishReplay : onWin}
-        playSound={playSound}
-        friendlyReplay={bossReplay}
-      /> : level.boss === "vampire-count" ? <TiovivoCondeGame
-        key={`tiovivo-conde-${level.id}-${levelRun}`}
-        traje={traje}
-        paused={paused}
-        muted={muted}
-        musicVolume={musicVolume}
-        effectsVolume={effectsVolume}
-        reduceMotion={reduceMotion}
-        levelCompleted={levelCompleted}
-        onAbandon={bossReplay ? onFinishReplay : onAbandon}
-        onWin={bossReplay ? onFinishReplay : onWin}
-        playSound={playSound}
-        friendlyReplay={bossReplay}
-      /> : level.boss === "great-wolf" ? <PuenteLoboGame
-        key={`puente-lobo-${level.id}-${levelRun}`}
-        traje={traje}
-        paused={paused}
-        muted={muted}
-        musicVolume={musicVolume}
-        effectsVolume={effectsVolume}
-        reduceMotion={reduceMotion}
-        levelCompleted={levelCompleted}
-        onAbandon={bossReplay ? onFinishReplay : onAbandon}
-        onWin={bossReplay ? onFinishReplay : onWin}
-        playSound={playSound}
-        friendlyReplay={bossReplay}
-      /> : level.boss === "polar-bear" ? <NieveOsaGame
-        key={`nieve-osa-${level.id}-${levelRun}`}
-        traje={traje}
-        paused={paused}
-        muted={muted}
-        musicVolume={musicVolume}
-        effectsVolume={effectsVolume}
-        reduceMotion={reduceMotion}
-        levelCompleted={levelCompleted}
-        onAbandon={bossReplay ? onFinishReplay : onAbandon}
-        onWin={bossReplay ? onFinishReplay : onWin}
-        playSound={playSound}
-        friendlyReplay={bossReplay}
-      /> : level.boss === "queen-bee" ? <BeeNinjaGame
-        key={`bee-ninja-${level.id}-${levelRun}`}
-        paused={paused}
-        muted={muted}
-        musicVolume={musicVolume}
-        effectsVolume={effectsVolume}
-        reduceMotion={reduceMotion}
-        levelCompleted={levelCompleted}
-        onAbandon={bossReplay ? onFinishReplay : onAbandon}
-        onWin={bossReplay ? onFinishReplay : onWin}
-        playSound={playSound}
-        friendlyReplay={bossReplay}
-      /> : level.boss === "maestra-armonia" ? <ArmoniaDrumGame
-        key={`armonia-drum-${level.id}-${levelRun}`}
-        paused={paused}
-        muted={muted}
-        musicVolume={musicVolume}
-        effectsVolume={effectsVolume}
-        reduceMotion={reduceMotion}
-        levelCompleted={levelCompleted}
-        onAbandon={bossReplay ? onFinishReplay : onAbandon}
-        onWin={bossReplay ? onFinishReplay : onWin}
-        playSound={playSound}
-        friendlyReplay={bossReplay}
-      /> : level.boss === "great-boar" ? <MeriendaJabatosGame
-        key={`merienda-jabatos-${level.id}-${levelRun}`}
-        paused={paused}
-        muted={muted}
-        musicVolume={musicVolume}
-        effectsVolume={effectsVolume}
-        reduceMotion={reduceMotion}
-        levelCompleted={levelCompleted}
-        onAbandon={bossReplay ? onFinishReplay : onAbandon}
-        onWin={bossReplay ? onFinishReplay : onWin}
-        playSound={playSound}
-        friendlyReplay={bossReplay}
-      /> : level.boss === "aurora-celeste" ? <VueloAuroraGame
-        key={`vuelo-aurora-${level.id}-${levelRun}`}
-        paused={paused}
-        muted={muted}
-        musicVolume={musicVolume}
-        effectsVolume={effectsVolume}
-        reduceMotion={reduceMotion}
-        levelCompleted={levelCompleted}
-        onAbandon={bossReplay ? onFinishReplay : onAbandon}
-        onWin={bossReplay ? onFinishReplay : onWin}
-        playSound={playSound}
-        friendlyReplay={bossReplay}
-      /> : level.boss === "triceratops-queen" ? <NidoReinaGame
-        key={`nido-reina-${level.id}-${levelRun}`}
-        paused={paused}
-        muted={muted}
-        musicVolume={musicVolume}
-        effectsVolume={effectsVolume}
-        reduceMotion={reduceMotion}
-        levelCompleted={levelCompleted}
-        onAbandon={bossReplay ? onFinishReplay : onAbandon}
-        onWin={bossReplay ? onFinishReplay : onWin}
-        playSound={playSound}
-        friendlyReplay={bossReplay}
-      /> : isGuardianGameId(level.boss) ? <GuardianMiniGame
-        key={`guardian-game-${level.id}-${levelRun}`}
-        bossId={level.boss}
-        paused={paused}
-        apples={bossReplay ? 0 : apples}
-        protectedByApple={!bossReplay && power === "apple"}
-        onSpendApple={onSpendApple}
-        onRestartLevel={onRestartLevel}
-        onAbandon={bossReplay ? onFinishReplay : onAbandon}
-        onWin={bossReplay ? onFinishReplay : onWin}
-        playSound={playSound}
-        friendlyReplay={bossReplay}
-      /> : <BossBattle
-        traje={traje}
-        key={`boss-${level.id}-${levelRun}`}
-        bossId={level.boss}
-        paused={paused}
-        apples={bossReplay ? 0 : apples}
-        protectedByApple={!bossReplay && power === "apple"}
-        onSpendApple={onSpendApple}
-        onRestartLevel={onRestartLevel}
-        onAbandon={bossReplay ? onFinishReplay : onAbandon}
-        onWin={bossReplay ? onFinishReplay : onWin}
-        playSound={playSound}
-        friendlyReplay={bossReplay}
-      />}
-    </Suspense>;
+    {boss === "santa-claus" || boss === "siroco" || boss === "don-silbato"
+      ? <SantaBossBattle key={clave} traje={traje} bossId={boss} paused={paused} apples={apples} onSpendApple={onSpendApple} onRestartLevel={onRestartLevel}
+        onAbandon={onAbandon} onWin={onWin} playSound={playSound} />
+      : Duelo ? <Duelo key={clave} {...final} traje={traje} muted={muted} musicVolume={musicVolume} effectsVolume={effectsVolume} reduceMotion={reduceMotion} levelCompleted={levelCompleted} />
+        : isGuardianGameId(boss) ? <GuardianMiniGame key={clave} {...final} {...manzanas} bossId={boss} />
+          : <BossBattle key={clave} {...final} {...manzanas} traje={traje} bossId={boss} />}
+  </Suspense>;
 }

@@ -7,20 +7,13 @@ import "../textos/zonas/minijuegos.fruta";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { cssAssetUrl } from "./assets";
 import { bossCatalog } from "./bosses";
-import { Dialog } from "./Dialog";
+import { useAviso, useDuelo, type ModoDuelo, type PropsDuelo } from "./duelo";
 import { avanzar, coger, completado, empezarFruta, entregar, FRUTAS, POR_CESTA, retoConseguido, sentido, soltar, VUELTA, type EstadoFruta, type Fruta } from "./frutaZarzal";
-import { crearSonidoFruta, type SonidoFruta } from "./frutaZarzalSonido";
-import type { SoundKind } from "./GameCanvas";
-import { PantallaPrevia, ResultadoMinijuego } from "./minijuegoComun";
-import { Ventana } from "./Ventana";
+import { crearSonidoFruta } from "./frutaZarzalSonido";
+import { MarcoDuelo } from "./MarcoDuelo";
 import { t, type ClaveTexto } from "../textos/index.ts";
-import { Boton, BotonControl, Texto } from "../textos/Texto";
+import { Texto } from "../textos/Texto";
 import "./frutaZarzal.css";
-
-type Props = {
-  paused: boolean; muted: boolean; musicVolume: number; effectsVolume: number; reduceMotion: boolean; levelCompleted: boolean;
-  onAbandon: () => void; onWin: (challengeCompleted: boolean) => void; playSound: (kind: SoundKind) => void; friendlyReplay?: boolean;
-};
 
 type Caja = { x: number; y: number; ancho: number };
 type Disposicion = { ancho: number; alto: number; rey: Caja; cintas: [number, number]; cestas: Caja & { hueco: number; alto: number } };
@@ -57,34 +50,25 @@ const CLAVES: Record<Fruta, { rotulo: ClaveTexto; oculto: ClaveTexto }> = {
 const Dibujo = ({ clase, hoja, casillas, casilla }: { clase: string; hoja: string; casillas: number; casilla: number }) =>
   <span className={clase} style={celda(hoja, casillas, casilla)} aria-hidden="true" />;
 
-type Modo = "juego" | "practica";
 type Arrastre = { dedo: number; desde: { x: number; y: number }; en: { x: number; y: number }; movido: boolean };
 
-export function FrutaZarzalGame({ paused, muted, musicVolume, effectsVolume, reduceMotion, levelCompleted, onAbandon, onWin, playSound, friendlyReplay = false }: Props) {
+const TEXTOS = {
+  nombre: "minijuegos.fruta.previa.nombre.rotulo", regla: "minijuegos.fruta.previa.regla.juntos", bravo: "minijuegos.fruta.resultado.bravo.juntos", reto: "minijuegos.fruta.resultado.reto.juntos", salir: "minijuegos.fruta.salir.juntos",
+} as const;
+
+export function FrutaZarzalGame({ reduceMotion, ...props }: PropsDuelo) {
   const boss = bossCatalog["bramble-king"];
-  const [modo, setModo] = useState<Modo | null>(null);
   const [estado, setEstado] = useState<EstadoFruta | null>(null);
   const estadoRef = useRef<EstadoFruta | null>(null);
-  const [practicado, setPracticado] = useState(false);
-  const [mostrarSalir, setMostrarSalir] = useState(false);
-  const [respuesta, setRespuesta] = useState<{ cual: "bien" | "casi"; en: Fruta } | null>(null);
-  const [cambiando, setCambiando] = useState(false);
+  const ganado = Boolean(estado && completado(estado));
+  const duelo = useDuelo({ ...props, ganado, crearSonido: crearSonidoFruta });
+  const { modo, detenido, sonar } = duelo;
+  const [respuesta, setRespuesta] = useAviso<{ cual: "bien" | "casi"; en: Fruta }>(700);
+  const [cambiando, setCambiando] = useAviso<true>(CAMBIO_MS);
   const [arrastre, setArrastre] = useState<Arrastre | null>(null);
   const arrastreRef = useRef<Arrastre | null>(null);
   const poner = useCallback((siguiente: EstadoFruta | null) => { estadoRef.current = siguiente; setEstado(siguiente); }, []);
   const moverArrastre = useCallback((siguiente: Arrastre | null) => { arrastreRef.current = siguiente; setArrastre(siguiente); }, []);
-
-  const sonidoRef = useRef<SonidoFruta | null>(null);
-  const ajustesRef = useRef({ silencio: muted, musica: musicVolume / 100, efectos: effectsVolume / 100 });
-  useEffect(() => {
-    const sonido = crearSonidoFruta(ajustesRef.current);
-    sonidoRef.current = sonido;
-    return () => { sonido.cerrar(); sonidoRef.current = null; };
-  }, []);
-  useEffect(() => {
-    ajustesRef.current = { silencio: muted, musica: musicVolume / 100, efectos: effectsVolume / 100 };
-    sonidoRef.current?.ajustar(ajustesRef.current);
-  }, [muted, musicVolume, effectsVolume]);
 
   const marcoRef = useRef<HTMLDivElement>(null);
   const escenaRef = useRef<HTMLDivElement>(null);
@@ -112,10 +96,8 @@ export function FrutaZarzalGame({ paused, muted, musicVolume, effectsVolume, red
     return () => { observador?.disconnect(); window.removeEventListener("resize", medir); };
   }, []);
 
-  const empezar = (nuevo: Modo) => { sonidoRef.current?.despertar(); setModo(nuevo); setRespuesta(null); setCambiando(false); moverArrastre(null); setMostrarSalir(false); poner(empezarFruta(nuevo === "practica")); };
-  const dejar = () => { setModo(null); setPracticado(true); moverArrastre(null); poner(null); };
-  const ganado = Boolean(estado && completado(estado));
-  const detenido = paused || mostrarSalir;
+  const empezar = (nuevo: ModoDuelo) => { duelo.empezar(nuevo); setRespuesta(null); setCambiando(null); moverArrastre(null); poner(empezarFruta(nuevo === "practica")); };
+  const dejar = () => { duelo.dejar(); moverArrastre(null); poner(null); };
 
   // El reloj de las cintas: parado con la pausa, con la pestaña oculta (no llegan cuadros) y al terminar.
   useEffect(() => {
@@ -133,34 +115,17 @@ export function FrutaZarzalGame({ paused, muted, musicVolume, effectsVolume, red
     };
     cuadro = requestAnimationFrame(paso);
     return () => cancelAnimationFrame(cuadro);
-  }, [modo, detenido, ganado, poner, vuelta]);
+  }, [modo, detenido, ganado, poner, vuelta, setCambiando]);
 
-  useEffect(() => {
-    if (!cambiando) return;
-    const temporizador = window.setTimeout(() => setCambiando(false), CAMBIO_MS);
-    return () => window.clearTimeout(temporizador);
-  }, [cambiando]);
-
-  useEffect(() => {
-    if (!respuesta) return;
-    const temporizador = window.setTimeout(() => setRespuesta(null), 700);
-    return () => window.clearTimeout(temporizador);
-  }, [respuesta]);
-
-  // La marcha suena mientras se juega: se para con la pausa y al terminar.
-  useEffect(() => {
-    if (modo && !detenido && !ganado) sonidoRef.current?.empezarMusica();
-    else sonidoRef.current?.pararMusica();
-  }, [modo, detenido, ganado]);
-  useEffect(() => { if (ganado) sonidoRef.current?.efecto("final"); }, [ganado]);
+  useEffect(() => { if (ganado) sonar("final"); }, [ganado, sonar]);
   // El aviso suena al anunciar el cambio y el otro cuando las cestas se mueven.
   const avisando = Boolean(estado?.cambio);
   const avisabaRef = useRef(false);
   useEffect(() => {
-    if (avisando) sonidoRef.current?.efecto("aviso");
-    else if (avisabaRef.current && modo && !ganado) sonidoRef.current?.efecto("cambio");
+    if (avisando) sonar("aviso");
+    else if (avisabaRef.current && modo && !ganado) sonar("cambio");
     avisabaRef.current = avisando;
-  }, [avisando, modo, ganado]);
+  }, [avisando, modo, ganado, sonar]);
 
   const punto = (event: { clientX: number; clientY: number }) => {
     const caja = escenaRef.current!.getBoundingClientRect();
@@ -171,7 +136,7 @@ export function FrutaZarzalGame({ paused, muted, musicVolume, effectsVolume, red
   const coge = (id: number) => {
     const actual = estadoRef.current;
     if (!actual || detenido) return;
-    sonidoRef.current?.efecto("coger");
+    sonar("coger");
     poner(coger(actual, id));
   };
   const echa = useCallback((en: Fruta) => {
@@ -181,8 +146,8 @@ export function FrutaZarzalGame({ paused, muted, musicVolume, effectsVolume, red
     poner(siguiente);
     if (entrega === "nada") return;
     setRespuesta({ cual: entrega, en });
-    sonidoRef.current?.efecto(entrega);
-  }, [poner]);
+    sonar(entrega);
+  }, [poner, setRespuesta, sonar]);
 
   // Arrastrar: el dedo puede salirse de la fruta, así que se sigue en toda la ventana.
   const arrastrando = arrastre !== null;
@@ -214,89 +179,59 @@ export function FrutaZarzalGame({ paused, muted, musicVolume, effectsVolume, red
     return () => { window.removeEventListener("pointermove", mover); window.removeEventListener("pointerup", levantar); window.removeEventListener("pointercancel", levantar); };
   });
 
-  const leave = () => friendlyReplay && !modo ? onAbandon() : setMostrarSalir(true);
   const rey = avisando ? REY.avisa : cambiando ? REY.cambia : respuesta?.cual === "bien" ? REY.aplaude : REY.quieto;
   const descansa = `${boss.assetPrefix}-4.webp`;
   const rotulo: ClaveTexto | null = !modo || ganado ? null : avisando ? "minijuegos.fruta.compas.ojo.rotulo"
     : respuesta ? (respuesta.cual === "bien" ? "minijuegos.fruta.compas.bien.rotulo" : "minijuegos.fruta.compas.casi.rotulo") : null;
   const retrato = <Dibujo clase="fruta-retrato" hoja={HOJA_REY} casillas={4} casilla={REY.quieto} />;
 
-  return <>
-    <Dialog labelledBy="fruta-titulo" backdropClassName="boss-backdrop" className="boss-battle fruta-juego" gamepad={!modo || !detenido}>
-      <h2 id="fruta-titulo" className="sr-only"><Texto clave="minijuegos.fruta.previa.nombre.rotulo" /></h2>
-      <div className={`fruta-marco${reduceMotion ? " is-quieto" : ""}`} ref={marcoRef} style={arteCss()}>
-        <div className="fruta-escena" ref={escenaRef} style={{ width: disposicion.ancho, height: disposicion.alto, transform: `translate(-50%, -50%) scale(${escala})` }}>
-          {ganado ? <img className="fruta-rey" src={descansa} alt="" draggable={false} style={{ left: disposicion.rey.x, top: disposicion.rey.y, height: 300 }} />
-            : <span className={`fruta-rey${avisando ? " is-avisa" : ""}`} aria-hidden="true"
-              style={{ left: disposicion.rey.x, top: disposicion.rey.y, width: disposicion.rey.ancho, height: disposicion.rey.ancho * 389 / 324, ...celda(HOJA_REY, 4, rey) }} />}
-          {disposicion.cintas.map((y, i) => {
-            const guia = estado?.frutas.find((fruta) => fruta.cinta === i);
-            return <div key={i} className="fruta-cinta" aria-hidden="true"
-              style={{ left: -sobra, top: y, width: disposicion.ancho + 2 * sobra, backgroundSize: `${vuelta / TRAMOS}px 100%`, backgroundPositionX: (guia ? guia.x / VUELTA * vuelta : 0) - MARGEN }} />;
-          })}
+  return <MarcoDuelo {...props} id="fruta" boss="bramble-king" duelo={duelo} onEmpezar={empezar} onDejar={dejar} reto={Boolean(estado && retoConseguido(estado))}
+    mandoEnBotones={!modo || !detenido}
+    textos={TEXTOS} retrato={retrato} premio={<img className="fruta-retrato" src={descansa} alt="" draggable={false} />}>
+    <div className={`duelo-marco fruta-marco${reduceMotion ? " is-quieto" : ""}`} ref={marcoRef} style={arteCss()}>
+      <div className="fruta-escena" ref={escenaRef} style={{ width: disposicion.ancho, height: disposicion.alto, transform: `translate(-50%, -50%) scale(${escala})` }}>
+        {ganado ? <img className="fruta-rey" src={descansa} alt="" draggable={false} style={{ left: disposicion.rey.x, top: disposicion.rey.y, height: 300 }} />
+          : <span className={`fruta-rey${avisando ? " is-avisa" : ""}`} aria-hidden="true"
+            style={{ left: disposicion.rey.x, top: disposicion.rey.y, width: disposicion.rey.ancho, height: disposicion.rey.ancho * 389 / 324, ...celda(HOJA_REY, 4, rey) }} />}
+        {disposicion.cintas.map((y, i) => {
+          const guia = estado?.frutas.find((fruta) => fruta.cinta === i);
+          return <div key={i} className="fruta-cinta" aria-hidden="true"
+            style={{ left: -sobra, top: y, width: disposicion.ancho + 2 * sobra, backgroundSize: `${vuelta / TRAMOS}px 100%`, backgroundPositionX: (guia ? guia.x / VUELTA * vuelta : 0) - MARGEN }} />;
+        })}
 
-          {estado?.cestas.map((cesta) => <button key={cesta.fruta} type="button"
-            className={`fruta-cesta${cesta.llevadas >= POR_CESTA ? " is-llena" : ""}${respuesta?.en === cesta.fruta ? ` is-${respuesta.cual}` : ""}${estado.cambio && (estado.cambio.a === cesta.fruta || estado.cambio.b === cesta.fruta) ? " is-avisa" : ""}`}
-            style={{ left: cestaX(cesta.sitio), top: disposicion.cestas.y, width: disposicion.cestas.ancho, height: disposicion.cestas.alto }}
-            aria-label={t("minijuegos.fruta.cesta.oculto", { fruta: t(CLAVES[cesta.fruta].oculto).toLowerCase(), n: cesta.llevadas, total: POR_CESTA })}
-            disabled={detenido} onPointerDown={(event) => { if (event.button === 0) echa(cesta.fruta); }} onClick={(event) => { if (event.detail === 0) echa(cesta.fruta); }}>
-            <Dibujo clase="fruta-cesta-dibujo" hoja={HOJA_CESTAS} casillas={3} casilla={FRUTAS.indexOf(cesta.fruta)} />
-            <span className="fruta-etiqueta">
-            <span className="fruta-puntos" aria-hidden="true">{Array.from({ length: POR_CESTA }, (_, i) => <i key={i} className={i < cesta.llevadas ? "is-si" : ""} />)}</span>
-            <span className="fruta-nombre"><Texto clave={CLAVES[cesta.fruta].rotulo} /></span>
-            </span>
-          </button>)}
+        {estado?.cestas.map((cesta) => <button key={cesta.fruta} type="button"
+          className={`fruta-cesta${cesta.llevadas >= POR_CESTA ? " is-llena" : ""}${respuesta?.en === cesta.fruta ? ` is-${respuesta.cual}` : ""}${estado.cambio && (estado.cambio.a === cesta.fruta || estado.cambio.b === cesta.fruta) ? " is-avisa" : ""}`}
+          style={{ left: cestaX(cesta.sitio), top: disposicion.cestas.y, width: disposicion.cestas.ancho, height: disposicion.cestas.alto }}
+          aria-label={t("minijuegos.fruta.cesta.oculto", { fruta: t(CLAVES[cesta.fruta].oculto).toLowerCase(), n: cesta.llevadas, total: POR_CESTA })}
+          disabled={detenido} onPointerDown={(event) => { if (event.button === 0) echa(cesta.fruta); }} onClick={(event) => { if (event.detail === 0) echa(cesta.fruta); }}>
+          <Dibujo clase="fruta-cesta-dibujo" hoja={HOJA_CESTAS} casillas={3} casilla={FRUTAS.indexOf(cesta.fruta)} />
+          <span className="fruta-etiqueta">
+          <span className="fruta-puntos" aria-hidden="true">{Array.from({ length: POR_CESTA }, (_, i) => <i key={i} className={i < cesta.llevadas ? "is-si" : ""} />)}</span>
+          <span className="fruta-nombre"><Texto clave={CLAVES[cesta.fruta].rotulo} /></span>
+          </span>
+        </button>)}
 
-          {estado?.frutas.map((fruta) => {
-            const cogida = estado.cogida === fruta.id;
-            const enDedo = cogida && arrastre?.movido ? arrastre.en : null;
-            const x = enDedo ? enDedo.x : fruta.x / VUELTA * vuelta - sobra - MARGEN;
-            return <button key={fruta.id} type="button" className={`fruta-pieza${cogida ? " is-cogida" : ""}`}
-              style={{ left: x, top: enDedo ? enDedo.y - 40 : disposicion.cintas[fruta.cinta] + 52, "--sentido": sentido(fruta.cinta) } as CSSProperties}
-              aria-label={t(CLAVES[fruta.fruta].oculto)} aria-pressed={cogida} disabled={detenido}
-              onPointerDown={(event) => {
-                if (event.button !== 0) return;
-                event.preventDefault();
-                coge(fruta.id);
-                const en = punto(event);
-                moverArrastre({ dedo: event.pointerId, desde: en, en, movido: false });
-              }}
-              onClick={(event) => { if (event.detail === 0) coge(fruta.id); }}>
-              <Dibujo clase="fruta-dibujo" hoja={HOJA_FRUTAS} casillas={3} casilla={FRUTAS.indexOf(fruta.fruta)} />
-            </button>;
-          })}
+        {estado?.frutas.map((fruta) => {
+          const cogida = estado.cogida === fruta.id;
+          const enDedo = cogida && arrastre?.movido ? arrastre.en : null;
+          const x = enDedo ? enDedo.x : fruta.x / VUELTA * vuelta - sobra - MARGEN;
+          return <button key={fruta.id} type="button" className={`fruta-pieza${cogida ? " is-cogida" : ""}`}
+            style={{ left: x, top: enDedo ? enDedo.y - 40 : disposicion.cintas[fruta.cinta] + 52, "--sentido": sentido(fruta.cinta) } as CSSProperties}
+            aria-label={t(CLAVES[fruta.fruta].oculto)} aria-pressed={cogida} disabled={detenido}
+            onPointerDown={(event) => {
+              if (event.button !== 0) return;
+              event.preventDefault();
+              coge(fruta.id);
+              const en = punto(event);
+              moverArrastre({ dedo: event.pointerId, desde: en, en, movido: false });
+            }}
+            onClick={(event) => { if (event.detail === 0) coge(fruta.id); }}>
+            <Dibujo clase="fruta-dibujo" hoja={HOJA_FRUTAS} casillas={3} casilla={FRUTAS.indexOf(fruta.fruta)} />
+          </button>;
+        })}
 
-          {rotulo && <span className={`fruta-rotulo${respuesta?.cual === "casi" && !avisando ? " is-casi" : ""}`} role="status"><Texto clave={rotulo} /></span>}
-        </div>
+        {rotulo && <span className={`duelo-rotulo fruta-rotulo${respuesta?.cual === "casi" && !avisando ? " is-casi" : ""}`} role="status"><Texto clave={rotulo} /></span>}
       </div>
-
-      {modo && <div className="fruta-controles">
-        <BotonControl className="fruta-pausa" pictograma="pausa" etiqueta="partida.hud.pausa.oculto" onClick={() => setMostrarSalir(true)} />
-        {modo === "practica" && <Boton clave="minijuegos.fruta.practica.termina.rotulo" onClick={dejar} />}
-      </div>}
-    </Dialog>
-
-    {!modo && !mostrarSalir && <PantallaPrevia id="fruta-previa" nombre="minijuegos.fruta.previa.nombre.rotulo" guardian={retrato}
-      regla={`${t("minijuegos.fruta.previa.regla.juntos")} ${boss.challenge.label}`}
-      practicaPrimero={!levelCompleted && !friendlyReplay && !practicado}
-      onPracticar={() => empezar("practica")} onJugar={() => empezar("juego")} onSalir={leave} />}
-
-    {ganado && estado && !mostrarSalir && <ResultadoMinijuego id="fruta-resultado" titulo="minijuegos.fruta.resultado.bravo.rotulo" gano onSalir={leave}
-      dibujo={<img className="fruta-retrato" src={descansa} alt="" draggable={false} />}
-      frase={t(retoConseguido(estado) ? "minijuegos.fruta.resultado.reto.juntos" : "minijuegos.fruta.resultado.bravo.juntos")}
-      botones={<>
-        {modo === "juego" && <Boton tipo="seguir" clave={friendlyReplay ? "minijuegos.fruta.resultado.amigos.rotulo" : "minijuegos.fruta.resultado.sigue.rotulo"} data-gamepad-default
-          onClick={() => { playSound("goal"); onWin(retoConseguido(estado)); }} />}
-        {modo === "practica" && <Boton tipo="jugar" clave="minijuegos.comun.previa.jugar.rotulo" data-gamepad-default onClick={() => empezar("juego")} />}
-        <Boton clave="minijuegos.fruta.resultado.otraVez.rotulo" onClick={() => empezar(modo ?? "juego")} />
-      </>} />}
-
-    {mostrarSalir && <Ventana id="fruta-salir" titulo={modo ? "partida.pausa.titulo.rotulo" : "minijuegos.fruta.salir.titulo.rotulo"} onClose={() => setMostrarSalir(false)}
-      botones={<>
-        <Boton tipo="seguir" clave="minijuegos.fruta.salir.seguir.rotulo" data-gamepad-default data-gamepad-back onClick={() => setMostrarSalir(false)} />
-        <Boton clave={friendlyReplay ? "minijuegos.fruta.resultado.amigos.rotulo" : "minijuegos.fruta.resultado.mapa.rotulo"} onClick={onAbandon} />
-      </>}>
-      <p className="juntos">{t("minijuegos.fruta.salir.juntos.juntos")}</p>
-    </Ventana>}
-  </>;
+    </div>
+  </MarcoDuelo>;
 }

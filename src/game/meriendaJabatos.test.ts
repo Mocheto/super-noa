@@ -35,7 +35,7 @@ test("la merienda de los jabatos es el duelo del Gran Jabalí en la 4-3 y sus re
   const component = read("./MeriendaJabatosGame.tsx") + read("./meriendaJabatos.css");
   for (const match of component.matchAll(/\.\/assets\/([\w/.-]+\.(?:webp|png))/g)) assert.ok(asset(match[1]), match[1]);
   assert.doesNotMatch(component, /public\/assets/, "las rutas del arte son relativas al sitio publicado");
-  assert.match(read("./DueloDelGuardian.tsx"), /level\.boss === "great-boar" \? <MeriendaJabatosGame/);
+  assert.match(read("./DueloDelGuardian.tsx"), /"great-boar": lazy\(\(\) => import\("\.\/MeriendaJabatosGame"\)/);
   assert.equal(musicaDePantalla("boss", { world: 1, boss: "great-boar" }, { shopActive: false, paused: false, muted: false, musicVolume: 100, starActive: false }).mundo.playing, false, "la música del mundo se silencia durante el duelo");
 });
 

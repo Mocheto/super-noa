@@ -5,24 +5,16 @@
  */
 import "../textos/zonas/minijuegos.cofres";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { bossCatalog } from "./bosses";
 import { cargarImagen } from "./cargaImagenes";
 import { adaptar, avanzar, completado, empezarCofres, HONDURA_BARCO, meta, MEDIO_BARCO, mundoPara, retoConseguido, type EstadoCofres, type Mundo, type Punto, type Suceso } from "./cofresAleta";
-import { crearSonidoCofres, type SonidoCofres } from "./cofresAletaSonido";
-import { Dialog } from "./Dialog";
-import type { SoundKind } from "./GameCanvas";
+import { crearSonidoCofres } from "./cofresAletaSonido";
+import { animarLienzo, useAviso, useDuelo, type ModoDuelo, type PropsDueloConTraje } from "./duelo";
 import { firstConnectedGamepad } from "./gamepad";
-import { PantallaPrevia, ResultadoMinijuego } from "./minijuegoComun";
-import { dibujoDeNoa, type TrajeId } from "./trajes";
-import { Ventana } from "./Ventana";
+import { MarcoDuelo } from "./MarcoDuelo";
+import { dibujoDeNoa } from "./trajes";
 import { t, type ClaveTexto } from "../textos/index.ts";
-import { Boton, BotonControl, Texto } from "../textos/Texto";
+import { Texto } from "../textos/Texto";
 import "./cofresAleta.css";
-
-type Props = {
-  paused: boolean; muted: boolean; musicVolume: number; effectsVolume: number; reduceMotion: boolean; levelCompleted: boolean; traje: TrajeId;
-  onAbandon: () => void; onWin: (challengeCompleted: boolean) => void; playSound: (kind: SoundKind) => void; friendlyReplay?: boolean;
-};
 
 /** Los dos fondos, con la parte que es cielo: su horizonte se pone en la superficie. */
 const FONDO_VERTICAL = { src: "./assets/worlds/cofres-aleta-fondo-v1.webp", horizonte: 0.26 };
@@ -106,7 +98,6 @@ function pintar(g: CanvasRenderingContext2D, estado: EstadoCofres, arte: Arte, p
   if (dedo) { g.strokeStyle = "rgba(255,255,255,.85)"; g.lineWidth = 4; g.beginPath(); g.arc(dedo.x, dedo.y, 24, 0, Math.PI * 2); g.stroke(); }
 }
 
-type Modo = "juego" | "practica";
 type Vista = { subidos: number; total: number; ganado: boolean; reto: boolean };
 const ROTULOS: Record<Exclude<Suceso, "final">, ClaveTexto> = {
   coge: "minijuegos.cofres.compas.sube.rotulo", entrega: "minijuegos.cofres.compas.bien.rotulo",
@@ -128,13 +119,15 @@ function direccionDe(teclas: ReadonlySet<string>): Punto | null {
   return x || y ? { x, y } : null;
 }
 
-export function CofresAletaGame({ paused, muted, musicVolume, effectsVolume, reduceMotion, levelCompleted, traje, onAbandon, onWin, playSound, friendlyReplay = false }: Props) {
-  const boss = bossCatalog["shark-captain"];
-  const [modo, setModo] = useState<Modo | null>(null);
+const TEXTOS = {
+  nombre: "minijuegos.cofres.previa.nombre.rotulo", regla: "minijuegos.cofres.previa.regla.juntos", bravo: "minijuegos.cofres.resultado.bravo.juntos", reto: "minijuegos.cofres.resultado.reto.juntos", salir: "minijuegos.cofres.salir.juntos",
+} as const;
+
+export function CofresAletaGame({ reduceMotion, traje, ...props }: PropsDueloConTraje) {
   const [vista, setVista] = useState<Vista | null>(null);
-  const [practicado, setPracticado] = useState(false);
-  const [mostrarSalir, setMostrarSalir] = useState(false);
-  const [aviso, setAviso] = useState<{ clave: ClaveTexto; uy: boolean } | null>(null);
+  const duelo = useDuelo({ ...props, ganado: Boolean(vista?.ganado), crearSonido: crearSonidoCofres });
+  const { jugando, sonar } = duelo;
+  const [aviso, setAviso] = useAviso<{ clave: ClaveTexto; uy: boolean }>(1200);
   const estadoRef = useRef<EstadoCofres | null>(null);
   const mundoRef = useRef<Mundo>(mundoPara(0, 0));
   const lienzoRef = useRef<HTMLCanvasElement>(null);
@@ -144,9 +137,6 @@ export function CofresAletaGame({ paused, muted, musicVolume, effectsVolume, red
   /** El gesto de Don Aleta y hasta cuándo dura, en el reloj de la partida. */
   const gestoRef = useRef<{ pose: number; hasta: number }>({ pose: ALETA.quieto, hasta: 0 });
   const teclasRef = useRef(new Set<string>());
-  const ganado = Boolean(vista?.ganado);
-  const detenido = paused || mostrarSalir;
-  const jugando = modo !== null && !detenido && !ganado;
 
   useEffect(() => {
     arteRef.current = {
@@ -155,52 +145,29 @@ export function CofresAletaGame({ paused, muted, musicVolume, effectsVolume, red
     };
   }, [traje]);
 
-  const sonidoRef = useRef<SonidoCofres | null>(null);
-  const ajustesRef = useRef({ silencio: muted, musica: musicVolume / 100, efectos: effectsVolume / 100 });
-  useEffect(() => {
-    const sonido = crearSonidoCofres(ajustesRef.current);
-    sonidoRef.current = sonido;
-    return () => { sonido.cerrar(); sonidoRef.current = null; };
-  }, []);
-  useEffect(() => {
-    ajustesRef.current = { silencio: muted, musica: musicVolume / 100, efectos: effectsVolume / 100 };
-    sonidoRef.current?.ajustar(ajustesRef.current);
-  }, [muted, musicVolume, effectsVolume]);
-  // El vals suena mientras se juega: se para con la pausa y al terminar.
-  useEffect(() => {
-    if (jugando) sonidoRef.current?.empezarMusica();
-    else sonidoRef.current?.pararMusica();
-  }, [jugando]);
-
   const soltarMandos = useCallback(() => { dedoRef.current = null; pulsadoRef.current = null; teclasRef.current.clear(); }, []);
   useEffect(() => { if (!jugando) soltarMandos(); }, [jugando, soltarMandos]);
 
-  const empezar = (nuevo: Modo) => {
-    sonidoRef.current?.despertar();
+  const empezar = (nuevo: ModoDuelo) => {
+    duelo.empezar(nuevo);
     const estado = empezarCofres(mundoRef.current, nuevo === "practica");
     estadoRef.current = estado;
     gestoRef.current = { pose: ALETA.quieto, hasta: 0 };
-    setModo(nuevo); setVista(vistaDe(estado)); setAviso(null); setMostrarSalir(false);
+    setVista(vistaDe(estado)); setAviso(null);
   };
-  const dejar = () => { estadoRef.current = null; setModo(null); setVista(null); setPracticado(true); setAviso(null); };
+  const dejar = () => { duelo.dejar(); estadoRef.current = null; setVista(null); setAviso(null); };
 
-  // Un solo reloj: mide el hueco, avanza si se está jugando y pinta. Con la pestaña oculta no llegan cuadros.
+  // Avanza si se está jugando y pinta.
   useEffect(() => {
-    let cuadro = 0, antes: number | null = null;
     // Detrás de la ventana previa se ve el mar en calma.
     const calma = empezarCofres(mundoRef.current, true);
     let deFondo: EstadoCofres = { ...calma, bichos: [] };
-    const paso = (ahora: number) => {
-      cuadro = requestAnimationFrame(paso);
-      const segundos = antes === null ? 0 : Math.min(0.05, (ahora - antes) / 1000);
-      antes = ahora;
-      const lienzo = lienzoRef.current, arte = arteRef.current, g = lienzo?.getContext("2d");
-      if (!lienzo || !arte || !g || !lienzo.clientWidth) return;
+    return animarLienzo(lienzoRef, ({ lienzo, g, segundos, cambio, encajar }) => {
+      const arte = arteRef.current;
+      if (!arte) return;
       const mundo = mundoPara(lienzo.clientWidth, lienzo.clientHeight);
       mundoRef.current = mundo;
-      const densidad = Math.min(2, window.devicePixelRatio || 1);
-      const w = Math.round(lienzo.clientWidth * densidad), h = Math.round(lienzo.clientHeight * densidad);
-      if (lienzo.width !== w || lienzo.height !== h) { lienzo.width = w; lienzo.height = h; dedoRef.current = null; }
+      if (cambio) dedoRef.current = null;
       let estado = estadoRef.current ? adaptar(estadoRef.current, mundo) : null;
       if (estado && jugando) {
         const direccion = direccionDe(teclasRef.current);
@@ -208,7 +175,7 @@ export function CofresAletaGame({ paused, muted, musicVolume, effectsVolume, red
         const { estado: siguiente, sucesos } = avanzar(estado, segundos, { destino: dedoRef.current, direccion });
         estado = siguiente;
         for (const suceso of sucesos) {
-          sonidoRef.current?.efecto(suceso);
+          sonar(suceso);
           if (suceso === "entrega") gestoRef.current = { pose: ALETA.contento, hasta: estado.tiempo + 1.2 };
           if (suceso === "travesura") gestoRef.current = { pose: ALETA.guino, hasta: estado.tiempo + 1 };
           // Sin levantar el dedo sigue mandando él; con un toque suelto, el sitio al que iba ya no vale.
@@ -221,21 +188,13 @@ export function CofresAletaGame({ paused, muted, musicVolume, effectsVolume, red
       }
       if (estado) estadoRef.current = estado;
       else deFondo = adaptar(deFondo, mundo);
-      g.setTransform(w / mundo.ancho, 0, 0, h / mundo.alto, 0, 0);
+      encajar(mundo.ancho, mundo.alto);
       const { barco, tiempo } = estado ?? deFondo;
       const gesto = gestoRef.current;
       const pose = estado && tiempo < gesto.hasta ? gesto.pose : Math.abs(barco.destino - barco.x) > 1 ? ALETA.timon : ALETA.quieto;
       pintar(g, estado ?? deFondo, arte, pose, dedoRef.current, reduceMotion);
-    };
-    cuadro = requestAnimationFrame(paso);
-    return () => cancelAnimationFrame(cuadro);
-  }, [jugando, reduceMotion]);
-
-  useEffect(() => {
-    if (!aviso) return;
-    const temporizador = window.setTimeout(() => setAviso(null), 1200);
-    return () => window.clearTimeout(temporizador);
-  }, [aviso]);
+    });
+  }, [jugando, reduceMotion, sonar, setAviso]);
 
   useEffect(() => {
     if (!jugando) return;
@@ -254,53 +213,23 @@ export function CofresAletaGame({ paused, muted, musicVolume, effectsVolume, red
   };
   const levantar = (event: { pointerId: number }) => { if (event.pointerId === pulsadoRef.current) pulsadoRef.current = null; };
 
-  const leave = () => friendlyReplay && !modo ? onAbandon() : setMostrarSalir(true);
   const retrato = <span className="cofres-retrato" style={{ backgroundImage: `url("${HOJA_ALETA}")` }} aria-hidden="true" />;
 
-  return <>
-    <Dialog labelledBy="cofres-titulo" backdropClassName="boss-backdrop" className="boss-battle cofres-juego" gamepad={!jugando}>
-      <h2 id="cofres-titulo" className="sr-only"><Texto clave="minijuegos.cofres.previa.nombre.rotulo" /></h2>
-      <div className="cofres-marco">
-        <canvas ref={lienzoRef} role="img" aria-label={t("minijuegos.cofres.escena.oculto", { n: vista?.subidos ?? 0, total: vista?.total ?? meta({ practica: false }) })}
-          onPointerDown={(event) => {
-            if (!jugando || event.button !== 0 || pulsadoRef.current !== null) return;
-            event.preventDefault();
-            event.currentTarget.setPointerCapture(event.pointerId);
-            pulsadoRef.current = event.pointerId;
-            irA(event);
-          }}
-          onPointerMove={(event) => { if (jugando && event.pointerId === pulsadoRef.current) irA(event); }}
-          onPointerUp={levantar} onPointerCancel={levantar} />
-        {vista && <span className="cofres-cuenta" aria-hidden="true">{Array.from({ length: vista.total }, (_, i) => <i key={i} className={i < vista.subidos ? "is-si" : ""} />)}</span>}
-        {aviso && jugando && <span className={`cofres-rotulo${aviso.uy ? " is-uy" : ""}`} role="status"><Texto clave={aviso.clave} /></span>}
-      </div>
-
-      {modo && <div className="cofres-controles">
-        <BotonControl className="cofres-pausa" pictograma="pausa" etiqueta="partida.hud.pausa.oculto" onClick={() => setMostrarSalir(true)} />
-        {modo === "practica" && <Boton clave="minijuegos.cofres.practica.termina.rotulo" onClick={dejar} />}
-      </div>}
-    </Dialog>
-
-    {!modo && !mostrarSalir && <PantallaPrevia id="cofres-previa" nombre="minijuegos.cofres.previa.nombre.rotulo" guardian={retrato}
-      regla={`${t("minijuegos.cofres.previa.regla.juntos")} ${boss.challenge.label}`}
-      practicaPrimero={!levelCompleted && !friendlyReplay && !practicado}
-      onPracticar={() => empezar("practica")} onJugar={() => empezar("juego")} onSalir={leave} />}
-
-    {ganado && vista && !mostrarSalir && <ResultadoMinijuego id="cofres-resultado" titulo="minijuegos.cofres.resultado.bravo.rotulo" gano onSalir={leave}
-      dibujo={<span className="cofres-tesoro" style={{ backgroundImage: `url("${HOJA_COFRES}")` }} aria-hidden="true" />} frase={t(vista.reto ? "minijuegos.cofres.resultado.reto.juntos" : "minijuegos.cofres.resultado.bravo.juntos")}
-      botones={<>
-        {modo === "juego" && <Boton tipo="seguir" clave={friendlyReplay ? "minijuegos.cofres.resultado.amigos.rotulo" : "minijuegos.cofres.resultado.sigue.rotulo"} data-gamepad-default
-          onClick={() => { playSound("goal"); onWin(vista.reto); }} />}
-        {modo === "practica" && <Boton tipo="jugar" clave="minijuegos.comun.previa.jugar.rotulo" data-gamepad-default onClick={() => empezar("juego")} />}
-        <Boton clave="minijuegos.cofres.resultado.otraVez.rotulo" onClick={() => empezar(modo ?? "juego")} />
-      </>} />}
-
-    {mostrarSalir && <Ventana id="cofres-salir" titulo={modo ? "partida.pausa.titulo.rotulo" : "minijuegos.cofres.salir.titulo.rotulo"} onClose={() => setMostrarSalir(false)}
-      botones={<>
-        <Boton tipo="seguir" clave="minijuegos.cofres.salir.seguir.rotulo" data-gamepad-default data-gamepad-back onClick={() => setMostrarSalir(false)} />
-        <Boton clave={friendlyReplay ? "minijuegos.cofres.resultado.amigos.rotulo" : "minijuegos.cofres.resultado.mapa.rotulo"} onClick={onAbandon} />
-      </>}>
-      <p className="juntos">{t("minijuegos.cofres.salir.juntos.juntos")}</p>
-    </Ventana>}
-  </>;
+  return <MarcoDuelo {...props} id="cofres" boss="shark-captain" duelo={duelo} onEmpezar={empezar} onDejar={dejar} reto={Boolean(vista?.reto)}
+    textos={TEXTOS} retrato={retrato} premio={<span className="cofres-tesoro" style={{ backgroundImage: `url("${HOJA_COFRES}")` }} aria-hidden="true" />}>
+    <div className="duelo-marco">
+      <canvas ref={lienzoRef} role="img" aria-label={t("minijuegos.cofres.escena.oculto", { n: vista?.subidos ?? 0, total: vista?.total ?? meta({ practica: false }) })}
+        onPointerDown={(event) => {
+          if (!jugando || event.button !== 0 || pulsadoRef.current !== null) return;
+          event.preventDefault();
+          event.currentTarget.setPointerCapture(event.pointerId);
+          pulsadoRef.current = event.pointerId;
+          irA(event);
+        }}
+        onPointerMove={(event) => { if (jugando && event.pointerId === pulsadoRef.current) irA(event); }}
+        onPointerUp={levantar} onPointerCancel={levantar} />
+      {vista && <span className="duelo-cuenta" aria-hidden="true">{Array.from({ length: vista.total }, (_, i) => <i key={i} className={i < vista.subidos ? "is-si" : ""} />)}</span>}
+      {aviso && jugando && <span className={`duelo-rotulo${aviso.uy ? " is-uy" : ""}`} role="status"><Texto clave={aviso.clave} /></span>}
+    </div>
+  </MarcoDuelo>;
 }

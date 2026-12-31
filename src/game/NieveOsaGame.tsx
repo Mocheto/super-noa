@@ -4,30 +4,21 @@
  */
 import "../textos/zonas/minijuegos.nieve";
 import { useEffect, useRef, useState } from "react";
-import { bossCatalog } from "./bosses";
 import { cargarImagen } from "./cargaImagenes";
-import { Dialog } from "./Dialog";
-import type { SoundKind } from "./GameCanvas";
+import { animarLienzo, useAviso, useDuelo, type ModoDuelo, type PropsDueloConTraje } from "./duelo";
 import { firstConnectedGamepad } from "./gamepad";
-import { PantallaPrevia, ResultadoMinijuego } from "./minijuegoComun";
+import { MarcoDuelo } from "./MarcoDuelo";
 import { avanzar, completado, empezarNieve, meta, pista, PIEZAS, retoConseguido, type EstadoNieve, type Orden, type Suceso } from "./nieveOsa";
-import { crearSonidoNieve, type SonidoNieve } from "./nieveOsaSonido";
+import { crearSonidoNieve } from "./nieveOsaSonido";
 import { carrilTocado, escenaPara, OSA, pintar, salpicaduraDe, SEGUNDOS_SALPICADURA, type Arte, type Salpicadura } from "./nievePintura";
-import { dibujoDeNoa, type TrajeId } from "./trajes";
-import { Ventana } from "./Ventana";
+import { dibujoDeNoa } from "./trajes";
 import { t, type ClaveTexto } from "../textos/index.ts";
-import { Boton, BotonControl, Texto } from "../textos/Texto";
+import { Texto } from "../textos/Texto";
 import "./nieveOsa.css";
-
-type Props = {
-  paused: boolean; muted: boolean; musicVolume: number; effectsVolume: number; reduceMotion: boolean; levelCompleted: boolean; traje: TrajeId;
-  onAbandon: () => void; onWin: (challengeCompleted: boolean) => void; playSound: (kind: SoundKind) => void; friendlyReplay?: boolean;
-};
 
 const RUTA = "./assets/sprites/";
 const HOJA_OSA = `${RUTA}nieve-osa-v1.webp`;
 
-type Modo = "juego" | "practica";
 type Vista = { aciertos: number; total: number; ganado: boolean; reto: boolean };
 type Aviso = { clave: ClaveTexto; uy: boolean };
 type Dice = "aparta" | "lanza" | null;
@@ -53,21 +44,21 @@ function mandoAhora() {
   return { lado: pad?.buttons[14]?.pressed || x < -0.5 ? -1 : pad?.buttons[15]?.pressed || x > 0.5 ? 1 : 0, boton: Boolean(pad?.buttons[0]?.pressed) };
 }
 
-export function NieveOsaGame({ paused, muted, musicVolume, effectsVolume, reduceMotion, levelCompleted, traje, onAbandon, onWin, playSound, friendlyReplay = false }: Props) {
-  const boss = bossCatalog["polar-bear"];
-  const [modo, setModo] = useState<Modo | null>(null);
+const TEXTOS = {
+  nombre: "minijuegos.nieve.previa.nombre.rotulo", regla: "minijuegos.nieve.previa.regla.juntos", bravo: "minijuegos.nieve.resultado.bravo.juntos", reto: "minijuegos.nieve.resultado.reto.juntos", salir: "minijuegos.nieve.salir.juntos",
+} as const;
+
+export function NieveOsaGame({ reduceMotion, traje, ...props }: PropsDueloConTraje) {
   const [vista, setVista] = useState<Vista | null>(null);
-  const [practicado, setPracticado] = useState(false);
-  const [mostrarSalir, setMostrarSalir] = useState(false);
-  const [aviso, setAviso] = useState<Aviso | null>(null);
+  const duelo = useDuelo({ ...props, ganado: Boolean(vista?.ganado), crearSonido: crearSonidoNieve });
+  const { jugando, sonar } = duelo;
+  const [aviso, setAviso] = useAviso<Aviso>(1000);
   const [dice, setDice] = useState<Dice>(null);
   const estadoRef = useRef<EstadoNieve | null>(null);
   const lienzoRef = useRef<HTMLCanvasElement>(null);
   const arteRef = useRef<Arte | null>(null);
   const ordenRef = useRef<Orden>({});
   const salpicadurasRef = useRef<Salpicadura[]>([]);
-  const ganado = Boolean(vista?.ganado);
-  const jugando = modo !== null && !paused && !mostrarSalir && !ganado;
 
   useEffect(() => {
     arteRef.current = {
@@ -77,49 +68,25 @@ export function NieveOsaGame({ paused, muted, musicVolume, effectsVolume, reduce
     };
   }, [traje]);
 
-  const sonidoRef = useRef<SonidoNieve | null>(null);
-  const ajustesRef = useRef({ silencio: muted, musica: musicVolume / 100, efectos: effectsVolume / 100 });
-  useEffect(() => {
-    const sonido = crearSonidoNieve(ajustesRef.current);
-    sonidoRef.current = sonido;
-    return () => { sonido.cerrar(); sonidoRef.current = null; };
-  }, []);
-  useEffect(() => {
-    ajustesRef.current = { silencio: muted, musica: musicVolume / 100, efectos: effectsVolume / 100 };
-    sonidoRef.current?.ajustar(ajustesRef.current);
-  }, [muted, musicVolume, effectsVolume]);
-  // La polca suena mientras se juega: se para con la pausa y al terminar.
-  useEffect(() => {
-    if (jugando) sonidoRef.current?.empezarMusica();
-    else sonidoRef.current?.pararMusica();
-  }, [jugando]);
-
-  const empezar = (nuevo: Modo) => {
-    sonidoRef.current?.despertar();
+  const empezar = (nuevo: ModoDuelo) => {
+    duelo.empezar(nuevo);
     const estado = empezarNieve(nuevo === "practica");
     estadoRef.current = estado;
     salpicadurasRef.current = [];
-    setModo(nuevo); setVista(vistaDe(estado)); setAviso(null); setDice(null); setMostrarSalir(false);
+    setVista(vistaDe(estado)); setAviso(null); setDice(null);
   };
-  const dejar = () => { estadoRef.current = null; salpicadurasRef.current = []; setModo(null); setVista(null); setPracticado(true); setAviso(null); setDice(null); };
+  const dejar = () => { duelo.dejar(); estadoRef.current = null; salpicadurasRef.current = []; setVista(null); setAviso(null); setDice(null); };
 
-  // Un solo reloj: avanza si se está jugando y pinta. Con la pestaña oculta no llegan cuadros.
+  // Avanza si se está jugando y pinta.
   useEffect(() => {
-    let cuadro = 0, antes: number | null = null;
     ordenRef.current = {};
     // El botón con el que se cerró la ventana no cuenta como lanzamiento.
     let mando = { lado: 0, boton: true };
     const deFondo = empezarNieve(true);
-    const paso = (ahora: number) => {
-      cuadro = requestAnimationFrame(paso);
-      const segundos = antes === null ? 0 : Math.min(0.05, (ahora - antes) / 1000);
-      antes = ahora;
-      const lienzo = lienzoRef.current, arte = arteRef.current, g = lienzo?.getContext("2d");
-      if (!lienzo || !arte || !g || !lienzo.clientWidth) return;
+    return animarLienzo(lienzoRef, ({ lienzo, g, segundos, encajar }) => {
+      const arte = arteRef.current;
+      if (!arte) return;
       const escena = escenaPara(lienzo.clientWidth, lienzo.clientHeight);
-      const densidad = Math.min(2, window.devicePixelRatio || 1);
-      const w = Math.round(lienzo.clientWidth * densidad), h = Math.round(lienzo.clientHeight * densidad);
-      if (lienzo.width !== w || lienzo.height !== h) { lienzo.width = w; lienzo.height = h; }
       let estado = estadoRef.current;
       if (estado && jugando) {
         const nuevo = mandoAhora(), orden = ordenRef.current;
@@ -132,7 +99,7 @@ export function NieveOsaGame({ paused, muted, musicVolume, effectsVolume, reduce
         const { tiempo } = estado;
         for (const bola of bolas) if (bola.llega <= tiempo) salpicadurasRef.current.push(salpicaduraDe(escena, bola, tiempo));
         for (const suceso of sucesos) {
-          sonidoRef.current?.efecto(suceso);
+          sonar(suceso);
           const clave = ROTULOS[suceso];
           if (clave) setAviso({ clave, uy: suceso === "bolazo" });
           if (suceso === "acierta" || suceso === "bolazo") setVista(vistaDe(estado));
@@ -140,18 +107,10 @@ export function NieveOsaGame({ paused, muted, musicVolume, effectsVolume, reduce
         salpicadurasRef.current = salpicadurasRef.current.filter((una) => tiempo - una.cuando < SEGUNDOS_SALPICADURA);
         setDice(pista(estado)?.dice ?? null);
       }
-      g.setTransform(w / escena.ancho, 0, 0, h / escena.alto, 0, 0);
+      encajar(escena.ancho, escena.alto);
       pintar(g, escena, estado ?? deFondo, arte, salpicadurasRef.current, reduceMotion);
-    };
-    cuadro = requestAnimationFrame(paso);
-    return () => cancelAnimationFrame(cuadro);
-  }, [jugando, reduceMotion]);
-
-  useEffect(() => {
-    if (!aviso) return;
-    const temporizador = window.setTimeout(() => setAviso(null), 1000);
-    return () => window.clearTimeout(temporizador);
-  }, [aviso]);
+    });
+  }, [jugando, reduceMotion, sonar, setAviso]);
 
   useEffect(() => {
     if (!jugando) return;
@@ -175,46 +134,16 @@ export function NieveOsaGame({ paused, muted, musicVolume, effectsVolume, reduce
     ordenRef.current = { ir: carrilTocado(escena, (x - caja.left) / caja.width * escena.ancho, (y - caja.top) / caja.height * escena.alto), lanzar: true };
   };
 
-  const leave = () => friendlyReplay && !modo ? onAbandon() : setMostrarSalir(true);
   const rotulo = aviso?.uy ? aviso.clave : dice ? (dice === "lanza" ? "minijuegos.nieve.compas.lanza.rotulo" : "minijuegos.nieve.compas.aparta.rotulo") : aviso?.clave;
   const osa = (pose: number) => <span className="nieve-retrato" style={{ backgroundImage: `url("${HOJA_OSA}")`, backgroundPositionX: `${pose * 100 / 4}%` }} aria-hidden="true" />;
 
-  return <>
-    <Dialog labelledBy="nieve-titulo" backdropClassName="boss-backdrop" className="boss-battle nieve-juego" gamepad={!jugando}>
-      <h2 id="nieve-titulo" className="sr-only"><Texto clave="minijuegos.nieve.previa.nombre.rotulo" /></h2>
-      <div className="nieve-marco">
-        <canvas ref={lienzoRef} role="img" aria-label={t("minijuegos.nieve.escena.oculto", { n: vista?.aciertos ?? 0, total: vista?.total ?? meta({ practica: false }) })}
-          onPointerDown={(event) => { if (jugando && event.button === 0) { event.preventDefault(); tocar(event.currentTarget, event.clientX, event.clientY); } }} />
-        {vista && <span className="nieve-munecos" aria-hidden="true">{Array.from({ length: vista.total / PIEZAS }, (_, i) => <Muneco key={i} piezas={vista.aciertos - i * PIEZAS} />)}</span>}
-        {rotulo && jugando && <span className={`nieve-rotulo${aviso?.uy || dice === "aparta" ? " is-uy" : ""}`} role="status"><Texto clave={rotulo} /></span>}
-      </div>
-
-      {modo && <div className="nieve-controles">
-        <BotonControl className="nieve-pausa" pictograma="pausa" etiqueta="partida.hud.pausa.oculto" onClick={() => setMostrarSalir(true)} />
-        {modo === "practica" && <Boton clave="minijuegos.nieve.practica.termina.rotulo" onClick={dejar} />}
-      </div>}
-    </Dialog>
-
-    {!modo && !mostrarSalir && <PantallaPrevia id="nieve-previa" nombre="minijuegos.nieve.previa.nombre.rotulo" guardian={osa(OSA.asoma)}
-      regla={`${t("minijuegos.nieve.previa.regla.juntos")} ${boss.challenge.label}`}
-      practicaPrimero={!levelCompleted && !friendlyReplay && !practicado}
-      onPracticar={() => empezar("practica")} onJugar={() => empezar("juego")} onSalir={leave} />}
-
-    {ganado && vista && !mostrarSalir && <ResultadoMinijuego id="nieve-resultado" titulo="minijuegos.nieve.resultado.bravo.rotulo" gano onSalir={leave}
-      dibujo={osa(OSA.risa)} frase={t(vista.reto ? "minijuegos.nieve.resultado.reto.juntos" : "minijuegos.nieve.resultado.bravo.juntos")}
-      botones={<>
-        {modo === "juego" && <Boton tipo="seguir" clave={friendlyReplay ? "minijuegos.nieve.resultado.amigos.rotulo" : "minijuegos.nieve.resultado.sigue.rotulo"} data-gamepad-default
-          onClick={() => { playSound("goal"); onWin(vista.reto); }} />}
-        {modo === "practica" && <Boton tipo="jugar" clave="minijuegos.comun.previa.jugar.rotulo" data-gamepad-default onClick={() => empezar("juego")} />}
-        <Boton clave="minijuegos.nieve.resultado.otraVez.rotulo" onClick={() => empezar(modo ?? "juego")} />
-      </>} />}
-
-    {mostrarSalir && <Ventana id="nieve-salir" titulo={modo ? "partida.pausa.titulo.rotulo" : "minijuegos.nieve.salir.titulo.rotulo"} onClose={() => setMostrarSalir(false)}
-      botones={<>
-        <Boton tipo="seguir" clave="minijuegos.nieve.salir.seguir.rotulo" data-gamepad-default data-gamepad-back onClick={() => setMostrarSalir(false)} />
-        <Boton clave={friendlyReplay ? "minijuegos.nieve.resultado.amigos.rotulo" : "minijuegos.nieve.resultado.mapa.rotulo"} onClick={onAbandon} />
-      </>}>
-      <p className="juntos">{t("minijuegos.nieve.salir.juntos.juntos")}</p>
-    </Ventana>}
-  </>;
+  return <MarcoDuelo {...props} id="nieve" boss="polar-bear" duelo={duelo} onEmpezar={empezar} onDejar={dejar} reto={Boolean(vista?.reto)}
+    textos={TEXTOS} retrato={osa(OSA.asoma)} premio={osa(OSA.risa)}>
+    <div className="duelo-marco">
+      <canvas ref={lienzoRef} role="img" aria-label={t("minijuegos.nieve.escena.oculto", { n: vista?.aciertos ?? 0, total: vista?.total ?? meta({ practica: false }) })}
+        onPointerDown={(event) => { if (jugando && event.button === 0) { event.preventDefault(); tocar(event.currentTarget, event.clientX, event.clientY); } }} />
+      {vista && <span className="duelo-cuenta" aria-hidden="true">{Array.from({ length: vista.total / PIEZAS }, (_, i) => <Muneco key={i} piezas={vista.aciertos - i * PIEZAS} />)}</span>}
+      {rotulo && jugando && <span className={`duelo-rotulo${aviso?.uy || dice === "aparta" ? " is-uy" : ""}`} role="status"><Texto clave={rotulo} /></span>}
+    </div>
+  </MarcoDuelo>;
 }

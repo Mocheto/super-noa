@@ -1,31 +1,14 @@
-/* «Los cofres de Don Aleta» (issue 641): el mar se pinta en un lienzo que llena el marco; encima, la cuenta y los avisos. */
-.cofres-juego { display: flex; flex-direction: column; width: min(1100px, 100%); height: min(760px, calc(100dvh - 24px)); padding: 10px; background: #17456b; }
-.cofres-marco { position: relative; flex: 1; min-height: 0; overflow: hidden; border: 4px solid var(--ciruela, #2f1d33); border-radius: 14px; background: #1c7fb8; user-select: none; -webkit-user-select: none; }
-.cofres-marco canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: pointer; }
-.cofres-cuenta { position: absolute; left: 10px; top: 10px; display: flex; gap: 8px; padding: 8px 10px; border: 3px solid var(--ciruela, #2f1d33); border-radius: 12px; background: #fff6e3; pointer-events: none; }
-.cofres-cuenta i { width: 16px; height: 16px; border: 3px solid var(--ciruela, #2f1d33); border-radius: 50%; }
-.cofres-cuenta i.is-si { background: #e8a33a; }
-.cofres-rotulo { position: absolute; left: 50%; top: 42%; transform: translateX(-50%); padding: 6px 16px; border: 3px solid var(--ciruela, #2f1d33); border-radius: 14px; background: #fff6e3; color: var(--ciruela, #2f1d33); font-family: var(--letra-noa); font-size: 28px; white-space: nowrap; pointer-events: none; }
-.cofres-rotulo.is-uy { background: #ffd6a0; }
-
-.cofres-controles { display: flex; justify-content: flex-end; align-items: center; gap: 12px; padding-top: 10px; }
-.cofres-controles .cofres-pausa { margin-right: auto; }
+/* «Los cofres de Don Aleta» (issue 641). El armazón está en `duelo.css`. */
+.cofres-juego { --duelo-fondo: #17456b; --duelo-escena: #1c7fb8; }
+.cofres-juego .duelo-cuenta i { width: 16px; height: 16px; border: 3px solid var(--ciruela, #2f1d33); border-radius: 50%; }
+.cofres-juego .duelo-cuenta i.is-si { background: #e8a33a; }
+/* Arriba está el barco. */
+.cofres-juego .duelo-rotulo { top: 42%; }
 /* Don Aleta en la previa y el cofre abierto en el resultado, de sus hojas de casillas. */
 .cofres-retrato { display: block; flex: none; height: 130px; aspect-ratio: 378 / 420; margin-inline: auto; background: 0 0 / 400% 100% no-repeat; }
 .cofres-tesoro { display: block; flex: none; height: 130px; aspect-ratio: 464 / 528; margin-inline: auto; background: 100% 0 / 200% 100% no-repeat; }
 
-@media (orientation: portrait) {
-  .boss-battle.cofres-juego { position: fixed; inset: 0; width: auto; height: auto; max-width: none; max-height: none; border: 0; border-radius: 0; box-shadow: none; padding: 8px 8px calc(12px + env(safe-area-inset-bottom, 0px)); }
-  .cofres-controles .boton-control { --control: 64px; }
-}
 @media (orientation: landscape) and (max-height: 540px) {
   .cofres-retrato, .cofres-tesoro { height: 56px; }
-  .cofres-rotulo { font-size: 20px; }
-  .cofres-cuenta { left: 6px; top: 6px; gap: 5px; padding: 5px 7px; }
-  .cofres-cuenta i { width: 12px; height: 12px; border-width: 2px; }
-  .boss-battle.cofres-juego { position: fixed; inset: 0; width: auto; height: auto; max-height: none; display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: minmax(0, 1fr); column-gap: 8px; border: 0; border-radius: 0; box-shadow: none; padding: 6px max(8px, env(safe-area-inset-right, 0px)) 6px max(8px, env(safe-area-inset-left, 0px)); }
-  .boss-battle.cofres-juego > .sr-only { position: absolute; }
-  .boss-battle.cofres-juego .cofres-marco { grid-column: 1; grid-row: 1; align-self: stretch; height: auto; }
-  .cofres-controles { grid-column: 2; grid-row: 1; flex-direction: column; justify-content: center; padding-top: 0; }
-  .cofres-controles .cofres-pausa { margin-right: 0; }
+  .cofres-juego .duelo-cuenta i { width: 12px; height: 12px; border-width: 2px; }
 }

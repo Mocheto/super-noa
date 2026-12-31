@@ -6,7 +6,8 @@ import { useGameInput } from "../comun/input";
 import type { EstadoMago } from "./magoPuf";
 import { marcoMundo } from "../partida/marcoMundo";
 import { PASO, type EstadoSala, type Mandos, type SalaTaller } from "./taller";
-import { camaraDe, chispasEn, enGeneral, moverCamara, moverChispas, pintarTaller, vistaPara, type ArteTaller, type CamaraTaller, type Chispa } from "./tallerPintura";
+import { LAMINAS_TALLER, type LaminasTaller } from "./tallerArte";
+import { camaraDe, chispasEn, enGeneral, moverCamara, moverChispas, pintarTaller, SEGUNDOS_DESPEDIDA, vistaPara, type ArteTaller, type CamaraTaller, type Chispa, type Despedida } from "./tallerPintura";
 import { TouchControls } from "../partida/TouchControls";
 import { dibujoDeNoa, type TrajeId } from "../progreso/trajes";
 import "../minijuegos/puzzleRooms.css";
@@ -45,10 +46,10 @@ export function LienzoTaller({ running, escena, onPaso, etiqueta, traje, reduceM
     if (!lienzo || !contexto) return;
     const arte: ArteTaller = {
       hoja: getImage(dibujoDeNoa(trajePartida, "hoja").src), salto: getImage(dibujoDeNoa(trajePartida, "salto").src),
-      abeja: getImage("./assets/sprites/noa-abeja-v1.webp"), objetos: getImage("./assets/atlases/collectibles-v1.webp"),
+      taller: Object.fromEntries(Object.entries(LAMINAS_TALLER).map(([nombre, ruta]) => [nombre, getImage(ruta)])) as LaminasTaller, objetos: getImage("./assets/atlases/collectibles-v1.webp"),
       ...(lamina ? { pegatinas: getImage(lamina) } : {}), columna,
     };
-    let cuadro = 0, antes = 0, resto = 0, chispas: Chispa[] = [], camara: CamaraTaller | null = null, noaDeCamara: EstadoSala | null = null;
+    let cuadro = 0, antes = 0, resto = 0, chispas: Chispa[] = [], camara: CamaraTaller | null = null, noaDeCamara: EstadoSala | null = null, despedida: Despedida | null = null;
     // El botón del mando con el que se cerró una ventana no cuenta como salto hasta que se suelta.
     let mandoSuelto = false;
     // Parado (en pausa, o detrás del duelo) no cambia nada: se pinta un rato, por si faltan láminas, y se deja.
@@ -81,8 +82,12 @@ export function LienzoTaller({ running, escena, onPaso, etiqueta, traje, reduceM
             salto: entrada.jump || entrada.jumpQueued || (mandoSuelto && mando.jump), fuego: entrada.shoot || entrada.shootQueued || (mandoSuelto && mando.shoot),
           };
           entrada.jumpQueued = entrada.shootQueued = false;
+          const { sitio, pillado } = actual.mago ?? {};
           const brilla = vivo.current.onPaso(mandos);
           actual = vivo.current.escena();
+          const { mago } = actual;
+          if (mago && sitio && (mago.sitio !== sitio || mago.pillado !== pillado)) despedida = { sitio, pillado: mago.pillado !== pillado, vida: SEGUNDOS_DESPEDIDA };
+          else if (despedida && (despedida.vida -= PASO) <= 0) despedida = null;
           const camaraAhora = encuadrar();
           if (brilla && !quieto) chispas.push(...chispasEn(actual.noa));
           moverCamara(camaraAhora, actual.sala, actual.noa, vista, { fija: Boolean(actual.mago), moviendo: Object.values(mandos).some(Boolean) || !enGeneral(camaraAhora), quieto, dt: PASO });
@@ -91,7 +96,7 @@ export function LienzoTaller({ running, escena, onPaso, etiqueta, traje, reduceM
         setConFuego(actual.noa.forma === "dragona");
       }
       contexto.setTransform(w / vista.ancho, 0, 0, h / vista.alto, 0, 0);
-      pintarTaller(contexto, { sala: actual.sala, noa: actual.noa, camara: encuadrar(), vista, arte, chispas, quieto, margen: vista.ancho > vista.alto ? 92 : 16, mago: actual.mago });
+      pintarTaller(contexto, { sala: actual.sala, noa: actual.noa, camara: encuadrar(), vista, arte, chispas, quieto, margen: vista.ancho > vista.alto ? 92 : 16, mago: actual.mago, despedida });
       if (actual.telon) { contexto.fillStyle = `rgba(37, 24, 63, ${Math.min(1, actual.telon)})`; contexto.fillRect(0, 0, vista.ancho, vista.alto); }
     };
     cuadro = requestAnimationFrame(pintar);

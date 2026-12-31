@@ -292,6 +292,7 @@ h1 span {
   .map-cards { grid-template-columns: 1fr; }
 }
 .map-landscape { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; }
+.map-taller { position: absolute; display: block; height: auto; transform: translate(-50%, -100%); pointer-events: none; }
 .map-paths { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; pointer-events: none; }
 .map-path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
 .map-path-shadow { stroke: #2a193c; stroke-width: 27; opacity: .88; }

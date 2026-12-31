@@ -7,9 +7,10 @@ import { emptyProgress, parseProgress, serializeProgress } from "../progreso/pro
 import { rankingProgress } from "../progreso/ranking.ts";
 import { getStickerSprite, todasLasPegatinas } from "../progreso/stickers.ts";
 import { ALTO_BASE, empezarSala, pasoSala, SUELO, totalLuces, type EstadoSala, type Mandos, type SalaTaller, type SucesoSala } from "./taller.ts";
+import { LAMINAS_TALLER } from "./tallerArte.ts";
 import { tallerLevels } from "./tallerNiveles.ts";
 import { sala, SALAS_TALLER } from "./tallerSalas.ts";
-import { todosLosMundos } from "../mapa/worldMapData.ts";
+import { todosLosMundos, TORRE_DEL_MAPA } from "../mapa/worldMapData.ts";
 
 const salas = Object.values(SALAS_TALLER).flat();
 const soluciones = JSON.parse(readFileSync(new URL("./tallerSoluciones.json", import.meta.url), "utf8")) as Record<string, [number, string][]>;
@@ -91,10 +92,10 @@ test("las pantallas del taller: seis, con guardián y final en la sexta, y sus c
   }
 });
 
-test("el arte provisional del taller existe", () => {
+test("el arte del taller existe", () => {
   const existe = (ruta: string) => assert.ok(existsSync(new URL(`../../../public/${ruta.slice(2)}`, import.meta.url)), ruta);
   existe(todosLosMundos.find(({ id }) => id === 18)!.catAsset);
-  existe("./assets/worlds/taller-fondo-v0.webp"); existe("./assets/sprites/boss-mago-puf-v0-0.webp");
+  for (const ruta of [...Object.values(LAMINAS_TALLER), "./assets/worlds/taller-fondo-apaisado-v1.webp", "./assets/sprites/boss-mago-puf-v1-0.webp", "./assets/sprites/boss-mago-puf-v1-1.webp", TORRE_DEL_MAPA.src]) existe(ruta);
   const suyas = todasLasPegatinas.filter(({ world }) => world === 18).map(({ id }) => getStickerSprite(id)!);
   suyas.forEach(({ src }) => existe(src));
   assert.equal(new Set(suyas.map(({ src, column }) => `${src}${column}`)).size, 6);

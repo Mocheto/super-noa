@@ -7,7 +7,7 @@ import { campaignLevels } from "../niveles/routes";
 import type { Progress } from "../progreso/progress";
 import { dibujoDeNoa, trajePuesto, type TrajeId } from "../progreso/trajes";
 import { getWorldSecretShopBadge } from "../minijuegos/secretShopProgress";
-import { findMapJourney, MAP_HEIGHT, MAP_WIDTH, mapLandscape, mapRoutes, mapRouteState, shortcutRoutes, worldArtwork, worldAvailable, worldCatalog, type WorldId } from "./worldMapData";
+import { findMapJourney, MAP_HEIGHT, MAP_WIDTH, mapLandscape, mapRoutes, mapRouteState, shortcutRoutes, TORRE_DEL_MAPA, worldArtwork, worldAvailable, worldCatalog, type WorldId } from "./worldMapData";
 import { Emblema } from "../interfaz/Emblema";
 import { detourArtwork, detourCatalog, detourLevels } from "../niveles/detours";
 import { restStopCatalog, restStopUnlocked } from "../niveles/restStops";
@@ -226,6 +226,7 @@ export function WorldMap({ progress, startingWorld, summaries, isLevelUnlocked, 
         ref={viewportRef} {...camera.viewportEvents}>
         <div className={`map-board${camera.overview ? " is-overview" : ""}`} style={{ width: camera.frame.width, height: camera.frame.height, left: camera.frame.x, top: camera.frame.y }}>
           <img className="map-landscape" src={mapLandscape} alt="" aria-hidden="true" draggable={false} />
+          {funciones.taller && <img className="map-taller" src={TORRE_DEL_MAPA.src} style={{ left: `${TORRE_DEL_MAPA.x}%`, top: `${TORRE_DEL_MAPA.y}%`, width: `${TORRE_DEL_MAPA.ancho}%` }} alt="" aria-hidden="true" draggable={false} />}
           <svg className="map-paths" viewBox={`0 0 ${MAP_WIDTH} ${MAP_HEIGHT}`} preserveAspectRatio="none" aria-hidden="true">
             {mapRoutes.map((route) => {
               const state = mapRouteState(route, progress);

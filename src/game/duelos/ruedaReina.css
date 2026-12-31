@@ -1,0 +1,12 @@
+/* «La rueda de la Reina Arcoíris» (issue 730). El armazón está en `duelo.css`. */
+.rueda-juego { --duelo-fondo: #6a4aa8; --duelo-escena: #b9dcfb; }
+.rueda-juego .duelo-cuenta svg { display: block; width: 56px; height: 30px; }
+.rueda-retrato { display: block; flex: none; height: 140px; margin-inline: auto; }
+/* Entre la nube y la rueda, a un lado: en el centro taparía la gota. */
+.rueda-juego .duelo-rotulo { top: auto; bottom: 45%; left: 14px; transform: none; }
+
+@media (orientation: landscape) { .rueda-juego .duelo-rotulo { top: 24%; bottom: auto; left: 28%; transform: translateX(-50%); } }
+@media (orientation: landscape) and (max-height: 540px) {
+  .rueda-retrato { height: 64px; }
+  .rueda-juego .duelo-cuenta svg { width: 38px; height: 21px; }
+}

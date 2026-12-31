@@ -778,6 +778,28 @@ _Avoid_: Vida, punto
 Lo que hace con cada muñeco terminado: asoman de dos en dos o echa a rodar el bolón.
 _Avoid_: Ataque
 
+## La rueda de la Reina Arcoíris
+
+**La rueda de la Reina Arcoíris**:
+Duelo de colores de la S-1 en el que Noa gira una rueda para que cada gota que cae de la nube dé en su color y pinte su franja del arcoíris.
+_Avoid_: Ruleta, pinta el arcoíris (el duelo de memoria anterior)
+
+**Gajo**:
+Cada parte de color de la rueda, con su dibujo; el de arriba es el que recoge la gota.
+_Avoid_: Sector, casilla
+
+**Franja**:
+Cada banda del arcoíris; se pinta al recoger la gota de su color y ya no se despinta.
+_Avoid_: Raya, punto
+
+**Rebote**:
+Lo que hace una gota que cae en otro color: salta fuera y vuelve a caer más tarde, sin perder nada.
+_Avoid_: Fallo (en lo que lee Noa), golpe, vida
+
+**Soplido de la Reina**:
+Su travesura en el segundo arcoíris: mueve la rueda un gajo mientras cae la gota; con la rueda bien cogida no puede.
+_Avoid_: Ataque
+
 ## Piedra, papel o tijera
 
 **Bocadillo del guardián**:

@@ -614,7 +614,6 @@
   .boss-battle[class*=" battle-"] .duel-fighter { display: grid; justify-items: center; gap: 2px; }
   .boss-battle[class*=" battle-"] .boss-sprite-window { width: 70px; height: 104px; }
   .boss-battle[class*=" battle-"] .boss-sprite-window.is-atlas-sprite { width: 100px; height: 100px; }
-  .boss-battle[class*=" battle-"] .boss-sprite-window.is-wide-sprite { width: 130px; height: 96px; }
   .boss-battle[class*=" battle-"] .duel-noa-sprite { width: 72px; }
   .boss-battle.battle-choosing .round-message { display: none; }
   .boss-battle[class*=" battle-"] .duel-choices button { min-height: 0; padding: 4px; }
@@ -677,7 +676,6 @@
   /* Los luchadores se escalan (no se recortan) con el alto de la pantalla. */
   .boss-battle[class*=" battle-"] .boss-sprite-window { height: min(clamp(230px, 31vw, 340px), 30dvh); }
   .boss-battle[class*=" battle-"] .boss-sprite-window.is-atlas-sprite { width: min(clamp(210px, 25vw, 300px), 30dvh); height: min(clamp(210px, 25vw, 300px), 30dvh); }
-  .boss-battle[class*=" battle-"] .boss-sprite-window.is-wide-sprite { height: min(clamp(165px, 25vw, 270px), 26dvh); }
   .boss-battle[class*=" battle-"] .duel-noa-sprite { width: min(clamp(86px, 16vw, 175px), 21dvh); }
 }
 /* En el móvil la columna de cada luchador mide unos 125 px: el guardián se ajusta a ella en vez de salirse. */

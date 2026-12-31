@@ -30,8 +30,8 @@ export const rankingSchema = `
     actual NUMERIC;
   BEGIN
     FOR limite IN SELECT * FROM (VALUES
-      ('world', 17::NUMERIC), ('completed_levels', 45), ('stickers', 51), ('boss_challenges', 17),
-      ('campaign_world', 15), ('total_apples', 9007199254740991)
+      ('world', 18::NUMERIC), ('completed_levels', 51), ('stickers', 57), ('boss_challenges', 18),
+      ('campaign_world', 16), ('total_apples', 9007199254740991)
     ) AS maximos(columna, maximo) LOOP
       SELECT (regexp_match(pg_get_constraintdef(oid), '<= [^0-9]*([0-9]+)'))[1]::NUMERIC INTO actual FROM pg_constraint
         WHERE conrelid = 'super_noa_ranking_profiles'::REGCLASS AND conname = 'super_noa_ranking_profiles_' || limite.columna || '_check';

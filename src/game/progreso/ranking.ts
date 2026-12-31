@@ -59,15 +59,14 @@ function campaignWorld(world: number): number | null {
 }
 
 export function rankingProgress(progress: Progress) {
-  // El Taller (18) aún no se envía: el servidor no acepta más de 17 mundos, 45 pantallas ni 51 pegatinas.
-  const finished = campaignLevels.filter((level) => level.world !== 18 && progress.levelStats[level.id]?.completed);
+  const finished = campaignLevels.filter((level) => progress.levelStats[level.id]?.completed);
   const world = Math.max(0, ...finished.map((level) => level.world));
   return {
     world,
     campaignWorld: campaignWorld(world),
     completedLevels: finished.length,
-    stickers: progress.stickers.filter((id) => !id.startsWith("sticker-18-")).length,
-    bossChallenges: Object.entries(progress.bossChallenges).filter(([id, hecho]) => hecho && id !== "mago-puf").length,
+    stickers: progress.stickers.length,
+    bossChallenges: Object.values(progress.bossChallenges).filter(Boolean).length,
     totalApples: lifetimeApples(progress),
     achievedAt: normalizeProgressDate(progress.achievedAt),
   };
@@ -221,12 +220,12 @@ export async function loadRanking(): Promise<RankingPlayer[]> {
   const body = await request("/v1/leaderboard?limit=20");
   if (!Array.isArray(body.players)) throw new RankingError("invalid_response", t("adultos.ranking.lista-ilegible"), true);
   return body.players.map((player: unknown) => {
-    if (!isRecord(player) || typeof player.alias !== "string" || !Object.entries({ world: 17, completedLevels: 45, stickers: 51, bossChallenges: 17 })
+    if (!isRecord(player) || typeof player.alias !== "string" || !Object.entries({ world: 18, completedLevels: 51, stickers: 57, bossChallenges: 18 })
       .every(([key, maximum]) => typeof player[key] === "number" && Number.isInteger(player[key]) && (player[key] as number) >= 0 && (player[key] as number) <= maximum)
       || (player.totalApples !== undefined && (!Number.isSafeInteger(player.totalApples) || (player.totalApples as number) < 0))
       || (player.achievedAt !== undefined && player.achievedAt !== null && !validProgressDate(player.achievedAt))
       || (player.campaignWorld !== undefined && player.campaignWorld !== null
-        && (typeof player.campaignWorld !== "number" || !Number.isInteger(player.campaignWorld) || player.campaignWorld < 0 || player.campaignWorld > 15))) {
+        && (typeof player.campaignWorld !== "number" || !Number.isInteger(player.campaignWorld) || player.campaignWorld < 0 || player.campaignWorld > 16))) {
       throw new RankingError("invalid_response", t("adultos.ranking.lista-ilegible"), true);
     }
     return { ...player, campaignWorld: player.campaignWorld === undefined ? campaignWorld(player.world as number) : player.campaignWorld,

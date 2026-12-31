@@ -310,7 +310,7 @@ test("PostgreSQL real: la migración amplía los máximos que se quedan cortos y
   const maximo = async (columna) => (await pool.query(`SELECT pg_get_constraintdef(oid) AS def FROM pg_constraint
     WHERE conrelid = 'super_noa_ranking_profiles'::REGCLASS AND conname = $1`, [`super_noa_ranking_profiles_${columna}_check`])).rows[0]?.def;
   await pool.query(rankingSchema);
-  assert.match(await maximo("world"), /<= 17/);
+  assert.match(await maximo("world"), /<= 18/);
   assert.match(await maximo("total_apples"), /9007199254740991/);
   // Una versión posterior ya admitía el mundo 20 y hay datos con él: volver a esta no debe estrecharlo ni impedir arrancar.
   await pool.query(`ALTER TABLE super_noa_ranking_profiles DROP CONSTRAINT super_noa_ranking_profiles_world_check,
@@ -322,6 +322,6 @@ test("PostgreSQL real: la migración amplía los máximos que se quedan cortos y
   await pool.query(rankingSchema);
   await pool.query(rankingSchema);
   assert.match(await maximo("world"), /<= 20/);
-  assert.match(await maximo("stickers"), /<= 51/);
+  assert.match(await maximo("stickers"), /<= 57/);
   assert.match(await maximo("alias_status"), /pending/);
 });

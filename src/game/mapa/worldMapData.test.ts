@@ -99,7 +99,7 @@ test("la cámara encuadra el mapa entero, conserva un anclaje al ampliar y limit
   assert.equal(fit.width, 360);
   assert.equal(fit.height, 240);
   assert.equal(fit.x, 0);
-  assert.equal(fit.y, 100);
+  assert.equal(fit.y, 88);
   const near = mapFrame(viewport, center, "near");
   assert.ok(mapPointIsVisible(viewport, near, center));
   const pivot = { x: 170, y: 210 };
@@ -121,6 +121,20 @@ test("la cámara deja subir el mapa sobre los botones de abajo para llegar al re
     const y = frame.y + frame.height * secreto.y / 100;
     assert.ok(y + 26 <= viewport.height - mapBottomReserve(viewport) + 26, `el reino secreto queda tapado en ${viewport.width}x${viewport.height}`);
     assert.ok(!mapPointIsVisible(viewport, mapFrame(viewport, { x: secreto.x, y: 50 }, "near"), secreto));
+  }
+});
+
+test("los botones de abajo no tapan el reino secreto cuando el mapa cabe en la ventana ni con el mapa entero a la vista", () => {
+  const secreto = worldCatalog.find((world) => world.id === 7)!;
+  const abajo = (viewport: { width: number; height: number }, zoom: "near" | "all") => {
+    const frame = mapFrame(viewport, zoom === "near" ? secreto : { x: 50, y: 50 }, zoom);
+    return frame.y + frame.height * secreto.y / 100 + (zoom === "near" ? 26 : 13);
+  };
+  // 1608 × 1140: el mapa de cerca mide 1133 de alto, un poco menos que la ventana.
+  for (const viewport of [{ width: 1608, height: 1140 }, { width: 800, height: 1280 }, { width: 1920, height: 1000 }, { width: 740, height: 340 }]) {
+    for (const zoom of ["near", "all"] as const) {
+      assert.ok(abajo(viewport, zoom) <= viewport.height - mapBottomReserve(viewport), `${zoom} en ${viewport.width}x${viewport.height}`);
+    }
   }
 });
 

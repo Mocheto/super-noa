@@ -141,7 +141,7 @@ test("un encargo encontrado: darlo en el mapa y ver el recuerdo en la casa", asy
     const progreso = JSON.parse(localStorage.getItem("super-noa-progress-v1")!) as Record<string, unknown>;
     if (!progreso.encargos) localStorage.setItem("super-noa-progress-v1", JSON.stringify({ ...progreso, encargos: { recuerdos: [], encontrados: 1, devueltos: 0, ultimo: "gorro" } }));
   });
-  await irAlMapa(page, "?funciones=encargos&casaHora=12&casaClima=sol");
+  await irAlMapa(page, "?casaHora=12&casaClima=sol");
   await expect(page.getByRole("dialog", { name: "¡GRACIAS, NOA!" })).toBeVisible();
   // Las ventanas de premio no aceptan toques el primer medio segundo.
   await page.waitForTimeout(700);

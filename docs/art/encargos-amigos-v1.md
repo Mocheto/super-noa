@@ -4,7 +4,7 @@ Dossier del arte de los encargos. Ticket: [Los encargos de los amigos, jugables]
 
 ## Estado
 
-Falta la única lámina. Mientras tanto se ven dibujos provisionales (`sprites/encargos-objetos-v0.webp`, de `prototypes/tools/encargos-provisional.mjs`) y los encargos están apagados: se prueban con `?funciones=encargos`.
+Falta la única lámina. Mientras tanto se ven dibujos provisionales (`sprites/encargos-objetos-v0.webp`, de `prototypes/tools/encargos-provisional.mjs`). Los encargos están encendidos para todos.
 
 ## Qué hace falta
 

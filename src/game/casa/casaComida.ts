@@ -16,7 +16,7 @@ export type Comida = (typeof COMIDAS)[number];
 /** Favorita de cada gatito por número de mundo: repartidas para que dos mundos seguidos no tengan la misma. */
 export const FAVORITA_DE: Readonly<Record<number, Comida>> = {
   1: "pescado", 2: "leche", 3: "galletas", 4: "pollo", 5: "leche", 6: "pescado", 7: "pollo", 8: "galletas", 9: "pescado",
-  10: "galletas", 11: "leche", 12: "pollo", 13: "galletas", 14: "pescado", 15: "pollo", 16: "leche", 17: "pescado",
+  10: "galletas", 11: "leche", 12: "pollo", 13: "galletas", 14: "pescado", 15: "pollo", 16: "leche", 17: "pescado", 18: "galletas",
 };
 
 export const esComida = (valor: unknown): valor is Comida => (COMIDAS as readonly unknown[]).includes(valor);

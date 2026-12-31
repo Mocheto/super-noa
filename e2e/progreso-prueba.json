@@ -1,7 +1,7 @@
 {
   "version": 2,
   "regalosDesde": 1,
-  "unlocked": 44,
+  "unlocked": 50,
   "levelStats": {
     "1-1": {
       "completed": true,
@@ -243,11 +243,6 @@
       "bestApples": 0,
       "flawless": false
     },
-    "S-1": {
-      "completed": true,
-      "bestApples": 0,
-      "flawless": false
-    },
     "18-1": {
       "completed": true,
       "bestApples": 0,
@@ -274,6 +269,11 @@
       "flawless": false
     },
     "18-6": {
+      "completed": true,
+      "bestApples": 0,
+      "flawless": false
+    },
+    "S-1": {
       "completed": true,
       "bestApples": 0,
       "flawless": false
@@ -494,6 +494,18 @@
         "corazonesHoy": 0,
         "dia": "2026-12-01",
         "lanzamientos": 0
+      },
+      "18": {
+        "necesidades": {
+          "comer": 0,
+          "mimos": 0,
+          "bano": 0,
+          "jugar": 0
+        },
+        "corazones": 0,
+        "corazonesHoy": 0,
+        "dia": "2026-12-01",
+        "lanzamientos": 0
       }
     },
     "huellas": [],
@@ -515,7 +527,8 @@
       14,
       15,
       16,
-      17
+      17,
+      18
     ],
     "enCasa": [
       1,

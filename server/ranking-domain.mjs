@@ -29,10 +29,10 @@ function boundedInteger(value, maximum) {
 
 export function validateProgress(value) {
   if (value === null || typeof value !== "object" || Array.isArray(value)) return null;
-  const world = boundedInteger(value.world, 17);
-  const completedLevels = boundedInteger(value.completedLevels, 45);
-  const stickers = boundedInteger(value.stickers, 51);
-  const bossChallenges = boundedInteger(value.bossChallenges, 17);
+  const world = boundedInteger(value.world, 18);
+  const completedLevels = boundedInteger(value.completedLevels, 51);
+  const stickers = boundedInteger(value.stickers, 57);
+  const bossChallenges = boundedInteger(value.bossChallenges, 18);
   if ([world, completedLevels, stickers, bossChallenges].some((item) => item === null)) return null;
   const campaignWorld = campaignWorldFromLegacyWorld(world);
   if (value.campaignWorld !== undefined && value.campaignWorld !== campaignWorld) return null;

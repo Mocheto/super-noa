@@ -159,7 +159,7 @@ test("la migración es aditiva y el orden no depende de IDs históricos ni del c
   assert.match(rankingSchema, /WHEN world BETWEEN 0 AND 6 THEN world WHEN world BETWEEN 9 AND 13 THEN world - 2 ELSE NULL/);
   assert.match(rankingSchema, /WHERE campaign_world IS NULL/);
   assert.doesNotMatch(rankingSchema, /DROP TABLE|DELETE FROM|SET world =/);
-  assert.match(rankingSchema, /\('campaign_world', 15\)/);
+  assert.match(rankingSchema, /\('campaign_world', 16\)/);
   // Los máximos solo se amplían: la restricción se rehace solo si falta o si la que hay es más estrecha.
   assert.match(rankingSchema, /IF actual IS NULL OR actual < limite\.maximo THEN/);
   const ordering = leaderboardQuery.split("ORDER BY")[1];

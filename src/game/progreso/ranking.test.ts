@@ -1,5 +1,10 @@
 import assert from "node:assert/strict";
 import test, { type TestContext } from "node:test";
+import { bossCatalog } from "../duelos/bosses.ts";
+import { campaignLevels } from "../niveles/routes.ts";
+// @ts-expect-error El servidor es JavaScript sin tipos.
+import { validateProgress } from "../../../server/ranking-domain.mjs";
+import { stickerCatalog } from "./stickers.ts";
 import { emptyProgress } from "./progress.ts";
 import { aliasValido, changeRankingAlias, loadRanking, parseRetryAfter, RankingError, rankingProgress, readOwnRanking, readRankingDevice, registerRankingDevice, resetRankingCooldowns, syncRanking } from "./ranking.ts";
 
@@ -204,6 +209,16 @@ test("lee el avance completo del Reino Celeste", async (t) => {
   assert.equal(player.completedLevels, 45);
   assert.equal(player.stickers, 51);
   assert.equal(player.bossChallenges, 17);
+});
+
+test("con todo el juego hecho, Taller incluido, el servidor y el tablón admiten los máximos", async (t) => {
+  const todo = rankingProgress({ ...emptyProgress, waterUnlocked: true, secretUnlocked: true,
+    levelStats: Object.fromEntries(campaignLevels.map(({ id }) => [id, { completed: true, bestApples: 1 }])),
+    stickers: stickerCatalog.map(({ id }) => id), bossChallenges: Object.fromEntries(Object.keys(bossCatalog).map((id) => [id, true])) });
+  assert.deepEqual([todo.world, todo.campaignWorld, todo.completedLevels, todo.stickers, todo.bossChallenges], [18, 16, 51, 57, 18]);
+  assert.ok(validateProgress(todo));
+  t.mock.method(globalThis, "fetch", async () => jsonResponse({ players: [{ alias: "Noa", ...todo }] }));
+  assert.equal((await loadRanking())[0].world, 18);
 });
 
 test("la tarjeta propia trae su alias, su estado y el nombre que ven los demás, con sus credenciales en cabeceras", async (t) => {

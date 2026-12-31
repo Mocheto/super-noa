@@ -24,7 +24,7 @@ type Props = {
 /** Lo que tarda en oscurecerse la sala al salir por la puerta, y en aclararse la siguiente. */
 const SEGUNDOS_TELON = .7;
 const SONIDOS: Partial<Record<SucesoSala, SoundKind>> = {
-  salto: "jump", forma: "cat", luz: "block", abre: "checkpoint", polen: "apple", fuego: "yarn", derrite: "stomp", hielo: "block", caida: "hurt", manzana: "apple", pegatina: "sticker", sale: "goal",
+  salto: "jump", forma: "cat", luz: "block", abre: "checkpoint", pompas: "cat", polen: "apple", fuego: "yarn", derrite: "stomp", hielo: "block", caida: "hurt", manzana: "apple", pegatina: "sticker", sale: "goal",
 };
 const BRILLAN: ReadonlySet<SucesoSala> = new Set(["forma", "luz", "abre", "pegatina"]);
 

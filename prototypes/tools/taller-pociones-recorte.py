@@ -1,7 +1,7 @@
 """Recorta y exporta el arte del Taller de las Pociones (docs/art/taller-pociones-v1.md).
 
 Entrada: una carpeta con las láminas de la tabla del dossier (`raton`, `abeja`, `pinguina`, `dragona`, `mago`, `calderos`,
-`piezas`, `terreno`, `fondo`, `fondo-apaisado`, `pegatinas`, `gatito` y `torre-mapa`), con cualquier extensión.
+`piezas`, `terreno`, `fondo`, `fondo-apaisado`, `pegatinas`, `pegatinas-2`, `gatito` y `torre-mapa`), con cualquier extensión.
 
 Salida en public/assets/: las cuatro formas de Noa y el mago en casillas iguales en fila, con los pies abajo y la cabeza
 en el mismo sitio; `taller-calderos-v1` (caras arriba, calderos abajo); `taller-piezas-v1`, en casillas de 232 por 300 con el pie abajo; `taller-terreno-v1`, con las piezas en los
@@ -127,6 +127,16 @@ def sombrero_de_burbuja(mago):
     guardar(lienzo, ruta)
 
 
+def pegatinas(carpeta):
+    """Tres por lámina: las seis primeras y las del segundo piso."""
+    filas = [*rejilla(sin_verde(abrir(carpeta, "pegatinas")), 2, 3), *rejilla(sin_verde(abrir(carpeta, "pegatinas-2")), 1, 3)]
+    for fila, nombre in zip(filas, ("world-18-v1", "world-18b-v1", "world-18c-v1")):
+        lienzo = Image.new("RGBA", (3 * 400, 400))
+        for i, pegatina in enumerate(fila):
+            lienzo.alpha_composite(encajar(pegatina, 368, 368), (i * 400 + 16, 16))
+        guardar(lienzo, f"stickers/{nombre}.webp")
+
+
 def main(carpeta):
     for forma in ("raton", "abeja", "pinguina", "dragona"):
         poses = sum(rejilla(sin_verde(abrir(carpeta, forma)), 2, 3), [])
@@ -170,11 +180,7 @@ def main(carpeta):
     guardar(abrir(carpeta, "fondo"), "worlds/taller-fondo-v1.webp")
     guardar(abrir(carpeta, "fondo-apaisado"), "worlds/taller-fondo-apaisado-v1.webp")
 
-    for fila, nombre in zip(rejilla(sin_verde(abrir(carpeta, "pegatinas")), 2, 3), ("world-18-v1", "world-18b-v1")):
-        lienzo = Image.new("RGBA", (3 * 400, 400))
-        for i, pegatina in enumerate(fila):
-            lienzo.alpha_composite(encajar(pegatina, 368, 368), (i * 400 + 16, 16))
-        guardar(lienzo, f"stickers/{nombre}.webp")
+    pegatinas(carpeta)
 
     for nombre, ruta in (("gatito", "sprites/world-cat-18-v1.webp"), ("torre-mapa", "sprites/mapa-taller-v1.webp")):
         dibujo = sin_verde_suave(abrir(carpeta, nombre))

@@ -1,7 +1,7 @@
 {
   "version": 2,
   "regalosDesde": 1,
-  "unlocked": 50,
+  "unlocked": 53,
   "levelStats": {
     "1-1": {
       "completed": true,
@@ -269,6 +269,21 @@
       "flawless": false
     },
     "18-6": {
+      "completed": true,
+      "bestApples": 0,
+      "flawless": false
+    },
+    "18-7": {
+      "completed": true,
+      "bestApples": 0,
+      "flawless": false
+    },
+    "18-8": {
+      "completed": true,
+      "bestApples": 0,
+      "flawless": false
+    },
+    "18-9": {
       "completed": true,
       "bestApples": 0,
       "flawless": false

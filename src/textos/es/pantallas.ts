@@ -275,6 +275,18 @@ export const pantallas = {
     titulo: { rotulo: "EL TALLER", juntos: "El taller entero" },
     pista: { rotulo: "{pictograma:reto} BUSCA AL MAGO", juntos: "Usa las cuatro formas para abrir la puerta. Detrás espera el Mago Puf." },
   },
+  "18-7": {
+    titulo: { rotulo: "POMPAS", juntos: "Las columnas de pompas" },
+    pista: { rotulo: "{pictograma:aire} FLOTA Y SUBE", juntos: "La ratoncita no pesa nada: si entra en las pompas, la suben hasta arriba." },
+  },
+  "18-8": {
+    titulo: { rotulo: "POMPAS Y FUEGO", juntos: "Las pompas que se encienden" },
+    pista: { rotulo: "{pictograma:busca} ENCIENDE EL FUEGO", juntos: "Al encender la antorcha desde lejos salen pompas. Luego busca a la ratoncita detrás del hielo." },
+  },
+  "18-9": {
+    titulo: { rotulo: "LA CIMA", juntos: "La cima de la torre" },
+    pista: { rotulo: "{pictograma:reto} LAS CUATRO FORMAS", juntos: "Cada forma abre el camino de la siguiente. Mira la torre entera antes de empezar." },
+  },
   "S-1": {
     titulo: { rotulo: "NUBES", juntos: "El reino secreto de las nubes" },
     pista: { rotulo: "{pictograma:aire} SUBE POR EL AIRE", juntos: "Entra en las columnas de aire: suben suave. Sal a un lado para bajar." },

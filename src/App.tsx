@@ -30,7 +30,7 @@ import { detourLevel, detourLevels } from "./game/niveles/detours";
 import { restStopFor, restStopIndex, restStopResumenes as restStopLevels, restStopUnlocked } from "./game/niveles/restStops";
 import { funciones } from "./game/comun/funciones";
 import { trajePuesto } from "./game/progreso/trajes";
-import { casaAbierta, conMundosCompletos, llegadasPorVer } from "./game/casa/casaRescate";
+import { casaAbierta, conMundosCompletos, llegadasPorVer, mundoCompleto } from "./game/casa/casaRescate";
 import { completarPantalla, ganarRegaloDePantalla } from "./game/progreso/progressAcciones";
 import { encargoDeHoy, sitioDelEncargo } from "./game/progreso/encargos";
 import { regaloEsperando } from "./game/progreso/regalos";
@@ -171,7 +171,7 @@ export default function App() {
     const flawless = worldLevels.filter((level) => progress.levelStats[level.id]?.flawless).length;
     const bossLevel = worldLevels.find((level) => level.boss);
     const bossFriend = bossLevel ? Boolean(progress.levelStats[bossLevel.id]?.completed) : false;
-    const remembered = complete === worldLevels.length && worldLevels.length > 0;
+    const remembered = mundoCompleto(progress.levelStats, world.id);
     return [world.id, { complete, total: worldLevels.length, stickers, stickerTotal: stickerCatalog.filter((sticker) => sticker.world === world.id).length, flawless, bossFriend, remembered }];
   })), [progress.levelStats, progress.stickers]);
 

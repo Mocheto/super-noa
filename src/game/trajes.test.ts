@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import test from "node:test";
 import { leerFunciones } from "./funciones.ts";
 import { accionesProgreso } from "./progressAcciones.ts";
 import { adoptarProgreso, emptyProgress, parseProgress, resetCampaignProgress, serializeProgress } from "./progress.ts";
-import { ARTE_TRAJES, dibujoDeNoa, normalizeTraje, POSES_NOA, TRAJES, trajePuesto, trajesDisponibles, type ArteTrajes } from "./trajes.ts";
+import { ARTE_TRAJES, dibujoDeNoa, GATA_CELDA, normalizeTraje, POSES_NOA, TRAJES, trajePuesto, trajesDisponibles, type ArteTrajes } from "./trajes.ts";
 
 const existe = (src: string) => existsSync(new URL(`../../public/${src.slice(2)}`, import.meta.url));
 
@@ -18,6 +18,18 @@ test("todo traje, pose y protección apunta a un archivo que existe", () => {
     assert.ok(existe(src), `${traje} ${pose}: falta ${src}`);
   }
   for (const poses of Object.values(ARTE_TRAJES)) for (const nombre of Object.values(poses)) assert.ok(existe(`./assets/sprites/${nombre}.webp`), nombre);
+});
+
+test("Noa gata corre con cuatro pasos en todos los trajes", () => {
+  for (const traje of TRAJES) {
+    const { src } = dibujoDeNoa(traje, "gataCorrer");
+    const webp = readFileSync(new URL(`../../public/${src.slice(2)}`, import.meta.url));
+    // Cabecera de WebP sin pérdida: ancho y alto menos uno, en 14 bits cada uno tras la firma 0x2f.
+    const inicio = webp.indexOf("VP8L") + 8;
+    assert.equal(webp[inicio], 0x2f, src);
+    const bits = webp.readUInt32LE(inicio + 1);
+    assert.deepEqual([(bits & 0x3fff) + 1, ((bits >>> 14) & 0x3fff) + 1], [GATA_CELDA * 4, GATA_CELDA], src);
+  }
 });
 
 test("sin arte, un traje sale como el peto, con su armadura dorada y sin brillo", () => {

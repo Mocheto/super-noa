@@ -5,6 +5,8 @@
 /* Entre la nube y la rueda, a un lado: en el centro taparía la gota. */
 .rueda-juego .duelo-rotulo { top: auto; bottom: 45%; left: 14px; transform: none; }
 
+/* En un móvil de pie, más pequeño: taparía el arcoíris. */
+@media (max-width: 500px) { .rueda-juego .duelo-cuenta { padding: 5px 7px; } .rueda-juego .duelo-cuenta svg { width: 36px; height: 20px; } }
 @media (orientation: landscape) { .rueda-juego .duelo-rotulo { top: 24%; bottom: auto; left: 28%; transform: translateX(-50%); } }
 @media (orientation: landscape) and (max-height: 540px) {
   .rueda-retrato { height: 64px; }

@@ -4,16 +4,16 @@ Dossier del arte del puesto de manzanas de la casa. Ticket: [El puesto de manzan
 
 ## Estado
 
-Pendiente de generar. El puesto ya se juega, apagado, con dibujos provisionales de `prototypes/tools/casa-puesto-provisional.py` (`?funciones=puesto`).
+Las cuatro láminas están generadas y montadas con `prototypes/tools/casa-puesto-recorte.py`. El puesto está encendido para todos.
 
 ## Qué hace falta
 
 | # | Lámina | Archivo final | Tamaño en la escena |
 |---|---|---|---|
-| 1 | El puestecito (`puesto`) | `sprites/casa-puesto-v1.webp` | 216 × 232 |
+| 1 | El puestecito (`puesto`) | `sprites/casa-puesto-v1.webp` | 236 × 232 |
 | 2 | Las comidas especiales (`comidas`) | `sprites/casa-especiales-v1.webp` | 5 celdas de 96 |
-| 3 | El castillo de cartón (`castillo`) | `sprites/casa-castillo-v1.webp` | 200 × 176 |
-| 4 | El trenecito y el proyector (`juguetes`) | `sprites/casa-tren-v1.webp` y `sprites/casa-proyector-v1.webp` | 2 celdas de 96 × 84 y 72 × 66 |
+| 3 | El castillo de cartón (`castillo`) | `sprites/casa-castillo-v1.webp` | 270 × 164 |
+| 4 | El trenecito y el proyector (`juguetes`) | `sprites/casa-tren-v1.webp` y `sprites/casa-proyector-v1.webp` | 2 celdas de 116 × 84 y 72 × 75 |
 
 La vía del tren, las estrellas de la pared, los brillos, las volteretas y los colores del gatito se hacen por código.
 

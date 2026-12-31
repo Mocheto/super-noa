@@ -117,7 +117,7 @@ test("el puesto de manzanas: comprar una tarta y el trenecito, y dar la tarta", 
     const progreso = JSON.parse(localStorage.getItem("super-noa-progress-v1")!) as Record<string, unknown>;
     if (!progreso.puesto) localStorage.setItem("super-noa-progress-v1", JSON.stringify({ ...progreso, totalApples: 200 }));
   });
-  await irAlMapa(page, "?funciones=puesto&casaHora=12&casaClima=sol");
+  await irAlMapa(page, "?casaHora=12&casaClima=sol");
   await boton(page, "CASA").click();
   await cerrarLlegada(page);
   await expect(boton(page, "Cesta del puesto")).toBeHidden();

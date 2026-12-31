@@ -10,33 +10,33 @@ import type { Juguete } from "../progreso/puesto.ts";
 type Punto = { x: number; y: number };
 type Caja = { left: number; top: number; width: number; height: number };
 
-export const HOJA_ESPECIALES = "./assets/sprites/casa-especiales-v0.webp";
+export const HOJA_ESPECIALES = "./assets/sprites/casa-especiales-v1.webp";
 /** Celdas de la lámina: tarta, helado, galleta, tarta a medias y migas. */
 export const CELDAS_ESPECIALES = 5;
 
 /** El puestecito, contra la tapia del jardín, detrás de la colchoneta. */
-export const PUESTO: Caja & { imagen: string } = { imagen: "./assets/sprites/casa-puesto-v0.webp", left: 478, top: 212, width: 216, height: 232 };
+export const PUESTO: Caja & { imagen: string } = { imagen: "./assets/sprites/casa-puesto-v1.webp", left: 468, top: 212, width: 236, height: 232 };
 
 /** Los juguetes en la habitación. Los que están en el suelo van a la profundidad de sus pies (`z`). */
-export const CASTILLO: Caja & { imagen: string; z: number } = { imagen: "./assets/sprites/casa-castillo-v0.webp", left: -66, top: 352, width: 200, height: 176, z: 528 };
-export const PROYECTOR: Caja & { imagen: string } = { imagen: "./assets/sprites/casa-proyector-v0.webp", left: 966, top: 157, width: 72, height: 66 };
+export const CASTILLO: Caja & { imagen: string; z: number } = { imagen: "./assets/sprites/casa-castillo-v1.webp", left: -91, top: 364, width: 270, height: 164, z: 528 };
+export const PROYECTOR: Caja & { imagen: string } = { imagen: "./assets/sprites/casa-proyector-v1.webp", left: 966, top: 148, width: 72, height: 75 };
 export const TREN = {
-  imagen: "./assets/sprites/casa-tren-v0.webp",
+  imagen: "./assets/sprites/casa-tren-v1.webp",
   /** Cada celda (la máquina y el vagón); las ruedas quedan `ruedas` px por encima de su borde. */
-  ancho: 96, alto: 84, ruedas: 6,
+  ancho: 116, alto: 84, ruedas: 3,
   /** La vía, una elipse delante de la pecera. */
-  via: { x: -215, y: 478, rx: 118, ry: 30 },
+  via: { x: -240, y: 478, rx: 126, ry: 30 },
   vueltaMs: 8000,
   vueltas: 2,
   /** Cuánto por detrás de la máquina va el vagón, en radianes. */
-  detras: 0.82,
+  detras: 0.9,
   /** Los pies del gatito, dentro del vagón. */
   asiento: 20,
 } as const;
 export const VIAJE_MS = TREN.vueltaMs * TREN.vueltas;
 
 /** Adónde va un gatito a usar cada juguete: a sentarse tras el muro del castillo o a subirse al tren. */
-export const SITIO_CASTILLO: SitioInteres = { x: 34, y: 492, para: "sentarse" };
+export const SITIO_CASTILLO: SitioInteres = { x: 44, y: 492, para: "sentarse" };
 export const SITIO_TREN: SitioInteres = { x: TREN.via.x, y: TREN.via.y + TREN.via.ry - TREN.asiento, para: "jugarSolo" };
 /** Donde queda al bajar del tren. */
 export const BAJA_DEL_TREN: Punto = { x: -110, y: 519 };

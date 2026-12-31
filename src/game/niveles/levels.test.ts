@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { webpSinPerdida } from "../comun/imagenTestUtils.ts";
+import { medidasWebp } from "../comun/imagenTestUtils.ts";
 import { levels } from "./levels.ts";
 import { GRAVITY, JUMP_SPEED, SKY_BOUNCE_SPEED, SPRING_SPEED } from "../partida/gameplay.ts";
 import { getStickerSprite, stickerCatalog } from "../progreso/stickers.ts";
@@ -135,7 +135,7 @@ test("los diecisiete jefes del álbum tienen retrato y duelo", () => {
     const boss = bossCatalog[level.boss];
     assert.ok(boss?.name);
     const portrait = readFileSync(new URL(`../../../public/${boss.assetAtlas?.slice(2) ?? `${boss.assetPrefix.slice(2)}-0.webp`}`, import.meta.url));
-    assert.ok(webpSinPerdida(portrait).width > 0, `Falta el retrato de ${boss.name}`);
+    assert.ok(medidasWebp(portrait).width > 0, `Falta el retrato de ${boss.name}`);
   }
 });
 
@@ -154,7 +154,7 @@ test("los muelles grandes llegan más alto que el doble salto y tienen destinos"
         spring.y - platform.y < springRise), `Sin destino alto para el muelle de ${level.id}`);
     }
   }
-  const muelle = webpSinPerdida(readFileSync(new URL("../../../public/assets/sprites/spring-large-v1.webp", import.meta.url)));
+  const muelle = medidasWebp(readFileSync(new URL("../../../public/assets/sprites/spring-large-v1.webp", import.meta.url)));
   assert.ok(muelle.alpha, "El muelle debe tener transparencia RGBA");
 });
 
@@ -472,21 +472,7 @@ test("todas las insignias del juego tienen un sprite transparente y su celda cor
     assert.equal(sprite.column, Number(sticker.id.at(-1)) - 1);
     assert.equal(sprite.src, `./assets/stickers/world-${sticker.world}-v1.webp`);
     const webp = readFileSync(new URL(`../../../public/${sprite.src.slice(2)}`, import.meta.url));
-    assert.equal(webp.toString("ascii", 0, 4), "RIFF");
-    assert.equal(webp.toString("ascii", 8, 12), "WEBP");
-    const format = webp.toString("ascii", 12, 16);
-    assert.ok(format === "VP8X" || format === "VP8L", `Formato WebP no esperado: ${format}`);
-    if (format === "VP8X") {
-      assert.equal(webp.readUIntLE(24, 3) + 1, 2172);
-      assert.equal(webp.readUIntLE(27, 3) + 1, 724);
-      assert.ok((webp[20] & 0x10) !== 0, "El atlas debe declarar transparencia");
-      assert.ok(webp.indexOf(Buffer.from("ALPH")) >= 0, "El atlas debe conservar la transparencia");
-    } else {
-      const losslessHeader = webp.readUInt32LE(21);
-      assert.equal((losslessHeader & 0x3fff) + 1, 2172);
-      assert.equal(((losslessHeader >>> 14) & 0x3fff) + 1, 724);
-      assert.ok((losslessHeader & 0x10000000) !== 0, "El atlas debe conservar la transparencia");
-    }
+    assert.deepEqual(medidasWebp(webp), { width: 2172, height: 724, alpha: true }, "El atlas debe conservar medidas y transparencia");
   }
 });
 

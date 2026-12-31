@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import test from "node:test";
+import { medidasWebp } from "../comun/imagenTestUtils.ts";
 import { leerFunciones } from "../comun/funciones.ts";
 import { accionesProgreso } from "./progressAcciones.ts";
 import { adoptarProgreso, emptyProgress, parseProgress, resetCampaignProgress, serializeProgress } from "./progress.ts";
@@ -24,11 +25,8 @@ test("Noa gata corre con cuatro pasos en todos los trajes", () => {
   for (const traje of TRAJES) {
     const { src } = dibujoDeNoa(traje, "gataCorrer");
     const webp = readFileSync(new URL(`../../../public/${src.slice(2)}`, import.meta.url));
-    // Cabecera de WebP sin pérdida: ancho y alto menos uno, en 14 bits cada uno tras la firma 0x2f.
-    const inicio = webp.indexOf("VP8L") + 8;
-    assert.equal(webp[inicio], 0x2f, src);
-    const bits = webp.readUInt32LE(inicio + 1);
-    assert.deepEqual([(bits & 0x3fff) + 1, ((bits >>> 14) & 0x3fff) + 1], [GATA_CELDA * 4, GATA_CELDA], src);
+    const { width, height } = medidasWebp(webp);
+    assert.deepEqual([width, height], [GATA_CELDA * 4, GATA_CELDA], src);
   }
 });
 

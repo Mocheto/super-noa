@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { webpSinPerdida } from "../comun/imagenTestUtils.ts";
+import { medidasWebp } from "../comun/imagenTestUtils.ts";
 import { detourArtwork, detourCatalog, detourLevel, detourLevels, detourScenery } from "./detours.ts";
 import { createDetourClock, advanceDetourClock, detourSupports } from "./detourMechanics.ts";
 import { normalizeDetours, visitDetour } from "./detourProgress.ts";
@@ -41,7 +41,7 @@ test("cinco desvíos declarativos separados de campaña, insignias y guardianes"
     ["atlases/secret-detours-v2.webp", 1280, 512],
     ["atlases/detour-switches-v2.webp", 768, 192],
   ] as const) {
-    const medidas = webpSinPerdida(png(path));
+    const medidas = medidasWebp(png(path));
     assert.equal(medidas.width, width);
     assert.equal(medidas.height, height);
   }

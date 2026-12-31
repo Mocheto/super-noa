@@ -1,11 +1,11 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import test from "node:test";
 import { cssAssetUrl, getImage, getLevelAssets } from "./assets.ts";
 import { levels } from "../niveles/levels.ts";
 import { mechanicSpriteSheets, type MechanicSprite } from "../partida/mechanicSprites.ts";
-import { readRgbaImage, webpSinPerdida } from "./imagenTestUtils.ts";
+import { readRgbaImage } from "./imagenTestUtils.ts";
 
 test("cada pantalla carga sus propios atlas y reutiliza las imágenes", () => {
   const originalImage = globalThis.Image;
@@ -139,17 +139,17 @@ test("el ascensor celeste usa un atlas RGBA completo para nube, palancas, guía,
 test("el arte de public es WebP sin PNG y cada ruta se pide una sola vez", () => {
   const pendientes = ["public/assets"];
   const png: string[] = [];
+  const pesados: string[] = [];
   while (pendientes.length) {
     const carpeta = pendientes.pop()!;
     for (const entrada of readdirSync(carpeta, { withFileTypes: true })) {
       if (entrada.isDirectory()) pendientes.push(`${carpeta}/${entrada.name}`);
       else if (entrada.name.endsWith(".png")) png.push(`${carpeta}/${entrada.name}`);
+      else if (entrada.name.endsWith(".webp") && statSync(`${carpeta}/${entrada.name}`).size > 1_000_000) pesados.push(`${carpeta}/${entrada.name}`);
     }
   }
-  assert.deepEqual(png, [], "el arte se publica como WebP sin pérdida: npm run recursos:webp");
-  for (const source of ["./assets/home-adventure-v3.webp", "./assets/sprites/noa-sprite-sheet.webp", "./assets/atlases/collectibles-v1.webp"]) {
-    webpSinPerdida(readFileSync(new URL(`../../../public/${source.slice(2)}`, import.meta.url)));
-  }
+  assert.deepEqual(png, [], "el arte se publica como WebP: npm run recursos:webp");
+  assert.deepEqual(pesados, [], "un dibujo de más de 1 MB tarda en la tableta: npm run recursos:webp aligera los grandes");
   const originalImage = globalThis.Image;
   const requested: string[] = [];
   globalThis.Image = class {
@@ -179,7 +179,7 @@ test("ningún dibujo de pegatinas, cielo o música invade la celda de al lado", 
     ...["sky-kingdom", "music"].map((mundo) => ({ ruta: `./assets/atlases/${mundo}-characters-v1.webp`, columnas: 5, filas: 2 })),
   ];
   for (const { ruta, columnas, filas } of laminas) {
-    // Las pegatinas van con pérdida: se leen con dwebp sin exigir VP8L.
+    // Las pegatinas van con pérdida: se leen con dwebp.
     const pam = execFileSync("dwebp", ["-quiet", "-pam", new URL(`../../../public/${ruta.slice(2)}`, import.meta.url).pathname, "-o", "-"], { maxBuffer: 1 << 30 });
     const inicio = pam.indexOf("ENDHDR\n") + 7;
     const cabecera = pam.toString("ascii", 0, inicio);

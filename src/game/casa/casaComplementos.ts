@@ -28,6 +28,7 @@ export const COMPLEMENTOS: Readonly<Record<number, Complemento>> = {
   11: { tipo: "sombrero", columna: 2, hundir: 14 }, // tulipán
   15: { tipo: "sombrero", columna: 3, hundir: 14 }, // gorra de revisor
   10: { tipo: "sombrero", columna: 4, hundir: 28 }, // gorro de aviador
+  18: { tipo: "sombrero", columna: 15, hundir: 14 }, // sombrero de mago
   1: { tipo: "bufanda", columna: 5 }, // pañuelo con margarita
   2: { tipo: "bufanda", columna: 6 }, // collar con amatista
   3: { tipo: "bufanda", columna: 7 }, // bufanda de estrellas

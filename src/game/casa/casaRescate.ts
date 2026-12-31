@@ -1,6 +1,6 @@
 /**
  * Quién vive en la casa (decisión «Llegar a la casa y llegar un gatito nuevo»): un gatito está rescatado cuando su
- * mundo está completo, el mismo criterio que la postal del álbum. Se mudan los diecisiete gatitos (mapa «Más gatitos en
+ * mundo está completo, el mismo criterio que la postal del álbum. Se mudan los dieciocho gatitos (mapa «Más gatitos en
  * la casa»), cinco como mucho en casa a la vez; el botón CASA aparece al rescatar al del mundo 1.
  */
 import { asegurarGatitos, llegadasPendientes, type CasaProgress } from "./casaProgreso.ts";
@@ -8,7 +8,7 @@ import { nivelesCampana as levels } from "../niveles/nivelesIndice.ts";
 import type { LevelStats } from "../progreso/progress.ts";
 
 /** Mundos cuyos gatitos se mudan a la casa: todos los que tienen gatito (y paleta del gato base). */
-export const MUNDOS_CASA: readonly number[] = Array.from({ length: 17 }, (_, i) => i + 1);
+export const MUNDOS_CASA: readonly number[] = Array.from({ length: 18 }, (_, i) => i + 1);
 
 type Estadisticas = Record<string, { completed?: boolean } | undefined>;
 

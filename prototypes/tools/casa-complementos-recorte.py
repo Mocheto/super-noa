@@ -6,7 +6,7 @@ Entrada: una carpeta con las tres láminas tal como salen del generador (cualqui
                              Duna, Tempo);
   casa-complementos-espalda  dos capas en fila (Luna y Celeste).
 Salida (WebP sin pérdida, a la escala del gatito grande del vestidor, con las celdas del armario):
-  public/assets/sprites/casa-complementos-v1.webp        quince celdas de 200 × 170 en fila, en el orden de arriba; cada
+  public/assets/sprites/casa-complementos-v1.webp        quince celdas de 200 × 170 en fila, en el orden de arriba (la 16, el sombrero de Burbuja, la añade después `taller-pociones-recorte.py`); cada
                                                          pieza colocada según su tipo, como en el armario
   public/assets/sprites/casa-complementos-capas-v1.webp  dos celdas de 260 × 240, cada capa colgando de arriba
 

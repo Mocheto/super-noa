@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { enCasaDe, llegadasDePaseo, llegadasPendientes, prepararCasa, presentar } from "./casa.ts";
 import { casaAbierta, gatitosRescatados, llegadasPorVer, MUNDOS_CASA, mundoCompleto } from "./casaRescate.ts";
-import { levels } from "../niveles/levels.ts";
+import { nivelesCampana as levels } from "../niveles/nivelesIndice.ts";
 import { worldCatalog } from "../mapa/worldMapData.ts";
 import "../../textos/zonas/casa.ts";
 import { t } from "../../textos/index.ts";
@@ -10,8 +10,8 @@ import { t } from "../../textos/index.ts";
 const completo = (...mundos: number[]) => Object.fromEntries(levels.filter((level) => mundos.includes(level.world)).map((level) => [level.id, { completed: true }]));
 const ahora = new Date(2026, 10, 19, 10);
 
-test("un gatito está rescatado con su mundo completo, como la postal, y se mudan los de los diecisiete mundos", () => {
-  assert.equal(MUNDOS_CASA.length, 17);
+test("un gatito está rescatado con su mundo completo, como la postal, y se mudan los de los dieciocho mundos", () => {
+  assert.equal(MUNDOS_CASA.length, 18);
   const casi = { ...completo(1), [levels.find((level) => level.world === 1)!.id]: { completed: false } };
   assert.equal(mundoCompleto(casi, 1), false);
   assert.deepEqual(gatitosRescatados(completo(1, 2, 3, 4, 8, 17)), [1, 2, 3, 4, 8, 17]);
@@ -41,10 +41,10 @@ test("los textos de la llegada nombran a cada gatito", () => {
 });
 
 test("con la casa llena, los recién llegados que no caben se quedan de paseo para elegir tras su «¡HOLA!»", () => {
-  const todos = Array.from({ length: 17 }, (_, i) => i + 1);
-  // Quien ya ha jugado todo y entra por primera vez: llegan los diecisiete y caben cinco.
+  const todos = Array.from({ length: 18 }, (_, i) => i + 1);
+  // Quien ya ha jugado todo y entra por primera vez: llegan los dieciocho y caben cinco.
   const estreno = prepararCasa(undefined, completo(...todos), ahora);
-  assert.equal(llegadasPendientes(estreno).length, 17);
+  assert.equal(llegadasPendientes(estreno).length, 18);
   assert.deepEqual(enCasaDe(estreno), [1, 2, 3, 4, 5]);
   assert.deepEqual(llegadasDePaseo(estreno, llegadasPendientes(estreno)), todos.slice(5));
   // Con sitio, el nuevo entra solo.

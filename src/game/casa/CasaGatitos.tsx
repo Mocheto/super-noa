@@ -80,6 +80,8 @@ import { AMPLIACION_PORTILLO, PORTILLO } from "../bosque/casaBosqueArte.ts";
 import { IconoNido, RetratoAnimal } from "../bosque/casaBosqueDibujos.tsx";
 import { esDeLaCueva, esDelNido } from "../progreso/regalos";
 import { CASTILLO, jugueteBajo, PROYECTOR, sitiosDeJuguetes, sobreElPuesto, TREN } from "./casaPuesto";
+import { enLaEstanteria, ESTANTERIA } from "./casaEstanteria";
+import { EstanteriaCasa } from "./EstanteriaCasa";
 import { DibujoEspecial, EstrellasProyector, JuguetesCasa, PuestoJardin, TartaEnElSuelo } from "./PuestoCasa";
 import { usePuesto } from "./usePuesto";
 import { ESPECIALES, esJuguete, impedimento, quedan, type Articulo, type Especial, type Juguete, type PuestoProgress } from "../progreso/puesto";
@@ -105,6 +107,10 @@ type Props = {
   manzanas?: number;
   onComprar?: (articulo: Articulo) => void;
   onDarEspecial?: (especial: Especial) => void;
+  /** Lo que le han regalado los amigos por sus encargos (con `funciones.encargos`); sin él, no hay estantería. */
+  recuerdos?: readonly string[];
+  /** Entra a dejar un recuerdo: la estantería se abre sola. */
+  abrirRecuerdos?: boolean;
   /** Un visitante gana un corazón de amistad (en el progreso de amigos). */
   onAmistad?: (animal: string) => void;
   onSalir: () => void;
@@ -115,6 +121,7 @@ type Props = {
 const BosqueCasa = lazy(() => import("../bosque/BosqueCasa").then((modulo) => ({ default: modulo.BosqueCasa })));
 const VestidorGatito = lazy(() => import("./VestidorGatito").then((modulo) => ({ default: modulo.VestidorGatito })));
 const VentanaPuesto = lazy(() => import("./VentanaPuesto").then((modulo) => ({ default: modulo.VentanaPuesto })));
+const VentanaRecuerdos = lazy(() => import("./VentanaRecuerdos").then((modulo) => ({ default: modulo.VentanaRecuerdos })));
 const BanoGatito = lazy(() => import("./BanoGatito").then((modulo) => ({ default: modulo.BanoGatito })));
 
 const HABITACION = HABITACION_CASA;
@@ -175,10 +182,12 @@ const ANIMACION_DE_VIDA: Record<EstadoVida, AnimacionGato> = { andar: "andar", s
  * acariciar desde el menú del gatito, lanzar la pelota y barrer las huellas) en una habitación de 1280 × 540 que se
  * desliza con el dedo. La habitación, los objetos y los gatitos son provisionales hasta que llegue su arte.
  */
-export function CasaGatitos({ casa: guardada, levelStats, reduceMotion, muted, effectsVolume, musicVolume, onGuardar, regalos: regalosGuardados, onGuardarRegalos, puesto: puestoGuardado, manzanas = 0, onComprar, onDarEspecial, onAmistad, onSalir, traje = TRAJE_DE_SIEMPRE }: Props) {
+export function CasaGatitos({ casa: guardada, levelStats, reduceMotion, muted, effectsVolume, musicVolume, onGuardar, regalos: regalosGuardados, onGuardarRegalos, puesto: puestoGuardado, manzanas = 0, onComprar, onDarEspecial, recuerdos, abrirRecuerdos = false, onAmistad, onSalir, traje = TRAJE_DE_SIEMPRE }: Props) {
   const inicial = useMemo(() => conNecesidadesDePrueba(prepararCasa(guardada, levelStats, new Date()), pruebas), [guardada, levelStats]);
   const [casa, setCasa] = useState(inicial);
   const [llegan] = useState(() => llegadasPendientes(inicial));
+  const [mirandoRecuerdos, setMirandoRecuerdos] = useState(abrirRecuerdos);
+  const [recuerdoNuevo, setRecuerdoNuevo] = useState(abrirRecuerdos);
   // La primera llegada a la casa (nadie presentado aún): al cerrarla, la bandeja brilla una vez.
   const [estreno] = useState(() => inicial.presentados.length === 0 && llegadasPendientes(inicial).length > 0);
   // Todo lo que se programa para luego se cancela al cerrar la casa (issue 309).
@@ -764,6 +773,7 @@ export function CasaGatitos({ casa: guardada, levelStats, reduceMotion, muted, e
       mariposa: mariposasVisibles && mariposaBajo(toque, mariposasEn(momento).map((m) => m.activa ? null : m)) >= 0,
       puerta: sobreLaPuerta(estancia, toque.x, toque.y),
       puesto: funciones.puesto && enJardin && sobreElPuesto(toque), juguete: !enJardin && jugueteBajo(toque, juguetes) !== null,
+      estanteria: !enJardin && recuerdos !== undefined && enLaEstanteria(toque),
     };
     const hacer: Record<Toque, () => boolean | void> = {
       subir: () => mirarMadriguera(false),
@@ -780,6 +790,7 @@ export function CasaGatitos({ casa: guardada, levelStats, reduceMotion, muted, e
       mariposa: () => tocarMariposaLuego(toque, momento),
       puerta: () => cruzarPuerta(),
       puesto: () => { if (!acostando) delPuesto.abrir(); },
+      estanteria: () => { if (!acostando) setMirandoRecuerdos(true); },
       juguete: () => { const juguete = jugueteBajo(toque, juguetes); if (juguete) delPuesto.tocarJuguete(juguete, momento); },
     };
     // Cada candidato lo atiende, salvo un rincón si el toque no es suyo: entonces, el siguiente.
@@ -975,6 +986,7 @@ export function CasaGatitos({ casa: guardada, levelStats, reduceMotion, muted, e
         ? { noa: { x: Math.round(noa.x), y: Math.round(noa.y), cuadro: cuadroDeNoa(noa, performance.now()), mira: noa.mira, ropa: ropaDeNoa, ...(enCama && noaEnCasa.arropada ? { arropada: true } : {}) } }
         : {}),
       ...(funciones.puesto ? { puesto: { juguetes: [...juguetes], tren: Math.round(delPuesto.msDeViaje(performance.now())), estrellas: delPuesto.estrellas } } : {}),
+      ...(!enJardin && recuerdos ? { recuerdos: [...recuerdos] } : {}),
       // En el jardín, la foto guarda cómo estaba cada macetero.
       ...(enJardin ? { jardin: { maceteros: jardinDe(casa).maceteros.map(celdaDeMacetero), ...(visita ? { visitante: { animal: visita.animal, ...piesVisitante } } : {}) } } : {}),
     };
@@ -1120,6 +1132,7 @@ export function CasaGatitos({ casa: guardada, levelStats, reduceMotion, muted, e
             onClick={(event) => { if (event.detail === 0) cruzarPuerta(); }} />}
           {(fase === "entrando" || luzPuerta > 0) && <div key={`luz-${luzPuerta}`} className="casa-luz-puerta" style={{ left: porcentajeX(enJardin ? JARDIN.sitios.puerta.x : PUERTA_X) }} />}
           {enJardin && funciones.puesto && <PuestoJardin onAbrir={() => { if (!acostando) delPuesto.abrir(); }} />}
+          {!enJardin && recuerdos && <EstanteriaCasa recuerdos={recuerdos} onAbrir={fase === "casa" && !decorando && !acostando ? () => setMirandoRecuerdos(true) : null} />}
           {!enJardin && juguetes.length > 0 && <JuguetesCasa juguetes={juguetes} ms={delPuesto.viaje ? delPuesto.msDeViaje(ahora) : 0} onUsar={fase === "casa" && !decorando ? (juguete) => delPuesto.tocarJuguete(juguete, performance.now()) : null} />}
           {delPuesto.tarta && <TartaEnElSuelo centro={delPuesto.tarta.centro} faltan={delPuesto.tarta.faltan.length} total={delPuesto.tarta.total} />}
           {delPuesto.estrenado && !enJardin && <i key={delPuesto.estrenado.id} className="casa-estreno" aria-hidden="true" style={{ left: CENTRO_JUGUETE[delPuesto.estrenado.juguete].x, top: CENTRO_JUGUETE[delPuesto.estrenado.juguete].y }} />}
@@ -1230,6 +1243,8 @@ export function CasaGatitos({ casa: guardada, levelStats, reduceMotion, muted, e
       onToque={() => sonidoRef.current?.golpeBano("campanita")} onListo={salirDelVestidor} /></Suspense>}
     {bano !== null && <Suspense fallback={null}><BanoGatito nombre={nombreDe(bano)} mundo={bano} hoja={hojaBano} hojaLimpia={hojaLimpia} reduceMotion={reduceMotion} onSalir={() => { sonidoRef.current?.bucleBano(null); setBano(null); }} onTerminar={terminarBano} onSonido={sonarBano} onSonidoCepillado={sonarCepillado} /></Suspense>}
     {delPuesto.abierto && <Suspense fallback={null}><VentanaPuesto puesto={puestoGuardado} total={manzanas} onComprar={comprarEnElPuesto} onCerrar={delPuesto.cerrar} /></Suspense>}
+    {mirandoRecuerdos && recuerdos && fase === "casa" && <Suspense fallback={null}><VentanaRecuerdos recuerdos={recuerdos} nuevo={recuerdoNuevo}
+      onCerrar={() => { setMirandoRecuerdos(false); if (recuerdoNuevo) centrar(ESTANTERIA.left + ESTANTERIA.width / 2); setRecuerdoNuevo(false); }} /></Suspense>}
     {buenasNoches === "ventana" && <VentanaBuenasNoches onCerrar={cerrarBuenasNoches} />}
     {eligiendo && <VentanaEnCasa casa={casa} orden={eligiendo.orden} llena={llena} hojaDe={hojaDe} onCambiar={cambiarDeSitio} onCerrar={cerrarEleccion} />}
     {premio && <TarjetaRegalo nombre={tClave(`casa.decorar.mueble.${premio.mueble}.oculto`)} que={`casa.regalo.que.${premio.mueble}.rotulo`} onClose={ponerPremio}>

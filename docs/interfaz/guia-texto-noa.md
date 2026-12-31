@@ -54,6 +54,7 @@ Lista cerrada. Una palabra nueva entra solo si llega con su pictograma, y entonc
 | Controles | JUGAR, PAUSA, SONIDO, SIN SONIDO, CERRAR, SEGUIR, OTRA VEZ, ATRAS, ARRIBA, ABAJO, IZQUIERDA, DERECHA |
 | Elogios y avisos | ¡BIEN!, ¡MUY BIEN!, ¡BRAVO!, ¡GENIAL!, ¡CASI!, ¡OJO!, ¡CUIDADO!, ¡HOLA!, ¡ADIOS! |
 | Pequeñas | SI, NO, MAS, OTRO, OTRA, TODO, NUEVO, NUEVA, CERRADO, LISTA, AQUI, YA, DE, Y, EN, AL, LA, EL, LOS, LAS, UN, UNA, TU, SU, CON, SIN, POR |
+| Encargos de los amigos (su dibujo es el del objeto, encima) | MI GORRO, MI CATALEJO, MI HUEVO, MI MANTA, MI PARAGUAS, MI MARACA, MI CANCION, MI CASCABEL, MI CANTIMPLORA, MI SILBATO, DARSELO, RECUERDOS |
 | Puesto de manzanas (su dibujo es el del propio artículo, encima) | PUESTO, COMPRA, TARTA, HELADO, GALLETA, CASTILLO, ESTRELLAS, TREN |
 | Animales del juego | ABEJA, LOBO, JABALI, PERRITO, PEZ, ERIZO, LORO, DINO, DRAGON, PINGUINO |
 

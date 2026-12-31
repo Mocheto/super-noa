@@ -1,0 +1,51 @@
+/* Los encargos de los amigos: el que asoma en el mapa, sus ventanas y la estantería de recuerdos. */
+.dibujo-encargo { display: block; width: 100%; aspect-ratio: 1; background-repeat: no-repeat; background-size: 500% 200%; }
+
+.encargo-amigo, .encargo-aviso { position: absolute; z-index: 6; padding: 0; border: 0; background: none; cursor: pointer; }
+/* Asoma a la derecha de su mundo, para no taparse con Noa. */
+.encargo-amigo { width: 116px; height: 158px; transform: translate(4px, calc(-100% - 26px)); display: grid; align-items: end; justify-items: center; filter: drop-shadow(0 3px 0 #24152f88); }
+.encargo-amigo .friend-sprite { width: 116px; height: 93px; image-rendering: pixelated; animation: encargo-asoma 1.6s ease-in-out infinite; }
+.encargo-globo { position: absolute; top: 0; left: 50%; width: 74px; height: 66px; margin-left: -37px; display: grid; place-items: center; border: 4px solid #3d1430; border-radius: 22px; background: #fff8e9; }
+.encargo-globo::after { content: ""; position: absolute; bottom: -13px; left: 24px; border: 9px solid transparent; border-top-color: #3d1430; border-bottom: 0; }
+.encargo-globo .dibujo-encargo { width: 48px; }
+.encargo-aviso { width: 96px; height: 96px; margin: -48px 0 0 -48px; border: 4px solid #3d1430; border-radius: 50%; background: #fff8e9; box-shadow: 0 0 0 4px #ffd76a; display: grid; place-items: center; animation: encargo-late 1.2s ease-in-out infinite; }
+.encargo-aviso .friend-sprite { width: 74px; height: 59px; image-rendering: pixelated; }
+.encargo-flecha { position: absolute; inset: 0; }
+.encargo-flecha::after { content: ""; position: absolute; right: -24px; top: 50%; margin-top: -13px; border: 13px solid transparent; border-left: 17px solid #ffd76a; border-right: 0; filter: drop-shadow(0 0 1px #3d1430); }
+.encargo-amigo:focus-visible, .encargo-aviso:focus-visible { outline: 4px solid #fff2a3; outline-offset: 2px; }
+@keyframes encargo-asoma { 50% { transform: translateY(-7px) rotate(3deg); } }
+@keyframes encargo-late { 50% { scale: 1.1; } }
+
+.encargo-duo { display: flex; align-items: center; justify-content: center; gap: 18px; }
+.encargo-duo .friend-sprite { width: min(210px, 34vh); height: auto; image-rendering: pixelated; }
+.encargo-duo .dibujo-encargo { width: min(120px, 22vh); }
+.encargo-duo.is-contento > * { animation: encargo-asoma .8s ease-in-out infinite; }
+.encargo-manzanas { margin: 0; font-size: 28px; }
+
+.estanteria-baldas { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; width: min(78vw, 480px); box-sizing: border-box; padding: 10px; border: 5px solid #5b3420; border-radius: 12px; background: #a9683a; }
+.estanteria-hueco { display: grid; place-items: center; aspect-ratio: 1 / .95; min-width: 0; padding: 4px; border: 0; border-bottom: 8px solid #d59a5e; border-radius: 6px 6px 0 0; background: #6e4126; }
+button.estanteria-hueco { cursor: pointer; }
+button.estanteria-hueco[aria-pressed="true"] { background: #8d5a35; box-shadow: 0 0 0 4px #ffd76a; }
+.estanteria-hueco .dibujo-encargo { width: min(100%, 72px); }
+.estanteria-quien { display: flex; align-items: center; justify-content: center; gap: 14px; min-height: 100px; }
+.estanteria-quien .friend-sprite { flex: none; width: 116px; height: 93px; image-rendering: pixelated; animation: encargo-asoma .8s ease-in-out 4; }
+@media (max-height: 480px) { .estanteria-quien { min-height: 56px; } .estanteria-quien .friend-sprite { width: 70px; height: 56px; } .estanteria-baldas { width: 340px; padding: 6px; } .estanteria-hueco { aspect-ratio: 1 / .75; border-bottom-width: 5px; } .estanteria-hueco .dibujo-encargo { width: 40px; } .encargo-duo .friend-sprite { width: 120px; } .encargo-duo .dibujo-encargo { width: 74px; } }
+
+/* La estantería en la pared de la habitación. */
+.casa-estanteria { position: absolute; padding: 0; border: 0; background: none; pointer-events: none; }
+.casa-estanteria-balda { position: absolute; left: 0; right: 0; height: 16px; border: 4px solid #3d2030; border-radius: 5px; background: #a9683a; box-shadow: inset 0 4px 0 #c98a55; }
+.casa-estanteria .dibujo-encargo { position: absolute; }
+
+/* La pantalla en la que está lo perdido, en la tarjeta de su mundo. */
+.level-encargo { position: absolute; z-index: 1; top: -18px; right: -8px; pointer-events: none; display: grid; place-items: center; width: 46px; height: 46px; border: 3px solid #3d1430; border-radius: 50%; background: #fff8e9; box-shadow: 0 0 0 3px #ffd76a; animation: encargo-late 1.2s ease-in-out infinite; }
+.level-encargo .dibujo-encargo { width: 32px; }
+
+@media (prefers-reduced-motion: reduce) { .encargo-amigo .friend-sprite, .encargo-aviso, .encargo-duo.is-contento > *, .level-encargo { animation: none; } }
+.reduce-motion :is(.encargo-amigo .friend-sprite, .encargo-aviso, .encargo-duo.is-contento > *, .level-encargo) { animation: none; }
+
+/* En apaisado de móvil el bocadillo va al lado: encima quedaría bajo los marcadores. */
+@media (max-height: 480px) {
+  .encargo-amigo { height: 93px; }
+  .encargo-globo { top: 6px; left: 100%; margin-left: 2px; }
+  .encargo-globo::after { bottom: 20px; left: -13px; border: 9px solid transparent; border-right-color: #3d1430; border-left: 0; }
+}

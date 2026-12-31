@@ -32,6 +32,7 @@ import { funciones } from "./game/comun/funciones";
 import { trajePuesto } from "./game/progreso/trajes";
 import { casaAbierta, conMundosCompletos, llegadasPorVer } from "./game/casa/casaRescate";
 import { completarPantalla, ganarRegaloDePantalla } from "./game/progreso/progressAcciones";
+import { encargoDeHoy, sitioDelEncargo } from "./game/progreso/encargos";
 import { regaloEsperando } from "./game/progreso/regalos";
 import "./game/casa/regaloArte";
 import { t } from "./textos";
@@ -71,6 +72,7 @@ const PruebaPaletas = lazy(() => import("./game/casa/PruebaPaletas").then((modul
 const devPaletas = import.meta.env.DEV && new URLSearchParams(window.location.search).has("paletas");
 /** En desarrollo, `?prueba=casa&gatitos=6` abre la casa como si los mundos 1 a 6 estuvieran completos (y la casa lo guarda). */
 const devGatitos = import.meta.env.DEV ? Number(new URLSearchParams(window.location.search).get("gatitos")) || (new URLSearchParams(window.location.search).has("bosque") ? 12 : 0) : 0;
+const VentanaEncargoHallado = lazy(() => import("./game/partida/VentanaEncargoHallado").then((module) => ({ default: module.VentanaEncargoHallado })));
 const CatParty = lazy(() => import("./game/minijuegos/CatPartyGame").then((module) => ({ default: module.CatParty })));
 
 type Completar = Extract<AccionPartida, { tipo: "completar" }>;
@@ -114,6 +116,18 @@ export default function App() {
   const traje = trajePuesto(progress.traje, funciones.trajes);
   const forestComplete = Boolean(progress.levelStats[CAT_PARTY_LEVEL_ID]?.completed);
   const displayedLevel = activeDetour ? detourLevel(activeDetour) : activeLevel;
+  // Lo que ha perdido un amigo en esta pantalla, y la ventana de haberlo encontrado, un poco después de cogerlo.
+  const [encargoHallado, setEncargoHallado] = useState<string | null>(null);
+  const [abrirRecuerdos, setAbrirRecuerdos] = useState(false);
+  const esperaHallado = useRef<number | undefined>(undefined);
+  useEffect(() => () => window.clearTimeout(esperaHallado.current), [levelRun, screen]);
+  const encargoDeAhora = funciones.encargos ? encargoDeHoy(progress.encargos, progress.levelStats, new Date()) : null;
+  const encargoAqui = encargoDeAhora?.pantalla === activeLevel.id ? { id: encargoDeAhora.id, ...sitioDelEncargo(encargoDeAhora, progress.encargos) } : null;
+  const enseñaHallado = encargoHallado !== null && screen === "game" && !paused;
+  const handleEncargo = useCallback((id: string) => {
+    acciones.encontrarEncargo(id);
+    esperaHallado.current = window.setTimeout(() => setEncargoHallado(id), 700);
+  }, [acciones]);
   const playSound = useEfectos({ muted, effectsVolume });
   const audioMessage = useMusicaDeFondo(musicaDePantalla(screen, activeLevel, { shopActive: partida.enTienda, paused, muted, musicVolume, starActive }));
 
@@ -131,7 +145,7 @@ export default function App() {
   }, [screen]);
 
   usePausaAutomatica(screen, conReloj(screen), setPaused);
-  useMandoEnMenus(!((screen === "game" || screen === "boss") && !paused && !ventanas.ajustes && !ventanas.ayuda && !ventanas.creditos && !ventanas.album), screen, ajustarVolumen);
+  useMandoEnMenus(!((screen === "game" || screen === "boss") && !paused && !enseñaHallado && !ventanas.ajustes && !ventanas.ayuda && !ventanas.creditos && !ventanas.album), screen, ajustarVolumen);
 
   useEffect(() => {
     if (screen !== "secret-transition" || paused) return;
@@ -322,7 +336,9 @@ export default function App() {
           </header>
           <Suspense fallback={<p className="lazy-loading" role="status"><Texto clave="partida.hud.cargando.rotulo" /></p>}>
             <WorldMap key={progress.unlocked === 0 ? "new-adventure" : "adventure"} progress={progress} startingWorld={partida.mundoDelMapa ?? (levelRun > 0 ? displayedLevel.world : undefined)} summaries={worldProgress} isLevelUnlocked={isLevelUnlocked} onBeginLevel={beginLevel} onOpenCatParty={openCatParty} onOpenAvioneta={() => mandar({ tipo: "avioneta" })} reduceMotion={reduceMotion} onDetourReveal={handleDetourReveal}
-              onOpenCasa={funciones.casa && casaAbierta(progress.levelStats) ? () => irA("casa") : undefined} regaloEnCasa={funciones.regalos && regaloEsperando(progress.regalos)} onPonerTraje={funciones.trajes ? acciones.ponerTraje : undefined} menuAdultos={menuMapa} />
+              onDevolverEncargo={funciones.encargos ? () => acciones.devolverEncargo(new Date()) : undefined}
+              onVerRecuerdos={funciones.casa && casaAbierta(progress.levelStats) ? () => { setAbrirRecuerdos(true); irA("casa"); } : undefined}
+              onOpenCasa={funciones.casa && casaAbierta(progress.levelStats) ? () => { setAbrirRecuerdos(false); irA("casa"); } : undefined} regaloEnCasa={funciones.regalos && regaloEsperando(progress.regalos)} onPonerTraje={funciones.trajes ? acciones.ponerTraje : undefined} menuAdultos={menuMapa} />
           </Suspense>
         </section>
       )}
@@ -340,7 +356,7 @@ export default function App() {
       {screen === "casa" && <Suspense fallback={<p className="lazy-loading" role="status"><Texto clave="partida.hud.cargando.rotulo" /></p>}>
         {devPaletas ? <PruebaPaletas /> : <CasaGatitos traje={traje} key={`casa-${casaVersion}`} casa={progress.casa} levelStats={devGatitos ? conMundosCompletos(progress.levelStats, devGatitos) : progress.levelStats} reduceMotion={reduceMotion} muted={muted} effectsVolume={effectsVolume} musicVolume={musicVolume}
           onGuardar={acciones.guardarCasa} regalos={progress.regalos} onGuardarRegalos={acciones.guardarRegalos}
-          puesto={progress.puesto} manzanas={lifetimeApples(progress)} onComprar={acciones.comprarEnPuesto} onDarEspecial={acciones.darEspecialDelPuesto} onAmistad={acciones.amistad} onSalir={() => irA("map")} />}
+          puesto={progress.puesto} manzanas={lifetimeApples(progress)} onComprar={acciones.comprarEnPuesto} onDarEspecial={acciones.darEspecialDelPuesto} recuerdos={funciones.encargos ? progress.encargos?.recuerdos ?? [] : undefined} abrirRecuerdos={abrirRecuerdos} onAmistad={acciones.amistad} onSalir={() => irA("map")} />}
       </Suspense>}
       {screen === "cat-party" && <Suspense fallback={<p className="lazy-loading" role="status"><Texto clave="partida.hud.cargando.rotulo" /></p>}>
         <CatParty paused={paused} muted={muted} musicVolume={musicVolume} effectsVolume={effectsVolume} reduceMotion={reduceMotion}
@@ -362,8 +378,11 @@ export default function App() {
           {!bossReplay && <Suspense fallback={<p className="lazy-loading lazy-loading-game" role="status"><Texto clave="partida.hud.cargando.rotulo" /></p>}>
             {activeLevel.world === 18 ? <TallerGame traje={traje} key={`taller-${activeLevel.id}-${levelRun}`} level={activeLevel} hud={screen === "boss" ? null : hudEsquinas} running={screen === "game" && !paused} reduceMotion={reduceMotion}
               onComplete={handleCanvasComplete} onBossEncounter={handleBossEncounter} onSnapshot={handleSnapshot} onAppleCollected={handleAppleCollected} playSound={playSound} />
-            : <GameCanvas traje={traje} key={`game-${activeLevel.id}-${levelRun}`} level={activeLevel} hud={hudEsquinas} running={screen === "game" && !paused} onLoseLife={handleLoseLife} onComplete={handleCanvasComplete} onBossEncounter={handleBossEncounter} onSecretExit={handleSecretExit} onWaterExit={handleWaterExit} onSnapshot={handleSnapshot} onAppleCollected={handleAppleCollected} onShopVisit={handleShopVisit} onShopWin={handleShopWin} onShopActiveChange={handleShopActive} onDetourVisit={handleDetourVisit} onDetourComplete={handleDetourComplete} onDetourActiveChange={handleDetourActive} onFriendGreeted={handleFriendGreeted} onReturn={() => irA("map")} reduceMotion={reduceMotion} playSound={playSound} />}
+            : <GameCanvas traje={traje} key={`game-${activeLevel.id}-${levelRun}`} level={activeLevel} encargo={encargoAqui} onEncargo={handleEncargo} hud={hudEsquinas} running={screen === "game" && !paused && !enseñaHallado} onLoseLife={handleLoseLife} onComplete={handleCanvasComplete} onBossEncounter={handleBossEncounter} onSecretExit={handleSecretExit} onWaterExit={handleWaterExit} onSnapshot={handleSnapshot} onAppleCollected={handleAppleCollected} onShopVisit={handleShopVisit} onShopWin={handleShopWin} onShopActiveChange={handleShopActive} onDetourVisit={handleDetourVisit} onDetourComplete={handleDetourComplete} onDetourActiveChange={handleDetourActive} onFriendGreeted={handleFriendGreeted} onReturn={() => irA("map")} reduceMotion={reduceMotion} playSound={playSound} />}
           </Suspense>}
+
+          {enseñaHallado && <Suspense fallback={null}><VentanaEncargoHallado id={encargoHallado}
+            onDar={() => { setEncargoHallado(null); volverAlMapa(); }} onSeguir={() => setEncargoHallado(null)} /></Suspense>}
 
           {screen === "boss" && activeLevel.boss && <DueloDelGuardian traje={traje} level={{ id: activeLevel.id, boss: activeLevel.boss }} levelRun={levelRun} paused={paused} muted={muted}
             musicVolume={musicVolume} effectsVolume={effectsVolume} reduceMotion={reduceMotion} levelCompleted={Boolean(progress.levelStats[activeLevel.id]?.completed)}

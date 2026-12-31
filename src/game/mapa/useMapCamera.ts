@@ -106,7 +106,7 @@ export function useMapCamera(viewportRef: RefObject<HTMLDivElement | null>, init
     if (point.x >= 0 && point.x <= 100 && point.y >= 0 && point.y <= 100) showNear(point);
   };
   return {
-    frame, overview, showAll, showNear, centerOn, ensureVisible, zoomBy,
+    frame, viewport, overview, showAll, showNear, centerOn, ensureVisible, zoomBy,
     atMin: frame.width <= fit + 1, atMax: frame.width >= max - 1,
     viewportEvents: { onPointerDown, onPointerMove, onPointerUp, onPointerLeave, onPointerCancel: onPointerUp, onLostPointerCapture, onClick, onClickCapture },
   };

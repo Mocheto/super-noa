@@ -7,6 +7,7 @@ import { DECORACION_DE_SIEMPRE, type CasaProgress } from "../casa/casaProgreso.t
 import { casaAbierta } from "../casa/casaRescate.ts";
 import { ganarRegalo, type RegalosProgress } from "./regalos.ts";
 import { comprar, puestoDe, sacarEspecial, type Articulo, type Especial } from "./puesto.ts";
+import { devolver, encontrar, MANZANAS_ENCARGO } from "./encargos.ts";
 import { completeSecretShop, visitSecretShop } from "../minijuegos/secretShopProgress.ts";
 import { visitDetour } from "../niveles/detourProgress.ts";
 import { addHeart } from "./friendProgress.ts";
@@ -89,6 +90,17 @@ const conPuesto = (current: Progress, puesto: Progress["puesto"]): Progress => p
 export const comprarEnPuesto = (current: Progress, articulo: Articulo): Progress => conPuesto(current, comprar(current.puesto, lifetimeApples(current), articulo));
 export const darEspecialDelPuesto = (current: Progress, especial: Especial): Progress => conPuesto(current, sacarEspecial(current.puesto, especial));
 
+/** Ha encontrado lo que perdió un amigo; lo lleva encima hasta devolvérselo en el mapa. */
+export function encontrarEncargo(current: Progress, id: string): Progress {
+  const encargos = encontrar(current.encargos, id);
+  return encargos === current.encargos ? current : { ...current, encargos };
+}
+/** Se lo devuelve: recibe sus manzanas y el recuerdo. Sin nada que dar, el mismo objeto. */
+export function devolverEncargo(current: Progress, ahora: Date): Progress {
+  const encargos = devolver(current.encargos, ahora);
+  return encargos === current.encargos ? current : { ...collectLifetimeApples(funciones.puesto ? abrirPuesto(current) : current, MANZANAS_ENCARGO), encargos };
+}
+
 /** El traje elegido en el mapa; elegir el que ya lleva no cambia nada. */
 export const ponerTraje = (current: Progress, traje: TrajeId): Progress => current.traje === traje ? current : { ...current, traje };
 
@@ -113,6 +125,8 @@ export const accionesProgreso = {
   guardarRegalos: conRegalos,
   comprarEnPuesto,
   darEspecialDelPuesto,
+  encontrarEncargo,
+  devolverEncargo,
   ponerTraje,
   amistad: (current: Progress, kind: string) => addHeart(current, kind),
   borrar: resetCampaignProgress,

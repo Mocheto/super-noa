@@ -94,7 +94,7 @@ Lo que un animal amigo le pide a Noa desde su mundo del mapa: encontrar algo que
 _Avoid_: Misión, tarea
 
 **Recuerdo**:
-Cosa que un amigo le da a Noa al cumplir su encargo y que se queda en la casa.
+Cosa que un amigo le da a Noa al cumplir su encargo y que se queda en la estantería de la casa.
 _Avoid_: Regalo (es el de las decoraciones), premio
 
 **Puesto de manzanas**:

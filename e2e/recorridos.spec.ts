@@ -135,3 +135,20 @@ test("el puesto de manzanas: comprar una tarta y el trenecito, y dar la tarta", 
   await expect(page.locator(".casa-tarta")).toBeVisible();
   await expect(boton(page, "Cesta del puesto")).toBeHidden();
 });
+
+test("un encargo encontrado: darlo en el mapa y ver el recuerdo en la casa", async ({ page }) => {
+  await page.addInitScript(() => {
+    const progreso = JSON.parse(localStorage.getItem("super-noa-progress-v1")!) as Record<string, unknown>;
+    if (!progreso.encargos) localStorage.setItem("super-noa-progress-v1", JSON.stringify({ ...progreso, encargos: { recuerdos: [], encontrados: 1, devueltos: 0, ultimo: "gorro" } }));
+  });
+  await irAlMapa(page, "?casaHora=12&casaClima=sol");
+  await expect(page.getByRole("dialog", { name: "¡GRACIAS, NOA!" })).toBeVisible();
+  // Las ventanas de premio no aceptan toques el primer medio segundo.
+  await page.waitForTimeout(700);
+  await page.getByRole("dialog").getByRole("button", { name: "A CASA" }).click();
+  await cerrarLlegada(page);
+  const recuerdos = page.getByRole("dialog", { name: "RECUERDOS" });
+  await expect(recuerdos.getByRole("button", { name: "El gorro del pingüino." })).toHaveAttribute("aria-pressed", "true");
+  await recuerdos.getByRole("button", { name: "VUELVE" }).click();
+  await expect(boton(page, "Estantería de recuerdos de los amigos: 1 de 10")).toBeAttached();
+});

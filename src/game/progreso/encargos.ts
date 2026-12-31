@@ -33,7 +33,7 @@ export const ENCARGOS: readonly EncargoDatos[] = [
 export const encargoDe = (id: string | undefined) => ENCARGOS.find((encargo) => encargo.id === id);
 
 /** Lámina de los objetos: cinco columnas por dos filas, en el orden de `ENCARGOS`. */
-export const LAMINA_ENCARGOS = "./assets/sprites/encargos-objetos-v0.webp";
+export const LAMINA_ENCARGOS = "./assets/sprites/encargos-objetos-v1.webp";
 export const COLUMNAS_ENCARGOS = 5;
 export const MANZANAS_ENCARGO = 20;
 /** Con los diez recuerdos en casa, los amigos vuelven a perder cosas, pero no todos los días. */

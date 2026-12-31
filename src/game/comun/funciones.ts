@@ -10,7 +10,7 @@
  * - `trajes`: los trajes de Noa (botón TRAJES del mapa y su dibujo). Encendidos desde que está montado el arte.
  * - `taller`: el mundo 18, el Taller de las Pociones, con las transformaciones. Encendido desde que tiene su arte.
  * - `puesto`: el puesto de manzanas del jardín de la casa y lo que se compra en él. Encendido desde que tiene su arte.
- * - `encargos`: un amigo pide en el mapa algo que ha perdido, y sus recuerdos en la casa. Encendido, con dibujos provisionales.
+ * - `encargos`: un amigo pide en el mapa algo que ha perdido, y sus recuerdos en la casa. Encendido desde que tiene su arte.
  *
  * Los amigos y los paseos están apagados mientras se rehace la parte de amigos. Para probarlos, también en la web
  * publicada, se encienden a petición con `?funciones=amigos,paseos` en la dirección.

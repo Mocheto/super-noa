@@ -147,6 +147,7 @@ export const themeNames = conTextos({} as Record<Theme, string>, {
   "sky-dawn": "temas.sky-dawn.rotulo",
   "sky-blue": "temas.sky-blue.rotulo",
   "sky-stars": "temas.sky-stars.rotulo",
+  "potion-workshop": "temas.potion-workshop.rotulo",
 });
 
 const skyCloud = (x: number, y: number, width = 190): Platform => ({ x, y, width, height: 30, kind: "sky-cloud" });

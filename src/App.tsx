@@ -58,6 +58,13 @@ const GameCanvas = lazy(() => Promise.all([import("./game/GameCanvas"), import("
     return <juego.GameCanvas {...props} level={niveles.nivelCompleto(level)} />;
   },
 })));
+// Las pantallas del Taller de las Pociones no las juega el lienzo de la campaña, sino el de sus salas.
+const TallerGame = lazy(() => Promise.all([import("./game/TallerGame"), import("./game/tallerNiveles")]).then(([juego, { tallerLevels }]) => ({
+  default: function TallerGameConNivel({ level, ...props }: Omit<ComponentProps<typeof juego.TallerGame>, "level"> & { level: NivelResumen | Level }) {
+    const completa = tallerLevels.find(({ id }) => id === level.id);
+    return completa ? <juego.TallerGame {...props} level={completa} /> : null;
+  },
+})));
 const CasaGatitos = lazy(() => import("./game/CasaGatitos").then((module) => ({ default: module.CasaGatitos })));
 const PruebaPaletas = lazy(() => import("./game/PruebaPaletas").then((module) => ({ default: module.PruebaPaletas })));
 /** En desarrollo, `?prueba=casa&paletas` enseña los gatitos de la casa con su paleta, en vez de la casa. */
@@ -449,7 +456,9 @@ export default function App() {
       {(screen === "game" || screen === "boss" || screen === "complete" || screen === "gameover" || screen === "finished") && (
         <section className="play-screen" ref={playScreenRef}>
           {!bossReplay && <Suspense fallback={<p className="lazy-loading lazy-loading-game" role="status"><Texto clave="partida.hud.cargando.rotulo" /></p>}>
-            <GameCanvas traje={traje} key={`game-${activeLevel.id}-${levelRun}`} level={activeLevel} hud={hudEsquinas} running={screen === "game" && !paused} onLoseLife={handleLoseLife} onComplete={handleCanvasComplete} onBossEncounter={handleBossEncounter} onSecretExit={handleSecretExit} onWaterExit={handleWaterExit} onSnapshot={handleSnapshot} onAppleCollected={handleAppleCollected} onShopVisit={handleShopVisit} onShopWin={handleShopWin} onShopActiveChange={setShopActive} onDetourVisit={handleDetourVisit} onDetourComplete={handleDetourComplete} onDetourActiveChange={setActiveDetour} onFriendGreeted={handleFriendGreeted} onReturn={() => setScreen("map")} reduceMotion={reduceMotion} playSound={playSound} />
+            {activeLevel.world === 18 ? <TallerGame traje={traje} key={`taller-${activeLevel.id}-${levelRun}`} level={activeLevel} hud={screen === "boss" ? null : hudEsquinas} running={screen === "game" && !paused} reduceMotion={reduceMotion}
+              onComplete={handleCanvasComplete} onBossEncounter={handleBossEncounter} onSnapshot={handleSnapshot} onAppleCollected={handleAppleCollected} playSound={playSound} />
+            : <GameCanvas traje={traje} key={`game-${activeLevel.id}-${levelRun}`} level={activeLevel} hud={hudEsquinas} running={screen === "game" && !paused} onLoseLife={handleLoseLife} onComplete={handleCanvasComplete} onBossEncounter={handleBossEncounter} onSecretExit={handleSecretExit} onWaterExit={handleWaterExit} onSnapshot={handleSnapshot} onAppleCollected={handleAppleCollected} onShopVisit={handleShopVisit} onShopWin={handleShopWin} onShopActiveChange={setShopActive} onDetourVisit={handleDetourVisit} onDetourComplete={handleDetourComplete} onDetourActiveChange={setActiveDetour} onFriendGreeted={handleFriendGreeted} onReturn={() => setScreen("map")} reduceMotion={reduceMotion} playSound={playSound} />}
           </Suspense>}
 
           {screen === "boss" && activeLevel.boss && <DueloDelGuardian traje={traje} level={{ id: activeLevel.id, boss: activeLevel.boss }} levelRun={levelRun} paused={paused} muted={muted}

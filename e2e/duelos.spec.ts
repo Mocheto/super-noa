@@ -55,3 +55,17 @@ test("la fiesta de los gatitos: la práctica empieza y se sale al mapa", async (
   await boton(page, "Volver al mapa").click();
   await expect(boton(page, "CASA")).toBeVisible();
 });
+
+test("pilla al mago: la práctica empieza y se sale al mapa", async ({ page }) => {
+  await irAlMapa(page, "?funciones=taller");
+  await boton(page, "Abrir jefes amigos").click();
+  const revancha = page.locator(".boss-friend-card").filter({ hasText: "PUF" }).getByRole("button");
+  await revancha.click();
+  await boton(page, "PRACTICA").click();
+  await page.keyboard.down("ArrowRight");
+  await page.waitForTimeout(2_000);
+  await page.keyboard.up("ArrowRight");
+  await boton(page, "TERMINA").click();
+  await boton(page, "Volver al mapa").click();
+  await expect(boton(page, "CASA")).toBeVisible();
+});

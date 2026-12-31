@@ -1,4 +1,4 @@
-import { nivelesCampana as levels } from "./nivelesIndice.ts";
+import { idsDeCampana, nivelesCampana as levels } from "./nivelesIndice.ts";
 import { campaignLevels, campaignUnlockIndex } from "./routes.ts";
 import { readStorage, writeStorage } from "./storage.ts";
 import { normalizeSecretShops, type SecretShopVisits } from "./secretShopProgress.ts";
@@ -15,7 +15,6 @@ export { completeSecretShop, visitSecretShop } from "./secretShopProgress.ts";
 export const STORAGE_KEY = "super-noa-progress-v1";
 export const SAVE_VERSION = 2;
 const campaignLevelCount = campaignLevels.length;
-const knownLevelIds = new Set(levels.map((level) => level.id));
 
 export type LevelStats = Record<string, { completed: boolean; bestApples: number; flawless?: boolean }>;
 export type Progress = { unlocked: number; levelStats: LevelStats; stickers: string[]; secretUnlocked: boolean; waterUnlocked: boolean; bossChallenges: Record<string, boolean>; totalApples?: number; achievedAt?: string | null; secretShops?: SecretShopVisits; detours?: DetourProgress; restStops?: RestStopProgress; friends?: FriendProgress; avioneta?: AvionetaProgress; casa?: CasaProgress; regalos?: RegalosProgress; traje?: TrajeId };
@@ -83,7 +82,7 @@ function regalosGuardados(saved: Record<string, unknown>, levelStats: LevelStats
   const guardados = normalizeRegalos(saved.regalos);
   const regalos = saved.regalosDesde === MARCA_REGALOS ? guardados
     : regalosAtrasados(guardados, normalizeCasa(saved.casa)?.decoracion ?? DECORACION_DE_SIEMPRE,
-      Object.values(levelStats).filter((pantalla) => pantalla.completed).length, knownLevelIds.size);
+      Object.values(levelStats).filter((pantalla) => pantalla.completed).length, levels.length);
   return regalos ? { regalos } : {};
 }
 
@@ -95,7 +94,7 @@ export function parseProgress(raw: string | null): Progress {
     const rawStats = isRecord(saved.levelStats) ? saved.levelStats : {};
     const levelStats: LevelStats = {};
     for (const [id, value] of Object.entries(rawStats)) {
-      if (!knownLevelIds.has(id) || !isRecord(value)) continue;
+      if (!idsDeCampana.has(id) || !isRecord(value)) continue;
       const bestApples = typeof value.bestApples === "number" && Number.isFinite(value.bestApples)
         ? Math.min(Number.MAX_SAFE_INTEGER, Math.max(0, Math.floor(value.bestApples))) : 0;
       levelStats[id] = { completed: value.completed === true, bestApples, flawless: value.flawless === true };

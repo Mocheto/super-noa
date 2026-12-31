@@ -17,6 +17,7 @@ const CofresAletaGame = lazy(() => import("./CofresAletaGame").then((module) => 
 const TiovivoCondeGame = lazy(() => import("./TiovivoCondeGame").then((module) => ({ default: module.TiovivoCondeGame })));
 const PuenteLoboGame = lazy(() => import("./PuenteLoboGame").then((module) => ({ default: module.PuenteLoboGame })));
 const NieveOsaGame = lazy(() => import("./NieveOsaGame").then((module) => ({ default: module.NieveOsaGame })));
+const MagoPufGame = lazy(() => import("./MagoPufGame").then((module) => ({ default: module.MagoPufGame })));
 const BeeNinjaGame = lazy(() => import("./BeeNinjaGame").then((module) => ({ default: module.BeeNinjaGame })));
 const SantaBossBattle = lazy(() => import("./SantaBossBattle").then((module) => ({ default: module.SantaBossBattle })));
 
@@ -44,7 +45,7 @@ type Props = {
   playSound: (sound: SoundKind) => void;
 };
 
-/** El duelo del guardián de la pantalla: la batalla de saltos, el de la fruta, el de los cofres, el del tiovivo, el del puente, el de la nieve, un minijuego rítmico o de memoria, un juego de guardián o piedra, papel o tijera. */
+/** El duelo del guardián de la pantalla: la batalla de saltos, el de la fruta, el de los cofres, el del tiovivo, el del puente, el de la nieve, el del mago, un minijuego rítmico o de memoria, un juego de guardián o piedra, papel o tijera. */
 export function DueloDelGuardian({ level, levelRun, paused, muted, musicVolume, effectsVolume, reduceMotion, levelCompleted, apples, power, traje, bossReplay,
   onSpendApple, onRestartLevel, onAbandon, onFinishReplay, onWin, playSound }: Props) {
   return <Suspense fallback={<p className="lazy-loading lazy-loading-game" role="status"><Texto clave="partida.hud.cargando.rotulo" /></p>}>
@@ -108,6 +109,19 @@ export function DueloDelGuardian({ level, levelRun, paused, muted, musicVolume, 
         friendlyReplay={bossReplay}
       /> : level.boss === "polar-bear" ? <NieveOsaGame
         key={`nieve-osa-${level.id}-${levelRun}`}
+        traje={traje}
+        paused={paused}
+        muted={muted}
+        musicVolume={musicVolume}
+        effectsVolume={effectsVolume}
+        reduceMotion={reduceMotion}
+        levelCompleted={levelCompleted}
+        onAbandon={bossReplay ? onFinishReplay : onAbandon}
+        onWin={bossReplay ? onFinishReplay : onWin}
+        playSound={playSound}
+        friendlyReplay={bossReplay}
+      /> : level.boss === "mago-puf" ? <MagoPufGame
+        key={`mago-puf-${level.id}-${levelRun}`}
         traje={traje}
         paused={paused}
         muted={muted}

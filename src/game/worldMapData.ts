@@ -3,6 +3,7 @@ import type { Level } from "./types.ts";
 import { campaignLevels } from "./routes.ts";
 import { detourCatalog } from "./detours.ts";
 import type { DetourId } from "./types.ts";
+import { funciones } from "./funciones.ts";
 import { conTextos } from "../textos/index.ts";
 import type { Pictograma } from "../textos/pictogramas.ts";
 
@@ -15,7 +16,7 @@ export const worldArtwork = (world: WorldId) => world === 14
   ? "./assets/worlds/desert-background-v1.webp"
   : world === 15 ? "./assets/worlds/train-background-v1.webp"
     : world === 16 ? "./assets/worlds/music-background-v1.webp"
-      : world === 17 ? "./assets/worlds/sky-kingdom-background-v1.webp" : `./assets/worlds/world-${world}${world <= 5 ? "-hd-v1" : ""}.webp`;
+      : world === 17 ? "./assets/worlds/sky-kingdom-background-v1.webp" : world === 18 ? "./assets/worlds/taller-fondo-v0.webp" : `./assets/worlds/world-${world}${world <= 5 ? "-hd-v1" : ""}.webp`;
 
 /** Tres colores de acento del marco de la partida: base, oscuro (sombra) y claro (luz). */
 export type AcentoMundo = { base: string; oscuro: string; claro: string };
@@ -40,6 +41,7 @@ const datosMundos: MundoDatos[] = [
   { id: 15, catAsset: "./assets/sprites/world-cat-15-v1.webp", acento: { base: "#c0603f", oscuro: "#7d3524", claro: "#eeb39a" }, x: 51, y: 20 },
   { id: 16, catAsset: "./assets/sprites/world-cat-16-v1.webp", acento: { base: "#c262c9", oscuro: "#80358a", claro: "#ecb8f0" }, x: 70, y: 21 },
   { id: 17, catAsset: "./assets/sprites/world-cat-17-v1.webp", acento: { base: "#6fa8f0", oscuro: "#3d6bb8", claro: "#c9e0ff" }, x: 89, y: 20 },
+  { id: 18, catAsset: "./assets/sprites/world-cat-18-v0.webp", acento: { base: "#8a5cc0", oscuro: "#553386", claro: "#d3b8f2" }, x: 90, y: 36 },
   { id: 7, catAsset: "./assets/sprites/world-cat-7-v1.webp", acento: { base: "#b979dc", oscuro: "#7a4aa8", claro: "#efd6fb" }, x: 78, y: 93 },
 ];
 
@@ -51,15 +53,18 @@ export const acentoMundo = (world: WorldId): AcentoMundo => (datosMundos.find((m
  * nubes (7) y la laguna (8), que no tienen número de campaña. */
 export const emblemaMundo = (world: WorldId): string | { pictograma: Pictograma } => world === 7 ? { pictograma: "nube" } : world === 8 ? { pictograma: "agua" } : String(world);
 
-export const worldCatalog: Mundo[] = datosMundos.map((mundo) => conTextos(mundo, {
+/** Todos los mundos, también los apagados. */
+export const todosLosMundos: Mundo[] = datosMundos.map((mundo) => conTextos(mundo, {
   name: `mundos.${mundo.id}.nombre.rotulo`, shortName: `mundos.${mundo.id}.nombre.rotulo`,
   description: `mundos.${mundo.id}.nombre.juntos`, cat: `mundos.${mundo.id}.gato.rotulo`,
 }) as Mundo);
+const encendido = (world: WorldId) => world !== 18 || funciones.taller;
+export const worldCatalog = todosLosMundos.filter(({ id }) => encendido(id));
 
 export type MapRoute = { from: WorldId; to: WorldId; path: string; branch?: "water" | "secret"; requiresCompletion?: string; detour?: DetourId };
 
 // Geometría del lienzo 3000 × 2000. Los caminos se superponen al paisaje.
-export const mapRoutes: MapRoute[] = [
+const todosLosCaminos: MapRoute[] = [
   { from: 1, to: 2, path: "M 300 1520 C 600 1520 600 1560 900 1560" },
   { from: 2, to: 3, path: "M 900 1560 C 1200 1560 1200 1620 1500 1620" },
   { from: 3, to: 4, path: "M 1500 1620 C 1800 1620 1800 1580 2100 1580" },
@@ -74,10 +79,12 @@ export const mapRoutes: MapRoute[] = [
   { from: 14, to: 15, path: "M 900 400 C 1215 400 1215 400 1530 400" },
   { from: 15, to: 16, path: "M 1530 400 C 1815 400 1815 420 2100 420" },
   { from: 16, to: 17, path: "M 2100 420 C 2385 420 2385 400 2670 400" },
+  { from: 17, to: 18, path: "M 2670 400 C 2830 400 2830 720 2700 720" },
   { from: 3, to: 8, path: "M 1500 1620 C 1650 1620 1650 1160 1800 1160", branch: "water" },
   { from: 8, to: 4, path: "M 1800 1160 C 1950 1160 1950 1580 2100 1580", branch: "water", requiresCompletion: "A-3" },
   { from: 4, to: 7, path: "M 2100 1580 C 2220 1580 2220 1860 2340 1860", branch: "secret" },
 ];
+export const mapRoutes = todosLosCaminos.filter(({ to }) => encendido(to));
 
 export function worldAvailable(world: WorldId, progress: Progress): boolean {
   if (world === 7) return progress.secretUnlocked;

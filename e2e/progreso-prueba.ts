@@ -1,17 +1,19 @@
 /**
  * Genera `e2e/progreso-prueba.json`, el progreso guardado con el que empiezan las pruebas en navegador:
- * los diecisiete mundos superados, la casa ya visitada con sus llegadas vistas y sus cinco gatitos en casa.
+ * los diecisiete mundos y el taller superados, la casa ya visitada con sus llegadas vistas y sus cinco gatitos en casa.
  * Uso: node --experimental-strip-types e2e/progreso-prueba.ts
  */
 import { writeFileSync } from "node:fs";
 import { asegurarGatitos, casaVacia } from "../src/game/casaProgreso.ts";
 import { conMundosCompletos, gatitosRescatados } from "../src/game/casaRescate.ts";
 import { emptyProgress, parseProgress, serializeProgress } from "../src/game/progress.ts";
+import { datosTaller } from "../src/game/nivelesIndiceDatos.ts";
 import { levels } from "../src/game/levels.ts";
 
 const ahora = new Date("2026-12-01T12:00:00");
 const levelStats = conMundosCompletos({}, 17);
 const mundos = gatitosRescatados(levelStats);
+for (const { id } of datosTaller) levelStats[id] = { ...levelStats["17-1"]! };
 const casa = { ...asegurarGatitos(casaVacia(ahora), mundos, ahora), presentados: mundos };
 const progreso = { ...emptyProgress, levelStats, unlocked: levels.length - 1, casa };
 const guardado = serializeProgress(parseProgress(serializeProgress(progreso)));

@@ -1,0 +1,63 @@
+/** Las salas del Taller de las Pociones y qué pantalla lleva cada una, como datos. Las reglas están en `taller.ts`. */
+import { SUELO, type FormaCaldero, type ItemSala, type SalaTaller } from "./taller.ts";
+import type { Rect } from "./types";
+
+const caja = (x: number, y: number, width: number, height: number): Rect => ({ x, y, width, height });
+/** El suelo baja 400 px para que nadie planee por debajo de una repisa. */
+const suelo = (x: number, width: number) => caja(x, SUELO, width, 400);
+/** Pared desde el techo hasta `abajo`. */
+const pared = (x: number, width: number, abajo: number) => caja(x, -200, width, abajo + 200);
+const repisa = (x: number, y: number, width: number, con?: string) => ({ ...caja(x, y, width, 20), ...(con ? { con } : {}) });
+const punto = (x: number, y: number = SUELO) => ({ x, y });
+const de = (forma: FormaCaldero, x: number, y: number = SUELO) => ({ x, y, forma });
+const manzana = (id: string, x: number, y: number): ItemSala => ({ id: `c18${id}`, kind: "apple", x, y });
+const pegatina = (pantalla: number, x: number, y: number): ItemSala => ({ id: `sticker-18-${pantalla}`, kind: "sticker", x, y });
+
+type Declarada = Pick<SalaTaller, "id" | "calderos" | "solidos"> & Partial<SalaTaller>;
+export const sala = (datos: Declarada): SalaTaller => {
+  const ancho = datos.ancho ?? 960;
+  return {
+    alto: 540, inicio: 40, repisas: [], muros: [], botones: [], antorchas: [], polenes: [], flores: [], hielos: [], carteles: [], items: [],
+    puerta: punto(ancho - 45), ...datos, ancho,
+  };
+};
+
+const RATONCITA = sala({ id: "ratoncita", calderos: [de("raton", 250)], solidos: [suelo(0, 960), pared(470, 110, 416)], carteles: [de("raton", 525, 360)], botones: [punto(710)],
+  items: [manzana("a1", 380, 330), manzana("a2", 820, 330)] });
+const ABEJA = sala({ id: "abeja", calderos: [de("abeja", 160)], solidos: [suelo(0, 270), suelo(750, 210)], polenes: [punto(510, 300)], flores: [punto(825)], carteles: [de("abeja", 330, 200)],
+  items: [manzana("a3", 420, 230), manzana("a4", 640, 330), pegatina(1, 510, 160)] });
+const PINGUINA = sala({ id: "pinguina", calderos: [de("pinguina", 170)], solidos: [suelo(0, 960), pared(300, 270, 414)], hielos: [{ x: 640, placa: 760 }], carteles: [de("pinguina", 435, 360)],
+  items: [manzana("b1", 240, 310), manzana("b2", 435, 436)] });
+const DRAGONCITA = sala({ id: "dragoncita", calderos: [de("dragona", 180)], solidos: [suelo(0, 960)], muros: [pared(440, 80, SUELO)], antorchas: [punto(760, 330)], carteles: [de("dragona", 480, 250)],
+  items: [manzana("b3", 320, 280), manzana("b4", 600, 280), pegatina(2, 860, 270)] });
+const DOS_FORMAS = sala({ id: "dos-formas", calderos: [de("raton", 130), de("abeja", 388)], solidos: [suelo(0, 425), caja(220, 380, 130, 32), caja(320, 412, 30, 44), suelo(885, 75)], botones: [punto(292)],
+  carteles: [de("raton", 285, 346), de("abeja", 665, 200)], items: [manzana("c1", 285, 300), manzana("c2", 560, 240), manzana("c3", 740, 320)] });
+
+// Desde aquí no se va siempre a la derecha: se sube, se dispara de lejos y se vuelve atrás. No hay caídas malas.
+const SUBIR_AL_FUEGO = sala({ id: "subir-al-fuego", alto: 980, calderos: [de("dragona", 170, 16)], solidos: [suelo(0, 960), caja(700, 250, 260, 30)],
+  repisas: [repisa(300, 346, 170), repisa(80, 236, 170), repisa(330, 126, 170), repisa(90, 16, 170)], muros: [caja(700, 280, 70, 176)], antorchas: [punto(860, -24)], carteles: [de("dragona", 735, 330)], puerta: punto(880),
+  items: [manzana("c4", 120, 190), manzana("c5", 450, 80), manzana("c6", 620, -60), pegatina(3, 860, 210)] });
+const IR_Y_VOLVER = sala({ id: "ir-y-volver", ancho: 1300, alto: 980, inicio: 300, calderos: [de("raton", 450, 236), de("abeja", 1150, 236)], solidos: [suelo(0, 1300), caja(620, -60, 140, 476), caja(1150, 380, 150, 32)],
+  repisas: [repisa(270, 346, 90), repisa(390, 236, 130), repisa(850, 346, 130), repisa(1070, 236, 150), repisa(850, 126, 130), repisa(20, 10, 90)], botones: [punto(1245), punto(65, 10)],
+  carteles: [de("raton", 690, 350), de("raton", 1225, 350), de("abeja", 330, -90)], puerta: punto(120),
+  items: [manzana("d1", 315, 300), manzana("d2", 1000, 410), manzana("d3", 915, 80), manzana("d4", 200, -40), pegatina(4, 690, -110)] });
+const CHIMENEA = sala({ id: "chimenea", alto: 1300, calderos: [de("dragona", 730, 236), de("abeja", 90, -260), de("dragona", 470, -130)], solidos: [suelo(0, 960)],
+  repisas: [repisa(380, 346, 160), repisa(640, 236, 180), repisa(380, 126, 160), repisa(640, 16, 180, "a0"), repisa(380, -130, 180), repisa(40, -260, 220), repisa(790, -370, 140), repisa(400, -390, 160, "b0"), repisa(640, -520, 260)],
+  antorchas: [punto(100, 70), punto(100, -570)], botones: [punto(860, -370)], carteles: [de("dragona", 250, 60), de("abeja", 530, -250), de("dragona", 330, -560)], puerta: punto(830, -520),
+  items: [manzana("e1", 460, 300), manzana("e2", 780, -30), manzana("e3", 200, -310), manzana("e4", 640, -330), pegatina(5, 480, -440)] });
+const TALLER_ENTERO = sala({ id: "taller-entero", ancho: 1920, alto: 1080, inicio: 900, calderos: [de("pinguina", 1235, 126), de("raton", 250, 150), de("dragona", 1650, 236), de("abeja", 760, -180)],
+  solidos: [suelo(0, 1920), caja(420, 150, 220, 264), caja(0, 150, 420, 30), caja(1300, 236, 120, 190), caja(1420, 236, 500, 30)],
+  repisas: [repisa(700, 346, 120), repisa(830, 246, 120), repisa(1080, 346, 120), repisa(1180, 126, 110), repisa(650, 40, 130), repisa(440, -70, 160), repisa(640, -180, 160), repisa(1340, -100, 180)],
+  hielos: [{ x: 320, placa: 200 }], botones: [punto(1700)], antorchas: [punto(80, -110)], polenes: [punto(1040, -190)], flores: [punto(1440, -100)],
+  carteles: [de("pinguina", 530, 360), de("raton", 1360, 360), de("dragona", 280, -110), de("abeja", 920, -260)], puerta: punto(1000),
+  items: [manzana("f1", 890, 200), manzana("f2", 80, 410), manzana("f3", 1840, 410), manzana("f4", 520, -120), manzana("f5", 1240, -250), pegatina(6, 1840, 190)] });
+
+/** Las salas de cada pantalla del mundo 18, en orden. */
+export const SALAS_TALLER: Readonly<Record<string, readonly SalaTaller[]>> = {
+  "18-1": [RATONCITA, ABEJA],
+  "18-2": [PINGUINA, DRAGONCITA],
+  "18-3": [DOS_FORMAS, SUBIR_AL_FUEGO],
+  "18-4": [IR_Y_VOLVER],
+  "18-5": [CHIMENEA],
+  "18-6": [TALLER_ENTERO],
+};

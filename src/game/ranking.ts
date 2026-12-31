@@ -59,14 +59,15 @@ function campaignWorld(world: number): number | null {
 }
 
 export function rankingProgress(progress: Progress) {
-  const finished = campaignLevels.filter((level) => progress.levelStats[level.id]?.completed);
+  // El Taller (18) aún no se envía: el servidor no acepta más de 17 mundos, 45 pantallas ni 51 pegatinas.
+  const finished = campaignLevels.filter((level) => level.world !== 18 && progress.levelStats[level.id]?.completed);
   const world = Math.max(0, ...finished.map((level) => level.world));
   return {
     world,
     campaignWorld: campaignWorld(world),
     completedLevels: finished.length,
-    stickers: progress.stickers.length,
-    bossChallenges: Object.values(progress.bossChallenges).filter(Boolean).length,
+    stickers: progress.stickers.filter((id) => !id.startsWith("sticker-18-")).length,
+    bossChallenges: Object.entries(progress.bossChallenges).filter(([id, hecho]) => hecho && id !== "mago-puf").length,
     totalApples: lifetimeApples(progress),
     achievedAt: normalizeProgressDate(progress.achievedAt),
   };

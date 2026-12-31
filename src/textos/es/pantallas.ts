@@ -249,6 +249,31 @@ export const pantallas = {
   "17-3": {
     titulo: { rotulo: "ESTRELLAS", juntos: "La puerta de las estrellas" },
     pista: { rotulo: "{pictograma:estrella} ALCANZA LA LUNA", juntos: "Alcanza la luna o tira de la palanca para subir en ascensor y conocer a Aurora Celeste." },
+    siguiente: { juntos: "Entrar en el Taller de las Pociones" },
+  },
+  "18-1": {
+    titulo: { rotulo: "CALDEROS", juntos: "Los primeros calderos" },
+    pista: { rotulo: "{pictograma:sala} TOCA EL CALDERO", juntos: "Toca un caldero y Noa se transforma: la ratoncita cabe por los agujeros y la abeja planea si mantienes el salto." },
+  },
+  "18-2": {
+    titulo: { rotulo: "HIELO Y FUEGO", juntos: "La sala del hielo y la sala del fuego" },
+    pista: { rotulo: "{pictograma:hielo} EMPUJA Y SOPLA", juntos: "La pingüina se desliza y empuja el hielo. La dragoncita sopla fuego y lo derrite." },
+  },
+  "18-3": {
+    titulo: { rotulo: "SUBE Y BAJA", juntos: "La escalera de los calderos" },
+    pista: { rotulo: "{pictograma:busca} MIRA ARRIBA", juntos: "Mira la sala entera antes de empezar: a veces el caldero que hace falta está arriba." },
+  },
+  "18-4": {
+    titulo: { rotulo: "IDA Y VUELTA", juntos: "Ir y volver" },
+    pista: { rotulo: "{pictograma:camina} VUELVE ATRAS", juntos: "Primero hay que ir a un lado y luego volver al otro con otra forma." },
+  },
+  "18-5": {
+    titulo: { rotulo: "CHIMENEA", juntos: "La gran chimenea" },
+    pista: { rotulo: "{pictograma:salta} SUBE Y DISPARA", juntos: "Enciende la antorcha desde lejos y aparecerá una repisa para seguir subiendo." },
+  },
+  "18-6": {
+    titulo: { rotulo: "EL TALLER", juntos: "El taller entero" },
+    pista: { rotulo: "{pictograma:reto} BUSCA AL MAGO", juntos: "Usa las cuatro formas para abrir la puerta. Detrás espera el Mago Puf." },
   },
   "S-1": {
     titulo: { rotulo: "NUBES", juntos: "El reino secreto de las nubes" },

@@ -14,7 +14,7 @@ Antes, el arte lo pintaba `prototypes/tools/casa-pecera-arte.py` por código, en
 | `sprites/casa-peces-v1.webp` | 480 × 288 | Cuatro peces (naranja, azul, payaso y globo; una fila cada uno) mirando a la derecha, en cinco cuadros de 96 × 72: nada A, nada B, ¡ñam! (boca abierta), susto (ojos grandes; el globo, inflado) y dormido. Se voltean por código al mirar a la izquierda. |
 | `sprites/casa-pecera-objetos-v1.webp` | 288 × 48 | Seis cuadros de 48 × 48: burbuja, corazón, copo de comida, brillo, zeta y gota. |
 
-El script imprime las medidas del agua, del bote, del interruptor y de la puerta del castillo que usa `src/game/casaPecera.ts` (`PECERA`).
+El script imprime las medidas del agua, del bote, del interruptor y de la puerta del castillo que usa `src/game/casa/casaPecera.ts` (`PECERA`).
 
 ## Cómo regenerarlo
 

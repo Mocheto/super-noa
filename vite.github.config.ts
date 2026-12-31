@@ -19,7 +19,7 @@ export default defineConfig({
         // del bloque principal), el que comparten la casa y las fotos y el de la geometría de las pantallas se nombran a mano, para su límite de tamaño.
         chunkFileNames: (trozo) => {
           const lleva = (modulo: string) => trozo.moduleIds.some((id) => id.replaceAll("\\", "/").endsWith(modulo));
-          const nombre = lleva("/src/textos/index.ts") ? "textos" : lleva("/src/game/casaGatoAnclas.ts") ? "casaArte" : lleva("/src/game/levels.ts") ? "levels" : "[name]";
+          const nombre = lleva("/src/textos/index.ts") ? "textos" : lleva("/src/game/casa/casaGatoAnclas.ts") ? "casaArte" : lleva("/src/game/niveles/levels.ts") ? "levels" : "[name]";
           return `assets/${nombre}-[hash].js`;
         },
       },

@@ -124,7 +124,7 @@ function validate(pixels, expected) {
   assert.equal(identities.size, 3, 'Three distinct real kittens per shop');
 }
 export async function buildShopWorldCats({ check = false } = {}) {
-  const { secretShopCatSets, getSecretShopCatSet } = await import('../src/game/secretShopCats.ts');
+  const { secretShopCatSets, getSecretShopCatSet } = await import('../src/game/minijuegos/secretShopCats.ts');
   const cache = new Map(), outputs = [];
   for (const set of secretShopCatSets) {
     const { kittens } = getSecretShopCatSet(set.world);

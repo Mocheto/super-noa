@@ -5,7 +5,7 @@ casa-estanterias y casa-cojines, cada una con cinco piezas sobre verde en dos fi
 la de siempre y las cuatro de las habitaciones con tema, en ese orden.
 
 Salida (WebP): public/assets/sprites/casa-mueble-<mueble>-v1.webp, cinco celdas en fila del tamaño exacto de su caja en
-la habitación (la de src/game/casaDecoracion.ts). La estantería y el cojín se escalan para caber en su caja sin
+la habitación (la de src/game/casa/casaDecoracion.ts). La estantería y el cojín se escalan para caber en su caja sin
 deformarse y se apoyan abajo, centrados. Las cortinas salen más anchas que la ventana: cada juego se parte por el hueco
 de en medio, cada cortina va a un borde de la caja y la barra se alarga entre ellas, para que el cristal quede libre.
 

@@ -12,7 +12,7 @@ Entrada (`--origen`, sobre verde plano): jaula.webp, objetos.webp, perla.webp, b
   la fila 70.
 - casa-jaula-bandeja-v1.webp: dos celdas de 128 × 128 (saco de comida y jarrita de agua) para los botones de la bandeja.
 
-Imprime la caja de cada objeto en su celda, para `src/game/JaulaHamsters.tsx`.
+Imprime la caja de cada objeto en su celda, para `src/game/casa/JaulaHamsters.tsx`.
 
 Uso: uv run --with pillow --with numpy --with scipy python prototypes/tools/casa-hamsters-recorte.py --origen ../super-noa-arte-original/casa-hamsters-v1
 """

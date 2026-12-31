@@ -2,7 +2,7 @@
 // andan los conejos (casaConejos.ts). Uso: node --experimental-strip-types prototypes/tools/casa-madriguera-guia.mjs
 import { execFileSync } from "node:child_process";
 import { rmSync, writeFileSync } from "node:fs";
-import { CUEVAS, NODOS_TUNEL, SIN_EXCAVAR, TUNELES } from "../../src/game/casaConejos.ts";
+import { CUEVAS, NODOS_TUNEL, SIN_EXCAVAR, TUNELES } from "../../src/game/casa/casaConejos.ts";
 
 const X = -760, Y = 540, ANCHO = 1280, ALTO = 540;
 const p = (nodo) => `${NODOS_TUNEL[nodo].x},${NODOS_TUNEL[nodo].y}`;

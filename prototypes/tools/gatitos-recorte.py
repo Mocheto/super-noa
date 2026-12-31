@@ -5,7 +5,7 @@ en una carpeta con estos nombres: noa-lenadora-v1, gatito-gris-empuja-v1, gatito
 troncos-v1, cinta-v1, tajo-v1, lena-v1, hoguera-v1 y claro-fiesta-v1 (con cualquier extensión de imagen).
 Salida: WebP con transparencia real en public/assets/sprites/ y el fondo en public/assets/worlds/.
 Imprime las medidas de cada pieza (en píxeles del archivo; el juego las muestra a la mitad, 2 × para
-pantallas nítidas) para copiarlas a src/game/catPartyArt.ts.
+pantallas nítidas) para copiarlas a src/game/minijuegos/catPartyArt.ts.
 
 Pasos: quita el verde conectado con el borde (así se conservan hojas y musgo del interior), erosiona
 un píxel de borde para eliminar el halo, separa las poses por componentes conexas, las alinea por los pies

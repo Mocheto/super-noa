@@ -1,13 +1,13 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useReducer, useRef, useState, type ComponentProps } from "react";
-import { CAT_PARTY_LEVEL_ID } from "./game/catPartyNivel";
-import { vigilarAudio } from "./game/audio";
-import { Dialog } from "./game/Dialog";
-import { bossCatalog } from "./game/bosses";
-import { GameAssetIcon } from "./game/GameAssetIcon";
-import { PixelIcon } from "./game/PixelIcon";
-import { nivelesCampana as levels, type NivelResumen } from "./game/nivelesIndice";
-import { campaignLevels, levelIndex, nextLevelIndex } from "./game/routes";
-import { testScreens } from "./game/testScreens";
+import { CAT_PARTY_LEVEL_ID } from "./game/minijuegos/catPartyNivel";
+import { vigilarAudio } from "./game/comun/audio";
+import { Dialog } from "./game/interfaz/Dialog";
+import { bossCatalog } from "./game/duelos/bosses";
+import { GameAssetIcon } from "./game/interfaz/GameAssetIcon";
+import { PixelIcon } from "./game/interfaz/PixelIcon";
+import { nivelesCampana as levels, type NivelResumen } from "./game/niveles/nivelesIndice";
+import { campaignLevels, levelIndex, nextLevelIndex } from "./game/niveles/routes";
+import { testScreens } from "./game/niveles/testScreens";
 
 /** Solo en desarrollo: `?prueba=salas` abre una pantalla de prueba de los motores de formato y `?prueba=12-2`, una
  * pantalla de la campaña, para revisarlas sin recorrer el mapa. */
@@ -18,53 +18,53 @@ const devMemoria = devTestName === "vuelo" ? "aurora-celeste" : devTestName === 
 const devDuel = import.meta.env.DEV && (new URLSearchParams(window.location.search).has("duelo") || devMemoria !== null);
 const devTestLevel = devMemoria ? levels.find((level) => level.boss === devMemoria)
   : devTestName ? testScreens[devTestName] ?? [...levels, ...detourLevels, ...restStopLevels].find((level) => level.id === devTestName) : undefined;
-import { stickerCatalog } from "./game/stickers";
-import { useMandoEnMenus, usePausaAutomatica } from "./game/usePausaAutomatica";
-import { musicaDePantalla } from "./game/musicaDePantalla";
-import { useEfectos, useMusicaDeFondo } from "./game/useSonidoJuego";
-import { lifetimeApples } from "./game/progress";
-import { worldCatalog } from "./game/worldMapData";
-import { useTablon } from "./game/useTablon";
-import type { GameSnapshot, Level } from "./game/types";
-import { detourLevel, detourLevels } from "./game/detours";
-import { restStopFor, restStopIndex, restStopResumenes as restStopLevels, restStopUnlocked } from "./game/restStops";
-import { funciones } from "./game/funciones";
-import { trajePuesto } from "./game/trajes";
-import { casaAbierta, conMundosCompletos, llegadasPorVer } from "./game/casaRescate";
-import { completarPantalla, ganarRegaloDePantalla } from "./game/progressAcciones";
-import { regaloEsperando } from "./game/regalos";
-import "./game/regaloArte";
+import { stickerCatalog } from "./game/progreso/stickers";
+import { useMandoEnMenus, usePausaAutomatica } from "./game/interfaz/usePausaAutomatica";
+import { musicaDePantalla } from "./game/interfaz/musicaDePantalla";
+import { useEfectos, useMusicaDeFondo } from "./game/comun/useSonidoJuego";
+import { lifetimeApples } from "./game/progreso/progress";
+import { worldCatalog } from "./game/mapa/worldMapData";
+import { useTablon } from "./game/progreso/useTablon";
+import type { GameSnapshot, Level } from "./game/comun/types";
+import { detourLevel, detourLevels } from "./game/niveles/detours";
+import { restStopFor, restStopIndex, restStopResumenes as restStopLevels, restStopUnlocked } from "./game/niveles/restStops";
+import { funciones } from "./game/comun/funciones";
+import { trajePuesto } from "./game/progreso/trajes";
+import { casaAbierta, conMundosCompletos, llegadasPorVer } from "./game/casa/casaRescate";
+import { completarPantalla, ganarRegaloDePantalla } from "./game/progreso/progressAcciones";
+import { regaloEsperando } from "./game/progreso/regalos";
+import "./game/casa/regaloArte";
 import { t } from "./textos";
 import { Boton, BotonControl, Pictograma, Texto } from "./textos/Texto";
-import { Medalla, Ventana } from "./game/Ventana";
-import { Avisos } from "./game/Avisos";
-import { HudEsquinas } from "./game/HudEsquinas";
-import { PantallaInicio } from "./game/PantallaInicio";
-import { DueloDelGuardian } from "./game/DueloDelGuardian";
-import { VentanaAjustes } from "./game/VentanaAjustes";
-import type { Progress } from "./game/progress";
-import { useAjustes } from "./game/useAjustes";
-import { useProgreso } from "./game/useProgreso";
-import { conReloj, partidaInicial, pasoDePartida, VIDAS, type AccionPartida } from "./game/partidaEstado";
-import { useVentanas } from "./game/useVentanas";
-import { precargarAlbum, VentanaAlbum } from "./game/VentanaAlbum";
-import { VentanaTablon } from "./game/VentanaTablon";
-const AvionetaGame = lazy(() => import("./game/AvionetaGame").then((module) => ({ default: module.AvionetaGame })));
+import { Medalla, Ventana } from "./game/interfaz/Ventana";
+import { Avisos } from "./game/interfaz/Avisos";
+import { HudEsquinas } from "./game/interfaz/HudEsquinas";
+import { PantallaInicio } from "./game/interfaz/PantallaInicio";
+import { DueloDelGuardian } from "./game/duelos/DueloDelGuardian";
+import { VentanaAjustes } from "./game/interfaz/VentanaAjustes";
+import type { Progress } from "./game/progreso/progress";
+import { useAjustes } from "./game/interfaz/useAjustes";
+import { useProgreso } from "./game/progreso/useProgreso";
+import { conReloj, partidaInicial, pasoDePartida, VIDAS, type AccionPartida } from "./game/partida/partidaEstado";
+import { useVentanas } from "./game/interfaz/useVentanas";
+import { precargarAlbum, VentanaAlbum } from "./game/interfaz/VentanaAlbum";
+import { VentanaTablon } from "./game/interfaz/VentanaTablon";
+const AvionetaGame = lazy(() => import("./game/minijuegos/AvionetaGame").then((module) => ({ default: module.AvionetaGame })));
 
-const WorldMap = lazy(() => import("./game/WorldMap").then((module) => ({ default: module.WorldMap })));
+const WorldMap = lazy(() => import("./game/mapa/WorldMap").then((module) => ({ default: module.WorldMap })));
 // La partida recibe el resumen de la pantalla y busca su geometría completa en un bloque que se carga con ella.
-const GameCanvas = lazy(() => Promise.all([import("./game/GameCanvas"), import("./game/nivelCompleto")]).then(([juego, niveles]) => ({
+const GameCanvas = lazy(() => Promise.all([import("./game/partida/GameCanvas"), import("./game/niveles/nivelCompleto")]).then(([juego, niveles]) => ({
   default: function GameCanvasConNivel({ level, ...props }: Omit<ComponentProps<typeof juego.GameCanvas>, "level"> & { level: NivelResumen | Level }) {
     return <juego.GameCanvas {...props} level={niveles.nivelCompleto(level)} />;
   },
 })));
-const CasaGatitos = lazy(() => import("./game/CasaGatitos").then((module) => ({ default: module.CasaGatitos })));
-const PruebaPaletas = lazy(() => import("./game/PruebaPaletas").then((module) => ({ default: module.PruebaPaletas })));
+const CasaGatitos = lazy(() => import("./game/casa/CasaGatitos").then((module) => ({ default: module.CasaGatitos })));
+const PruebaPaletas = lazy(() => import("./game/casa/PruebaPaletas").then((module) => ({ default: module.PruebaPaletas })));
 /** En desarrollo, `?prueba=casa&paletas` enseña los gatitos de la casa con su paleta, en vez de la casa. */
 const devPaletas = import.meta.env.DEV && new URLSearchParams(window.location.search).has("paletas");
 /** En desarrollo, `?prueba=casa&gatitos=6` abre la casa como si los mundos 1 a 6 estuvieran completos (y la casa lo guarda). */
 const devGatitos = import.meta.env.DEV ? Number(new URLSearchParams(window.location.search).get("gatitos")) || (new URLSearchParams(window.location.search).has("bosque") ? 12 : 0) : 0;
-const CatParty = lazy(() => import("./game/CatPartyGame").then((module) => ({ default: module.CatParty })));
+const CatParty = lazy(() => import("./game/minijuegos/CatPartyGame").then((module) => ({ default: module.CatParty })));
 
 type Completar = Extract<AccionPartida, { tipo: "completar" }>;
 // Los índices del guardado conservan las 18 pantallas originales y continúan con las nuevas aventuras.

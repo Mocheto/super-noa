@@ -7,7 +7,7 @@ public/assets/sprites/:
 - casa-pecera-adorno-<tema>-v1.webp: cinco capas de 412 × 354 (castillo, el de siempre, y los cuatro temas).
 - casa-jaula-casitas-v1.webp: las cuatro casitas nuevas, en celdas de 96 × 96.
 
-Imprime la puerta de cada casita para `src/game/casaHamstersArte.ts` y comprueba que el hueco de la quinta pieza de cada
+Imprime la puerta de cada casita para `src/game/casa/casaHamstersArte.ts` y comprueba que el hueco de la quinta pieza de cada
 adorno cae sobre el punto donde se esconde el pez payaso.
 
 Uso: uv run --with pillow --with numpy --with scipy python prototypes/tools/casa-decorar-pecera-recorte.py --origen ../super-noa-arte-original/casa-decorar-pecera-v1

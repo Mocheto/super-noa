@@ -35,4 +35,4 @@ Chunky, readable pixel art in the style of a charming 16-bit game for young chil
 
 ## Montaje
 
-- `prototypes/tools/casa-regalo-recorte.py` saca `sprites/casa-regalo-v1.webp` y `sprites/casa-lazo-v1.webp`; `src/game/regaloArte.ts` las pone como `--regalo` y `--lazo`.
+- `prototypes/tools/casa-regalo-recorte.py` saca `sprites/casa-regalo-v1.webp` y `sprites/casa-lazo-v1.webp`; `src/game/casa/regaloArte.ts` las pone como `--regalo` y `--lazo`.

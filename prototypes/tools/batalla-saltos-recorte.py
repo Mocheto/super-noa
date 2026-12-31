@@ -5,7 +5,7 @@ extensión): sobre verde plano, el suelo arriba, la repisa abajo a la izquierda 
 Salida: public/assets/atlases/<guardián>-boss-terrain-v1.webp, con las tres piezas apiladas: el suelo a 1152 px de
 ancho, la repisa a 768 y el proyectil en un cuadrado de 128 × 128.
 
-Imprime los recortes `[x, y, ancho, alto]` de cada pieza para `bossTerrainSources` de `src/game/santaBattleAssets.ts`.
+Imprime los recortes `[x, y, ancho, alto]` de cada pieza para `bossTerrainSources` de `src/game/duelos/santaBattleAssets.ts`.
 
 Uso: uv run --with pillow --with numpy --with scipy python prototypes/tools/batalla-saltos-recorte.py CARPETA_ORIGEN
 """

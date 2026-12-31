@@ -1,5 +1,5 @@
 /**
- * Las láminas del Taller de las Pociones y cómo se dibuja cada una: fondos, suelo, paredes, repisas, calderos, las cuatro
+ * Las láminas del Taller de las Pociones y cómo se dibuja cada una: fondos, suelo, paredes, repisas, piezas de las salas, calderos, las cuatro
  * formas de Noa y el Mago Puf. Salen de `prototypes/tools/taller-pociones-recorte.py`. Mientras una carga, no se pinta.
  */
 import type { FormaCaldero } from "./taller.ts";
@@ -10,7 +10,7 @@ type Trozo = readonly [x: number, y: number, ancho: number, alto: number];
 
 export const LAMINAS_TALLER = {
   raton: "./assets/sprites/taller-raton-v1.webp", abeja: "./assets/sprites/taller-abeja-v1.webp", pinguina: "./assets/sprites/taller-pinguina-v1.webp", dragona: "./assets/sprites/taller-dragona-v1.webp",
-  mago: "./assets/sprites/taller-mago-v1.webp", calderos: "./assets/sprites/taller-calderos-v1.webp", terreno: "./assets/atlases/taller-terreno-v1.webp",
+  mago: "./assets/sprites/taller-mago-v1.webp", calderos: "./assets/sprites/taller-calderos-v1.webp", piezas: "./assets/sprites/taller-piezas-v1.webp", terreno: "./assets/atlases/taller-terreno-v1.webp",
   fondo: "./assets/worlds/taller-fondo-v1.webp", fondoApaisado: "./assets/worlds/taller-fondo-apaisado-v1.webp",
 } as const;
 export type LaminasTaller = Record<keyof typeof LAMINAS_TALLER, HTMLImageElement>;
@@ -104,6 +104,31 @@ export function pintarCara(c: Lienzo, lamina: HTMLImageElement, forma: FormaCald
 /** El caldero, con las patas en `y`; la poción queda a 58 de altura. */
 export function pintarOlla(c: Lienzo, lamina: HTMLImageElement, forma: FormaCaldero, x: number, y: number) {
   if (lista(lamina)) c.drawImage(lamina, COLUMNA[forma] * CELDA, ALTO_CARA, CELDA, 240, x - 43, y - 71, 86, 72);
+}
+
+const ANCHO_PIEZA = 232, ALTO_PIEZA = 300;
+/** Casilla de cada pieza en `taller-piezas-v1` y cuánto mide en la sala. */
+const PIEZAS = {
+  cerrada: [0, 0, .38], abierta: [1, 0, .38], suelto: [2, 0, .29], pisado: [3, 0, .29], bloque: [4, 0, 1],
+  capullo: [0, 1, .43], flor: [1, 1, .43], antorcha: [2, 1, .4], polen: [3, 1, .34], placa: [4, 1, .36],
+} as const satisfies Record<string, readonly [columna: number, fila: number, escala: number]>;
+/** Una pieza, con el pie en `y`. `aplasta`: parte de su alto que se ve. */
+export function pintarPieza(c: Lienzo, lamina: HTMLImageElement, pieza: keyof typeof PIEZAS, x: number, y: number, aplasta = 1) {
+  if (!lista(lamina)) return;
+  const [columna, fila, e] = PIEZAS[pieza], alto = ALTO_PIEZA * e * aplasta;
+  c.drawImage(lamina, columna * ANCHO_PIEZA, fila * ALTO_PIEZA, ANCHO_PIEZA, ALTO_PIEZA, x - ANCHO_PIEZA * e / 2, y - alto, ANCHO_PIEZA * e, alto);
+}
+/** El bloque de hielo que se empuja. */
+export function pintarBloque(c: Lienzo, lamina: HTMLImageElement, { x, y, width, height }: Rect) {
+  const lado = 174, [columna, fila] = PIEZAS.bloque;
+  if (lista(lamina)) c.drawImage(lamina, columna * ANCHO_PIEZA + (ANCHO_PIEZA - lado) / 2, (fila + 1) * ALTO_PIEZA - lado, lado, lado, x, y, width, height);
+}
+/** Antorcha sin fuego: el borde del cuenco en `y` y el palo, estirado, hasta `pie`. */
+export function pintarAntorcha(c: Lienzo, lamina: HTMLImageElement, x: number, y: number, pie: number) {
+  if (!lista(lamina)) return;
+  const [columna, fila, e] = PIEZAS.antorcha, alto = 223, cuenco = 94, sx = columna * ANCHO_PIEZA, sy = (fila + 1) * ALTO_PIEZA - alto, w = ANCHO_PIEZA * e;
+  c.drawImage(lamina, sx, sy + cuenco, ANCHO_PIEZA, alto - cuenco, x - w / 2, y + cuenco * e - .5, w, pie - y - cuenco * e + .5);
+  c.drawImage(lamina, sx, sy, ANCHO_PIEZA, cuenco, x - w / 2, y, w, cuenco * e);
 }
 
 /** Poses de las formas de Noa: quieta, tres de correr, salto y la suya (de puntillas, alas abajo, deslizarse o soplar). */

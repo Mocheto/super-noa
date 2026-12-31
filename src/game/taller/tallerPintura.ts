@@ -1,8 +1,8 @@
 /**
  * Dibujo del Taller de las Pociones: la sala, sus calderos, Noa transformada, el Mago Puf y el mapa pequeño. Las láminas
- * se dibujan en `tallerArte.ts`; la puerta, los botones, las flores, el polen y las antorchas siguen por código.
+ * se dibujan en `tallerArte.ts`; el fuego, las luces, las pompas y las chispas, por código.
  */
-import { lista, pintarCara, pintarFondo, pintarForma, pintarHielo, pintarMago, pintarOlla, pintarPared, pintarRepisa, pintarSuelo, POSES_FORMA, POSES_MAGO, type LaminasTaller } from "./tallerArte.ts";
+import { lista, pintarAntorcha, pintarBloque, pintarCara, pintarFondo, pintarForma, pintarHielo, pintarMago, pintarOlla, pintarPared, pintarPieza, pintarRepisa, pintarSuelo, POSES_FORMA, POSES_MAGO, type LaminasTaller } from "./tallerArte.ts";
 import { ESCONDITES, ganado, type EstadoMago, type Escondite } from "./magoPuf.ts";
 import { ALTO_BASE, repisasPuestas, SUELO, totalLuces, VIDA_LLAMA, type EstadoSala, type Forma, type FormaCaldero, type SalaTaller } from "./taller.ts";
 import type { Rect } from "../comun/types";
@@ -55,11 +55,6 @@ function centro(camara: CamaraTaller, sala: SalaTaller, vista: Vista) {
   return { x: eje(camara.x, 0, sala.ancho, vista.ancho / 2 / camara.zoom), y: sobra > 0 ? ALTO_BASE + Math.min(sobra / 2, SUELO_DE_MAS) - medioAlto : eje(camara.y, ALTO_BASE - sala.alto, ALTO_BASE, medioAlto) };
 }
 
-const caja = (c: Lienzo, x: number, y: number, w: number, h: number, relleno: string, borde = TINTA) => {
-  c.fillStyle = relleno; c.fillRect(x, y, w, h);
-  c.fillStyle = "rgba(255,255,255,.22)"; c.fillRect(x + 4, y + 4, w - 8, Math.min(5, h / 4));
-  c.strokeStyle = borde; c.lineWidth = 4; c.strokeRect(x + 2, y + 2, w - 4, h - 4);
-};
 const ovalo = (c: Lienzo, x: number, y: number, rx: number, ry: number, relleno: string, borde: string | null = TINTA, grosor = 3) => {
   c.fillStyle = relleno; c.beginPath(); c.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2); c.fill();
   if (borde) { c.strokeStyle = borde; c.lineWidth = grosor; c.stroke(); }
@@ -109,7 +104,7 @@ function dibujarNoa(c: Lienzo, sala: SalaTaller, s: EstadoSala, arte: ArteTaller
   c.save(); c.translate(s.x + s.width / 2, s.y + s.height); c.scale(s.mira, 1);
   if (s.forma !== "noa") {
     pintarForma(c, arte.taller[s.forma], s.forma, poseDe(sala, s, t));
-    if (s.polen) ovalo(c, 30, -58 + Math.sin(t * 5) * 3, 9, 9, "#ffd23d");
+    if (s.polen) { c.save(); c.translate(32, -36 + Math.sin(t * 5) * 3); c.scale(.7, .7); pintarPieza(c, arte.taller.piezas, "polen", 0, 0); c.restore(); }
   } else if (!s.pisa && lista(arte.salto)) c.drawImage(arte.salto, -72, -103, 145, 125);
   else if (lista(arte.hoja)) {
     const anda = Math.abs(s.vx) > 25, columna = anda ? Math.floor(t * 9) % 4 : 0, w = arte.hoja.naturalWidth / 4, k = arte.hoja.naturalHeight / 1330;
@@ -118,13 +113,12 @@ function dibujarNoa(c: Lienzo, sala: SalaTaller, s: EstadoSala, arte: ArteTaller
   c.restore();
 }
 
-function dibujarPuerta(c: Lienzo, sala: SalaTaller, s: EstadoSala, t: number) {
+function dibujarPuerta(c: Lienzo, piezas: HTMLImageElement, sala: SalaTaller, s: EstadoSala, t: number) {
   if (!sala.puerta) return;
   const { x, y } = sala.puerta, total = totalLuces(sala);
-  caja(c, x - 32, y - 96, 64, 96, s.abierta ? "#5a3b22" : "#e0a04e");
-  if (s.abierta) estrella(c, x, y - 48 + Math.sin(t * 5) * 4, 20);
-  else { c.strokeStyle = TINTA; c.lineWidth = 6; c.beginPath(); c.arc(x, y - 52, 10, Math.PI, 0); c.stroke(); caja(c, x - 15, y - 52, 30, 24, "#ffd76a"); }
-  for (let n = 0; n < total; n++) ovalo(c, x + (n - (total - 1) / 2) * 24, y - 114, 10, 10, n < s.luces.length ? "#7bff9a" : "#4d4350");
+  pintarPieza(c, piezas, s.abierta ? "abierta" : "cerrada", x, y + 2);
+  if (s.abierta) estrella(c, x + 12, y - 48 + Math.sin(t * 5) * 4, 15);
+  for (let n = 0; n < total; n++) ovalo(c, x + (n - (total - 1) / 2) * 24, y - 122, 10, 10, n < s.luces.length ? "#7bff9a" : "#4d4350");
 }
 
 /** Lo que mide el mago de pie en cada escondite. En el agujero solo cabe agachado y pequeño. */
@@ -201,15 +195,13 @@ export function pintarTaller(c: Lienzo, { sala, noa: s, camara, vista, arte, chi
   // Las paredes que llegan al techo siguen hacia arriba mientras se vea.
   const alTecho = (r: Rect): Rect => r.y <= -200 && sala.alto === ALTO_BASE ? { ...r, y: r.y - 1500, height: r.height + 1500 } : r;
   for (const r of sala.solidos.map(alTecho)) (r.y === SUELO ? pintarSuelo : pintarPared)(c, taller.terreno, r);
-  sala.botones.forEach(({ x, y }, i) => caja(c, x - 24, y - (hecha(`b${i}`) ? 3 : 10), 48, 12, hecha(`b${i}`) ? VERDE : "#ff8fc0"));
-  s.hielos.forEach((hielo) => { caja(c, hielo.placa, SUELO - 5, 70, 9, hielo.listo ? VERDE : "#6fd0ff"); pintarHielo(c, taller.terreno, hielo); });
-  if (!s.polen) for (const { x, y } of sala.polenes) { ovalo(c, x, y + Math.sin(t * 3) * 6, 17, 17, "#ffd23d"); estrella(c, x + 18, y - 18, 9, "#fff6c9"); }
-  sala.flores.forEach(({ x, y }, i) => {
-    const abierta = hecha(`f${i}`);
-    c.strokeStyle = "#3f9d57"; c.lineWidth = 8; c.beginPath(); c.moveTo(x, y); c.lineTo(x, y - 70); c.stroke();
-    if (abierta) for (let a = 0; a < 6; a++) ovalo(c, x + Math.cos(a * 1.047) * 25, y - 82 + Math.sin(a * 1.047) * 25, 15, 15, "#ff8fc0");
-    ovalo(c, x, y - 82, 16, abierta ? 16 : 24, abierta ? "#ffd23d" : "#c86a9a");
+  sala.botones.forEach(({ x, y }, i) => pintarPieza(c, taller.piezas, hecha(`b${i}`) ? "pisado" : "suelto", x, y + 4));
+  s.hielos.forEach((hielo) => {
+    if (hielo.listo) ovalo(c, hielo.placa + 35, SUELO - 4, 52, 16, `${VERDE}b0`, null);
+    pintarPieza(c, taller.piezas, "placa", hielo.placa + 35, SUELO + 6, .5); pintarBloque(c, taller.piezas, hielo);
   });
+  if (!s.polen) for (const { x, y } of sala.polenes) { pintarPieza(c, taller.piezas, "polen", x, y + 38 + (quieto ? 0 : Math.sin(t * 3) * 6)); estrella(c, x + 18, y - 18, 9, "#fff6c9"); }
+  sala.flores.forEach(({ x, y }, i) => pintarPieza(c, taller.piezas, hecha(`f${i}`) ? "flor" : "capullo", x, y + 2));
   sala.muros.forEach((muro, i) => {
     if (!s.muros[i]) return;
     const { y, height } = alTecho(muro);
@@ -217,10 +209,10 @@ export function pintarTaller(c: Lienzo, { sala, noa: s, camara, vista, arte, chi
   });
   sala.antorchas.forEach(({ x, y }, i) => {
     // Con el suelo cerca, el palo llega hasta él.
-    caja(c, x - 9, y + 16, 18, y > 200 ? SUELO - y - 16 : 46, "#7a4a30");
-    if (hecha(`a${i}`)) llama(c, x, y, 22, quieto ? 0 : t); else ovalo(c, x, y + 6, 20, 13, "#4d4350");
+    pintarAntorcha(c, taller.piezas, x, y + 2, y > 200 ? SUELO + 2 : y + 88);
+    if (hecha(`a${i}`)) llama(c, x, y, 22, quieto ? 0 : t);
   });
-  dibujarPuerta(c, sala, s, quieto ? 0 : t);
+  dibujarPuerta(c, taller.piezas, sala, s, quieto ? 0 : t);
   if (mago) { if (mago.humo) dibujarEscondite(c, taller, mago.humo, t, true, quieto); if (!ganado(mago)) dibujarEscondite(c, taller, mago.sitio, t, false, quieto); }
   if (despedida) dibujarDespedida(c, taller, despedida, quieto);
   for (const caldero of s.calderos) dibujarCaldero(c, taller, caldero, t, s.forma === "noa" && t > 8, quieto);

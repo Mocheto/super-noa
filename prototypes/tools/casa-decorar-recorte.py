@@ -7,7 +7,7 @@ Además usa la habitación de ahora, public/assets/worlds/casa-habitacion-v1.web
 Salida (WebP):
   public/assets/worlds/casa-habitacion-vacia-v1.webp  la habitación sin cama, alfombra, cuadro ni planta
   public/assets/sprites/casa-mueble-<mueble>-v1.webp  cinco celdas en fila: la de siempre y las cuatro nuevas
-Imprime el tamaño de celda de cada mueble para copiarlo a src/game/casaDecoracion.ts.
+Imprime el tamaño de celda de cada mueble para copiarlo a src/game/casa/casaDecoracion.ts.
 
 - La habitación vacía no sale del generador (dibujó otra habitación): se vacía la de ahora. La pared son rayas
   verticales, así que cada columna se rellena con el color de la pared justo encima del mueble; el zócalo es una banda

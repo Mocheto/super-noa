@@ -3,7 +3,7 @@
 Entrada: la carpeta con las láminas tal como salen del generador (portillo-abierto, portillo-cerrado, claro, copas,
 lobito-1, lobito-2, zorrito-1, zorrito-2, ulu, ardilla-pajaritos, nido-lecho, nido-adorno y cosas).
 Salida (public/assets, WebP): worlds/casa-bosque-{claro,copas,portillo}-v1 y sprites/casa-bosque-*-v1. Las medidas de
-cada hoja están repetidas en `src/game/casaBosqueArte.ts`.
+cada hoja están repetidas en `src/game/bosque/casaBosqueArte.ts`.
 
 - Portillo (360 × 540, dos celdas: abierto y cerrado): el fondo es el propio jardín seguido a la derecha (cielo,
   arbusto, pared, valla y hierba), y de las láminas solo se ponen encima los pinos, la puerta (o su hiedra), el camino y

@@ -42,7 +42,7 @@ Al acercarse a la entrada aparece una flecha: ↑, arriba en el mando o el botó
 
 El mapa revela únicamente los caminos descubiertos, con un sendero fino discontinuo y su icono, animación breve y marca de completado. Los caminos principales son más anchos y continuos. Los marcadores, senderos y accesos de los paneles permiten repetir cada desvío. Completar las luciérnagas prepara una conexión Manzanos–Lobos y completar el túnel, Gatitos–Castillo: los atajos solo funcionan cuando ambos destinos ya están desbloqueados. No adelantan la campaña ni sustituyen duelos. Sus iconos quedan animados y Noa utiliza esos caminos al viajar entre mundos. La opción de reducir movimiento elimina las animaciones decorativas, no la física de las plataformas.
 
-Los niveles opcionales, rutas, coordenadas y mecanismos viven en `src/game/detours.ts`; las entradas se declaran en `levels.ts`. `detourMechanics.ts` calcula las superficies y el transporte en el mismo paso fijo del motor. El campo opcional `detours` se guarda bajo la clave habitual y en versión 2, tolera datos ausentes y se borra al reiniciar la campaña. No cambia los treinta niveles de campaña, las treinta y seis insignias ni los límites del ranking. El arte SVG original se carga de forma diferida al encontrar una entrada o visitar el desvío.
+Los niveles opcionales, rutas, coordenadas y mecanismos viven en `src/game/niveles/detours.ts`; las entradas se declaran en `levels.ts`. `detourMechanics.ts` calcula las superficies y el transporte en el mismo paso fijo del motor. El campo opcional `detours` se guarda bajo la clave habitual y en versión 2, tolera datos ausentes y se borra al reiniciar la campaña. No cambia los treinta niveles de campaña, las treinta y seis insignias ni los límites del ranking. El arte SVG original se carga de forma diferida al encontrar una entrada o visitar el desvío.
 
 `node scripts/build-secret-shop-art.mjs` regenera el arte original de la tienda; `node scripts/build-shop-world-cats.mjs` prepara las cinco hojas pequeñas a partir de los retratos originales de los doce mundos, sin deformarlos ni cortar sus siluetas. Añade `--check` para verificar los archivos. `node scripts/build-star-music.mjs` compone «Brillo de Noa»: 12 segundos originales a 160 BPM, con notas agudas, corcheas y semicorcheas para transmitir que la invencibilidad es breve, sin subir excesivamente el volumen. Requiere Node.js y FFmpeg; `--check` compara la composición reproducible con el MP3. Suena solo durante las estrellas y la música del mundo continúa desde su posición anterior al terminar. En la cueva de hielo, la primera ráfaga termina antes del nuevo rincón de la tienda para que el viento no empuje a Noa al entrar o salir.
 
@@ -112,19 +112,7 @@ Los cañones, sus bolas, los puntos de control y los banderines usan sprites pro
 
 ## Organización del código
 
-- `src/App.tsx` coordina pantallas, HUD, música y pausa automática; `src/game/music.ts` gestiona las pistas de audio; `src/game/progress.ts` lee, valida y guarda el progreso y `storage.ts` protege todo acceso al almacenamiento local.
-- `src/game/GameCanvas.tsx` coordina la partida. `rendering.ts` dibuja los mundos, `assets.ts` carga y reutiliza los recursos de cada mundo, `input.ts` gestiona teclado y tacto, y `gameLoop.ts` ejecuta la física en pasos constantes de 60 Hz.
-- `src/game/levels.ts` mantiene los niveles y sus rutas especiales de forma declarativa; `routes.ts` resuelve el avance de campaña. `WorldMap.tsx` dibuja la interfaz interactiva sobre la ilustración original optimizada `public/assets/worlds/noa-adventure-map-v2.webp`; `worldMapData.ts` define lugares y caminos.
-- `src/game/secretShop.ts` y archivos relacionados (`secretShopGame.ts`, `secretShopRuntime.ts`, `secretShopCats.ts`, `secretShopProgress.ts`, `SecretShop.tsx`) gestionan la tienda secreta con minijuego de gatos; `secretDoors.css` y `secretShop.css` contienen sus estilos.
-- `src/game/detour*.ts` y `detours.css` codifican los desvíos secretos y su progreso; `starPowerVisuals.ts` renderiza los efectos de protección estelar.
-- `src/game/santaBattle.ts` y archivos relacionados (`santaBattleAssets.ts`, `santaBattleRendering.ts`, `SantaBossBattle.tsx`) gestionan la batalla navideña contra Papá Noel.
-- `src/game/BossBattle.tsx`, `src/game/GuardianMiniGame.tsx` y `src/game/guardianGames.ts` implementan los duelos de piedra, papel y tijera.
-- `src/game/chainGuardians.ts` y `src/game/mechanicSprites.ts` controlan perritos encadenados y sprites de mecánicas.
-- `src/game/stickers.ts` cataloga las insignias; `src/game/worldEnemySprites.ts` define los sprites troquelados por mundo; `src/game/worldMechanics.ts` gestiona las mecánicas por mundo.
-- `src/game/ranking*.ts` implementa el tablón mundial con alias, envío, recuperación y onboarding.
-- `src/game/levelTransition.ts`, `src/game/levelSelectCard.tsx` y `src/game/levelObjectives.ts` gestionan transiciones, tarjetas del selector y pistas.
-- `src/game/touchControls.tsx`, `src/game/TouchControls.tsx`, `src/game/Dialog.tsx`, `src/game/GameAssetIcon.tsx` y `src/game/PixelIcon.tsx` aportan controles móviles, diálogos e iconos.
-- `gamepad.ts`, `menuGamepad.ts` y `duelGamepad.ts` interpretan el mando durante la partida, menús y duelos.
+`src/App.tsx` coordina las pantallas y `src/game/` está repartido por zonas: partida, niveles, mapa, duelos, minijuegos, taller, casa, bosque, progreso, interfaz y común. Cada zona se explica en su documento de [`docs/arquitectura/`](docs/arquitectura/), con el índice en [`AGENTS.md`](AGENTS.md).
 
 ## Licencias
 

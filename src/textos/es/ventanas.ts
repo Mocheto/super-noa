@@ -32,6 +32,12 @@ export const ventanas = {
     otraVez: { rotulo: "{pictograma:otra-vez} OTRA VEZ" },
     mapa: { rotulo: "{pictograma:mapa} MAPA" },
   },
+  /** Algo no ha cargado (issue 694). */
+  fallo: {
+    titulo: { rotulo: "¡UY!", juntos: "Algo no ha cargado bien. Toca el botón para volver a abrir el juego." },
+    sinRed: { juntos: "No hay conexión. Comprueba el wifi y vuelve a probar." },
+    otraVez: { rotulo: "{pictograma:otra-vez} OTRA VEZ" },
+  },
   final: {
     titulo: { rotulo: "{pictograma:bravo} ¡BRAVO, NOA!" },
     amigos: { juntos: "Los guardianes ya son amigos de Noa. Los gatitos celebran una fiesta en el castillo." },

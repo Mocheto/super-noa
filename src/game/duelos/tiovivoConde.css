@@ -1,0 +1,12 @@
+/* «El tiovivo del Conde Vampiro» (issue 649). El armazón está en `duelo.css`. */
+.tiovivo-juego { --duelo-fondo: #2c1b52; --duelo-escena: #1c1238; }
+/* Cada luna se llena por cuartos, en el sentido de las agujas del reloj. */
+.tiovivo-juego .duelo-cuenta i { width: 36px; height: 36px; border: 3px solid var(--ciruela, #2f1d33); border-radius: 50%; background: conic-gradient(#ffd95a calc(var(--llena) * 90deg), #8f82ad 0); }
+.tiovivo-juego .tiovivo-salta { touch-action: none; }
+/* El Conde en la previa y en el resultado, de su hoja de casillas. */
+.tiovivo-retrato { display: block; flex: none; height: 140px; aspect-ratio: 352 / 460; margin-inline: auto; background: 0 0 / 400% 100% no-repeat; }
+
+@media (orientation: landscape) and (max-height: 540px) {
+  .tiovivo-retrato { height: 64px; }
+  .tiovivo-juego .duelo-cuenta i { width: 24px; height: 24px; border-width: 2px; }
+}

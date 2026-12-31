@@ -8,7 +8,7 @@ Creado con el generador integrado de imágenes. Los PNG conservan transparencia 
 - `public/assets/worlds/santa-boss-courtyard-v1.webp`: patio nevado del taller de regalos.
 - `public/assets/atlases/santa-boss-terrain-v1.webp`: suelo y repisas propios de la arena.
 
-Los recortes y los anclajes a las botas están registrados en `src/game/santaBattleAssets.ts`. El cuerpo mantiene la misma altura al aturdirse; las estrellas se dibujan encima sin encoger al personaje. La nieve empieza en la superficie de colisión y las repisas dejan sitio para dibujar a Noa completa debajo.
+Los recortes y los anclajes a las botas están registrados en `src/game/duelos/santaBattleAssets.ts`. El cuerpo mantiene la misma altura al aturdirse; las estrellas se dibujan encima sin encoger al personaje. La nieve empieza en la superficie de colisión y las repisas dejan sitio para dibujar a Noa completa debajo.
 
 ## Prompts utilizados
 

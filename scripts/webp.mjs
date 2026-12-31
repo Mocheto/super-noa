@@ -1,7 +1,7 @@
-// El arte de public/assets se publica como WebP sin pérdida. Los generadores siguen dibujando y codificando PNG en
+// El arte de public/assets se publica como WebP: sin pérdida lo pequeño y con una pérdida leve lo que pesa más de 150 kB. Los generadores siguen dibujando y codificando PNG en
 // memoria; estas funciones lo convierten con cwebp y lo leen con dwebp (libwebp: brew install webp, apt-get install webp).
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readdirSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -21,6 +21,14 @@ export const comoWebp = (ruta) => ruta.replace(/\.png$/, '.webp');
 export function pngAWebp(rutaPng, destino = comoWebp(rutaPng)) {
   herramienta('cwebp', ['-quiet', '-lossless', '-z', '9', '-metadata', 'none', rutaPng, '-o', destino]);
   return destino;
+}
+
+/** Un dibujo grande (más de 150 kB sin pérdida) se guarda con calidad 90 y la transparencia intacta: pesa un 70 % menos y no se nota. */
+export function aligerar(rutaPng, webp) {
+  if (statSync(webp).size <= 150_000) return;
+  const ligero = `${webp}.ligero`;
+  herramienta('cwebp', ['-quiet', '-q', '90', '-m', '6', '-alpha_q', '100', '-sharp_yuv', '-metadata', 'none', rutaPng, '-o', ligero]);
+  if (statSync(ligero).size < statSync(webp).size) renameSync(ligero, webp); else rmSync(ligero);
 }
 
 /** Píxeles RGBA de un WebP: { w, h, pixels }. Los píxeles transparentes salen como 0,0,0,0 para poder compararlos. */
@@ -63,7 +71,7 @@ export function webpIgualAPng(rutaWebp, bytesPng) {
   });
 }
 
-// npm run recursos:webp — pasa a WebP sin pérdida cualquier PNG de public/assets y borra el PNG.
+// npm run recursos:webp — pasa a WebP cualquier PNG de public/assets y borra el PNG.
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const raiz = fileURLToPath(new URL('../public/assets/', import.meta.url));
   const pendientes = [raiz];
@@ -73,8 +81,8 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     for (const entrada of readdirSync(carpeta, { withFileTypes: true })) {
       const ruta = join(carpeta, entrada.name);
       if (entrada.isDirectory()) pendientes.push(ruta);
-      else if (entrada.name.endsWith('.png')) { pngAWebp(ruta); rmSync(ruta); convertidos++; console.log(`WebP: ${comoWebp(ruta).slice(raiz.length)}`); }
+      else if (entrada.name.endsWith('.png')) { aligerar(ruta, pngAWebp(ruta)); rmSync(ruta); convertidos++; console.log(`WebP: ${comoWebp(ruta).slice(raiz.length)}`); }
     }
   }
-  console.log(`${convertidos} PNG convertidos a WebP sin pérdida.`);
+  console.log(`${convertidos} PNG convertidos a WebP.`);
 }

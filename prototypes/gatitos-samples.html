@@ -116,7 +116,7 @@ $("single").innerHTML = SAMPLES.map(([id, name, note]) => `<button data-id="${id
 $("single").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; ensure().then(() => { master.gain.value = 0.8; b.dataset.id, ctx.currentTime + 0.02); }).catch(() => {}); });
 $("beep").addEventListener("click", () => ensure().then(() => { osc(440, ctx.currentTime + 0.02, 0.5, "sine", 0.2); }).catch(() => {}));
 
-// Los acordes y la regla de notas son los de src/game/catParty.ts.
+// Los acordes y la regla de notas son los de src/game/minijuegos/catParty.ts.
 const CHORDS = [{ root: 130.81, tones: [523.25, 659.25, 783.99] }, { root: 98.0, tones: [493.88, 587.33, 783.99] }, { root: 110.0, tones: [440.0, 523.25, 659.25] }, { root: 87.31, tones: [440.0, 523.25, 698.46] }];
 const P = 60 / 100;
 function song(kind) {

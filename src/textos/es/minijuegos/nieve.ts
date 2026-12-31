@@ -11,19 +11,10 @@ export const nieve = {
     uy: { rotulo: "¡UY!" },
     ojo: { rotulo: "¡OJO!" },
   },
-  practica: { termina: { rotulo: "TERMINA" } },
   escena: { oculto: "La cima nevada. Aciertos: {n} de {total}. Se lanza tocando un muro, o con las flechas y la barra espaciadora." },
   resultado: {
-    bravo: { rotulo: "{pictograma:bravo} ¡BRAVO, NOA!", juntos: "Los tres muñecos de nieve están listos y la Osa Boreal se ríe bajo la aurora." },
+    bravo: { juntos: "Los tres muñecos de nieve están listos y la Osa Boreal se ríe bajo la aurora." },
     reto: { juntos: "¡Qué bien te apartas! Has conseguido el marco de copos." },
-    sigue: { rotulo: "{pictograma:jugar} SIGUE" },
-    otraVez: { rotulo: "{pictograma:otra-vez} OTRA VEZ" },
-    mapa: { rotulo: "{pictograma:mapa} MAPA" },
-    amigos: { rotulo: "{pictograma:amigos} AMIGOS" },
   },
-  salir: {
-    titulo: { rotulo: "{pictograma:mapa} ¿AL MAPA?" },
-    juntos: { juntos: "Podrás volver a jugar con la nieve cuando quieras." },
-    seguir: { rotulo: "{pictograma:jugar} SIGUE" },
-  },
+  salir: { juntos: "Podrás volver a jugar con la nieve cuando quieras." },
 };

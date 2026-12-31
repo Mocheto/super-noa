@@ -7,7 +7,7 @@ Dossier del arte de la jaula. Tickets: [Prompts del arte](https://github.com/Moc
 - **Montada** en [Montar el arte](https://github.com/Mocheto/super-noa/issues/417). Las originales están en `../super-noa-arte-original/casa-hamsters-v1/` (`jaula`, `objetos`, `perla`, `bolita` y `bandeja`, en WebP).
 - `prototypes/tools/casa-hamsters-recorte.py` las recorta. La jaula generada era más ancha que la reja del juego: el tejado se escala sin deformar, los barrotes se estiran a lo alto y la bandeja se encaja abajo (772 × 748, al doble del dibujo).
 - El pitorro que traía la pose de beber de Perla se borra al recortar.
-- Dónde va cada pieza: `src/game/casaHamstersArte.ts`.
+- Dónde va cada pieza: `src/game/casa/casaHamstersArte.ts`.
 
 ## Qué se genera y qué no
 

@@ -3,7 +3,7 @@
 Entrada: las láminas tal como salen del generador (fondo verde plano, a menudo JPEG), en una carpeta con estos
 nombres: noa-abeja-v1, flores-abeja-v1, mariquita-v1 y tarro-miel-v1 (con cualquier extensión de imagen).
 Salida: WebP con transparencia real en public/assets/sprites/. Imprime las medidas que necesita
-src/game/beeNinja.ts (en píxeles del archivo; el juego los muestra a la mitad, 2 × para pantallas nítidas).
+src/game/duelos/beeNinja.ts (en píxeles del archivo; el juego los muestra a la mitad, 2 × para pantallas nítidas).
 
 - noa-abeja-v1: tira de 4 celdas (espera, alza, corta, celebra) mirando a la derecha, alineadas por los pies.
   Calcula la punta del aguijón en la pose «corta»: el punto de corte del juego.

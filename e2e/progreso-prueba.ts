@@ -4,11 +4,11 @@
  * Uso: node --experimental-strip-types e2e/progreso-prueba.ts
  */
 import { writeFileSync } from "node:fs";
-import { asegurarGatitos, casaVacia } from "../src/game/casaProgreso.ts";
-import { conMundosCompletos, gatitosRescatados } from "../src/game/casaRescate.ts";
-import { emptyProgress, parseProgress, serializeProgress } from "../src/game/progress.ts";
-import { datosTaller } from "../src/game/nivelesIndiceDatos.ts";
-import { levels } from "../src/game/levels.ts";
+import { asegurarGatitos, casaVacia } from "../src/game/casa/casaProgreso.ts";
+import { conMundosCompletos, gatitosRescatados } from "../src/game/casa/casaRescate.ts";
+import { emptyProgress, parseProgress, serializeProgress } from "../src/game/progreso/progress.ts";
+import { datosTaller } from "../src/game/niveles/nivelesIndiceDatos.ts";
+import { levels } from "../src/game/niveles/levels.ts";
 
 const ahora = new Date("2026-12-01T12:00:00");
 const levelStats = conMundosCompletos({}, 17);

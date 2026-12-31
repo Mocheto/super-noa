@@ -70,6 +70,8 @@ export const PALETAS_GATITOS: Readonly<Record<number, PaletaGatito>> = {
   15: paleta({ pelo: "#262630", peloClaro: "#44444F", peloOscuro: "#121218", rayas: "#262630", barriga: "#F2F2F2", orejas: "#E89AB0", ojos: "#E0A030", collar: "#E8B93C", collarSombra: "#B5891E" }),
   16: paleta({ pelo: "#F6E6CC", peloClaro: "#FFF4E2", peloOscuro: "#DCC4A2", rayas: "#B9A0E0", barriga: "#FFFFFF", orejas: "#F7A1B5", ojos: "#5B5BD6", collar: "#4AA8E0", collarSombra: "#2C7AB0" }),
   17: paleta({ pelo: "#F1ECFF", peloClaro: "#FFFFFF", peloOscuro: "#C9BCEE", rayas: "#E2D8FA", barriga: "#FFFFFF", orejas: "#F7A9D4", ojos: "#2A3F9E", collar: "#F2C14E", collarSombra: "#C99A2E" }),
+  // Burbuja, del Taller de las Pociones: gris lila con rayas y la cola blanca.
+  18: paleta({ pelo: "#A39DB8", peloClaro: "#C9C4D8", peloOscuro: "#746D8C", rayas: "#7F7896", barriga: "#FFFFFF", orejas: "#F2A3A3", ojos: "#1FA3A8", collar: "#8A4FC4", collarSombra: "#5E3391" }),
 };
 
 /** Los cuatro colores del helado arcoíris: cambian el pelo; los ojos y el collar siguen siendo los suyos. */
@@ -90,7 +92,7 @@ export type ModeloGatito = (typeof MODELOS_GATITO)[number];
 export const MODELO_DE_GATITO: Readonly<Record<number, ModeloGatito>> = {
   1: "atigrado", 3: "atigrado", 4: "atigrado", 10: "atigrado", 14: "atigrado",
   5: "esmoquin", 11: "esmoquin", 13: "esmoquin", 15: "esmoquin",
-  2: "melena", 6: "melena", 8: "melena", 9: "melena", 12: "melena",
+  2: "melena", 6: "melena", 8: "melena", 9: "melena", 12: "melena", 18: "melena",
   7: "nube", 16: "nube", 17: "nube",
 };
 
@@ -103,6 +105,7 @@ export const MARCAS_GATITOS: Readonly<Record<number, MarcasGatito>> = {
   8: { puntas: hex("#7FCFC2") },
   16: { puntas: hex("#B9A0E0") },
   17: { puntas: hex("#B79BE8") },
+  18: { puntas: hex("#FFFFFF") },
 };
 
 export const LAZO_DORADO: Rgb = hex("#F5C542");

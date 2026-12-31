@@ -5,7 +5,8 @@ Entrada: una carpeta con las láminas de la tabla del dossier (`raton`, `abeja`,
 
 Salida en public/assets/: las cuatro formas de Noa y el mago en casillas iguales en fila, con los pies abajo y la cabeza
 en el mismo sitio; `taller-calderos-v1` (caras arriba, calderos abajo); `taller-piezas-v1`, en casillas de 232 por 300 con el pie abajo; `taller-terreno-v1`, con las piezas en los
-recortes de `TERRENO` (`tallerArte.ts`); los fondos, las pegatinas, el gatito y la torre del mapa.
+recortes de `TERRENO` (`tallerArte.ts`); los fondos, las pegatinas, el gatito y la torre del mapa. Además
+pone el sombrero del mago en los complementos de la casa, para el gatito Burbuja.
 
 Uso: uv run --with pillow --with numpy --with scipy python prototypes/tools/taller-pociones-recorte.py CARPETA_ORIGEN
 """
@@ -103,6 +104,29 @@ def encajar(dibujo, ancho, alto):
     return lienzo
 
 
+def sombrero_de_burbuja(mago):
+    """El sombrero del mago, solo, en la celda 16 de los complementos de la casa: lo lleva el gatito del mundo 18."""
+    a = np.array(mago)
+    r, g, b, alfa = (a[..., i].astype(int) for i in range(4))
+    morado = (alfa > 0) & (b > r + 25) & (b > g + 45)
+    # Con sus estrellas, que están en la mitad de arriba.
+    dorado = (alfa > 0) & (r > 190) & (g > 165) & (b < 125)
+    dorado[len(a) // 3:] = False
+    marcas, _ = ndimage.label(ndimage.binary_closing(morado | dorado, iterations=3))
+    suyo = ndimage.binary_fill_holes(marcas == np.bincount(marcas[:len(a) // 3][marcas[:len(a) // 3] > 0]).argmax())
+    # El contorno oscuro que lo rodea, sin la cara ni el pelo.
+    suyo |= ndimage.binary_dilation(suyo, iterations=5) & (alfa > 0) & (r + g + b < 260) & (r < b + 10)
+    a[..., 3] = suyo * 255
+    sombrero = Image.fromarray(a, "RGBA")
+    sombrero = sombrero.crop(sombrero.getbbox())
+    sombrero = sombrero.resize((136, round(sombrero.height * 136 / sombrero.width)), Image.NEAREST)
+    ruta = "sprites/casa-complementos-v1.webp"
+    lienzo = Image.new("RGBA", (16 * 200, 170))
+    lienzo.paste(Image.open(ASSETS / ruta).convert("RGBA").crop((0, 0, 3000, 170)), (0, 0))
+    lienzo.alpha_composite(sombrero, (15 * 200 + 32, 170 - sombrero.height))
+    guardar(lienzo, ruta)
+
+
 def main(carpeta):
     for forma in ("raton", "abeja", "pinguina", "dragona"):
         poses = sum(rejilla(sin_verde(abrir(carpeta, forma)), 2, 3), [])
@@ -115,6 +139,7 @@ def main(carpeta):
     hoja(mago, "sprites/taller-mago-v1.webp", [d.width // 2 for d in mago])
     guardar(mago[0], "sprites/boss-mago-puf-v1-0.webp")
     guardar(mago[4], "sprites/boss-mago-puf-v1-1.webp")
+    sombrero_de_burbuja(mago[0])
 
     caras, calderos = rejilla(sin_verde(abrir(carpeta, "calderos")), 2, 4)
     lienzo = Image.new("RGBA", (4 * 288, 480))

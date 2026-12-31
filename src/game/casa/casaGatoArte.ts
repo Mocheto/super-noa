@@ -74,6 +74,14 @@ export const PALETAS_GATITOS: Readonly<Record<number, PaletaGatito>> = {
   18: paleta({ pelo: "#A39DB8", peloClaro: "#C9C4D8", peloOscuro: "#746D8C", rayas: "#7F7896", barriga: "#FFFFFF", orejas: "#F2A3A3", ojos: "#1FA3A8", collar: "#8A4FC4", collarSombra: "#5E3391" }),
 };
 
+/** Los cuatro colores del helado arcoíris: cambian el pelo; los ojos y el collar siguen siendo los suyos. */
+export const PALETAS_ARCOIRIS: readonly Partial<PaletaGatito>[] = ([
+  { pelo: "#F27BB8", peloClaro: "#FFB3D9", peloOscuro: "#C24C8C", rayas: "#FFE96A", barriga: "#FFF1F8", orejas: "#9BE7FF" },
+  { pelo: "#4FC3E8", peloClaro: "#A6E9FA", peloOscuro: "#2C8DB4", rayas: "#F27BB8", barriga: "#F0FCFF", orejas: "#FFE96A" },
+  { pelo: "#7ED66B", peloClaro: "#C0F2AE", peloOscuro: "#4C9F42", rayas: "#A07BE8", barriga: "#F6FFF0", orejas: "#F7A9D4" },
+  { pelo: "#A07BE8", peloClaro: "#CDB8FA", peloOscuro: "#7049B8", rayas: "#7ED66B", barriga: "#F7F1FF", orejas: "#FFC266" },
+] as const).map((colores) => Object.fromEntries(Object.entries(colores).map(([clave, valor]) => [clave, hex(valor)])));
+
 /**
  * Modelo de cada gatito por número de mundo (decisión «Cuántos modelos de gatito y quién va con cada uno»): la forma
  * de su cuerpo y su cabeza. Hoy todos se dibujan con la hoja del atigrado; los otros tres llegan con sus láminas
@@ -101,7 +109,7 @@ export const MARCAS_GATITOS: Readonly<Record<number, MarcasGatito>> = {
 };
 
 export const LAZO_DORADO: Rgb = hex("#F5C542");
-export type VarianteGatito = { sucio: boolean; mejorAmigo: boolean };
+export type VarianteGatito = { sucio: boolean; mejorAmigo: boolean; /** El color del helado arcoíris (`PALETAS_ARCOIRIS`), mientras dura. */ arcoiris?: number };
 
 /**
  * Cómo hay que pintar a cada gatito de la casa (también los de paseo), ordenados por mundo: con barro si el baño no
@@ -150,7 +158,7 @@ const hojas = new Map<string, Promise<string>>();
  * variante (se calcula una vez y se guarda). Si algo falla, la hoja tal cual.
  */
 export function hojaPintada(src: string, mundo: number, variante: VarianteGatito): Promise<string> {
-  const clave = `${src}#${mundo}-${variante.sucio}-${variante.mejorAmigo}`;
+  const clave = `${src}#${mundo}-${variante.sucio}-${variante.mejorAmigo}-${variante.arcoiris ?? ""}`;
   const guardada = hojas.get(clave);
   if (guardada) return guardada;
   const base = recordarPromesa(bases, src, () => esperarImagen(src));
@@ -162,8 +170,10 @@ export function hojaPintada(src: string, mundo: number, variante: VarianteGatito
     if (!contexto) return src;
     contexto.drawImage(imagen, 0, 0);
     const datos = contexto.getImageData(0, 0, lienzo.width, lienzo.height);
-    const paleta = PALETAS_GATITOS[mundo] ?? PALETAS_GATITOS[1];
-    const tabla = tablaDeColores(paleta, variante, MARCAS_GATITOS[mundo]);
+    const arcoiris = variante.arcoiris === undefined ? undefined : PALETAS_ARCOIRIS[variante.arcoiris];
+    const paleta = { ...(PALETAS_GATITOS[mundo] ?? PALETAS_GATITOS[1]), ...arcoiris };
+    // De arcoíris, las puntas y las manchas toman el color de las rayas.
+    const tabla = tablaDeColores(paleta, variante, arcoiris ? { puntas: paleta.rayas, manchas: paleta.rayas } : MARCAS_GATITOS[mundo]);
     // El pañuelo del atigrado se borra: en su sitio va el complemento de cada gatito (los modelos nuevos llevan solo
     // un collar fino, que se queda). Debajo del pañuelo está el pecho, así que toma el color de la barriga.
     if (src === HOJA_GATO || src === HOJAS_PELOTA.atigrado) for (const clave of [CLAVES_GATO.collar, CLAVES_GATO.collarSombra]) tabla.set(claveRgb(clave), paleta.barriga);

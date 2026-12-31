@@ -198,6 +198,18 @@ Modo de la casa en el que la bandeja enseña los muebles y sus versiones, en lug
 Sorpresa que Noa gana al terminar una pantalla, como mucho uno al día, y que abre en la casa: dentro hay una versión que todavía no tenía de algo que se puede decorar.
 _Avoid_: Premio, recompensa, caja
 
+**Puesto de manzanas**:
+Puestecito del jardín donde Noa cambia manzanas recogidas por comidas especiales y juguetes para los gatitos. Lo que puede gastar es el **saldo**: las recogidas menos las gastadas; el total de manzanas de siempre no baja.
+_Avoid_: Tienda (es la secreta de los mundos), dinero, monedas
+
+**Comida especial**:
+Lo que se come del puesto de manzanas: la tarta (vienen todos los gatitos), el helado arcoíris (uno cambia de color un rato) y la galleta estrella (da volteretas y brilla). Se guarda en la **cesta** de la bandeja, gusta siempre y no es la **comida favorita** de nadie.
+_Avoid_: Chuche, premio
+
+**Juguete**:
+Lo que se compra una vez en el puesto de manzanas y se queda en la habitación: el castillo de cartón, el trenecito y el proyector de estrellas. Los gatitos lo usan solos, o al tocarlo.
+_Avoid_: Mueble (es lo que se decora), regalo
+
 **Comida favorita**:
 La comida que más le gusta a un gatito de la casa: pescado, leche, galletas o pollo. Con hambre, cualquier comida le vale, pero con su favorita se pone más contento. Empieza sin saberse y Noa la descubre al dársela.
 _Avoid_: Comida preferida, plato

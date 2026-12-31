@@ -11,16 +11,17 @@ export const PASO_ANIMACION_MS = 100;
 
 /**
  * Las hojas pintadas de cada gatito de la casa (también los de paseo, para la ventana de quién está en casa): la de
- * siempre, la de jugar a la pelota y la del arropado, con su barro y su lazo. Mientras se pintan, `undefined`.
+ * siempre, la de jugar a la pelota y la del arropado, con su barro y su lazo (y, tras un helado, de su color `arcoiris`). Mientras se pintan, `undefined`.
  */
-export function useArteGatitos(casa: CasaProgress) {
+export function useArteGatitos(casa: CasaProgress, arcoiris: Readonly<Record<number, number>> = {}) {
   const [hojas, setHojas] = useState<Record<string, string>>({});
   const [hojasPelota, setHojasPelota] = useState<Record<string, string>>({});
   // Pose «arropado» de cada gatito, con su paleta y la mantita del color de su collar.
   const [poseArropado, setPoseArropado] = useState<Record<string, string>>({});
   const variantes = variantesDe(casa);
   const claveVariantes = variantes.map((v) => `${v.mundo}-${v.sucio}-${v.mejorAmigo}`).join(",");
-  const claveHojas = variantes.map((v) => `${v.mundo}-${v.sucio}-${v.lazo}`).join(",");
+  const claveDe = (v: (typeof variantes)[number]) => `${v.mundo}-${v.sucio}-${v.lazo}-${arcoiris[v.mundo] ?? ""}`;
+  const claveHojas = variantes.map(claveDe).join(",");
   useEffect(() => {
     let vivo = true;
     for (const clave of claveVariantes.split(",").filter(Boolean)) {
@@ -33,10 +34,11 @@ export function useArteGatitos(casa: CasaProgress) {
   useEffect(() => {
     let vivo = true;
     for (const clave of claveHojas.split(",").filter(Boolean)) {
-      const [mundo, sucio, lazo] = clave.split("-");
-      void hojaDeGatito(Number(mundo), { sucio: sucio === "true", mejorAmigo: lazo === "true" })
+      const [mundo, sucio, lazo, color] = clave.split("-");
+      const variante = { sucio: sucio === "true", mejorAmigo: lazo === "true", ...(color ? { arcoiris: Number(color) } : {}) };
+      void hojaDeGatito(Number(mundo), variante)
         .then((url) => { if (vivo) setHojas((actuales) => actuales[clave] === url ? actuales : { ...actuales, [clave]: url }); });
-      void hojaDePelota(Number(mundo), { sucio: sucio === "true", mejorAmigo: lazo === "true" })
+      void hojaDePelota(Number(mundo), variante)
         .then((url) => { if (vivo) setHojasPelota((actuales) => actuales[clave] === url ? actuales : { ...actuales, [clave]: url }); });
     }
     return () => { vivo = false; };
@@ -48,11 +50,11 @@ export function useArteGatitos(casa: CasaProgress) {
   };
   const hojaDe = (mundo: number) => {
     const variante = varianteDe(mundo);
-    return variante && hojas[`${variante.mundo}-${variante.sucio}-${variante.lazo}`];
+    return variante && hojas[claveDe(variante)];
   };
   const hojaPelotaDe = (mundo: number) => {
     const variante = varianteDe(mundo);
-    return variante && hojasPelota[`${variante.mundo}-${variante.sucio}-${variante.lazo}`];
+    return variante && hojasPelota[claveDe(variante)];
   };
   return { variantes, hojaDe, hojaPelotaDe, arropadoHoja };
 }

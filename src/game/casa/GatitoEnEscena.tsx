@@ -60,9 +60,12 @@ type Props = {
   bocadilloIzquierda: boolean;
   /** Delante de lo que le tocaría por su profundidad: encima de Noa o en su cama. */
   z?: number;
+  /** Con la galleta estrella: da volteretas y brilla. */
+  voltea?: boolean;
+  brilla?: boolean;
 };
 
-export function GatitoEnEscena({ aspecto, ropa, favorita, arropado, botando, delEscondite, hueco, conMenu, saluda, bocadillo, bocadilloIzquierda, z }: Props) {
+export function GatitoEnEscena({ aspecto, ropa, favorita, arropado, botando, delEscondite, hueco, conMenu, saluda, bocadillo, bocadilloIzquierda, z, voltea = false, brilla = false }: Props) {
   const { mundo, enBrazos, andante, llegando, pide, respuesta, jugando, tapado, dormido, animacion, fila, cuadro, hoja, mira, escala, deJuego, hojaJuego } = aspecto;
   // Arropado: su pose propia (cabeza fuera, mantita de su color); mientras se pinta, la de dormir.
   const conArropado = tapado ? arropado : undefined;
@@ -74,7 +77,7 @@ export function GatitoEnEscena({ aspecto, ropa, favorita, arropado, botando, del
   const piezas = tapado ? [] : piezasEnCuadro(conComplemento(ropa, mundo), animacion, cuadro, modeloDibujado(mundo), deJuego);
   const pintar = ({ tipo, pieza, caja }: (typeof piezas)[number]) => <PiezaAccesorio key={tipo} tipo={tipo} pieza={pieza} caja={caja} />;
   return <div role="img" aria-label={t("casa.gatito.oculto", { nombre: nombreDe(mundo) })}
-    className={`casa-gatito${enBrazos ? " is-cogido" : ""}${llegando ? " is-llegando" : ""}${respuesta && !jugando ? ` is-${respuesta.tipo}` : ""}${jugando === "salta" ? " is-salta-pelota" : ""}${respuesta?.favorita ? " is-favorita" : ""}${dormido ? " is-dormido" : ""}${botando ? " is-botando" : ""}${animacion === "andar" ? " is-andando" : ""}${ropa.alas ? " con-alas" : ""}${delEscondite ? " is-del-escondite" : ""}${conMenu ? " is-con-menu" : ""}${saluda && !dormido ? " is-saluda" : ""}`}
+    className={`casa-gatito${enBrazos ? " is-cogido" : ""}${llegando ? " is-llegando" : ""}${respuesta && !jugando ? ` is-${respuesta.tipo}` : ""}${jugando === "salta" ? " is-salta-pelota" : ""}${respuesta?.favorita ? " is-favorita" : ""}${dormido ? " is-dormido" : ""}${botando ? " is-botando" : ""}${animacion === "andar" ? " is-andando" : ""}${ropa.alas ? " con-alas" : ""}${delEscondite ? " is-del-escondite" : ""}${conMenu ? " is-con-menu" : ""}${saluda && !dormido ? " is-saluda" : ""}${voltea ? " is-voltereta" : ""}`}
     style={{ left: andante.x, top: andante.y - PIES_GATITO, zIndex: enBrazos ? 1500 : z ?? Math.round(andante.y), "--escala": escala, "--bote": `${BOTAR_MS / BOTES}ms`,
       ...(delEscondite ? { "--dx": `${hueco.x - andante.x}px`, "--dy": `${hueco.y - andante.y}px` } : {}) } as CSSProperties}>
     <span className="casa-gatito-dibujo" style={{ transform: mira < 0 ? "scaleX(-1)" : undefined }}>
@@ -84,6 +87,7 @@ export function GatitoEnEscena({ aspecto, ropa, favorita, arropado, botando, del
       <span className={`casa-bocadillo${bocadillo === "grande" ? "" : " is-pequeno"}${bocadilloIzquierda ? " is-izquierda" : ""}`} aria-hidden="true">{pide === "comer" && favorita
         ? <i className={`casa-comida is-${favorita}`} /> : <i className={`casa-objeto is-${OBJETO_DE[pide]}`} />}</span>}
     {respuesta?.favorita && <span className="casa-nam texto-noa" aria-hidden="true"><Texto clave="casa.comida.nam.rotulo" /></span>}
+    {brilla && <span className="casa-chispas" aria-hidden="true"><i /><i /><i /><i /></span>}
     {respuesta?.corazon && <span className="casa-corazon" aria-hidden="true" />}
   </div>;
 }

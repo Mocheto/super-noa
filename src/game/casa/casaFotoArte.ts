@@ -19,6 +19,7 @@ import { CELDAS_MACETEROS, HOJA_MACETEROS, JARDIN, luciernagasDelJardin } from "
 import { ESCENA_BOSQUE, SITIOS_BOSQUE } from "../bosque/casaBosque.ts";
 import { estanqueDeFoto } from "../bosque/casaEstanque.ts";
 import { tortugasDeFoto } from "../bosque/casaFauna.ts";
+import { CASTILLO, ESTRELLAS, PROYECTOR, PUESTO, TREN, trenEn } from "./casaPuesto.ts";
 import { ALCOBA, CAMA_NOA, CELDA_NOA, hojaDeNoa, PIES_NOA } from "./casaNoa.ts";
 import { cargarArteBosque, pintarClaro, pintarCopas, pintarPantalla, pintarPajarito, pintarArdilla, pintarPortillo } from "../bosque/casaBosqueArte.ts";
 import { esperarImagen, recordarPromesa } from "../comun/cargaImagenes.ts";
@@ -74,6 +75,18 @@ function pintarBosqueEnFoto(contexto: CanvasRenderingContext2D, foto: FotoCasa, 
   contexto.restore();
 }
 
+/** La vía del tren, en px de escena (como en `casa.css`). */
+function pintarVia(contexto: CanvasRenderingContext2D) {
+  const { x, y, rx, ry } = TREN.via;
+  for (const [ancho, color] of [[14, "#6b4a35"], [8, "#e8d6b8"], [3, "#8a8fa3"]] as const) {
+    contexto.lineWidth = ancho;
+    contexto.strokeStyle = color;
+    contexto.beginPath();
+    contexto.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
+    contexto.stroke();
+  }
+}
+
 /** Dibuja la foto en el lienzo, a lo ancho que tenga; ajusta su alto. */
 export async function dibujarFoto(lienzo: HTMLCanvasElement, foto: FotoCasa): Promise<void> {
   const ancho = lienzo.width;
@@ -119,6 +132,7 @@ export async function dibujarFoto(lienzo: HTMLCanvasElement, foto: FotoCasa): Pr
       contexto.restore();
       contexto.imageSmoothingEnabled = false;
     }
+    if (foto.puesto) pintar(await cargar(PUESTO.imagen), { x: 0, y: 0, ancho: PUESTO.width, alto: PUESTO.height }, { x: PUESTO.left, y: PUESTO.top, ancho: PUESTO.width, alto: PUESTO.height });
     const colchoneta = await cargar(JARDIN.colchoneta.imagen);
     const { left, top, width, height } = JARDIN.colchoneta;
     pintar(colchoneta, { x: 0, y: 0, ancho: colchoneta.naturalWidth, alto: colchoneta.naturalHeight }, { x: left, y: top, ancho: width, alto: height });
@@ -197,6 +211,28 @@ export async function dibujarFoto(lienzo: HTMLCanvasElement, foto: FotoCasa): Pr
   }
   for (const mueble of enJardin ? [] : DELANTE_DE_LA_VENTANA) await pintarMueble(mueble);
 
+  // Los juguetes del puesto: el proyector, en su estante; el castillo y el tren, entre los gatitos según su profundidad.
+  const juguetes = enJardin ? [] : foto.puesto?.juguetes ?? [];
+  if (juguetes.includes("proyector")) pintar(await cargar(PROYECTOR.imagen), { x: 0, y: 0, ancho: PROYECTOR.width, alto: PROYECTOR.height }, { x: PROYECTOR.left, y: PROYECTOR.top, ancho: PROYECTOR.width, alto: PROYECTOR.height });
+  const deJuguetes: { z: number; pintar: () => void }[] = [];
+  if (juguetes.includes("castillo")) {
+    const castillo = await cargar(CASTILLO.imagen);
+    deJuguetes.push({ z: CASTILLO.z, pintar: () => pintar(castillo, { x: 0, y: 0, ancho: CASTILLO.width, alto: CASTILLO.height }, { x: CASTILLO.left, y: CASTILLO.top, ancho: CASTILLO.width, alto: CASTILLO.height }) });
+  }
+  if (juguetes.includes("tren")) {
+    const tren = await cargar(TREN.imagen);
+    contexto.save();
+    contexto.setTransform(escala, 0, 0, escala, -foto.vista.x * escala, 0);
+    pintarVia(contexto);
+    contexto.restore();
+    const { maquina, vagon } = trenEn(foto.puesto!.tren);
+    [maquina, vagon].forEach((coche, indice) => deJuguetes.push({ z: coche.y, pintar: () => pintar(tren, { x: indice * TREN.ancho, y: 0, ancho: TREN.ancho, alto: TREN.alto },
+      { x: coche.x - TREN.ancho / 2, y: coche.y - TREN.alto + TREN.ruedas, ancho: TREN.ancho, alto: TREN.alto }, coche.mira < 0) }));
+  }
+  deJuguetes.sort((a, b) => a.z - b.z);
+  /** Pinta los que quedan por detrás de `z`. */
+  const pintarJuguetesHasta = (z: number) => { while (deJuguetes.length && deJuguetes[0].z <= z) deJuguetes.shift()!.pintar(); };
+
   // Noa, entre los gatitos según su profundidad (dormida, debajo de los de la cama).
   const pintarNoa = async () => {
     const noa = foto.noa;
@@ -218,8 +254,9 @@ export async function dibujarFoto(lienzo: HTMLCanvasElement, foto: FotoCasa): Pr
   // El que se acurruca en la cama va por delante de ella.
   const zDe = (gatito: GatitoEnFoto) => !enJardin && gatito.x > CAMA_NOA.left && gatito.x < CAMA_NOA.left + CAMA_NOA.width && gatito.y < CAMA_NOA.z && gatito.y > CAMA_NOA.top + 80 ? CAMA_NOA.z + 2 : gatito.y;
   for (const gatito of [...foto.gatitos].sort((a, b) => zDe(a) - zDe(b))) {
-    if (faltaNoa && zDe(gatito) > zNoa!) { faltaNoa = false; await pintarNoa(); }
-    const variante = { sucio: gatito.sucio, mejorAmigo: gatito.mejorAmigo };
+    pintarJuguetesHasta(faltaNoa ? Math.min(zDe(gatito), zNoa!) : zDe(gatito));
+    if (faltaNoa && zDe(gatito) > zNoa!) { faltaNoa = false; await pintarNoa(); pintarJuguetesHasta(zDe(gatito)); }
+    const variante = { sucio: gatito.sucio, mejorAmigo: gatito.mejorAmigo, ...(gatito.arcoiris === undefined ? {} : { arcoiris: gatito.arcoiris }) };
     const caja = cajaDeGatito(gatito, enJardin);
     if (gatito.arropado) {
       const hoja = await cargar(await arropadoDe(gatito.mundo, variante));
@@ -247,7 +284,8 @@ export async function dibujarFoto(lienzo: HTMLCanvasElement, foto: FotoCasa): Pr
     for (const pieza of piezas) if (!pieza.detras) await pintarPieza(pieza);
   }
 
-  if (faltaNoa) await pintarNoa();
+  if (faltaNoa) { pintarJuguetesHasta(zNoa!); await pintarNoa(); }
+  pintarJuguetesHasta(Infinity);
 
   // Canela y Algodón, si la foto coge su ampliación de día.
   const conejos = conejosDeFoto(foto);
@@ -302,6 +340,17 @@ export async function dibujarFoto(lienzo: HTMLCanvasElement, foto: FotoCasa): Pr
       halo.addColorStop(1, "rgba(11, 18, 69, 0.6)");
       contexto.fillStyle = halo;
       contexto.fillRect(0, 0, ancho, lienzo.height);
+    }
+    // Las estrellas del proyector, por encima de la oscuridad.
+    if (foto.puesto?.estrellas && juguetes.includes("proyector")) for (const { x, y, lado, color } of ESTRELLAS) {
+      contexto.fillStyle = color;
+      contexto.beginPath();
+      for (let punta = 0; punta < 10; punta++) {
+        const radio = (punta % 2 ? 0.22 : 0.5) * lado * escala;
+        const angulo = (punta * Math.PI) / 5 - Math.PI / 2;
+        contexto.lineTo((x + lado / 2 - foto.vista.x) * escala + Math.cos(angulo) * radio, (y + lado / 2) * escala + Math.sin(angulo) * radio);
+      }
+      contexto.fill();
     }
   }
 }

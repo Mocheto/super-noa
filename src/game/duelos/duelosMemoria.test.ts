@@ -20,10 +20,9 @@ test("el duelo de Aurora Celeste es «El vuelo de Aurora» y el de la Reina Tric
   }
 });
 
-test("«SALVA EL HUEVO» y «UNE LAS ESTRELLAS» se retiran; quedan el tipo secuencia y los iconos del atlas", () => {
+test("«SALVA EL HUEVO» y «UNE LAS ESTRELLAS» se retiran; quedan los iconos del atlas", () => {
   assert.doesNotMatch(read("./guardianGames.ts"), /laneOptions|starOptions|SALVA EL HUEVO|UNE LAS ESTRELLAS/);
   assert.doesNotMatch(read("../../textos/es/juegos.ts"), /SALVA EL HUEVO|UNE LAS ESTRELLAS/);
-  assert.equal(guardianGames["rainbow-queen"].kind, "sequence", "la Reina Arcoíris sigue con su secuencia");
   assert.ok(existsSync(new URL("../../../public/assets/sprites/guardian-game-icons-v1.webp", import.meta.url)), "se conserva el atlas de iconos");
 });
 

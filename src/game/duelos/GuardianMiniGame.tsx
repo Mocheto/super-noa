@@ -4,7 +4,7 @@ import type { SoundKind } from "../partida/GameCanvas";
 import { Dialog } from "../interfaz/Dialog";
 import { GameAssetIcon } from "../interfaz/GameAssetIcon";
 import { bossCatalog } from "./bosses";
-import { GUARDIAN_GAME_ROUNDS, guardianGames, type GuardianGameId, makeGuardianSequence } from "./guardianGames";
+import { GUARDIAN_GAME_ROUNDS, guardianGames, type GuardianGameId, makeGuardianTarget } from "./guardianGames";
 import type { GuardianOption } from "./guardianGames";
 import { t, type ClaveTexto } from "../../textos";
 import { Boton, Pictogramas, Texto } from "../../textos/Texto";
@@ -16,18 +16,15 @@ type Props = {
   onSpendApple: () => void; onRestartLevel: () => void; onAbandon: () => void;
   onWin: (challengeCompleted: boolean) => void; playSound: (kind: SoundKind) => void; friendlyReplay?: boolean;
 };
-type Phase = "watch" | "play" | "feedback" | "won" | "lost";
+type Phase = "play" | "feedback" | "won" | "lost";
 
 function GuardianGameIcon({ option }: { option: GuardianOption }) {
   const [row, column] = option.sprite;
   return <span className="guardian-game-icon" style={{ backgroundImage: 'url("./assets/sprites/guardian-game-icons-v1.webp")', backgroundPosition: `${column * 50}% ${row * (100 / 6)}%` }} aria-hidden="true" />;
 }
 
-function randomSequence(gameId: GuardianGameId, round: number) {
-  const game = guardianGames[gameId];
-  const values = new Uint32Array(Math.max(1, game.sequenceLengths?.[round] ?? 1));
-  window.crypto.getRandomValues(values);
-  return makeGuardianSequence(game, round, values);
+function randomTarget(gameId: GuardianGameId) {
+  return makeGuardianTarget(guardianGames[gameId], window.crypto.getRandomValues(new Uint32Array(1))[0]);
 }
 
 function GuardianPortrait({ bossId, won }: { bossId: GuardianGameId; won: boolean }) {
@@ -44,45 +41,38 @@ export function GuardianMiniGame({ bossId, paused, apples, protectedByApple, onS
   const game = guardianGames[bossId], boss = bossCatalog[bossId];
   const [round, setRound] = useState(0);
   const [mistakes, setMistakes] = useState(0);
-  const [phase, setPhase] = useState<Phase>(game.kind === "sequence" ? "watch" : "play");
-  const [sequence, setSequence] = useState(() => randomSequence(bossId, 0));
-  const [input, setInput] = useState<string[]>([]);
+  const [phase, setPhase] = useState<Phase>("play");
+  const [target, setTarget] = useState(() => randomTarget(bossId));
   const [message, setMessage] = useState(game.instruction);
   const [showAbandon, setShowAbandon] = useState(false);
   const [empezado, setEmpezado] = useState(false);
   const detenido = paused || !empezado;
 
-  const option = (id: string) => game.options.find((item) => item.id === id)!;
   const reset = (spendApple: boolean) => {
     if (spendApple) onSpendApple();
-    setRound(0); setMistakes(0); setInput([]); setSequence(randomSequence(bossId, 0));
-    setPhase(game.kind === "sequence" ? "watch" : "play"); setMessage(game.instruction);
+    setRound(0); setMistakes(0); setTarget(randomTarget(bossId));
+    setPhase("play"); setMessage(game.instruction);
   };
   const finishRound = (correct: boolean) => {
     if (!correct) {
       const nextMistakes = mistakes + 1;
       setMistakes(nextMistakes); playSound("hurt");
       if (nextMistakes >= 3) { setPhase("lost"); setMessage(t("duelos.guardian.perdido.juntos")); return; }
-      setInput([]); setPhase(game.kind === "sequence" ? "watch" : "play");
-      setMessage(t(game.kind === "sequence" ? "duelos.guardian.casiSecuencia.juntos" : "duelos.guardian.casiPista.juntos"));
+      setMessage(t("duelos.guardian.casiPista.juntos"));
       return;
     }
-    playSound("checkpoint"); setInput([]); setMessage(game.success);
+    playSound("checkpoint"); setMessage(game.success);
     if (round >= GUARDIAN_GAME_ROUNDS - 1) setPhase("won");
     else setPhase("feedback");
   };
   const choose = (id: string) => {
     if (detenido || phase !== "play") return;
-    if (game.kind === "choice") { finishRound(id === sequence[0]); return; }
-    const nextInput = [...input, id]; setInput(nextInput);
-    if (id !== sequence[nextInput.length - 1]) { finishRound(false); return; }
-    if (nextInput.length === sequence.length) finishRound(true);
+    finishRound(id === target.id);
   };
   const nextRound = () => {
-    const next = round + 1; setRound(next); setSequence(randomSequence(bossId, next)); setInput([]);
-    setPhase(game.kind === "sequence" ? "watch" : "play"); setMessage(game.instruction);
+    setRound(round + 1); setTarget(randomTarget(bossId));
+    setPhase("play"); setMessage(game.instruction);
   };
-  const target = option(sequence[0]);
   const won = phase === "won", lost = phase === "lost";
 
   return <><Dialog labelledBy="guardian-game-title" backdropClassName="boss-backdrop" className={`boss-battle guardian-game boss-theme-${bossId}`} gamepad>
@@ -93,14 +83,11 @@ export function GuardianMiniGame({ bossId, paused, apples, protectedByApple, onS
     <div className="guardian-game-stage">
       <GuardianPortrait bossId={bossId} won={won} />
       <div className="guardian-game-board">
-        <strong className="texto-noa">{phase === "watch" || game.kind === "choice" ? <Pictogramas texto={game.prompt} /> : phase === "play" ? <Texto clave="duelos.guardian.repite.rotulo" /> : <Pictogramas texto={game.success} />}</strong>
-        {game.kind === "choice" && !won && !lost && <div className="guardian-target" style={{ "--guardian-color": target.color } as CSSProperties}><GuardianGameIcon option={target} /><b>{target.label}</b></div>}
-        {game.kind === "sequence" && phase === "watch" && <div className="guardian-sequence">{sequence.map((id, index) => <span role="img" aria-label={`${index + 1}: ${option(id).label}`} style={{ "--guardian-color": option(id).color } as CSSProperties} key={`${id}-${index}`}><GuardianGameIcon option={option(id)} /><small aria-hidden="true">{index + 1}</small></span>)}</div>}
-        {game.kind === "sequence" && phase === "play" && <div className="guardian-progress" aria-label={t("duelos.guardian.pasos.oculto", { n: input.length, total: sequence.length })} >{sequence.map((_, index) => <span className={index < input.length ? "is-done" : ""} key={index}>{index < input.length ? "★" : index + 1}</span>)}</div>}
+        <strong className="texto-noa"><Pictogramas texto={game.prompt} /></strong>
+        {!won && !lost && <div className="guardian-target" style={{ "--guardian-color": target.color } as CSSProperties}><GuardianGameIcon option={target} /><b>{target.label}</b></div>}
         <p className="sr-only" aria-live="polite">{message}</p>
       </div>
     </div>
-    {phase === "watch" && <button className="pixel-button primary guardian-ready" type="button" disabled={detenido} data-gamepad-default onClick={() => { setPhase("play"); setMessage(t("duelos.guardian.mismoOrden.juntos")); }}><Texto clave="duelos.guardian.listo.rotulo" /></button>}
     {phase === "play" && <div className="guardian-options">{game.options.map((item) => <button type="button" disabled={detenido} onClick={() => choose(item.id)} style={{ "--guardian-color": item.color } as CSSProperties} key={item.id}><GuardianGameIcon option={item} /><strong>{item.label}</strong></button>)}</div>}
     {phase === "feedback" && <button className="pixel-button primary guardian-ready" type="button" disabled={detenido} data-gamepad-default onClick={nextRound}><Texto clave="duelos.boton.siguiente.rotulo" /></button>}
     {!won && !lost && <Boton className="duel-abandon boton-pequeno" clave={friendlyReplay ? "duelos.boton.amigos.rotulo" : "duelos.boton.rendirse.rotulo"} onClick={() => friendlyReplay ? onAbandon() : setShowAbandon(true)} />}

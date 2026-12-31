@@ -9,6 +9,7 @@ import type { Comida } from "./casaComida";
 import type { ComidaConejo } from "./casaMadrigueraMejoras";
 import { aEscena, MOVER_PARA_COGER, type Herramienta } from "./casaInteraccion";
 import type { FriendFood } from "../progreso/friends";
+import type { Especial } from "../progreso/puesto";
 import { useAutodeslizar } from "./useVistaCasa";
 
 type Punto = { x: number; y: number };
@@ -16,7 +17,7 @@ type EnPantalla = { clienteX: number; clienteY: number };
 
 /** Lo que se lleva de la bandeja con el dedo, y dónde va (en la escena). */
 export type Arrastre = {
-  herramienta: Herramienta | "mantita" | "regadera" | "plato" | "pluma" | "zanahoria";
+  herramienta: Herramienta | "mantita" | "regadera" | "plato" | "pluma" | "zanahoria" | "especial";
   /** Con la comida de los conejos: la elegida en su abanico. */
   comidaConejo?: ComidaConejo;
   /** Con el plato: la comida de los amigos elegida. */
@@ -25,6 +26,8 @@ export type Arrastre = {
   y: number;
   /** Con el cuenco: la comida elegida en el abanico. */
   comida?: Comida;
+  /** De la cesta del puesto de manzanas: la comida especial elegida. */
+  especial?: Especial;
 };
 /** Gatito cogido con el dedo: cuelga del dedo (`x`, `y` en la escena) hasta que se suelta. */
 export type Cogido = { indice: number; x: number; y: number };
@@ -128,12 +131,12 @@ export function useDedoCasa({
   });
 
   /** Coger un objeto de la bandeja (con la comida elegida en su abanico, si la hay). */
-  const cogerObjeto = (herramienta: Arrastre["herramienta"], comida?: Comida, comidaAmigo?: FriendFood, comidaConejo?: ComidaConejo) => (event: ReactPointerEvent<HTMLButtonElement>) => {
+  const cogerObjeto = (herramienta: Arrastre["herramienta"], comida?: Comida, comidaAmigo?: FriendFood, comidaConejo?: ComidaConejo, especial?: Especial) => (event: ReactPointerEvent<HTMLButtonElement>) => {
     if (!activo || event.button !== 0) return;
     event.preventDefault();
     const punto = enEscena(event) ?? { x: 0, y: 0 };
     alCogerObjeto();
-    setArrastre({ herramienta, ...punto, ...(comida ? { comida } : {}), ...(comidaAmigo ? { comidaAmigo } : {}), ...(comidaConejo ? { comidaConejo } : {}) });
+    setArrastre({ herramienta, ...punto, ...(comida ? { comida } : {}), ...(comidaAmigo ? { comidaAmigo } : {}), ...(comidaConejo ? { comidaConejo } : {}), ...(especial ? { especial } : {}) });
   };
 
   // Con el dedo y sin objeto: sobre un gatito, tocar (menú) o mover (coger); fuera de los gatitos, deslizar la habitación.

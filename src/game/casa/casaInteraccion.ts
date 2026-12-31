@@ -130,7 +130,7 @@ export function relojCasa(ajustes: AjustesCasa, ahora = new Date()): Date {
 }
 
 /** Lo que puede recibir un toque sin mover el dedo en la escena (fuera de los gatitos, que tienen su menú). */
-export type Toque = "subir" | "conejo" | "bajar" | "portillo" | "caja" | "mueble" | "lampara" | "puertas" | "pecera" | "jaula" | "visitante" | "mariposa" | "puerta";
+export type Toque = "subir" | "conejo" | "bajar" | "portillo" | "caja" | "mueble" | "lampara" | "puertas" | "pecera" | "jaula" | "visitante" | "mariposa" | "puesto" | "juguete" | "puerta";
 
 /**
  * Qué recibe un toque, por orden: lo que se dibuja delante gana. `sitio` dice sobre qué cae el toque (cada sitio, con
@@ -143,7 +143,7 @@ export function queSeToca(
 ): Toque[] {
   // Bajo tierra: la flecha de subir o los conejos, nada más.
   if (modo.bajoTierra) return [sitio.subir ? "subir" : "conejo"];
-  const resto: Toque[] = sitio.visitante ? ["visitante"] : sitio.mariposa ? ["mariposa"] : sitio.puerta ? ["puerta"] : [];
+  const resto: Toque[] = sitio.visitante ? ["visitante"] : sitio.mariposa ? ["mariposa"] : sitio.puesto ? ["puesto"] : sitio.puerta ? ["puerta"] : [];
   const delante: Toque | null = sitio.caja ? "caja" : modo.decorando ? "mueble" : null;
   if (modo.enJardin) {
     if (sitio.bajar) return ["bajar"];
@@ -152,6 +152,8 @@ export function queSeToca(
   }
   if (delante) return [delante];
   if (modo.noche && sitio.lampara) return ["lampara"];
+  // Los juguetes del puesto están en el suelo o en el estante: por delante de los muebles.
+  if (sitio.juguete) return ["juguete"];
   // Las puertas del mueble de la pecera son del escondite: van antes que la pecera.
   if (sitio.puertas) return ["puertas"];
   return ["pecera", "jaula", ...resto];

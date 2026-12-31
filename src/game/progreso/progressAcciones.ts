@@ -6,11 +6,13 @@ import { recordFlight } from "../minijuegos/avioneta.ts";
 import { DECORACION_DE_SIEMPRE, type CasaProgress } from "../casa/casaProgreso.ts";
 import { casaAbierta } from "../casa/casaRescate.ts";
 import { ganarRegalo, type RegalosProgress } from "./regalos.ts";
+import { comprar, puestoDe, sacarEspecial, type Articulo, type Especial } from "./puesto.ts";
 import { completeSecretShop, visitSecretShop } from "../minijuegos/secretShopProgress.ts";
 import { visitDetour } from "../niveles/detourProgress.ts";
 import { addHeart } from "./friendProgress.ts";
 import type { NivelResumen } from "../niveles/nivelesIndice.ts";
-import { collectLifetimeApples, progressMilestone, resetCampaignProgress, type Progress } from "./progress.ts";
+import { collectLifetimeApples, lifetimeApples, progressMilestone, resetCampaignProgress, type Progress } from "./progress.ts";
+import { funciones } from "../comun/funciones.ts";
 import { greetFriend, visitRestStop } from "../niveles/restStopProgress.ts";
 import { campaignUnlockIndex } from "../niveles/routes.ts";
 import type { TrajeId } from "./trajes.ts";
@@ -79,13 +81,21 @@ export const terminarVuelo = (current: Progress, stars: number | null): Progress
 export const conCasa = (current: Progress, casa: CasaProgress): Progress => ({ ...current, casa });
 export const conRegalos = (current: Progress, regalos: RegalosProgress): Progress => ({ ...current, regalos });
 
+/** Apunta el saldo de bienvenida del puesto con las manzanas de ahora, si no estaba: las que lleguen después cuentan enteras. */
+export const abrirPuesto = (current: Progress): Progress =>
+  current.puesto ? current : { ...current, puesto: puestoDe(undefined, lifetimeApples(current)) };
+const conPuesto = (current: Progress, puesto: Progress["puesto"]): Progress => puesto === current.puesto ? current : { ...current, puesto };
+/** Comprar en el puesto de manzanas; si no llega el saldo o ya lo tiene, el mismo objeto. */
+export const comprarEnPuesto = (current: Progress, articulo: Articulo): Progress => conPuesto(current, comprar(current.puesto, lifetimeApples(current), articulo));
+export const darEspecialDelPuesto = (current: Progress, especial: Especial): Progress => conPuesto(current, sacarEspecial(current.puesto, especial));
+
 /** El traje elegido en el mapa; elegir el que ya lleva no cambia nada. */
 export const ponerTraje = (current: Progress, traje: TrajeId): Progress => current.traje === traje ? current : { ...current, traje };
 
 /** Las acciones con nombre que usa la interfaz; cada una recibe el progreso actual y devuelve el siguiente. */
 export const accionesProgreso = {
   pegatinas: conPegatinas,
-  manzanas: (current: Progress, count: number) => collectLifetimeApples(current, count),
+  manzanas: (current: Progress, count: number) => collectLifetimeApples(funciones.puesto ? abrirPuesto(current) : current, count),
   visitarTienda: (current: Progress, id: string) => visitSecretShop(current, id),
   ganarTienda: (current: Progress, id: string) => completeSecretShop(current, id),
   visitarDesvio: (current: Progress, id: DetourId) => visitDetour(current, id),
@@ -101,6 +111,8 @@ export const accionesProgreso = {
   terminarVuelo,
   guardarCasa: conCasa,
   guardarRegalos: conRegalos,
+  comprarEnPuesto,
+  darEspecialDelPuesto,
   ponerTraje,
   amistad: (current: Progress, kind: string) => addHeart(current, kind),
   borrar: resetCampaignProgress,

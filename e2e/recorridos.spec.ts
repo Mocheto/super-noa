@@ -111,3 +111,27 @@ test("hacer una foto de la casa y verla en el álbum", async ({ page }) => {
   await expect(page.locator(".fotos-casa-rejilla canvas").first()).toBeVisible();
   await expect(page.locator(".fotos-casa-vacio")).toBeHidden();
 });
+
+test("el puesto de manzanas: comprar una tarta y el trenecito, y dar la tarta", async ({ page }) => {
+  await page.addInitScript(() => {
+    const progreso = JSON.parse(localStorage.getItem("super-noa-progress-v1")!) as Record<string, unknown>;
+    if (!progreso.puesto) localStorage.setItem("super-noa-progress-v1", JSON.stringify({ ...progreso, totalApples: 200 }));
+  });
+  await irAlMapa(page, "?funciones=puesto&casaHora=12&casaClima=sol");
+  await boton(page, "CASA").click();
+  await cerrarLlegada(page);
+  await expect(boton(page, "Cesta del puesto")).toBeHidden();
+  await pulsarEnEscena(page, "Puerta: sal al jardín");
+  await pulsarEnEscena(page, "Puesto de manzanas");
+  await expect(boton(page, "COMPRA")).toBeDisabled();
+  await boton(page, "Tarta de manzana, 5").click();
+  await boton(page, "COMPRA").click();
+  await boton(page, "Trenecito, 40").click();
+  await boton(page, "COMPRA").click();
+  // El juguete se estrena en la habitación.
+  await expect(boton(page, "Llamar a un gatito al trenecito")).toBeAttached();
+  await boton(page, "Cesta del puesto").click();
+  await boton(page, "Dar Tarta de manzana").press("Enter");
+  await expect(page.locator(".casa-tarta")).toBeVisible();
+  await expect(boton(page, "Cesta del puesto")).toBeHidden();
+});

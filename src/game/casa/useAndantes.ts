@@ -8,7 +8,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from "react";
 import { bocadilloDe, casaLimpia, enCasaDe, type CasaProgress, type EstadoVida } from "./casa";
 import { andando, avanzarAndante, decidir, ir as irA, nuevoAndante, parar as pararAndante, type Andante, type Punto } from "./casaDeambular";
-import { HABITACION_CASA as HABITACION } from "./casaHabitacion";
+import { HABITACION_CASA as HABITACION, type SitioInteres } from "./casaHabitacion";
 import { PIES_DE_CAMA } from "./casaNoa";
 import { cambiaSolo, estanciaDe, JARDIN, puertaDe, type Estancia } from "./casaJardin";
 import { PASO_ANIMACION_MS } from "./useArteCasa";
@@ -23,7 +23,7 @@ type Andantes = Record<number, Andante>;
 export type Mando = "suyo" | { queda: Andante } | { sigue: Andante };
 
 export function useAndantes({
-  casa, estancia, esperando, saliendo, escondido, llegan, entrando, activo, noche, reduceMotion, casaRef, saliendoRef, miranFueraRef, mandar, alLlegarALaPuerta,
+  casa, estancia, esperando, saliendo, escondido, llegan, entrando, activo, noche, reduceMotion, sitiosExtra, casaRef, saliendoRef, miranFueraRef, mandar, alLlegarALaPuerta,
 }: {
   casa: CasaProgress;
   /** La estancia que se ve. */
@@ -40,6 +40,8 @@ export function useAndantes({
   activo: boolean;
   noche: boolean;
   reduceMotion: boolean;
+  /** Sitios de interés de más en la habitación: los juguetes comprados. */
+  sitiosExtra: Readonly<Record<string, SitioInteres>>;
   casaRef: RefObject<CasaProgress>;
   saliendoRef: RefObject<readonly number[]>;
   /** Con lluvia o nieve, los gatitos van más a la ventana. */
@@ -113,8 +115,8 @@ export function useAndantes({
     [mundo, irA({ ...andante, destino: null }, sitioNocheEnCasa(Number(mundo)), "dormir", 30, momento)])));
 
   // Deambular: el bucle de cada paso.
-  const avisosRef = useRef({ mandar, alLlegarALaPuerta, sitioDia, sitioNoche });
-  useEffect(() => { avisosRef.current = { mandar, alLlegarALaPuerta, sitioDia, sitioNoche }; });
+  const avisosRef = useRef({ mandar, alLlegarALaPuerta, sitioDia, sitioNoche, sitiosExtra });
+  useEffect(() => { avisosRef.current = { mandar, alLlegarALaPuerta, sitioDia, sitioNoche, sitiosExtra }; });
   useEffect(() => {
     let anterior = performance.now();
     const paso = window.setInterval(() => {
@@ -123,7 +125,7 @@ export function useAndantes({
       anterior = momento;
       const actual = casaRef.current;
       const alguienPide = gatitos.some((mundo) => bocadilloDe(actual.gatitos[mundo]));
-      const { mandar: mandarAhora, sitioDia: diaDe, sitioNoche: nocheDe } = avisosRef.current;
+      const { mandar: mandarAhora, sitioDia: diaDe, sitioNoche: nocheDe, sitiosExtra: extra } = avisosRef.current;
       setAndantes((previos) => {
         const siguientes = { ...previos };
         gatitos.forEach((mundo, indice) => {
@@ -149,7 +151,7 @@ export function useAndantes({
             }
             if (seVanRef.current.has(mundo)) { siguientes[mundo] = andante; return; }
             andante = decidir(andante, actual.gatitos[mundo], otros, {
-              habitacion: enJardin ? JARDIN : HABITACION, noche, casaLimpia: casaLimpia(actual), alguienPide, sitioNoche: nocheDe(mundo), azar: Math.random, ahora: momento,
+              habitacion: enJardin ? JARDIN : { ...HABITACION, sitios: { ...HABITACION.sitios, ...extra } }, noche, casaLimpia: casaLimpia(actual), alguienPide, sitioNoche: nocheDe(mundo), azar: Math.random, ahora: momento,
               miranFuera: miranFueraRef.current,
             });
           }

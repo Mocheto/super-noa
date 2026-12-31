@@ -94,6 +94,11 @@ test("un toque lo recibe lo que se dibuja delante, y un rincón deja pasar el to
   assert.deepEqual(queSeToca({ mariposa: true, puerta: true }, habitacion), ["pecera", "jaula", "mariposa"]);
   assert.deepEqual(queSeToca({ puerta: true }, habitacion), ["pecera", "jaula", "puerta"]);
   assert.deepEqual(queSeToca({}, habitacion), ["pecera", "jaula"]);
+  // El puesto de manzanas: el puestecito, detrás de lo que se mueve; los juguetes, delante de los muebles.
+  assert.deepEqual(queSeToca({ puesto: true }, jardin), ["conejo", "puesto"]);
+  assert.deepEqual(queSeToca({ puesto: true, mariposa: true }, jardin), ["conejo", "mariposa"]);
+  assert.deepEqual(queSeToca({ juguete: true, puertas: true, puerta: true }, habitacion), ["juguete"]);
+  assert.deepEqual(queSeToca({ juguete: true }, { ...habitacion, decorando: true }), ["mueble"]);
 });
 
 test("un gatito soltado va a la puerta, la colchoneta, el mueble, la bañera, el armario o el suelo", () => {

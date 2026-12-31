@@ -1,6 +1,6 @@
 /**
  * Las bandejas de la casa, sin estado: decorar, la hora de dormir, la jaula de hámsters, la madriguera y la de cuidar
- * (cuenco con su abanico, objetos, caña de pluma, plato del visitante y regadera). La casa decide cuál se ve y les pasa
+ * (cuenco con su abanico, objetos, caña de pluma, plato del visitante, regadera y cesta del puesto). La casa decide cuál se ve y les pasa
  * lo que tienen que enseñar y qué hacer con cada botón.
  */
 import "../../textos/zonas/casa";
@@ -16,7 +16,9 @@ import { IconoCanaPluma } from "./casaPlumaArte";
 import { PARTES_CUEVA, type ParteCueva } from "./casaProgreso";
 import { COMIDAS_AMIGOS } from "./casaVisitante";
 import { COMIDA_ICONO } from "./ConejosCasa";
+import { DibujoEspecial } from "./PuestoCasa";
 import type { FriendFood } from "../progreso/friends";
+import type { Especial } from "../progreso/puesto";
 import { tieneVersion, type RegalosProgress } from "../progreso/regalos";
 import type { ModoCasa } from "./TableroGatitos";
 import { t, tClave } from "../../textos/index.ts";
@@ -169,7 +171,7 @@ export function BandejaMadriguera(props: PropsMadriguera) {
 }
 
 /** Lo que lleva el dedo desde la bandeja de cuidar, para marcar su botón. */
-type Llevado = { herramienta: string; comida?: Comida; comidaAmigo?: FriendFood } | null;
+type Llevado = { herramienta: string; comida?: Comida; comidaAmigo?: FriendFood; especial?: Especial } | null;
 
 type PropsCuidar = {
   brilla: boolean;
@@ -190,6 +192,12 @@ type PropsCuidar = {
   plumaConTeclado: () => void;
   platoConTeclado: AlTeclado;
   regarConTeclado: AlTeclado;
+  /** La cesta del puesto de manzanas: las comidas especiales que quedan. Vacía, no sale. */
+  cesta: readonly { especial: Especial; quedan: number }[];
+  abanicoCesta: boolean;
+  onCesta: () => void;
+  onCogerEspecial: (especial: Especial) => AlPulsar;
+  onEspecialConTeclado: (especial: Especial) => void;
 };
 
 /** Cuidar: cuenco con su abanico de comidas, los objetos, la caña de pluma y, en el jardín, el plato del visitante y la regadera. */
@@ -243,5 +251,20 @@ export function BandejaCuidar(props: PropsCuidar) {
       aria-label={tClave("casa.objeto.regadera.oculto")} onPointerDown={coger("regadera")} onClick={props.regarConTeclado}>
       <i className="casa-objeto is-regadera" />
     </button>}
+    {/* La cesta del puesto: al tocarla salen las comidas especiales compradas, para arrastrar una. */}
+    {props.cesta.length > 0 && <span className="casa-cuenco-sitio">
+      {props.abanicoCesta && <span className="casa-abanico is-plato" role="group" aria-label={t("casa.puesto.cesta.abanico.oculto")}>
+        {props.cesta.map(({ especial, quedan }, orden) => <button key={especial} type="button" className={`casa-abanico-comida${llevado?.especial === especial ? " is-cogido" : ""}`}
+          style={{ "--orden": orden } as CSSProperties} aria-label={t("casa.puesto.cesta.dar.oculto", { nombre: tClave(`casa.puesto.${especial}.juntos`), cuantas: quedan })}
+          onPointerDown={props.onCogerEspecial(especial)} onClick={(event) => { if (event.detail === 0) props.onEspecialConTeclado(especial); }}>
+          <DibujoEspecial especial={especial} /><b className="casa-cuantas texto-noa">{quedan}</b>
+        </button>)}
+      </span>}
+      <button type="button" className={`casa-bandeja-objeto casa-cesta${props.abanicoCesta ? " is-abierto" : ""}`} aria-expanded={props.abanicoCesta}
+        aria-label={t("casa.puesto.cesta.oculto")} onClick={props.onCesta}>
+        <DibujoEspecial especial={props.cesta[0].especial} />
+        <b className="casa-cuantas texto-noa">{props.cesta.reduce((suma, { quedan }) => suma + quedan, 0)}</b>
+      </button>
+    </span>}
   </div>;
 }

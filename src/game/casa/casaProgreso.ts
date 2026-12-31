@@ -6,6 +6,7 @@
  * aquí lo que era suyo, así que se sigue importando desde ellos.
  */
 import { friendData as friendCatalog } from "../progreso/friendData.ts";
+import { JUGUETES, type Juguete } from "../progreso/puesto.ts";
 
 // --- Gatitos y necesidades -------------------------------------------------------------------------------------------
 
@@ -307,6 +308,8 @@ export type GatitoEnFoto = {
   arropado: boolean;
   /** Accesorios que llevaba (si llevaba alguno y no estaba arropado). */
   ropa?: Ropa;
+  /** De qué color lo tenía el helado arcoíris (`PALETAS_ARCOIRIS`). */
+  arcoiris?: number;
 };
 
 export type FotoCasa = {
@@ -327,6 +330,8 @@ export type FotoCasa = {
   bosque?: BosqueEnFoto;
   /** Noa, donde y como estaba (`casaNoa.ts`); las fotos de antes no la tienen. */
   noa?: { x: number; y: number; cuadro: number; mira: 1 | -1; ropa: "peto" | "exploradora" | "pirata" | "caballera" | "pijama"; arropada?: boolean };
+  /** Con el puesto de manzanas: en el jardín sale su puestecito y en la habitación, los juguetes, el tren (a los `tren` ms de viaje) y las estrellas. */
+  puesto?: { juguetes: Juguete[]; tren: number; estrellas: boolean };
 };
 
 /** Lo que el jardín (el portillo del bosque) y la habitación (la alcoba de Noa) se amplían por la derecha. */
@@ -367,6 +372,12 @@ function normalizeNoaEnFoto(raw: unknown): FotoCasa["noa"] | undefined {
   return { x, y, ropa, cuadro: Math.floor(entre(raw.cuadro, 0, 13) ?? 0), mira: raw.mira === -1 ? -1 : 1, ...(raw.arropada === true ? { arropada: true } : {}) };
 }
 
+function normalizePuestoEnFoto(raw: unknown): FotoCasa["puesto"] | undefined {
+  if (!esRegistro(raw)) return undefined;
+  const juguetes: unknown[] = Array.isArray(raw.juguetes) ? raw.juguetes : [];
+  return { juguetes: JUGUETES.filter((id) => juguetes.includes(id)), tren: entre(raw.tren, 0, 60_000) ?? 0, estrellas: raw.estrellas === true };
+}
+
 function normalizeGatitoEnFoto(raw: unknown): GatitoEnFoto | null {
   if (!esRegistro(raw)) return null;
   const mundo = Number(raw.mundo);
@@ -376,7 +387,8 @@ function normalizeGatitoEnFoto(raw: unknown): GatitoEnFoto | null {
   const animacion = typeof raw.animacion === "string" && Object.hasOwn(ANIMACIONES_GATO, raw.animacion) ? raw.animacion as AnimacionGato : "sentado";
   const cuadro = Math.floor(entre(raw.cuadro, 0, ANIMACIONES_GATO[animacion].cuadros - 1) ?? 0);
   const ropa = normalizeRopa(raw.ropa);
-  return { mundo, x, y, animacion, cuadro, mira: raw.mira === -1 ? -1 : 1, sucio: raw.sucio === true, mejorAmigo: raw.mejorAmigo === true, arropado: raw.arropado === true, ...(ropa ? { ropa } : {}) };
+  const arcoiris = entre(raw.arcoiris, 0, 3);
+  return { mundo, x, y, animacion, cuadro, mira: raw.mira === -1 ? -1 : 1, sucio: raw.sucio === true, mejorAmigo: raw.mejorAmigo === true, arropado: raw.arropado === true, ...(ropa ? { ropa } : {}), ...(arcoiris === null ? {} : { arcoiris: Math.floor(arcoiris) }) };
 }
 
 /** Lectura tolerante de las fotos guardadas: las que no se entienden se quitan. */
@@ -389,6 +401,7 @@ export function normalizeFotos(raw: unknown): FotoCasa[] {
     const bosque = normalizeBosqueEnFoto(foto.bosque);
     const derecha = bosque ? ANCHO_CLARO_ESCENA : ANCHO_ESCENA + AMPLIACION_PORTILLO;
     const noa = normalizeNoaEnFoto(foto.noa);
+    const puesto = normalizePuestoEnFoto(foto.puesto);
     const x = entre(foto.vista.x, -AMPLIACION_ESCENA, derecha);
     if (ancho === null || x === null) return [];
     const gatitos = (Array.isArray(foto.gatitos) ? foto.gatitos : []).map(normalizeGatitoEnFoto).filter((g): g is GatitoEnFoto => g !== null).slice(0, MAX_EN_CASA);
@@ -403,6 +416,7 @@ export function normalizeFotos(raw: unknown): FotoCasa[] {
       ...(jardin ? { jardin } : {}),
       ...(bosque ? { bosque } : {}),
       ...(noa ? { noa } : {}),
+      ...(puesto ? { puesto } : {}),
     }];
   }).slice(0, MAX_FOTOS);
 }

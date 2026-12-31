@@ -1,0 +1,14 @@
+/* «Las piedras de lava» (issue 740). El armazón está en `duelo.css`. */
+.lava-juego { --duelo-fondo: #5a1f38; --duelo-escena: #7a2f4c; }
+/* Cada rubí se llena con cuatro piedras. */
+.lava-juego .duelo-cuenta svg { display: block; width: 44px; height: 44px; }
+/* La Dragona en la previa y en el resultado, de la hoja de personajes del volcán. */
+.lava-retrato { display: block; flex: none; height: 150px; aspect-ratio: 397 / 432; margin-inline: auto; background: 0 95% / 500% auto no-repeat; }
+
+/* A un lado: en el centro taparía a la Dragona. */
+@media (orientation: landscape) { .lava-juego .duelo-rotulo { top: 88px; left: 10px; transform: none; } }
+@media (orientation: landscape) and (max-height: 540px) {
+  .lava-retrato { height: 64px; }
+  .lava-juego .duelo-rotulo { top: 54px; left: 6px; }
+  .lava-juego .duelo-cuenta svg { width: 28px; height: 28px; }
+}

@@ -50,8 +50,8 @@ export const guardianes = {
   },
   "ruby-dragon": {
     nombre: { rotulo: "DRAGONA RUBI", juntos: "Dragona Rubí" },
-    presentacion: { juntos: "La guardiana del volcán quiere comprobar tu valor antes de calmar la lava." },
-    reto: { juntos: "Termina con piedra para conseguir su marco de rubíes." },
+    presentacion: { juntos: "La guardiana del volcán te reta a cruzar la lava de piedra en piedra." },
+    reto: { juntos: "No te caigas más de dos veces para conseguir su marco de rubíes." },
   },
   "queen-bee": {
     nombre: { rotulo: "REINA MELISA", juntos: "Reina Melisa" },

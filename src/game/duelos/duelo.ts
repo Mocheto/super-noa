@@ -1,5 +1,5 @@
 /**
- * Lo que comparten los duelos de una escena (la fruta, los cofres, el tiovivo, el puente y la nieve; issue 697): empezar,
+ * Lo que comparten los duelos de una escena (la fruta, los cofres, el tiovivo, el puente, la nieve y las piedras de lava; issue 697): empezar,
  * pausa, práctica, sonido, reloj del lienzo y avisos que se van solos. Las ventanas están en `MarcoDuelo.tsx` y las
  * reglas de cada juego, en su motor.
  */

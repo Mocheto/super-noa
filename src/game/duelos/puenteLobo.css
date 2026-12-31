@@ -1,0 +1,12 @@
+/* «El puente del Gran Lobo» (issue 671). El armazón está en `duelo.css`. */
+.puente-juego { --duelo-fondo: #1f3a4a; --duelo-escena: #22406f; }
+/* Cada farol se enciende al llegar a él. */
+.puente-juego .duelo-cuenta i { width: 28px; height: 36px; border: 3px solid var(--ciruela, #2f1d33); border-radius: 8px; background: #8b93a8; }
+.puente-juego .duelo-cuenta i.is-si { background: #ffd95a; box-shadow: 0 0 10px #ffb52e; }
+/* El Gran Lobo en la previa y en el resultado. */
+.puente-retrato { display: block; flex: none; height: 160px; aspect-ratio: 356 / 394; margin-inline: auto; background: 0 0 / 400% 100% no-repeat; }
+
+@media (orientation: landscape) and (max-height: 540px) {
+  .puente-retrato { height: 72px; }
+  .puente-juego .duelo-cuenta i { width: 20px; height: 26px; border-width: 2px; }
+}

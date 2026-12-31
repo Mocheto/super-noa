@@ -1,0 +1,120 @@
+import assert from "node:assert/strict";
+import { existsSync, readFileSync } from "node:fs";
+import test from "node:test";
+import { conTaller, nivelesCampana, resumenDeNivel } from "../niveles/nivelesIndice.ts";
+import { datosCampana, datosTaller } from "../niveles/nivelesIndiceDatos.ts";
+import { emptyProgress, parseProgress, serializeProgress } from "../progreso/progress.ts";
+import { rankingProgress } from "../progreso/ranking.ts";
+import { getStickerSprite, todasLasPegatinas } from "../progreso/stickers.ts";
+import { ALTO_BASE, empezarSala, pasoSala, SUELO, totalLuces, type EstadoSala, type Mandos, type SalaTaller, type SucesoSala } from "./taller.ts";
+import { tallerLevels } from "./tallerNiveles.ts";
+import { sala, SALAS_TALLER } from "./tallerSalas.ts";
+import { todosLosMundos } from "../mapa/worldMapData.ts";
+
+const salas = Object.values(SALAS_TALLER).flat();
+const soluciones = JSON.parse(readFileSync(new URL("./tallerSoluciones.json", import.meta.url), "utf8")) as Record<string, [number, string][]>;
+const mandos = (letras = ""): Mandos => ({ derecha: letras.includes("d"), izquierda: letras.includes("i"), salto: letras.includes("s"), fuego: letras.includes("f") });
+const jugar = (donde: SalaTaller, s: EstadoSala, pasos: number, letras = ""): SucesoSala[] => Array.from({ length: pasos }, () => pasoSala(donde, s, mandos(letras))).flat();
+const suelo = { x: 0, y: SUELO, width: 960, height: 400 };
+
+test("cada sala se acaba con la jugada apuntada, y ninguna se queda sin jugada", () => {
+  assert.deepEqual(Object.keys(soluciones).sort(), salas.map(({ id }) => id).sort());
+  for (const una of salas) {
+    const s = empezarSala(una);
+    for (const [pasos, letras] of soluciones[una.id]) jugar(una, s, pasos, letras);
+    assert.ok(s.fin, `${una.id}: la jugada ya no sale (prototypes/tools/taller-explorador.ts ${una.id} "" --guardar)`);
+    assert.equal(s.luces.length, totalLuces(una), una.id);
+  }
+});
+
+test("la puerta no se abre hasta encender todas sus luces, y las formas son las que pide la sala", () => {
+  for (const una of salas) {
+    assert.ok(una.puerta && totalLuces(una) > 0, una.id);
+    for (const { forma } of una.carteles) assert.ok(una.calderos.some((caldero) => caldero.forma === forma), `${una.id} pide ${forma}`);
+    const s = { ...empezarSala(una), x: una.puerta.x - 21, y: una.puerta.y - 66 };
+    jugar(una, s, 5);
+    assert.equal(s.fin, false, una.id);
+  }
+});
+
+test("los tamaños de cada forma: la pingüina no cabe por el agujero de la ratoncita ni Noa por el túnel", () => {
+  const conTecho = (hueco: number) => sala({ id: "prueba", calderos: [], solidos: [suelo, { x: 300, y: -200, width: 200, height: SUELO - hueco + 200 }] });
+  const pasa = (forma: "raton" | "pinguina", hueco: number) => {
+    const una = { ...conTecho(hueco), calderos: [{ x: 120, y: SUELO, forma }] }, s = empezarSala(una);
+    jugar(una, s, 240, "d");
+    return s.x > 500;
+  };
+  assert.equal(pasa("raton", 30), true); assert.equal(pasa("pinguina", 30), false); assert.equal(pasa("pinguina", 42), true);
+  const una = conTecho(42), s = empezarSala(una);
+  jugar(una, s, 240, "d");
+  assert.ok(s.x < 300, "Noa se queda fuera");
+});
+
+test("la abeja planea con el salto pulsado y Noa no", () => {
+  const una = sala({ id: "prueba", calderos: [], solidos: [suelo] }), caer = (forma: "abeja" | "noa") => {
+    const s = { ...empezarSala(una), forma, y: -300, pisa: false, saltos: 2, saltoAntes: true };
+    jugar(una, s, 60, "s");
+    return s.y;
+  };
+  assert.ok(caer("abeja") < -230); assert.ok(caer("noa") > 300);
+});
+
+test("la dragoncita derrite un muro con dos llamas y la pingüina manda el hielo a su placa", () => {
+  const fuego = sala({ id: "prueba", calderos: [], solidos: [suelo], muros: [{ x: 300, y: -200, width: 80, height: 656 }] });
+  const s: EstadoSala = { ...empezarSala(fuego), forma: "dragona" };
+  jugar(fuego, s, 1, "f"); jugar(fuego, s, 60); assert.deepEqual(s.muros, [1]);
+  jugar(fuego, s, 1, "f"); jugar(fuego, s, 60); assert.deepEqual(s.muros, [0]);
+  const hielo = sala({ id: "prueba", calderos: [{ x: 150, y: SUELO, forma: "pinguina" }], solidos: [suelo], hielos: [{ x: 400, placa: 600 }] }), p = empezarSala(hielo);
+  assert.ok(jugar(hielo, p, 200, "d").includes("abre"));
+  assert.equal(p.hielos[0].listo, true);
+});
+
+test("caerse no cuesta nada: Noa vuelve al último suelo firme, y al empezar la sala conserva lo recogido", () => {
+  const una = SALAS_TALLER["18-1"][1], s = empezarSala(una);
+  let cae = false;
+  for (let i = 0; i < 200 && !cae; i++) cae = jugar(una, s, 1, "d").includes("caida");
+  assert.ok(cae);
+  jugar(una, s, 30);
+  assert.ok(s.x < 270 && s.pisa);
+  assert.deepEqual(empezarSala(una, ["c18a3"]).recogidos, ["c18a3"]);
+});
+
+test("las pantallas del taller: seis, con guardián y final en la sexta, y sus cosas dentro de la sala", () => {
+  assert.deepEqual(tallerLevels.map(({ id }) => id), ["18-1", "18-2", "18-3", "18-4", "18-5", "18-6"]);
+  assert.deepEqual(tallerLevels.filter(({ boss }) => boss).map(({ id, boss, route }) => [id, boss, route?.finale]), [["18-6", "mago-puf", true]]);
+  const ids = salas.flatMap(({ items }) => items.map(({ id }) => id));
+  assert.equal(new Set(ids).size, ids.length);
+  for (const nivel of tallerLevels) assert.deepEqual(nivel.items.filter(({ kind }) => kind === "sticker").map(({ id }) => id), [`sticker-${nivel.id}`]);
+  for (const una of salas) for (const { id, x, y } of una.items) {
+    assert.ok(x > 20 && x < una.ancho - 20 && y > ALTO_BASE - una.alto && y < SUELO, id);
+    assert.ok(!una.solidos.some((r) => x > r.x && x < r.x + r.width && y > r.y && y < r.y + r.height), `${id} dentro de un bloque`);
+  }
+});
+
+test("el arte provisional del taller existe", () => {
+  const existe = (ruta: string) => assert.ok(existsSync(new URL(`../../../public/${ruta.slice(2)}`, import.meta.url)), ruta);
+  existe(todosLosMundos.find(({ id }) => id === 18)!.catAsset);
+  existe("./assets/worlds/taller-fondo-v0.webp"); existe("./assets/sprites/boss-mago-puf-v0-0.webp");
+  const suyas = todasLasPegatinas.filter(({ world }) => world === 18).map(({ id }) => getStickerSprite(id)!);
+  suyas.forEach(({ src }) => existe(src));
+  assert.equal(new Set(suyas.map(({ src, column }) => `${src}${column}`)).size, 6);
+});
+
+test("encendido, el taller va tras el Reino Celeste sin mover ningún índice guardado", () => {
+  const campana = conTaller(datosCampana, tallerLevels.map(resumenDeNivel)), ids = campana.map(({ id }) => id), final = ids.indexOf("17-3");
+  assert.deepEqual(datosTaller, tallerLevels.map(resumenDeNivel));
+  assert.deepEqual(ids.slice(0, final + 1), datosCampana.slice(0, final + 1).map(({ id }) => id));
+  assert.deepEqual(ids.slice(final + 1), ["18-1", "18-2", "18-3", "18-4", "18-5", "18-6", "S-1"]);
+  assert.deepEqual(campana[final].route, { next: "18-1" });
+  assert.deepEqual(campana.filter(({ route }) => route?.finale).map(({ id }) => id), ["18-6"]);
+});
+
+test("apagado, la campaña acaba donde siempre, pero el progreso del taller no se borra ni va al tablón", () => {
+  assert.equal(nivelesCampana.some(({ world }) => world === 18), false);
+  assert.equal(nivelesCampana.find(({ id }) => id === "17-3")?.route?.finale, true);
+  const jugado = { ...emptyProgress, levelStats: { "18-1": { completed: true, bestApples: 3, flawless: true } }, stickers: ["sticker-18-1", "sticker-1-1"], bossChallenges: { "mago-puf": true } };
+  const leido = parseProgress(serializeProgress(jugado));
+  assert.equal(leido.levelStats["18-1"]?.completed, true);
+  const { completedLevels, stickers, bossChallenges, world } = rankingProgress(leido);
+  assert.deepEqual({ completedLevels, stickers, bossChallenges, world }, { completedLevels: 0, stickers: 1, bossChallenges: 0, world: 0 });
+});

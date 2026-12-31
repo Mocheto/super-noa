@@ -1,0 +1,24 @@
+/* El armazón común de los duelos de una escena (`MarcoDuelo.tsx`, issue 697). Cada juego pone sus colores y lo que cambia
+   con `.<juego>-juego` delante, para mandar sobre esta hoja sin depender del orden en que lleguen las dos. */
+.duelo-juego { display: flex; flex-direction: column; width: min(1100px, 100%); height: min(760px, calc(100dvh - 24px)); padding: 10px; background: var(--duelo-fondo); }
+.duelo-marco { position: relative; flex: 1; min-height: 0; overflow: hidden; border: 4px solid var(--ciruela, #2f1d33); border-radius: 14px; background: var(--duelo-escena); user-select: none; -webkit-user-select: none; }
+.duelo-marco canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: pointer; }
+.duelo-cuenta { position: absolute; left: 10px; top: 10px; display: flex; gap: 8px; padding: 8px 10px; border: 3px solid var(--ciruela, #2f1d33); border-radius: 12px; background: #fff6e3; pointer-events: none; }
+.duelo-rotulo { position: absolute; left: 50%; top: 9%; transform: translateX(-50%); padding: 6px 16px; border: 3px solid var(--ciruela, #2f1d33); border-radius: 14px; background: #fff6e3; color: var(--ciruela, #2f1d33); font-family: var(--letra-noa); font-size: 28px; white-space: nowrap; pointer-events: none; }
+.duelo-rotulo.is-uy { background: #ffd6a0; }
+.duelo-controles { display: flex; justify-content: flex-end; align-items: center; gap: 12px; padding-top: 10px; }
+.duelo-controles .duelo-pausa { margin-right: auto; }
+
+@media (orientation: portrait) {
+  .boss-battle.duelo-juego { position: fixed; inset: 0; width: auto; height: auto; max-width: none; max-height: none; border: 0; border-radius: 0; box-shadow: none; padding: 8px 8px calc(12px + env(safe-area-inset-bottom, 0px)); }
+  .duelo-controles .boton-control { --control: 64px; }
+}
+@media (orientation: landscape) and (max-height: 540px) {
+  .duelo-rotulo { top: 6px; font-size: 20px; }
+  .duelo-cuenta { left: 6px; top: 6px; gap: 5px; padding: 5px 7px; }
+  .boss-battle.duelo-juego { position: fixed; inset: 0; width: auto; height: auto; max-height: none; display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: minmax(0, 1fr); column-gap: 8px; border: 0; border-radius: 0; box-shadow: none; padding: 6px max(8px, env(safe-area-inset-right, 0px)) 6px max(8px, env(safe-area-inset-left, 0px)); }
+  .boss-battle.duelo-juego > .sr-only { position: absolute; }
+  .boss-battle.duelo-juego .duelo-marco { grid-column: 1; grid-row: 1; align-self: stretch; height: auto; }
+  .duelo-controles { grid-column: 2; grid-row: 1; flex-direction: column; justify-content: center; padding-top: 0; }
+  .duelo-controles .duelo-pausa { margin-right: 0; }
+}

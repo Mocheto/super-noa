@@ -14,7 +14,7 @@ arte de la casa) y se amplía sin suavizar. Salidas:
 - public/assets/sprites/casa-pecera-objetos-v1.webp: seis cuadros de 48 × 48 px: burbuja, corazón, copo de comida, brillo,
   zeta y gota.
 
-Imprime las medidas que usa `src/game/casaPecera.ts` (el agua, la arena y las zonas de toque en px del dibujo).
+Imprime las medidas que usa `src/game/casa/casaPecera.ts` (el agua, la arena y las zonas de toque en px del dibujo).
 
 Uso: uv run --with pillow --with numpy python prototypes/tools/casa-pecera-arte.py
 """

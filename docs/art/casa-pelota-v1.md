@@ -111,4 +111,4 @@ Chunky, readable pixel art in the style of a charming 16-bit game for young chil
 
 - `prototypes/tools/casa-pelota-recorte.py` recorta las hojas y la pelota (`sprites/casa-pelota-v1.webp`, 128 × 128), borra el círculo del hueco que dibujó el generador, separa el azul de los ojos del del collar y deja el hueco del abrazo siempre en la misma columna. Los centros de los huecos y la nube que sale al revés están en el script.
 - `casa-gato-anclas.py` añade `ANCLAS_PELOTA`; panza arriba no se dibuja ningún accesorio ni complemento.
-- Alturas del abrazo por modelo: `ALTO_ABRAZO` en `src/game/casaPelota.ts`.
+- Alturas del abrazo por modelo: `ALTO_ABRAZO` en `src/game/casa/casaPelota.ts`.

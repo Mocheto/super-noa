@@ -8,7 +8,7 @@ Las tres piezas se escalan con el mismo factor (la más grande cabe en 120 px) y
 todo lo que hay en su tercio de la lámina, para que la caña entera no se parta en palo y pluma. El hilo de la caña
 entera es tan fino que el recorte del verde se lo come: se vuelve a trazar de la punta del palo a la bolita.
 
-Imprime las anclas que usa `src/game/casaPlumaArte.tsx` (en px de la celda): el mango y la punta del palo y la bolita
+Imprime las anclas que usa `src/game/casa/casaPlumaArte.tsx` (en px de la celda): el mango y la punta del palo y la bolita
 de la pluma.
 
 Uso: uv run --with pillow --with numpy --with scipy python prototypes/tools/casa-pluma-recorte.py CARPETA_ORIGEN

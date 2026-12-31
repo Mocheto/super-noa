@@ -6,8 +6,8 @@
  * Un cuarto dato cambia los segundos (20).
  */
 import { readFileSync, writeFileSync } from "node:fs";
-import { empezarSala, pasoSala, type EstadoSala, type Mandos } from "../../src/game/taller.ts";
-import { SALAS_TALLER } from "../../src/game/tallerSalas.ts";
+import { empezarSala, pasoSala, type EstadoSala, type Mandos } from "../../src/game/taller/taller.ts";
+import { SALAS_TALLER } from "../../src/game/taller/tallerSalas.ts";
 
 const [id, sin = "", ...resto] = process.argv.slice(2);
 const original = Object.values(SALAS_TALLER).flat().find((sala) => sala.id === id);
@@ -45,7 +45,7 @@ while (Date.now() < fin && !(mejor && sin)) {
 }
 console.log(`${id}${sin ? ` sin ${sin}` : ""}: ${mejor ? `sale en ${mejor.t.toFixed(1)} s` : `no sale (${claves.length} situaciones)`}`);
 if (guardar && mejor && !sin) {
-  const url = new URL("../../src/game/tallerSoluciones.json", import.meta.url);
+  const url = new URL("../../src/game/taller/tallerSoluciones.json", import.meta.url);
   let todas: Record<string, Ruta> = {};
   try { todas = JSON.parse(readFileSync(url, "utf8")); } catch { /* Aún no hay ninguna. */ }
   todas[id] = mejor.ruta;

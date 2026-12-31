@@ -1,16 +1,16 @@
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import test from "node:test";
-import { detourCatalog, detourLevels } from "../game/detours.ts";
-import { bossCatalog } from "../game/bosses.ts";
-import { friendCatalog, foodNames } from "../game/friends.ts";
-import { guardianGames } from "../game/guardianGames.ts";
-import { levels as campana, themeNames } from "../game/levels.ts";
-import { restStopCatalog } from "../game/restStops.ts";
-import { restStopLevels, restStopTextos } from "../game/restStopNiveles.ts";
-import { todasLasPegatinas as stickerCatalog } from "../game/stickers.ts";
-import { tallerLevels } from "../game/tallerNiveles.ts";
-import { todosLosMundos as worldCatalog } from "../game/worldMapData.ts";
+import { detourCatalog, detourLevels } from "../game/niveles/detours.ts";
+import { bossCatalog } from "../game/duelos/bosses.ts";
+import { friendCatalog, foodNames } from "../game/progreso/friends.ts";
+import { guardianGames } from "../game/duelos/guardianGames.ts";
+import { levels as campana, themeNames } from "../game/niveles/levels.ts";
+import { restStopCatalog } from "../game/niveles/restStops.ts";
+import { restStopLevels, restStopTextos } from "../game/niveles/restStopNiveles.ts";
+import { todasLasPegatinas as stickerCatalog } from "../game/progreso/stickers.ts";
+import { tallerLevels } from "../game/taller/tallerNiveles.ts";
+import { todosLosMundos as worldCatalog } from "../game/mapa/worldMapData.ts";
 import { es } from "./todo.ts";
 import { existeClave, hojas } from "./index.ts";
 
@@ -104,7 +104,7 @@ test("cada guardián, juego de guardián y batalla de saltos tiene sus textos y 
 
 test("cada texto de los minijuegos rítmicos lo usa algún archivo", () => {
   const raiz = new URL("../game/", import.meta.url);
-  const codigo = readdirSync(raiz).filter((nombre) => /\.tsx?$/.test(nombre) && !/\.test\./.test(nombre)).map((nombre) => readFileSync(new URL(nombre, raiz), "utf8")).join("\n");
+  const codigo = readdirSync(raiz, { recursive: true, encoding: "utf8" }).filter((nombre) => /\.tsx?$/.test(nombre) && !/\.test\./.test(nombre)).map((nombre) => readFileSync(new URL(nombre, raiz), "utf8")).join("\n");
   const sinUso = hojas().map(([clave]) => clave).filter((clave) => clave.startsWith("minijuegos.") && !codigo.includes(`"${clave}"`));
   assert.deepEqual(sinUso, [], "Textos de minijuegos que ningún archivo usa: quítalos de src/textos/es/minijuegos.ts");
 });

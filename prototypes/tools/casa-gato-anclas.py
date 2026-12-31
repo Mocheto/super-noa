@@ -10,7 +10,7 @@ cuadro de 160 × 160, busca:
 - los ojos, donde van las gafas: el punto medio entre los dos ojos abiertos; cerrados, donde irían, en el camino del
   lazo al cuello; de espaldas, no hay.
 
-Escribe `src/game/casaGatoAnclas.ts`. Con `--ver <carpeta>` guarda además la hoja con las anclas pintadas.
+Escribe `src/game/casa/casaGatoAnclas.ts`. Con `--ver <carpeta>` guarda además la hoja con las anclas pintadas.
 
     uv run --with pillow --with numpy --with scipy python prototypes/tools/casa-gato-anclas.py [--ver carpeta]
 """
@@ -31,7 +31,7 @@ def hoja_de(modelo):
     return SPRITES / ("gato-casa-v1.webp" if modelo == "atigrado" else f"gato-casa-{modelo}-v1.webp")
 
 
-SALIDA = RAIZ / "src/game/casaGatoAnclas.ts"
+SALIDA = RAIZ / "src/game/casa/casaGatoAnclas.ts"
 # La hoja de jugar con la pelota de cada modelo (`casa-pelota-recorte.py`).
 FILAS_PELOTA = [("carrera", 4), ("juego", 4)]
 # Tumbado panza arriba, los accesorios quedarían derechos sobre un gato girado: ninguno.

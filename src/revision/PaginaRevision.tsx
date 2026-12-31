@@ -1,6 +1,6 @@
 import "../textos/zonas/adultos.revision";
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
-import { RANKING_URL } from "../game/rankingServidor";
+import { RANKING_URL } from "../game/progreso/rankingServidor";
 import { t } from "../textos";
 import { accionesDe, clienteRevision, ErrorRevision, estadosAlias, guardarClave, leerClave, type AccionAlias, type AliasEnRevision, type EstadoAlias, type FalloRevision } from "./revisionAlias";
 

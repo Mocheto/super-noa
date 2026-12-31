@@ -169,7 +169,7 @@ test("la migración es aditiva y el orden no depende de IDs históricos ni del c
 
 test("cliente y API reales recuperan un registro confirmado cuya respuesta se perdió", async (t) => {
   const api = await apiFixture(t);
-  const { readRankingDevice, registerRankingDevice, RankingError } = await import("../src/game/ranking.ts");
+  const { readRankingDevice, registerRankingDevice, RankingError } = await import("../src/game/progreso/ranking.ts");
   const previous = Object.getOwnPropertyDescriptor(globalThis, "localStorage");
   const saved = new Map();
   Object.defineProperty(globalThis, "localStorage", { configurable: true, value: {

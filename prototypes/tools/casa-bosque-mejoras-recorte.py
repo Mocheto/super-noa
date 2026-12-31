@@ -2,7 +2,7 @@
 
 Entrada: la carpeta con las láminas tal como salen del generador (buho-vuelo, lobo-pata, zorro-escondido,
 lobo-escondido, animalitos y linterna). Salida (public/assets/sprites, WebP sin pérdida), con las medidas repetidas en
-`src/game/casaBosqueArte.ts`:
+`src/game/bosque/casaBosqueArte.ts`:
 
 - ulu-vuelo: cinco celdas de 200 × 264 (alas arriba, a medias, extendidas, abajo y planeando), mirando a la izquierda,
   con el pico en la columna 10 y las patas en la fila 226.

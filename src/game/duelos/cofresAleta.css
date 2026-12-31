@@ -1,0 +1,14 @@
+/* «Los cofres de Don Aleta» (issue 641). El armazón está en `duelo.css`. */
+.cofres-juego { --duelo-fondo: #17456b; --duelo-escena: #1c7fb8; }
+.cofres-juego .duelo-cuenta i { width: 16px; height: 16px; border: 3px solid var(--ciruela, #2f1d33); border-radius: 50%; }
+.cofres-juego .duelo-cuenta i.is-si { background: #e8a33a; }
+/* Arriba está el barco. */
+.cofres-juego .duelo-rotulo { top: 42%; }
+/* Don Aleta en la previa y el cofre abierto en el resultado, de sus hojas de casillas. */
+.cofres-retrato { display: block; flex: none; height: 130px; aspect-ratio: 378 / 420; margin-inline: auto; background: 0 0 / 400% 100% no-repeat; }
+.cofres-tesoro { display: block; flex: none; height: 130px; aspect-ratio: 464 / 528; margin-inline: auto; background: 100% 0 / 200% 100% no-repeat; }
+
+@media (orientation: landscape) and (max-height: 540px) {
+  .cofres-retrato, .cofres-tesoro { height: 56px; }
+  .cofres-juego .duelo-cuenta i { width: 12px; height: 12px; border-width: 2px; }
+}

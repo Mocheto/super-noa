@@ -1,0 +1,15 @@
+/* «La nieve de la Osa Boreal» (issue 680). El armazón está en `duelo.css`. */
+.nieve-juego { --duelo-fondo: #24407e; --duelo-escena: #dcebff; }
+/* Cada muñeco se hace con cuatro piezas: las que faltan se ven en gris. */
+.nieve-juego .duelo-cuenta svg { display: block; width: 40px; height: 52px; }
+.nieve-juego .duelo-cuenta .is-falta { opacity: .22; }
+/* La Osa en la previa y en el resultado, de su hoja de casillas. */
+.nieve-retrato { display: block; flex: none; height: 140px; aspect-ratio: 310 / 300; margin-inline: auto; background: 0 100% / 500% auto no-repeat; }
+
+/* A un lado: en el centro taparía a la Osa. */
+@media (orientation: landscape) { .nieve-juego .duelo-rotulo { top: 10px; left: auto; right: 10px; transform: none; } }
+@media (orientation: landscape) and (max-height: 540px) {
+  .nieve-retrato { height: 64px; }
+  .nieve-juego .duelo-rotulo { top: 6px; right: 6px; }
+  .nieve-juego .duelo-cuenta svg { width: 26px; height: 34px; }
+}

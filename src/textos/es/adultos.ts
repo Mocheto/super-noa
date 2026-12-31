@@ -42,6 +42,8 @@ export const adultos = {
     "no-pude-guardar-ese": "No pude guardar ese alias.",
     "empezar-de-nuevo-se": "¿Empezar de nuevo? Se borrarán las pantallas, las pegatinas y los jefes amigos guardados. Tu alias, las manzanas de toda la aventura y su fecha se conservan.",
     "no-se-pudo-guardar": "No se pudo guardar la partida en este dispositivo. Puedes seguir jugando, pero el progreso podría perderse al cerrar.",
+    "guardado-recuperado": "El progreso guardado estaba dañado. Se ha recuperado el de la última vez que se abrió bien el juego.",
+    "guardado-perdido": "El progreso guardado estaba dañado y no había otro para recuperar. Si tienes una copia, cárgala desde Ajustes.",
     "tus-logros-del-tablon": "Tus logros del tablón están pendientes.",
     "puedes-seguir-jugando-aunque": "Puedes seguir jugando, aunque este navegador no pudo guardar la partida.",
     "tu-partida-sigue-guardada": "Tu partida sigue guardada en este dispositivo.",

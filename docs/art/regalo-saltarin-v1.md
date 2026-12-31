@@ -1,6 +1,6 @@
 # Regalo saltarín (`gift-spring`)
 
-Hoja `public/assets/sprites/gift-spring-v1.webp`: 4 fotogramas de 192 × 144 px en una tira de 768 × 144 (fondo transparente, WebP sin pérdida). El juego la dibuja a la mitad (96 × 72) con `giftSpring` de `src/game/mechanicSprites.ts`.
+Hoja `public/assets/sprites/gift-spring-v1.webp`: 4 fotogramas de 192 × 144 px en una tira de 768 × 144 (fondo transparente, WebP sin pérdida). El juego la dibuja a la mitad (96 × 72) con `giftSpring` de `src/game/partida/mechanicSprites.ts`.
 
 | Fotograma | Pose |
 |---|---|

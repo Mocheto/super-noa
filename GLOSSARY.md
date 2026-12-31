@@ -78,7 +78,11 @@ Olla de color que transforma a Noa al tocarla; su color y su dibujo dicen en qu�
 _Avoid_: Poción (a secas), caja
 
 **Taller de las Pociones**:
-Mundo de las transformaciones, después del Reino Celeste.
+Mundo de las transformaciones, después del Reino Celeste. Es ampliable: cada pantalla nueva es más larga o más difícil que la anterior.
+
+**Luz de la puerta**:
+Cada una de las luces de una puerta que se encienden al resolver algo de la sala (botón, flor, hielo en su placa o antorcha); la puerta se abre con todas.
+_Avoid_: Llave, cerrojo
 
 ## Encargos y puesto de manzanas
 

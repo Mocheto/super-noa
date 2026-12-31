@@ -22,7 +22,8 @@ const DEL_PETO = {
   hoja: "noa-sprite-sheet",
   salto: "noa-jump-v2",
   gataQuieta: "noa-cat-yarn-v2",
-  gataCorrer: "noa-cat-run-v2",
+  /** Cuatro pasos en fila, en celdas cuadradas (`prototypes/tools/gata-pasos.py`). */
+  gataCorrer: "noa-cat-walk-v1",
   gataSalto: "noa-cat-jump-v2",
   gataTirar: "noa-cat-throw-v1",
   /** Dos brazadas y tres filas: normal, protegida y gata. */
@@ -33,6 +34,9 @@ const DEL_PETO = {
   tijera: "noa-rps-2",
   victoria: "noa-rps-3",
 } as const;
+
+/** Lado de cada celda de `gataCorrer`: cuatro en fila. */
+export const GATA_CELDA = 360;
 
 export type PoseNoa = keyof typeof DEL_PETO;
 export const POSES_NOA = Object.keys(DEL_PETO) as PoseNoa[];
@@ -54,7 +58,7 @@ const montado = (traje: string): Record<PoseNoa, string> => ({
   hoja: `noa-${traje}-sheet-v1`,
   salto: `noa-${traje}-jump-v1`,
   gataQuieta: `noa-${traje}-cat-yarn-v1`,
-  gataCorrer: `noa-${traje}-cat-run-v1`,
+  gataCorrer: `noa-${traje}-cat-walk-v1`,
   gataSalto: `noa-${traje}-cat-jump-v1`,
   gataTirar: `noa-${traje}-cat-throw-v1`,
   nadar: `noa-${traje}-swim-v1`,

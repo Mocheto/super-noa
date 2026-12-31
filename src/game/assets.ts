@@ -156,6 +156,7 @@ const when = (needed: boolean, src: string) => needed ? getImage(src) : (unloade
 export function fondoDeNivel(level: Pick<Level, "world" | "theme">): string {
   const world = level.world;
   if (world === 8) return "./assets/worlds/world-8.webp";
+  if (world === 18) return "./assets/worlds/taller-fondo-v0.webp";
   if (world === 13) return `./assets/worlds/${level.theme === "winter-snow" ? "winter-village-background-v1" : level.theme === "toy-factory" ? "toy-factory-background-v2" : "gift-warehouse-background-v2"}.webp`;
   if (world >= 14) return `./assets/worlds/${world === 14 ? "desert" : world === 15 ? "train" : world === 16 ? "music" : "sky-kingdom"}-background-v1.webp`;
   if (level.theme === "crystal-cave") return "./assets/worlds/crystal-cave-background-v1.webp";

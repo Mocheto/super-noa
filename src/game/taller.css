@@ -1,0 +1,22 @@
+/* El Taller de las Pociones: el lienzo llena su hueco y la cámara reparte la sala (`tallerPintura.ts`). En vertical el
+   escenario es más alto que en la campaña (4:5), porque en estas salas se sube. */
+.taller-vista { position: relative; overflow: hidden; background: #4a3978; }
+.game-stage .taller-vista canvas { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; image-rendering: auto; }
+@media (orientation: portrait) {
+  .game-stage .taller-vista canvas { height: min(125vw, calc(100dvh - 210px)); aspect-ratio: auto; }
+}
+@media (orientation: portrait) and (min-width: 600px) {
+  .game-stage .taller-vista canvas { height: min(125vw, calc(100dvh - 270px)); }
+}
+.touch-llama { width: 46%; height: 62%; }
+
+/* «Pilla al mago»: el mismo marco que la partida, encima de ella. */
+.mago-juego { position: fixed; z-index: 20; inset: 0; display: grid; place-items: center; overflow: hidden; background: #2c1d3b; }
+.mago-juego .hud-centro .boton { pointer-events: auto; }
+.mago-estrellas { display: flex; gap: 2px; }
+.mago-estrellas svg { width: 1.5em; height: 1.5em; }
+.mago-estrellas .is-falta { opacity: .28; }
+.mago-rotulo { position: absolute; z-index: 4; left: 50%; top: 18%; transform: translateX(-50%); padding: 6px 16px; border: 3px solid var(--ciruela, #2f1d33); border-radius: 14px; background: #fff6e3; color: var(--ciruela, #2f1d33); font-family: var(--letra-noa); font-size: 24px; white-space: nowrap; pointer-events: none; }
+.mago-retrato { display: block; height: 140px; margin-inline: auto; }
+@media (orientation: portrait) { .mago-rotulo { top: 12px; } }
+@media (orientation: landscape) and (max-height: 540px) { .mago-rotulo { font-size: 16px; } .mago-retrato { height: 64px; } }

@@ -68,6 +68,10 @@ export const mundos = {
     nombre: { rotulo: "CELESTE", juntos: "El Reino Celeste. Un ascenso vertical por nubes mágicas hasta la puerta de las estrellas." },
     gato: { rotulo: "CELESTE" },
   },
+  "18": {
+    nombre: { rotulo: "POCIONES", juntos: "El Taller de las Pociones. Calderos de colores que transforman a Noa y una torre llena de salas para pensar." },
+    gato: { rotulo: "BURBUJA" },
+  },
   "7": {
     nombre: { rotulo: "SECRETO", juntos: "El Reino Secreto. Nubes mágicas y columnas de aire para subir junto a pájaros y unicornios." },
     gato: { rotulo: "IRIS" },

@@ -88,4 +88,9 @@ export const guardianes = {
     presentacion: { juntos: "La guardiana de las nubes celebra que hayas llegado tan alto." },
     reto: { juntos: "Enciende las constelaciones sin equivocarte para conseguir su marco de estrellas." },
   },
+  "mago-puf": {
+    nombre: { rotulo: "MAGO PUF", juntos: "Mago Puf" },
+    presentacion: { juntos: "El guardián del taller quiere jugar al escondite por su torre." },
+    reto: { juntos: "Píllalo siempre sin tocar su doble de humo para conseguir su marco de pociones." },
+  },
 } as const;

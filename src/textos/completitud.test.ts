@@ -5,13 +5,16 @@ import { detourCatalog, detourLevels } from "../game/detours.ts";
 import { bossCatalog } from "../game/bosses.ts";
 import { friendCatalog, foodNames } from "../game/friends.ts";
 import { guardianGames } from "../game/guardianGames.ts";
-import { levels, themeNames } from "../game/levels.ts";
+import { levels as campana, themeNames } from "../game/levels.ts";
 import { restStopCatalog } from "../game/restStops.ts";
 import { restStopLevels, restStopTextos } from "../game/restStopNiveles.ts";
-import { stickerCatalog } from "../game/stickers.ts";
-import { worldCatalog } from "../game/worldMapData.ts";
+import { todasLasPegatinas as stickerCatalog } from "../game/stickers.ts";
+import { tallerLevels } from "../game/tallerNiveles.ts";
+import { todosLosMundos as worldCatalog } from "../game/worldMapData.ts";
 import { es } from "./todo.ts";
 import { existeClave, hojas } from "./index.ts";
+
+const levels = [...campana, ...tallerLevels];
 
 /** Claves de una zona, agrupadas por su primer nivel: `{ "1-1": ["titulo.rotulo", "titulo.juntos", …] }`. */
 function clavesPorElemento(zona: string): Map<string, string[]> {

@@ -104,6 +104,14 @@ export const partida = {
     volverCamino: { rotulo: "{pictograma:vuelve} VUELVE" },
   },
   /** Avisos que oye una persona con lector de pantalla. Frase normal, con tildes. */
+  /** Avisos para lector de pantalla de las salas del Taller de las Pociones. */
+  taller: {
+    raton: { oculto: "Noa es una ratoncita: cabe por los agujeros." },
+    abeja: { oculto: "Noa es una abeja: planea si mantienes el salto." },
+    pinguina: { oculto: "Noa es una pingüina: se desliza y empuja el hielo." },
+    dragona: { oculto: "Noa es una dragoncita: sopla fuego." },
+    puerta: { oculto: "La puerta se ha abierto." },
+  },
   avisos: {
     estelar: { oculto: "¡Noa Estelar! Las estrellas te protegen de los enemigos. Sigue saltando los fosos." },
     adiosGatito: { oculto: "¡Hasta pronto, gatito! La aventura continúa." },
@@ -137,6 +145,7 @@ export const partida = {
     grupo: { oculto: "Controles táctiles" },
     izquierda: { rotulo: "◀", oculto: "Mover a la izquierda" },
     derecha: { rotulo: "▶", oculto: "Mover a la derecha" },
+    fuego: { oculto: "Soplar fuego" },
     lana: { oculto: "Lanzar bola de lana" },
     salta: { oculto: "Saltar; vuelve a tocar para hacer doble salto" },
   },

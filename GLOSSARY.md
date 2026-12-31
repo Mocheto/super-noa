@@ -84,6 +84,9 @@ Mundo de las transformaciones, después del Reino Celeste. Es ampliable: cada pa
 Cada una de las luces de una puerta que se encienden al resolver algo de la sala (botón, flor, hielo en su placa o antorcha); la puerta se abre con todas.
 _Avoid_: Llave, cerrojo
 
+**Mago Puf**:
+Guardián del Taller de las Pociones. Se esconde por su torre y hay que pillarlo con la forma que llega a cada escondite.
+
 ## Encargos y puesto de manzanas
 
 **Encargo**:

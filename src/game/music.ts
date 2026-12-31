@@ -18,6 +18,8 @@ export const musicTracks: Record<Level["world"], string> = {
   15: "./assets/music/expreso-noa.mp3",
   16: "./assets/music/musica.mp3",
   17: "./assets/music/reino-celeste.mp3",
+  // Provisional: el Taller de las Pociones aún no tiene música propia.
+  18: "./assets/music/valle.mp3",
 };
 
 export type MusicAudio = Pick<HTMLAudioElement, "loop" | "volume" | "paused" | "play" | "pause">;

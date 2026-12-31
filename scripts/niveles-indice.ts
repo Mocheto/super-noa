@@ -1,7 +1,8 @@
-// npm run niveles:indice — genera src/game/nivelesIndiceDatos.ts a partir de src/game/levels.ts.
+// npm run niveles:indice — genera src/game/nivelesIndiceDatos.ts a partir de src/game/levels.ts y tallerNiveles.ts.
 // El índice lleva lo que la interfaz usa sin la geometría; nivelesIndice.test.ts comprueba que no se desfasa.
 import { writeFileSync } from "node:fs";
 import { levels, waterLevels } from "../src/game/levels.ts";
+import { tallerLevels } from "../src/game/tallerNiveles.ts";
 import { muestrasDe } from "../src/game/amigosMuestra.ts";
 import { resumenDeNivel } from "../src/game/nivelesIndice.ts";
 
@@ -14,6 +15,7 @@ export function codigoIndice(): string {
     "",
     lista("datosCampana", levels.map(resumenDeNivel)),
     lista("datosAgua", waterLevels.map(resumenDeNivel)),
+    lista("datosTaller", tallerLevels.map(resumenDeNivel)),
   ].join("\n");
 }
 
@@ -32,5 +34,5 @@ export function codigoMuestras(): string {
 if (import.meta.url === `file://${process.argv[1]}`) {
   writeFileSync(new URL("../src/game/nivelesIndiceDatos.ts", import.meta.url), codigoIndice());
   writeFileSync(new URL("../src/game/amigosMuestraDatos.ts", import.meta.url), codigoMuestras());
-  console.log(`Índice: ${levels.length} pantallas de campaña y ${waterLevels.length} acuáticas.`);
+  console.log(`Índice: ${levels.length} pantallas de campaña, ${waterLevels.length} acuáticas y ${tallerLevels.length} del taller.`);
 }

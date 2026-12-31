@@ -196,6 +196,30 @@ export const pegatinas = {
     nombre: { rotulo: "CORONA DE AURORA", juntos: "Corona de Aurora" },
     pista: { juntos: "Brilla antes de la puerta de las estrellas." },
   },
+  "sticker-18-1": {
+    nombre: { rotulo: "ALAS DE ABEJA", juntos: "Alas de abeja" },
+    pista: { juntos: "Vuela alto en la sala de la abeja." },
+  },
+  "sticker-18-2": {
+    nombre: { rotulo: "LLAMITA", juntos: "Llamita" },
+    pista: { juntos: "Está detrás del muro de hielo, por encima de la puerta." },
+  },
+  "sticker-18-3": {
+    nombre: { rotulo: "FRASCO AZUL", juntos: "Frasco azul" },
+    pista: { juntos: "Está encima del techo de la puerta: baja hasta él desde arriba." },
+  },
+  "sticker-18-4": {
+    nombre: { rotulo: "QUESO", juntos: "Queso" },
+    pista: { juntos: "Está encima de la torre del centro." },
+  },
+  "sticker-18-5": {
+    nombre: { rotulo: "ANTORCHA", juntos: "Antorcha" },
+    pista: { juntos: "Está en lo alto de la chimenea, cerca del final." },
+  },
+  "sticker-18-6": {
+    nombre: { rotulo: "SOMBRERO", juntos: "Sombrero del Mago Puf" },
+    pista: { juntos: "Está al fondo del taller, después del caldero de la dragoncita." },
+  },
   "sticker-s-1": {
     nombre: { rotulo: "PLUMA CELESTE", juntos: "Pluma celeste" },
     pista: { juntos: "Sube con la primera columna de aire y salta a la nube de la derecha." },

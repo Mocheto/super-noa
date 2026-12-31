@@ -34,7 +34,7 @@ TRAJES = {
         ],
         "cola": [(264, 609), (408, 609), (451, 665), (460, 740), (478, 768), (555, 778), (570, 796), (560, 846), (451, 840), (395, 790), (358, 728), (264, 734)],
         "nace": (550, 815),
-        "cadera": [(168, 258), (169, 258), (165, 260), (172, 258)],
+        "cadera": [(165, 260), (169, 258), (165, 260), (172, 258)],
     },
     "exploradora": {
         "archivos": ("noa-exploradora-sheet-v1", "noa-exploradora-cat-run-v1", "noa-exploradora-cat-walk-v1"),
@@ -68,6 +68,22 @@ TRAJES = {
         "nace": (598, 772),
         "cadera": [(174, 239), (175, 239), (172, 250), (177, 239)],
     },
+}
+# Los cuatro pasos del peto apenas cambian de piernas: se rehacen con las suyas, sueltas y giradas. Medidas en la celda
+# de salida: el contorno de las dos piernas del segundo paso (de ahí se recortan) y el de las del cuarto (se borran).
+PIERNA_DELANTE = [(204, 284), (215, 282), (235, 278), (247, 274), (254, 276), (257, 300), (264, 308), (286, 308), (294, 318), (293, 336), (270, 351), (224, 353), (221, 320), (225, 312)]
+PIERNA_DETRAS = [(108, 262), (122, 256), (150, 262), (160, 267), (172, 273), (188, 280), (207, 285), (200, 293), (186, 309), (165, 309), (145, 306), (140, 318), (125, 321), (108, 313)]
+PIERNAS_CUARTO = [(100, 257), (128, 252), (150, 261), (165, 268), (180, 277), (200, 285), (218, 285), (232, 283), (250, 278), (257, 275), (264, 300), (272, 310), (299, 315), (299, 347), (230, 355), (100, 355)]
+# Por paso: pierna, dónde está su cadera, adónde va y cuánto gira (grados, en contra del reloj). Van detrás de la falda.
+FALDA = {
+    1: [(161, 267), (172, 274), (188, 281), (204, 284), (216, 283), (236, 278), (251, 273)],
+    3: [(167, 269), (180, 277), (200, 284), (218, 285), (232, 283), (250, 278), (255, 273)],
+}
+BORDE = (43, 10, 40, 255)
+CADERA_DELANTE, CADERA_DETRAS = (229, 280), (196, 290)
+PIERNAS = {
+    1: [("detras", (208, 280), 0), ("delante", (210, 274), -20)],
+    3: [("detras", (204, 267), 88), ("delante", (234, 266), 24)],
 }
 # La cola se mece un poco con cada paso (grados).
 VAIVEN = (0, 4, 0, -4)
@@ -109,6 +125,36 @@ def buscar_cara(gata, paso, caja):
     return mejor
 
 
+def sin(imagen, *contornos):
+    """La imagen con esos contornos borrados."""
+    alfa = imagen.getchannel("A")
+    for contorno in contornos:
+        ImageDraw.Draw(alfa).polygon(contorno, fill=0)
+    salida = imagen.copy()
+    salida.putalpha(alfa)
+    return pieza(salida, [(0, 0), (LADO, 0), (LADO, LADO), (0, LADO)])
+
+
+def pasos_del_peto(pasos):
+    """Zancada, apoyo con el pie de atrás en alto, zancada y apoyo con el pie de delante en alto."""
+    piernas = {
+        "delante": (pieza(pasos[1], PIERNA_DELANTE), CADERA_DELANTE),
+        "detras": (pieza(pasos[1], PIERNA_DETRAS), CADERA_DETRAS),
+    }
+    cuerpos = {1: sin(pasos[1], PIERNA_DELANTE, PIERNA_DETRAS), 3: sin(pasos[3], PIERNAS_CUARTO)}
+    salida = [pasos[2], None, pasos[2], None]
+    for i, colocadas in PIERNAS.items():
+        lienzo = Image.new("RGBA", (LADO, LADO))
+        for nombre, (x, y), giro in colocadas:
+            pierna, cadera = piernas[nombre]
+            lienzo.alpha_composite(pierna.rotate(giro, Image.NEAREST, center=cadera, translate=(x - cadera[0], y - cadera[1])))
+        # El borde de la falda se iba con las piernas en algunos sitios.
+        ImageDraw.Draw(lienzo).line(FALDA[i], fill=BORDE, width=6, joint="curve")
+        lienzo.alpha_composite(cuerpos[i])
+        salida[i] = lienzo
+    return salida
+
+
 def montar(traje):
     datos = TRAJES[traje]
     entrada, corriendo, salida = datos["archivos"]
@@ -126,6 +172,8 @@ def montar(traje):
         lienzo = Image.new("RGBA", (LADO, LADO))
         lienzo.alpha_composite(paso, (MARGEN, PIES - paso.getchannel("A").point(lambda v: 255 if v > 160 else 0).getbbox()[3]))
         pasos.append(lienzo)
+    if traje == "peto":
+        pasos = pasos_del_peto(pasos)
     caras = [buscar_cara(gata, paso, datos["cara"]) for paso in pasos]
     # Una sola escala para los cuatro: las orejas no crecen ni encogen al andar.
     escala = float(np.median([c[1] for c in caras]))

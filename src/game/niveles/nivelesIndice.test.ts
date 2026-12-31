@@ -20,7 +20,8 @@ test("las muestras de los amigos están al día con levels.ts (npm run niveles:i
 });
 
 test("cada resumen corresponde a su pantalla, en el mismo orden y con los mismos textos", () => {
-  for (const [resumenes, completas] of [[nivelesCampana, levels], [nivelesAgua, waterLevels]] as const) {
+  // El Taller no está en `levels`: lo mira `taller.test.ts`.
+  for (const [resumenes, completas] of [[nivelesCampana.filter(({ world }) => world !== 18), levels], [nivelesAgua, waterLevels]] as const) {
     assert.deepEqual(resumenes.map((nivel) => nivel.id), completas.map((nivel) => nivel.id));
     resumenes.forEach((resumen, index) => {
       const completa = completas[index];

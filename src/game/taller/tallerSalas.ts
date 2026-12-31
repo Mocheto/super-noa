@@ -8,6 +8,8 @@ const suelo = (x: number, width: number) => caja(x, SUELO, width, 400);
 /** Pared desde el techo hasta `abajo`. */
 const pared = (x: number, width: number, abajo: number) => caja(x, -200, width, abajo + 200);
 const repisa = (x: number, y: number, width: number, con?: string) => ({ ...caja(x, y, width, 20), ...(con ? { con } : {}) });
+/** Columna de pompas de `y` para arriba, hasta `arriba`. */
+const pompas = (x: number, arriba: number, y: number = SUELO, con?: string) => ({ ...caja(x, arriba, 90, y - arriba), ...(con ? { con } : {}) });
 const punto = (x: number, y: number = SUELO) => ({ x, y });
 const de = (forma: FormaCaldero, x: number, y: number = SUELO) => ({ x, y, forma });
 const manzana = (id: string, x: number, y: number): ItemSala => ({ id: `c18${id}`, kind: "apple", x, y });
@@ -17,7 +19,7 @@ type Declarada = Pick<SalaTaller, "id" | "calderos" | "solidos"> & Partial<SalaT
 export const sala = (datos: Declarada): SalaTaller => {
   const ancho = datos.ancho ?? 960;
   return {
-    alto: 540, inicio: 40, repisas: [], muros: [], botones: [], antorchas: [], polenes: [], flores: [], hielos: [], carteles: [], items: [],
+    alto: 540, inicio: 40, repisas: [], pompas: [], muros: [], botones: [], antorchas: [], polenes: [], flores: [], hielos: [], carteles: [], items: [],
     puerta: punto(ancho - 45), ...datos, ancho,
   };
 };
@@ -52,6 +54,29 @@ const TALLER_ENTERO = sala({ id: "taller-entero", ancho: 1920, alto: 1080, inici
   carteles: [de("pinguina", 530, 360), de("raton", 1360, 360), de("dragona", 280, -110), de("abeja", 920, -260)], puerta: punto(1000),
   items: [manzana("f1", 890, 200), manzana("f2", 80, 410), manzana("f3", 1840, 410), manzana("f4", 520, -120), manzana("f5", 1240, -250), pegatina(6, 1840, 190)] });
 
+// El segundo piso: las pompas suben a la ratoncita. Primero solas, luego encendidas desde lejos y al final con todo.
+const POMPAS = sala({ id: "pompas", alto: 980, inicio: 460, calderos: [de("raton", 200)], solidos: [suelo(0, 960)], pompas: [pompas(620, 4)],
+  repisas: [repisa(120, 10, 500), repisa(710, 10, 250)], botones: [punto(170, 10)], carteles: [de("raton", 665, 250)], puerta: punto(880, 10),
+  items: [manzana("g1", 665, 330), manzana("g2", 665, 120), manzana("g3", 400, -40)] });
+const DOS_COLUMNAS = sala({ id: "dos-columnas", alto: 1200, inicio: 60, calderos: [de("raton", 200)], solidos: [suelo(0, 960), caja(390, 130, 570, 30), caja(560, -120, 130, 220)],
+  pompas: [pompas(300, 124), pompas(800, -314, 130, "b0")], repisas: [repisa(40, 130, 260), repisa(410, -308, 390)], botones: [punto(760, 130), punto(90, 130)],
+  carteles: [de("raton", 345, 300), de("raton", 625, 60)], puerta: punto(470, -308),
+  items: [manzana("g4", 345, 400), manzana("g5", 180, 80), manzana("g6", 845, -120), pegatina(7, 625, -170)] });
+const POMPAS_Y_FUEGO = sala({ id: "pompas-y-fuego", ancho: 1400, alto: 1200, inicio: 640, calderos: [de("dragona", 180, 126), de("raton", 1320), de("abeja", 1290, -200)],
+  solidos: [suelo(0, 1400), caja(440, -200, 345, 30), caja(560, -370, 110, 140)], muros: [caja(1100, 126, 70, 330)],
+  repisas: [repisa(330, 346, 150), repisa(130, 236, 150), repisa(110, 126, 160), repisa(960, 126, 210), repisa(875, -200, 475), repisa(60, -300, 200)],
+  pompas: [pompas(785, -206, SUELO, "a0")], antorchas: [punto(1010, 70)], botones: [punto(480, -200)], polenes: [punto(420, -340)], flores: [punto(140, -300)],
+  carteles: [de("dragona", 1135, 290), de("raton", 830, 200), de("raton", 615, -270), de("abeja", 980, -330)], puerta: punto(60),
+  items: [manzana("h1", 400, 300), manzana("h2", 1250, 330), manzana("h3", 830, 40), manzana("h4", 1100, -260), pegatina(8, 1040, 400)] });
+const TORRE_ENTERA = sala({ id: "torre-entera", ancho: 1920, alto: 1400, inicio: 900,
+  calderos: [de("pinguina", 640, 236), de("dragona", 1230, 126), de("raton", 80), de("abeja", 1560, -580)],
+  solidos: [suelo(0, 1920), caja(1340, 236, 230, 178), caja(1170, -100, 700, 30), caja(1370, -400, 120, 270)], muros: [caja(330, 126, 80, 330)],
+  repisas: [repisa(760, 346, 130), repisa(570, 236, 150), repisa(330, 126, 170), repisa(960, 236, 140), repisa(1110, 126, 160), repisa(1450, -580, 310), repisa(80, -300, 200), repisa(420, -190, 200, "f0")],
+  hielos: [{ x: 1640, placa: 1760 }], pompas: [pompas(1080, -106, SUELO, "h0"), pompas(1760, -586, SUELO - 556, "b0")], antorchas: [punto(560, 70)], botones: [punto(1700, -100)],
+  polenes: [punto(1000, -520)], flores: [punto(150, -300)],
+  carteles: [de("pinguina", 1455, 340), de("dragona", 370, 250), de("raton", 1125, 300), de("raton", 1430, -200), de("abeja", 1300, -640)], puerta: punto(520, -190),
+  items: [manzana("i1", 825, 300), manzana("i2", 1870, 400), manzana("i3", 200, 400), manzana("i4", 1125, 0), manzana("i5", 1250, -160), manzana("i6", 700, -330), pegatina(9, 1805, -350)] });
+
 /** Las salas de cada pantalla del mundo 18, en orden. */
 export const SALAS_TALLER: Readonly<Record<string, readonly SalaTaller[]>> = {
   "18-1": [RATONCITA, ABEJA],
@@ -60,4 +85,7 @@ export const SALAS_TALLER: Readonly<Record<string, readonly SalaTaller[]>> = {
   "18-4": [IR_Y_VOLVER],
   "18-5": [CHIMENEA],
   "18-6": [TALLER_ENTERO],
+  "18-7": [POMPAS, DOS_COLUMNAS],
+  "18-8": [POMPAS_Y_FUEGO],
+  "18-9": [TORRE_ENTERA],
 };

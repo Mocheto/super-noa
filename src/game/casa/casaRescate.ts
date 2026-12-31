@@ -4,7 +4,7 @@
  * la casa»), cinco como mucho en casa a la vez; el botón CASA aparece al rescatar al del mundo 1.
  */
 import { asegurarGatitos, llegadasPendientes, type CasaProgress } from "./casaProgreso.ts";
-import { nivelesCampana as levels } from "../niveles/nivelesIndice.ts";
+import { nivelesCampana as levels, pantallasDeLaPostal } from "../niveles/nivelesIndice.ts";
 import type { LevelStats } from "../progreso/progress.ts";
 
 /** Mundos cuyos gatitos se mudan a la casa: todos los que tienen gatito (y paleta del gato base). */
@@ -13,7 +13,7 @@ export const MUNDOS_CASA: readonly number[] = Array.from({ length: 18 }, (_, i) 
 type Estadisticas = Record<string, { completed?: boolean } | undefined>;
 
 export function mundoCompleto(levelStats: Estadisticas, mundo: number): boolean {
-  const pantallas = levels.filter((level) => level.world === mundo);
+  const pantallas = pantallasDeLaPostal(mundo);
   return pantallas.length > 0 && pantallas.every((level) => levelStats[level.id]?.completed);
 }
 

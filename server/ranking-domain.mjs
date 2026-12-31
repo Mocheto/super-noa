@@ -30,8 +30,8 @@ function boundedInteger(value, maximum) {
 export function validateProgress(value) {
   if (value === null || typeof value !== "object" || Array.isArray(value)) return null;
   const world = boundedInteger(value.world, 18);
-  const completedLevels = boundedInteger(value.completedLevels, 51);
-  const stickers = boundedInteger(value.stickers, 57);
+  const completedLevels = boundedInteger(value.completedLevels, 54);
+  const stickers = boundedInteger(value.stickers, 60);
   const bossChallenges = boundedInteger(value.bossChallenges, 18);
   if ([world, completedLevels, stickers, bossChallenges].some((item) => item === null)) return null;
   const campaignWorld = campaignWorldFromLegacyWorld(world);

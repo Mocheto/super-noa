@@ -4,7 +4,7 @@
  */
 import { lista, pintarAntorcha, pintarBloque, pintarCara, pintarFondo, pintarForma, pintarHielo, pintarMago, pintarOlla, pintarPared, pintarPieza, pintarRepisa, pintarSuelo, POSES_FORMA, POSES_MAGO, type LaminasTaller } from "./tallerArte.ts";
 import { ESCONDITES, ganado, type EstadoMago, type Escondite } from "./magoPuf.ts";
-import { ALTO_BASE, repisasPuestas, SUELO, totalLuces, VIDA_LLAMA, type EstadoSala, type Forma, type FormaCaldero, type SalaTaller } from "./taller.ts";
+import { ALTO_BASE, pompasPuestas, repisasPuestas, SUELO, totalLuces, VIDA_LLAMA, type EstadoSala, type Forma, type FormaCaldero, type SalaTaller } from "./taller.ts";
 import type { Rect } from "../comun/types";
 
 export type ArteTaller = { hoja: HTMLImageElement; salto: HTMLImageElement; taller: LaminasTaller; objetos: HTMLImageElement; pegatinas?: HTMLImageElement; columna: number };
@@ -86,6 +86,25 @@ function dibujarCaldero(c: Lienzo, laminas: LaminasTaller, { x, y, forma }: { x:
   if (llamaAtencion) { const f = y - 158 + sube * 2; figura(c, "#ffd76a", [[x - 9, f - 22], [x + 9, f - 22], [x + 9, f - 6], [x + 18, f - 6], [x, f + 14], [x - 18, f - 6], [x - 9, f - 6]]); }
 }
 
+/** Una columna de pompas: apagada, solo se adivina; encendida, suben sin parar y arriba hacen espuma. */
+function dibujarPompas(c: Lienzo, { x, y, width, height }: Rect, encendida: boolean, t: number) {
+  const medio = x + width / 2, abajo = y + height;
+  c.save();
+  if (!encendida) c.globalAlpha = .25;
+  const velo = c.createLinearGradient(x, 0, x + width, 0);
+  velo.addColorStop(0, "#bfe9ff00"); velo.addColorStop(.5, "#bfe9ff66"); velo.addColorStop(1, "#bfe9ff00");
+  c.fillStyle = velo; c.fillRect(x, y, width, height);
+  const cuantas = Math.round(height / 34);
+  for (let n = 0; n < cuantas; n++) {
+    const sube = (n / cuantas + (encendida ? t * 150 / height : 0)) % 1, r = 6 + (n * 7) % 9, px = medio + Math.sin(n * 2.4 + sube * 9) * (width / 2 - r - 6), py = abajo - sube * height;
+    ovalo(c, px, py, r, r, "#d9f4ff70", "#fff", 2); ovalo(c, px - r * .35, py - r * .35, r * .22, r * .22, "#fff", null);
+  }
+  if (encendida) for (let n = 0; n < 5; n++) ovalo(c, x + 10 + n * (width - 20) / 4, y + 8 + Math.sin(t * 4 + n * 1.7) * 3, 13, 11, "#eefaffd0", "#8fd3f2", 2);
+  // La boca por la que salen.
+  ovalo(c, medio, abajo - 3, width / 2 - 4, 9, encendida ? "#6fd0ff" : "#4d4350"); ovalo(c, medio, abajo - 5, width / 2 - 16, 4, encendida ? "#eefaff" : "#2f1d33", null);
+  c.restore();
+}
+
 /** Segundos que Noa sigue soplando después de echar una llama. */
 const SOPLA = .28;
 function poseDe(sala: SalaTaller, s: EstadoSala, t: number): number {
@@ -157,6 +176,7 @@ function mapaPequeno(c: Lienzo, sala: SalaTaller, s: EstadoSala, vista: Vista, m
   const punto = (x: number, y: number, color: string, r = 4) => ovalo(c, px(x), py(y), r, r, color, null);
   c.fillStyle = "#1b1433dd"; c.beginPath(); c.roundRect(X - 6, margen - 6, sala.ancho * e + 12, sala.alto * e + 12, 8); c.fill();
   sala.solidos.forEach((r) => cuadro(r, MORADO)); repisasPuestas(sala, s).forEach((r) => cuadro(r, MADERA, 24));
+  pompasPuestas(sala, s).forEach((r) => cuadro(r, "#8fd3f2"));
   sala.muros.forEach((r, i) => { if (s.muros[i]) cuadro(r, HIELO); });
   s.calderos.forEach(({ x, y, forma }) => punto(x, y - 30, COLOR[forma]));
   const falta = (luz: string, x: number, y: number) => punto(x, y, s.luces.includes(luz) ? "#7bff9a" : "#fff", 3);
@@ -192,6 +212,7 @@ export function pintarTaller(c: Lienzo, { sala, noa: s, camara, vista, arte, chi
     pintarRepisa(c, taller.terreno, repisa, Boolean(repisa.con));
     c.restore();
   }
+  for (const columna of sala.pompas) dibujarPompas(c, columna, !columna.con || hecha(columna.con), quieto ? 0 : t);
   // Las paredes que llegan al techo siguen hacia arriba mientras se vea.
   const alTecho = (r: Rect): Rect => r.y <= -200 && sala.alto === ALTO_BASE ? { ...r, y: r.y - 1500, height: r.height + 1500 } : r;
   for (const r of sala.solidos.map(alTecho)) (r.y === SUELO ? pintarSuelo : pintarPared)(c, taller.terreno, r);

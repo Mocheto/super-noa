@@ -220,6 +220,18 @@ export const pegatinas = {
     nombre: { rotulo: "SOMBRERO", juntos: "Sombrero del Mago Puf" },
     pista: { juntos: "Está al fondo del taller, después del caldero de la dragoncita." },
   },
+  "sticker-18-7": {
+    nombre: { rotulo: "POMPA", juntos: "Pompa" },
+    pista: { juntos: "Está en lo alto, encima del muro del agujero." },
+  },
+  "sticker-18-8": {
+    nombre: { rotulo: "CALDERO", juntos: "Caldero" },
+    pista: { juntos: "Está abajo, justo antes del muro de hielo." },
+  },
+  "sticker-18-9": {
+    nombre: { rotulo: "VARITA", juntos: "Varita del Mago Puf" },
+    pista: { juntos: "Está dentro de la segunda columna de pompas." },
+  },
   "sticker-s-1": {
     nombre: { rotulo: "PLUMA CELESTE", juntos: "Pluma celeste" },
     pista: { juntos: "Sube con la primera columna de aire y salta a la nube de la derecha." },

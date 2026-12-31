@@ -24,6 +24,8 @@ export type SalaTaller = {
   solidos: Rect[];
   /** Se atraviesan desde abajo. `con`: solo aparece al encender esa luz (`a0` es la primera antorcha; `b0`, el primer botón). */
   repisas: (Rect & { con?: string })[];
+  /** Columnas de pompas: solo suben a la ratoncita, que no pesa, hasta su borde de arriba. `con`, como en las repisas. */
+  pompas: (Rect & { con?: string })[];
   /** Muros de hielo: se derriten con dos llamas. */
   muros: Rect[];
   botones: Punto[];
@@ -39,7 +41,7 @@ export type SalaTaller = {
 };
 
 export type Mandos = { izquierda: boolean; derecha: boolean; salto: boolean; fuego: boolean };
-export type SucesoSala = "salto" | "forma" | "luz" | "abre" | "polen" | "fuego" | "derrite" | "hielo" | "caida" | "manzana" | "pegatina" | "sale";
+export type SucesoSala = "salto" | "forma" | "luz" | "abre" | "pompas" | "polen" | "fuego" | "derrite" | "hielo" | "caida" | "manzana" | "pegatina" | "sale";
 
 export type Hielo = Rect & { vx: number; placa: number; listo: boolean };
 export type Llama = Punto & { v: number; vida: number };
@@ -63,6 +65,8 @@ export type EstadoSala = {
   llamas: Llama[];
   recogidos: string[];
   planea: boolean;
+  /** Una columna de pompas la lleva. */
+  flota: boolean;
   desliza: boolean;
   fin: boolean;
   // Interno del salto y de la reaparición.
@@ -75,7 +79,7 @@ export const PASO = 1 / 60;
 /** Segundos que vuela una llama. */
 export const VIDA_LLAMA = 2.2;
 /** Lo mismo que en la campaña; `PLANEAR` es lo que baja la abeja por segundo con el salto pulsado. */
-const GRAVEDAD = 1650, SALTO = 625, SEGUNDO_SALTO = .94, ANDAR = 250, DESLIZAR = 1.3, PLANEAR = 50, LADO_HIELO = 48;
+const GRAVEDAD = 1650, SALTO = 625, SEGUNDO_SALTO = .94, ANDAR = 250, DESLIZAR = 1.3, PLANEAR = 50, SUBIR_EN_POMPAS = 190, LADO_HIELO = 48;
 const TAMANOS: Record<Forma, readonly [number, number]> = { noa: [42, 66], abeja: [42, 66], dragona: [42, 66], raton: [28, 26], pinguina: [42, 58] };
 /** La pingüina tumbada. */
 const TUMBADA = [54, 34] as const;
@@ -93,13 +97,15 @@ export function empezarSala(sala: SalaTaller, recogidos: readonly string[] = [])
     t: 0, forma: "noa", x: sala.inicio, y: SUELO - height, width, height, vx: 0, vy: 0, mira: 1, pisa: true,
     calderos: sala.calderos.map((caldero) => ({ ...caldero })), luces: [], abierta: false, polen: false,
     hielos: sala.hielos.map(nuevoHielo), muros: sala.muros.map(() => 2), llamas: [], recogidos: [...recogidos],
-    planea: false, desliza: false, fin: false,
+    planea: false, flota: false, desliza: false, fin: false,
     coyote: 0, bufer: 0, saltos: 0, saltoAntes: false, fuegoAntes: false, seguro: sala.inicio,
   };
 }
 
 const duros = (sala: SalaTaller, s: EstadoSala): Rect[] => [...sala.solidos, ...sala.muros.filter((_, i) => s.muros[i] > 0), ...s.hielos];
-export const repisasPuestas = (sala: SalaTaller, s: EstadoSala) => sala.repisas.filter((repisa) => !repisa.con || s.luces.includes(repisa.con));
+const puestas = <T extends { con?: string }>(cosas: readonly T[], s: EstadoSala) => cosas.filter(({ con }) => !con || s.luces.includes(con));
+export const repisasPuestas = (sala: SalaTaller, s: EstadoSala) => puestas(sala.repisas, s);
+export const pompasPuestas = (sala: SalaTaller, s: EstadoSala) => puestas(sala.pompas, s);
 
 /** Cambia el tamaño de Noa sin moverle los pies; si no cabe, lo deja como estaba. */
 function medir(sala: SalaTaller, s: EstadoSala, [width, height]: readonly [number, number]): boolean {
@@ -132,6 +138,22 @@ function saltar(s: EstadoSala, mandos: Mandos, dt: number, sucesos: SucesoSala[]
   s.vy += GRAVEDAD * dt;
   s.planea = s.forma === "abeja" && mandos.salto && s.vy > PLANEAR;
   if (s.planea) s.vy = PLANEAR;
+}
+
+/** Las pompas suben a la ratoncita y la sujetan en el borde de arriba, desde donde puede salir andando o saltar. */
+function flotar(sala: SalaTaller, s: EstadoSala, mandos: Mandos, dt: number, sucesos: SucesoSala[]) {
+  const pies = s.y + s.height, x = s.x + s.width / 2;
+  const columna = s.forma === "raton" ? pompasPuestas(sala, s).find((r) => x > r.x && x < r.x + r.width && pies > r.y - 2 && s.y < r.y + r.height) : undefined;
+  const antes = s.flota;
+  s.flota = Boolean(columna) && s.vy > -SUBIR_EN_POMPAS - 60;
+  if (!columna || !s.flota) return;
+  if (!antes) sucesos.push("pompas");
+  const falta = pies - columna.y;
+  s.vy -= GRAVEDAD * dt;
+  s.vy += (-Math.min(SUBIR_EN_POMPAS, falta * 6) - s.vy) * Math.min(1, dt * 9);
+  // Sin mandos, se queda en medio de la columna.
+  if (mandos.derecha === mandos.izquierda) s.vx = (columna.x + columna.width / 2 - x) * 5;
+  if (falta < 14) { s.coyote = .12; s.saltos = 0; }
 }
 
 function mover(sala: SalaTaller, s: EstadoSala, dt: number, sucesos: SucesoSala[]) {
@@ -169,6 +191,7 @@ export function pasoSala(sala: SalaTaller, s: EstadoSala, mandos: Mandos, dt = P
   s.t += dt;
   andar(sala, s, mandos, dt);
   saltar(s, mandos, dt, sucesos);
+  flotar(sala, s, mandos, dt, sucesos);
   mover(sala, s, dt, sucesos);
 
   for (const { x, y, forma } of s.calderos) {

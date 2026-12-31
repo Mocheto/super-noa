@@ -25,6 +25,7 @@ export const EFECTOS: Record<SucesoMago, SonidoCorto> = {
   forma: { notas: [[72, 0, 0.18], [76, 0.07, 0.18], [79, 0.14, 0.18], [84, 0.21, 0.25]] },
   luz: { notas: [[79, 0, 0.2]] },
   abre: { notas: [[76, 0, 0.2], [81, 0.11, 0.25]] },
+  pompas: { notas: [[79, 0, 0.1], [83, 0.06, 0.1], [88, 0.12, 0.2]] },
   polen: { notas: [[83, 0, 0.2]] },
   fuego: { forma: "sawtooth", notas: [[50, 0, 0.1], [43, 0.06, 0.16]] },
   derrite: { notas: [[77, 0, 0.1], [65, 0.08, 0.2]] },

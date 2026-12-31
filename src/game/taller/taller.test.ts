@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import test from "node:test";
-import { conTaller, nivelesCampana, resumenDeNivel } from "../niveles/nivelesIndice.ts";
+import { mundoCompleto } from "../casa/casaRescate.ts";
+import { campaignLevels } from "../niveles/routes.ts";
+import { conTaller, nivelesCampana, pantallasDeLaPostal, resumenDeNivel } from "../niveles/nivelesIndice.ts";
 import { datosCampana } from "../niveles/nivelesIndiceDatos.ts";
 import { emptyProgress, parseProgress, serializeProgress } from "../progreso/progress.ts";
 import { rankingProgress } from "../progreso/ranking.ts";
@@ -70,6 +72,28 @@ test("la dragoncita derrite un muro con dos llamas y la pingüina manda el hielo
   assert.equal(p.hielos[0].listo, true);
 });
 
+test("las pompas suben a la ratoncita hasta su borde y a las demás no", () => {
+  const una = sala({ id: "prueba", calderos: [], solidos: [suelo], pompas: [{ x: 300, y: 0, width: 90, height: SUELO }, { x: 600, y: 0, width: 90, height: SUELO, con: "b0" }] });
+  const pies = (forma: "raton" | "noa", x: number, letras = "") => {
+    const [width, height] = forma === "raton" ? [28, 26] : [42, 66], s = { ...empezarSala(una), forma, x, width, height, y: SUELO - height };
+    jugar(una, s, 240, letras);
+    return s.y + s.height;
+  };
+  assert.ok(Math.abs(pies("raton", 330)) < 4, "llega arriba y se queda");
+  assert.equal(pies("noa", 330), SUELO);
+  assert.equal(pies("raton", 630), SUELO, "sin su luz, la columna está apagada");
+});
+
+test("los pisos nuevos no quitan la postal ni el gatito a quien ya había ganado al mago", () => {
+  const seis = Object.fromEntries(["18-1", "18-2", "18-3", "18-4", "18-5", "18-6"].map((id) => [id, { completed: true, bestApples: 0 }]));
+  assert.ok(mundoCompleto(seis, 18));
+  assert.equal(mundoCompleto({ ...seis, "18-6": undefined }, 18), false);
+  for (const { id } of todosLosMundos.filter(({ id }) => id !== 18)) assert.equal(pantallasDeLaPostal(id).length, nivelesCampana.filter(({ world }) => world === id).length, `mundo ${id}`);
+  // Y tiene abierta la primera del piso nuevo.
+  const leido = parseProgress(JSON.stringify({ version: 1, unlocked: 0, levelStats: seis }));
+  assert.ok(leido.unlocked >= campaignLevels.findIndex(({ id }) => id === "18-7"));
+});
+
 test("caerse no cuesta nada: Noa vuelve al último suelo firme, y al empezar la sala conserva lo recogido", () => {
   const una = SALAS_TALLER["18-1"][1], s = empezarSala(una);
   let cae = false;
@@ -80,9 +104,9 @@ test("caerse no cuesta nada: Noa vuelve al último suelo firme, y al empezar la 
   assert.deepEqual(empezarSala(una, ["c18a3"]).recogidos, ["c18a3"]);
 });
 
-test("las pantallas del taller: seis, con guardián y final en la sexta, y sus cosas dentro de la sala", () => {
-  assert.deepEqual(tallerLevels.map(({ id }) => id), ["18-1", "18-2", "18-3", "18-4", "18-5", "18-6"]);
-  assert.deepEqual(tallerLevels.filter(({ boss }) => boss).map(({ id, boss, route }) => [id, boss, route?.finale]), [["18-6", "mago-puf", true]]);
+test("las pantallas del taller: nueve, con el guardián en la sexta y el final en la última, y sus cosas dentro de la sala", () => {
+  assert.deepEqual(tallerLevels.map(({ id }) => id), ["18-1", "18-2", "18-3", "18-4", "18-5", "18-6", "18-7", "18-8", "18-9"]);
+  assert.deepEqual(tallerLevels.filter(({ boss, route }) => boss || route?.finale).map(({ id }) => id), ["18-6", "18-9"]);
   const ids = salas.flatMap(({ items }) => items.map(({ id }) => id));
   assert.equal(new Set(ids).size, ids.length);
   for (const nivel of tallerLevels) assert.deepEqual(nivel.items.filter(({ kind }) => kind === "sticker").map(({ id }) => id), [`sticker-${nivel.id}`]);
@@ -98,16 +122,16 @@ test("el arte del taller existe", () => {
   for (const ruta of [...Object.values(LAMINAS_TALLER), "./assets/worlds/taller-fondo-apaisado-v1.webp", "./assets/sprites/boss-mago-puf-v1-0.webp", "./assets/sprites/boss-mago-puf-v1-1.webp", TORRE_DEL_MAPA.src]) existe(ruta);
   const suyas = todasLasPegatinas.filter(({ world }) => world === 18).map(({ id }) => getStickerSprite(id)!);
   suyas.forEach(({ src }) => existe(src));
-  assert.equal(new Set(suyas.map(({ src, column }) => `${src}${column}`)).size, 6);
+  assert.equal(new Set(suyas.map(({ src, column }) => `${src}${column}`)).size, 9);
 });
 
 test("encendido, el taller va tras el Reino Celeste sin mover ningún índice guardado", () => {
   const campana = conTaller(datosCampana, tallerLevels.map(resumenDeNivel)), ids = campana.map(({ id }) => id), final = ids.indexOf("17-3");
   assert.deepEqual(nivelesCampana.map(({ id }) => id), ids);
   assert.deepEqual(ids.slice(0, final + 1), datosCampana.slice(0, final + 1).map(({ id }) => id));
-  assert.deepEqual(ids.slice(final + 1), ["18-1", "18-2", "18-3", "18-4", "18-5", "18-6", "S-1"]);
+  assert.deepEqual(ids.slice(final + 1), ["18-1", "18-2", "18-3", "18-4", "18-5", "18-6", "18-7", "18-8", "18-9", "S-1"]);
   assert.deepEqual(campana[final].route, { next: "18-1" });
-  assert.deepEqual(campana.filter(({ route }) => route?.finale).map(({ id }) => id), ["18-6"]);
+  assert.deepEqual(campana.filter(({ route }) => route?.finale).map(({ id }) => id), ["18-9"]);
 });
 
 test("apagado, la campaña acabaría en el Reino Celeste", () => {

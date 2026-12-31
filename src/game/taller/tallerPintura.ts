@@ -1,18 +1,19 @@
 /**
- * Dibujo del Taller de las Pociones: la sala, sus calderos, Noa transformada, el Mago Puf y el mapa pequeño. Todo por
- * código y provisional, hasta que esté el arte del mundo; solo Noa, las manzanas y las pegatinas usan láminas.
+ * Dibujo del Taller de las Pociones: la sala, sus calderos, Noa transformada, el Mago Puf y el mapa pequeño. Las láminas
+ * se dibujan en `tallerArte.ts`; la puerta, los botones, las flores, el polen y las antorchas siguen por código.
  */
-import { ESCONDITES, type EstadoMago, type Escondite } from "./magoPuf.ts";
-import { ALTO_BASE, repisasPuestas, SUELO, totalLuces, type EstadoSala, type Forma, type FormaCaldero, type SalaTaller } from "./taller.ts";
+import { lista, pintarCara, pintarFondo, pintarForma, pintarHielo, pintarMago, pintarOlla, pintarPared, pintarRepisa, pintarSuelo, POSES_FORMA, POSES_MAGO, type LaminasTaller } from "./tallerArte.ts";
+import { ESCONDITES, ganado, type EstadoMago, type Escondite } from "./magoPuf.ts";
+import { ALTO_BASE, repisasPuestas, SUELO, totalLuces, VIDA_LLAMA, type EstadoSala, type Forma, type FormaCaldero, type SalaTaller } from "./taller.ts";
 import type { Rect } from "../comun/types";
 
-export type ArteTaller = { hoja: HTMLImageElement; salto: HTMLImageElement; abeja: HTMLImageElement; objetos: HTMLImageElement; pegatinas?: HTMLImageElement; columna: number };
+export type ArteTaller = { hoja: HTMLImageElement; salto: HTMLImageElement; taller: LaminasTaller; objetos: HTMLImageElement; pegatinas?: HTMLImageElement; columna: number };
 /** Lo que se ve del taller, en unidades de la sala. */
 export type Vista = { ancho: number; alto: number; /** Desde qué escala se juega con la sala entera a la vista, sin que la cámara siga a Noa. */ entera: number };
 export type CamaraTaller = { zoom: number; x: number; y: number; t: number };
 export type Chispa = { x: number; y: number; angulo: number; vida: number };
 
-const TINTA = "#2f1d33", MORADO = "#8d6cb8", MADERA = "#c58b52", HIELO = "#bff0ff", BORDE_HIELO = "#4a9fd0", VERDE = "#7bd88f";
+const TINTA = "#2f1d33", MORADO = "#8d6cb8", MADERA = "#c58b52", HIELO = "#bff0ff", VERDE = "#7bd88f";
 const COLOR: Record<FormaCaldero, string> = { raton: "#c9b8ff", abeja: "#ffd23d", pinguina: "#6fd0ff", dragona: "#ff7a5c" };
 type Lienzo = CanvasRenderingContext2D;
 
@@ -70,7 +71,6 @@ const figura = (c: Lienzo, relleno: string, puntos: readonly (readonly [number, 
 };
 const estrella = (c: Lienzo, x: number, y: number, r: number, relleno = "#ffd76a") =>
   figura(c, relleno, Array.from({ length: 10 }, (_, i) => { const a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? r * .45 : r; return [x + Math.cos(a) * q, y + Math.sin(a) * q] as const; }));
-const lista = (imagen?: HTMLImageElement) => Boolean(imagen?.complete && imagen.naturalWidth);
 
 function llama(c: Lienzo, x: number, y: number, r: number, t: number) {
   const baila = Math.sin(t * 14) * r * .12;
@@ -82,77 +82,38 @@ function llama(c: Lienzo, x: number, y: number, r: number, t: number) {
   }
 }
 
-/** La cara del animal, para los calderos, los medallones y el mapa pequeño. */
-export function dibujarCara(c: Lienzo, forma: FormaCaldero, x: number, y: number, r: number) {
-  c.save(); c.translate(x, y); c.scale(r / 20, r / 20);
-  const ojos = (separa: number, alto: number) => { for (const lado of [-1, 1]) ovalo(c, lado * separa, alto, 2.6, 3.4, "#2b1b30", null); };
-  if (forma === "raton") {
-    for (const lado of [-1, 1]) { ovalo(c, lado * 15, -13, 10, 10, "#c9b8ff"); ovalo(c, lado * 15, -13, 5, 5, "#ffb7d5", null); }
-    ovalo(c, 0, 2, 17, 15, "#c9b8ff"); ojos(6, 0); ovalo(c, 0, 8, 3, 2.4, "#ff7fae", null);
-  } else if (forma === "abeja") {
-    for (const lado of [-1, 1]) { c.strokeStyle = TINTA; c.lineWidth = 3; c.beginPath(); c.moveTo(lado * 6, -14); c.lineTo(lado * 11, -24); c.stroke(); ovalo(c, lado * 11, -25, 3.5, 3.5, "#ffd23d", TINTA, 2); }
-    ovalo(c, 0, 0, 17, 16, "#ffd23d"); c.fillStyle = "#4b341f"; c.fillRect(-15, 6, 30, 5); ojos(6, -3);
-  } else if (forma === "pinguina") {
-    ovalo(c, 0, 0, 17, 18, "#30405f"); ovalo(c, 0, 4, 12, 12, "#fff", null); ojos(5, 0); figura(c, "#ff9d2e", [[-5, 5], [5, 5], [0, 12]]);
-  } else {
-    for (const lado of [-1, 1]) figura(c, "#ffd76a", [[lado * 5, -13], [lado * 10, -27], [lado * 15, -10]]);
-    ovalo(c, 0, 0, 17, 16, "#e8503a"); ovalo(c, 0, 8, 10, 6, "#ff9b7d", null); ojos(6, -3); ovalo(c, -4, 7, 1.4, 1.8, "#8d2417", null); ovalo(c, 4, 7, 1.4, 1.8, "#8d2417", null);
-  }
-  c.restore();
-}
-
-function fondo(c: Lienzo, vista: Vista, camara: { x: number; y: number }) {
-  const cielo = c.createLinearGradient(0, 0, 0, vista.alto);
-  cielo.addColorStop(0, "#4a3978"); cielo.addColorStop(1, "#8b5a94");
-  c.fillStyle = cielo; c.fillRect(0, 0, vista.ancho, vista.alto);
-  // Estanterías con frascos, que se mueven más despacio que la sala.
-  const paso = 112, dy = ((-camara.y * .3) % paso + paso) % paso, dx = -camara.x * .3;
-  for (let fila = -1; fila * paso + dy < vista.alto + paso; fila++) {
-    const y = fila * paso + dy, numero = Math.round((y + camara.y * .3) / paso);
-    c.fillStyle = "#3a2b60"; c.fillRect(0, y, vista.ancho, 10);
-    for (let x = ((dx % 70) + 70) % 70 - 70; x < vista.ancho; x += 70) {
-      const k = Math.round((x - dx) / 70);
-      c.fillStyle = `hsla(${((k * 67 + numero * 40) % 360 + 360) % 360} 60% 70% / .26)`;
-      c.beginPath(); c.roundRect(x + 20, y - 40, 26, 40, 9); c.fill(); c.fillRect(x + 28, y - 50, 10, 12);
-    }
-  }
-}
-
-function dibujarCaldero(c: Lienzo, { x, y, forma }: { x: number; y: number; forma: FormaCaldero }, t: number, llamaAtencion: boolean, quieto: boolean) {
-  const sube = quieto ? 0 : Math.sin(t * 4) * 5;
-  ovalo(c, x, y - 17, 34, 22, "#4b4157"); ovalo(c, x, y - 34, 30, 9, COLOR[forma]);
-  for (let n = 0; n < 3; n++) { const p = quieto ? n / 3 : (t * .6 + n / 3) % 1; c.globalAlpha = 1 - p; ovalo(c, x - 14 + n * 14, y - 40 - p * 38, 5, 5, COLOR[forma], TINTA, 2); }
+function dibujarCaldero(c: Lienzo, laminas: LaminasTaller, { x, y, forma }: { x: number; y: number; forma: FormaCaldero }, t: number, llamaAtencion: boolean, quieto: boolean) {
+  const sube = quieto ? 0 : Math.sin(t * 4) * 4;
+  pintarOlla(c, laminas.calderos, forma, x, y);
+  for (let n = 0; n < 3; n++) { const p = quieto ? n / 3 : (t * .6 + n / 3) % 1; c.globalAlpha = 1 - p; ovalo(c, x - 14 + n * 14, y - 58 - p * 30, 4.5, 4.5, COLOR[forma], TINTA, 2); }
   c.globalAlpha = 1;
-  dibujarCara(c, forma, x, y - 94 + sube, llamaAtencion ? 27 : 20);
-  if (llamaAtencion) { const f = y - 146 + sube * 2; figura(c, "#ffd76a", [[x - 9, f - 22], [x + 9, f - 22], [x + 9, f - 6], [x + 18, f - 6], [x, f + 14], [x - 18, f - 6], [x - 9, f - 6]]); }
+  pintarCara(c, laminas.calderos, forma, x, y - 104 + sube, llamaAtencion ? 62 : 48);
+  if (llamaAtencion) { const f = y - 158 + sube * 2; figura(c, "#ffd76a", [[x - 9, f - 22], [x + 9, f - 22], [x + 9, f - 6], [x + 18, f - 6], [x, f + 14], [x - 18, f - 6], [x - 9, f - 6]]); }
 }
 
-function dibujarNoa(c: Lienzo, s: EstadoSala, arte: ArteTaller, t: number) {
+/** Segundos que Noa sigue soplando después de echar una llama. */
+const SOPLA = .28;
+function poseDe(sala: SalaTaller, s: EstadoSala, t: number): number {
+  const { quieta, correr, salto, propia } = POSES_FORMA;
+  if (s.forma === "pinguina" && s.desliza) return propia;
+  if (s.forma === "dragona" && s.llamas.some((fuego) => fuego.vida > VIDA_LLAMA - SOPLA)) return propia;
+  // En el aire, la abeja aletea: deprisa si planea.
+  if (!s.pisa) return s.forma === "abeja" && Math.floor(t * (s.planea ? 14 : 6)) % 2 ? propia : salto;
+  if (Math.abs(s.vx) > 25) return correr[Math.floor(t * 9) % correr.length];
+  // La ratoncita, de puntillas bajo un techo bajo.
+  const bajoTecho = s.forma === "raton" && sala.solidos.some((r) => r.x < s.x + s.width && r.x + r.width > s.x && r.y + r.height <= s.y && r.y + r.height > s.y - 40);
+  return bajoTecho ? propia : quieta;
+}
+
+function dibujarNoa(c: Lienzo, sala: SalaTaller, s: EstadoSala, arte: ArteTaller, t: number) {
   c.save(); c.translate(s.x + s.width / 2, s.y + s.height); c.scale(s.mira, 1);
-  const anda = Math.abs(s.vx) > 25, columna = anda ? Math.floor(t * 9) % 4 : 0;
-  const noa = (escala: number) => {
-    if (!s.pisa && lista(arte.salto)) { c.drawImage(arte.salto, -72 * escala, -103 * escala, 145 * escala, 125 * escala); return; }
-    if (!lista(arte.hoja)) return;
-    const w = arte.hoja.naturalWidth / 4, k = arte.hoja.naturalHeight / 1330;
-    c.drawImage(arte.hoja, columna * w + 14 * k, (anda ? 360 : 0) * k, w - 28 * k, (anda ? 300 : 342) * k, -50 * escala, -110 * escala, 100 * escala, 112 * escala);
-  };
-  if (s.forma === "raton") {
-    for (const x of [-8, 9]) ovalo(c, x, -47, 9, 9, "#c9b8ff");
-    c.strokeStyle = "#c9b8ff"; c.lineWidth = 4; c.beginPath(); c.moveTo(-9, -8); c.quadraticCurveTo(-30, -2, -32, -20); c.stroke();
-    noa(.45);
-  } else if (s.forma === "abeja") {
-    const aletea = Math.sin(t * (s.pisa ? 6 : 45)) * 4;
-    ovalo(c, -26, -58, 16, 9 + aletea, "#e8f8ffcc"); ovalo(c, -24, -40, 13, 7 + aletea, "#e8f8ffcc");
-    if (lista(arte.abeja)) { const w = arte.abeja.naturalWidth / 4; c.drawImage(arte.abeja, (s.pisa ? 0 : 3) * w, 0, w, arte.abeja.naturalHeight, -48, -106, 96, 108); }
-    if (s.polen) ovalo(c, 24, -96, 9, 9, "#ffd23d");
-  } else if (s.forma === "pinguina") {
-    if (s.desliza) { c.translate(0, -17); c.rotate(Math.PI / 2); c.translate(0, 27); }
-    ovalo(c, -8, 0, 8, 4, "#ff9d2e"); ovalo(c, 9, 0, 8, 4, "#ff9d2e"); ovalo(c, 0, -29, 21, 29, "#30405f"); ovalo(c, 3, -24, 14, 21, "#fff");
-    ovalo(c, 5, -44, 3, 4, "#222", null); figura(c, "#ff9d2e", [[12, -42], [27, -38], [12, -34]]); ovalo(c, -10, -54, 6, 6, "#ff4c5b");
-  } else {
-    if (s.forma === "dragona") { figura(c, "#e8503a", [[-14, -50], [-56, -82], [-46, -38]]); figura(c, "#e8503a", [[-10, -20], [-52, -6], [-14, -8]]); }
-    noa(1);
-    if (s.forma === "dragona") for (const x of [-16, 12]) figura(c, "#ffd76a", [[x - 6, -100], [x, -122], [x + 7, -101]]);
+  if (s.forma !== "noa") {
+    pintarForma(c, arte.taller[s.forma], s.forma, poseDe(sala, s, t));
+    if (s.polen) ovalo(c, 30, -58 + Math.sin(t * 5) * 3, 9, 9, "#ffd23d");
+  } else if (!s.pisa && lista(arte.salto)) c.drawImage(arte.salto, -72, -103, 145, 125);
+  else if (lista(arte.hoja)) {
+    const anda = Math.abs(s.vx) > 25, columna = anda ? Math.floor(t * 9) % 4 : 0, w = arte.hoja.naturalWidth / 4, k = arte.hoja.naturalHeight / 1330;
+    c.drawImage(arte.hoja, columna * w + 14 * k, (anda ? 360 : 0) * k, w - 28 * k, (anda ? 300 : 342) * k, -50, -110, 100, 112);
   }
   c.restore();
 }
@@ -166,29 +127,31 @@ function dibujarPuerta(c: Lienzo, sala: SalaTaller, s: EstadoSala, t: number) {
   for (let n = 0; n < total; n++) ovalo(c, x + (n - (total - 1) / 2) * 24, y - 114, 10, 10, n < s.luces.length ? "#7bff9a" : "#4d4350");
 }
 
-/** El Mago Puf, provisional: sombrero de estrellas, barba y capa. `y` son sus pies. */
-function dibujarMago(c: Lienzo, x: number, y: number, talla: number, alfa: number) {
-  c.save(); c.globalAlpha = alfa; c.translate(x, y); c.scale(talla / 60, talla / 60);
-  figura(c, "#5b48b8", [[-20, 0], [-11, -28], [11, -28], [20, 0]]);
-  ovalo(c, 0, -32, 13, 12, "#ffd9b8"); figura(c, "#fff", [[-13, -30], [13, -30], [6, -14], [0, -6], [-6, -14]]);
-  for (const lado of [-1, 1]) ovalo(c, lado * 5, -35, 2.2, 3, "#2b1b30", null);
-  ovalo(c, 0, -31, 3, 2.4, "#ff9d8a", null);
-  figura(c, "#5b48b8", [[-22, -41], [22, -41], [10, -47], [5, -74], [-9, -47]]); estrella(c, 1, -54, 5);
-  c.restore();
-}
-
-function dibujarEscondite(c: Lienzo, sitio: Escondite, t: number, humo: boolean, quieto: boolean) {
-  const { x, y } = ESCONDITES[sitio], chico = sitio === "agujero", bota = quieto ? 0 : Math.abs(Math.sin(t * 5)) * (chico ? 2 : 7);
-  const alfa = humo ? .42 : 1, talla = chico ? 22 : 46;
-  if (sitio === "burbuja") {
-    const flota = quieto ? 0 : Math.sin(t * 2) * 5;
-    c.globalAlpha = alfa; ovalo(c, x, y + flota, 46, 46, "#bfe9ff55", "#fff"); dibujarMago(c, x, y + 24 + flota, 40, alfa);
-  } else dibujarMago(c, x, y - bota, talla, alfa);
+/** Lo que mide el mago de pie en cada escondite. En el agujero solo cabe agachado y pequeño. */
+const ALTO_MAGO: Record<Escondite, number> = { nido: 78, agujero: 34, burbuja: 64, cueva: 72 };
+function dibujarEscondite(c: Lienzo, laminas: LaminasTaller, sitio: Escondite, t: number, humo: boolean, quieto: boolean) {
+  const { x, y } = ESCONDITES[sitio], alto = ALTO_MAGO[sitio], bota = quieto || sitio === "burbuja" ? 0 : Math.abs(Math.sin(t * 5)) * (sitio === "agujero" ? 2 : 6);
+  const flota = quieto || sitio !== "burbuja" ? 0 : Math.sin(t * 2) * 5, pies = sitio === "burbuja" ? y + 32 + flota : y - bota;
+  c.globalAlpha = humo ? .42 : 1;
+  // Un halo claro: el mago y su torre son del mismo morado.
+  if (sitio === "burbuja") ovalo(c, x, y + flota, 46, 46, "#d9f2ffb0", null); else ovalo(c, x, pies - alto * .45, alto * .5, alto * .6, "#fff1c838", null);
+  pintarMago(c, laminas.mago, x, pies, alto, sitio === "agujero" || sitio === "cueva" ? POSES_MAGO.escondido : POSES_MAGO.canta);
+  if (sitio === "burbuja") { ovalo(c, x, y + flota, 46, 46, "#bfe9ff2a", "#fff"); ovalo(c, x - 18, y - 20 + flota, 8, 5, "#ffffffaa", null); }
   c.globalAlpha = 1;
   // El de verdad canturrea; el doble de humo, no.
   if (humo) return;
-  const nx = x + talla * .7, ny = y - talla * (sitio === "burbuja" ? 1 : 1.3) - bota;
+  const nx = x + alto * .42, ny = pies - alto * .95;
   c.strokeStyle = "#fff6e3"; c.lineWidth = 3; c.beginPath(); c.moveTo(nx + 4, ny); c.lineTo(nx + 4, ny - 15); c.lineTo(nx + 12, ny - 12); c.stroke(); ovalo(c, nx, ny, 5, 4, "#fff6e3", null);
+}
+
+/** El mago deja un escondite: con las manos arriba si lo han pillado, o corriendo si se escapa. */
+export type Despedida = { sitio: Escondite; pillado: boolean; vida: number };
+export const SEGUNDOS_DESPEDIDA = .9;
+function dibujarDespedida(c: Lienzo, laminas: LaminasTaller, { sitio, pillado, vida }: Despedida, quieto: boolean) {
+  const { x, y } = ESCONDITES[sitio], hecho = 1 - vida / SEGUNDOS_DESPEDIDA;
+  c.globalAlpha = Math.min(1, vida * 3);
+  pintarMago(c, laminas.mago, x + (pillado || quieto ? 0 : hecho * 90), y + (sitio === "burbuja" ? 32 : 0) - (pillado && !quieto ? Math.sin(hecho * Math.PI) * 26 : 0), ALTO_MAGO[sitio], pillado ? POSES_MAGO.susto : POSES_MAGO.huye);
+  c.globalAlpha = 1;
 }
 
 function mapaPequeno(c: Lienzo, sala: SalaTaller, s: EstadoSala, vista: Vista, margen: number) {
@@ -216,11 +179,13 @@ export type Escena = {
   /** Hueco de arriba para el HUD, en unidades de la vista. */
   margen: number;
   mago?: EstadoMago;
+  despedida?: Despedida | null;
 };
 
-export function pintarTaller(c: Lienzo, { sala, noa: s, camara, vista, arte, chispas, quieto, margen, mago }: Escena) {
+export function pintarTaller(c: Lienzo, { sala, noa: s, camara, vista, arte, chispas, quieto, margen, mago, despedida }: Escena) {
   const { t } = s, hecha = (luz: string) => s.luces.includes(luz), medio = centro(camara, sala, vista), arriba = ALTO_BASE - sala.alto;
-  fondo(c, vista, medio);
+  const { taller } = arte, avance = (valor: number, desde: number, largo: number) => Math.max(0, Math.min(1, (valor - desde) / largo));
+  pintarFondo(c, taller, vista, avance(medio.x, 0, sala.ancho), avance(medio.y, arriba, sala.alto));
   c.save();
   c.translate(vista.ancho / 2, vista.alto / 2); c.scale(camara.zoom, camara.zoom); c.translate(-medio.x, -medio.y);
   // Lo de fuera de la sala, más oscuro.
@@ -229,15 +194,15 @@ export function pintarTaller(c: Lienzo, { sala, noa: s, camara, vista, arte, chi
   for (const repisa of sala.repisas) {
     const puesta = !repisa.con || hecha(repisa.con);
     c.save();
-    if (!puesta) { c.globalAlpha = .3; c.setLineDash([12, 8]); }
-    caja(c, repisa.x, repisa.y, repisa.width, repisa.height, repisa.con ? VERDE : MADERA);
+    if (!puesta) c.globalAlpha = .3;
+    pintarRepisa(c, taller.terreno, repisa, Boolean(repisa.con));
     c.restore();
   }
   // Las paredes que llegan al techo siguen hacia arriba mientras se vea.
   const alTecho = (r: Rect): Rect => r.y <= -200 && sala.alto === ALTO_BASE ? { ...r, y: r.y - 1500, height: r.height + 1500 } : r;
-  for (const r of sala.solidos.map(alTecho)) caja(c, r.x, r.y, r.width, r.height, r.y === SUELO ? MADERA : MORADO);
+  for (const r of sala.solidos.map(alTecho)) (r.y === SUELO ? pintarSuelo : pintarPared)(c, taller.terreno, r);
   sala.botones.forEach(({ x, y }, i) => caja(c, x - 24, y - (hecha(`b${i}`) ? 3 : 10), 48, 12, hecha(`b${i}`) ? VERDE : "#ff8fc0"));
-  s.hielos.forEach((hielo) => { caja(c, hielo.placa, SUELO - 5, 70, 9, hielo.listo ? VERDE : "#6fd0ff"); caja(c, hielo.x, hielo.y, hielo.width, hielo.height, HIELO, BORDE_HIELO); });
+  s.hielos.forEach((hielo) => { caja(c, hielo.placa, SUELO - 5, 70, 9, hielo.listo ? VERDE : "#6fd0ff"); pintarHielo(c, taller.terreno, hielo); });
   if (!s.polen) for (const { x, y } of sala.polenes) { ovalo(c, x, y + Math.sin(t * 3) * 6, 17, 17, "#ffd23d"); estrella(c, x + 18, y - 18, 9, "#fff6c9"); }
   sala.flores.forEach(({ x, y }, i) => {
     const abierta = hecha(`f${i}`);
@@ -248,7 +213,7 @@ export function pintarTaller(c: Lienzo, { sala, noa: s, camara, vista, arte, chi
   sala.muros.forEach((muro, i) => {
     if (!s.muros[i]) return;
     const { y, height } = alTecho(muro);
-    c.globalAlpha = s.muros[i] === 2 ? .92 : .6; caja(c, muro.x, y, muro.width, height, HIELO, BORDE_HIELO); c.globalAlpha = 1;
+    c.globalAlpha = s.muros[i] === 2 ? .92 : .6; pintarHielo(c, taller.terreno, { ...muro, y, height }); c.globalAlpha = 1;
   });
   sala.antorchas.forEach(({ x, y }, i) => {
     // Con el suelo cerca, el palo llega hasta él.
@@ -256,9 +221,10 @@ export function pintarTaller(c: Lienzo, { sala, noa: s, camara, vista, arte, chi
     if (hecha(`a${i}`)) llama(c, x, y, 22, quieto ? 0 : t); else ovalo(c, x, y + 6, 20, 13, "#4d4350");
   });
   dibujarPuerta(c, sala, s, quieto ? 0 : t);
-  if (mago) { if (mago.humo) dibujarEscondite(c, mago.humo, t, true, quieto); dibujarEscondite(c, mago.sitio, t, false, quieto); }
-  for (const caldero of s.calderos) dibujarCaldero(c, caldero, t, s.forma === "noa" && t > 8, quieto);
-  for (const { x, y, forma } of sala.carteles) if (!tapada(forma, sala, s, x)) { ovalo(c, x, y, 24, 24, "#fff6e3"); dibujarCara(c, forma, x, y + 2, 14); }
+  if (mago) { if (mago.humo) dibujarEscondite(c, taller, mago.humo, t, true, quieto); if (!ganado(mago)) dibujarEscondite(c, taller, mago.sitio, t, false, quieto); }
+  if (despedida) dibujarDespedida(c, taller, despedida, quieto);
+  for (const caldero of s.calderos) dibujarCaldero(c, taller, caldero, t, s.forma === "noa" && t > 8, quieto);
+  for (const { x, y, forma } of sala.carteles) if (!tapada(forma, sala, s, x)) { ovalo(c, x, y, 24, 24, "#fff6e3"); pintarCara(c, taller.calderos, forma, x, y, 36); }
   for (const item of sala.items) {
     if (s.recogidos.includes(item.id)) continue;
     const y = item.y + (quieto ? 0 : Math.sin(t * 3 + item.x) * 4), hoja = item.kind === "sticker" && lista(arte.pegatinas) ? arte.pegatinas! : arte.objetos;
@@ -267,7 +233,7 @@ export function pintarTaller(c: Lienzo, { sala, noa: s, camara, vista, arte, chi
     else { const w = hoja.naturalWidth / 4; c.drawImage(hoja, (item.kind === "apple" ? 0 : 2) * w + 4, 4, w - 8, hoja.naturalHeight / 2 - 8, item.x - 23, y - 23, 46, 46); }
   }
   for (const fuego of s.llamas) llama(c, fuego.x, fuego.y, 15, t);
-  dibujarNoa(c, s, arte, t);
+  dibujarNoa(c, sala, s, arte, t);
   for (const chispa of chispas) { c.globalAlpha = Math.max(0, chispa.vida); estrella(c, chispa.x, chispa.y, 9); }
   c.restore();
   c.globalAlpha = 1;

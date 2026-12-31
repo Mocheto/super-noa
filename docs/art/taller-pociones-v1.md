@@ -1,6 +1,10 @@
 # El Taller de las Pociones
 
-Dossier del arte del mundo 18. Ticket: [Dibujos del Taller de las Pociones](https://github.com/Mocheto/super-noa/issues/715), del mapa [Transformaciones, encargos de los amigos y puesto de manzanas](https://github.com/Mocheto/super-noa/issues/685). Las salas y el duelo ya se juegan con dibujos por código (`src/game/tallerPintura.ts`) y archivos `-v0`; estas láminas los sustituyen.
+Dossier del arte del mundo 18. Ticket: [Dibujos del Taller de las Pociones](https://github.com/Mocheto/super-noa/issues/715), del mapa [Transformaciones, encargos de los amigos y puesto de manzanas](https://github.com/Mocheto/super-noa/issues/685). Las salas se pintan en `src/game/taller/`.
+
+## Estado
+
+Generadas y montadas todas menos la 7 (las piezas de las salas), que sigue por código. Se recortan con `prototypes/tools/taller-pociones-recorte.py`.
 
 ## Qué hace falta
 

@@ -78,7 +78,7 @@ export const stickerCatalog = todasLasPegatinas.filter(({ world }) => world !== 
 
 export type StickerSprite = { src: string; column: 0 | 1 | 2 };
 /** Tres pegatinas por lámina: las pantallas 4 a 6 del Taller van en la segunda. */
-const laminaDe = (world: number, pantalla: number) => `world-${world}${pantalla > 3 ? "b" : ""}-v${world === 18 ? 0 : 1}`;
+const laminaDe = (world: number, pantalla: number) => `world-${world}${pantalla > 3 ? "b" : ""}-v1`;
 
 const stickerSprites = new Map<string, StickerSprite>(
   todasLasPegatinas.map((sticker) => [

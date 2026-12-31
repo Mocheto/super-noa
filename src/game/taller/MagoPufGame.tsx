@@ -26,7 +26,7 @@ const vistaDe = (estado: EstadoMago): Vista => ({ pillado: estado.pillado, total
 const ROTULOS: Partial<Record<SucesoMago, ClaveTexto>> = {
   pillado: "minijuegos.mago.aviso.pillado.rotulo", huye: "minijuegos.mago.aviso.huye.rotulo", humo: "minijuegos.mago.aviso.humo.rotulo",
 };
-const RETRATO = `${bossCatalog["mago-puf"].assetPrefix}-0.webp`;
+const RETRATO = `${bossCatalog["mago-puf"].assetPrefix}-0.webp`, RIE = `${bossCatalog["mago-puf"].assetPrefix}-1.webp`;
 
 export function MagoPufGame({ paused, muted, musicVolume, effectsVolume, reduceMotion, levelCompleted, traje, onAbandon, onWin, playSound, friendlyReplay = false }: Props) {
   const [modo, setModo] = useState<Modo | null>(null);
@@ -109,7 +109,7 @@ export function MagoPufGame({ paused, muted, musicVolume, effectsVolume, reduceM
       onPracticar={() => empezar("practica")} onJugar={() => empezar("juego")} onSalir={leave} />}
 
     {vista?.ganado && !mostrarSalir && <ResultadoMinijuego id="mago-resultado" titulo="minijuegos.mago.resultado.bravo.rotulo" gano onSalir={leave}
-      dibujo={retrato} frase={t(vista.reto ? "minijuegos.mago.resultado.reto.juntos" : "minijuegos.mago.resultado.bravo.juntos")}
+      dibujo={<img className="mago-retrato" src={RIE} alt="" aria-hidden="true" />} frase={t(vista.reto ? "minijuegos.mago.resultado.reto.juntos" : "minijuegos.mago.resultado.bravo.juntos")}
       botones={<>
         {modo === "juego" && <Boton tipo="seguir" clave={friendlyReplay ? "minijuegos.mago.resultado.amigos.rotulo" : "minijuegos.mago.resultado.sigue.rotulo"} data-gamepad-default
           onClick={() => { playSound("goal"); onWin(vista.reto); }} />}

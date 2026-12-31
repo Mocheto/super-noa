@@ -25,7 +25,7 @@ const datosGuardianes: Record<BossId, BossDatos> = {
   "don-silbato": { assetPrefix: "", assetAtlas: "./assets/sprites/boss-don-silbato-sheet-v2.webp", challenge: { id: "clean-sweep" } },
   "maestra-armonia": { assetPrefix: "", assetAtlas: "./assets/atlases/music-characters-v1.webp", challenge: { id: "perfect-game" } },
   "aurora-celeste": { assetPrefix: "", assetAtlas: "./assets/atlases/sky-kingdom-characters-v1.webp", challenge: { id: "perfect-game" } },
-  "mago-puf": { assetPrefix: "./assets/sprites/boss-mago-puf-v0", challenge: { id: "perfect-game" } },
+  "mago-puf": { assetPrefix: "./assets/sprites/boss-mago-puf-v1", challenge: { id: "perfect-game" } },
 };
 
 export const bossCatalog = Object.fromEntries(Object.entries(datosGuardianes).map(([id, guardian]) => [id, conTextos({ ...guardian, challenge: conTextos({ ...guardian.challenge }, { label: `guardianes.${id}.reto.juntos` }) }, {

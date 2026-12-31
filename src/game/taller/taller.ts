@@ -72,6 +72,8 @@ export type EstadoSala = {
 export const SUELO = 456;
 export const ALTO_BASE = 540;
 export const PASO = 1 / 60;
+/** Segundos que vuela una llama. */
+export const VIDA_LLAMA = 2.2;
 /** Lo mismo que en la campaña; `PLANEAR` es lo que baja la abeja por segundo con el salto pulsado. */
 const GRAVEDAD = 1650, SALTO = 625, SEGUNDO_SALTO = .94, ANDAR = 250, DESLIZAR = 1.3, PLANEAR = 50, LADO_HIELO = 48;
 const TAMANOS: Record<Forma, readonly [number, number]> = { noa: [42, 66], abeja: [42, 66], dragona: [42, 66], raton: [28, 26], pinguina: [42, 58] };
@@ -195,7 +197,7 @@ export function pasoSala(sala: SalaTaller, s: EstadoSala, mandos: Mandos, dt = P
     encender(`h${i}`);
   });
 
-  if (mandos.fuego && !s.fuegoAntes && s.forma === "dragona") { s.llamas.push({ x: centroDe(s), y: s.y + 26, v: s.mira * 430, vida: 2.2 }); sucesos.push("fuego"); }
+  if (mandos.fuego && !s.fuegoAntes && s.forma === "dragona") { s.llamas.push({ x: centroDe(s), y: s.y + 26, v: s.mira * 430, vida: VIDA_LLAMA }); sucesos.push("fuego"); }
   s.fuegoAntes = mandos.fuego;
   for (const llama of s.llamas) {
     llama.x += llama.v * dt; llama.vida -= dt;

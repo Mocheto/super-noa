@@ -184,6 +184,40 @@ const songs = [
       "D4:1 B3:1 G3:1 R:1",
     ],
   },
+  {
+    file: "taller-pociones",
+    title: "Burbujas en el caldero",
+    bpm: 100,
+    meter: 4,
+    key: "Mi menor / Sol mayor",
+    style: "Taller de mago curioso; caja de música de puntillas, madera a contratiempo y burbujas que suben",
+    lead: "music-box",
+    roots: [40, 40, 45, 47, 40, 48, 45, 47, 43, 50, 48, 43, 45, 40, 47, 40],
+    chords: [
+      [59, 64, 67, 71], [59, 64, 67, 71], [57, 60, 64, 69], [57, 63, 66, 71],
+      [59, 64, 67, 71], [55, 60, 64, 72], [57, 60, 64, 69], [57, 63, 66, 71],
+      [59, 62, 67, 71], [57, 62, 66, 69], [55, 60, 64, 72], [59, 62, 67, 71],
+      [57, 60, 64, 69], [59, 64, 67, 71], [57, 63, 66, 71], [59, 64, 67, 71],
+    ],
+    melody: [
+      "E5:.5 R:.5 B5:.5 R:.5 A#5:.5 B5:.5 G5:1",
+      "E5:.5 R:.5 G5:.5 F#5:.5 E5:1 R:1",
+      "A5:.5 R:.5 C6:.5 R:.5 B5:.5 A5:.5 E5:1",
+      "D#5:.5 F#5:.5 A5:.5 F#5:.5 B5:1 R:1",
+      "E5:.5 R:.5 B5:.5 R:.5 A#5:.5 B5:.5 G5:1",
+      "C6:.5 B5:.5 G5:.5 E5:.5 G5:1 R:1",
+      "A5:.5 B5:.5 C6:.5 A5:.5 E5:.5 F#5:.5 G5:1",
+      "F#5:.5 R:.5 D#5:.5 R:.5 B4:1 R:1",
+      "B5:1.5 A5:.5 G5:1 D5:1",
+      "A5:1.5 G5:.5 F#5:1 R:1",
+      "E5:.5 G5:.5 C6:1 B5:.5 G5:.5 E5:1",
+      "D5:.5 G5:.5 B5:1 D6:1 R:1",
+      "C6:.5 A5:.5 E5:.5 A5:.5 C6:1 B5:1",
+      "G5:.5 R:.5 E5:.5 R:.5 B5:1 G5:1",
+      "F#5:.5 A5:.5 F#5:.5 D#5:.5 B4:.5 C5:.5 D#5:1",
+      "E5:1 B4:.5 G4:.5 E5:1 R:1",
+    ],
+  },
 ];
 
 // Cada mundo que antes compartía pista tiene ahora su propia partitura. Las
@@ -392,6 +426,24 @@ function render(song) {
       }
       for (const offset of [0, 1, 2, 3]) note(start + offset, .2, offset === 0 || offset === 2 ? 40 : 47, .052, "tom", offset % 2 ? .18 : -.18);
       for (const offset of [.5, 1.5, 2.5, 3.5]) note(start + offset, .1, 88, .012, "seed", .4);
+    } else if (song.file === "taller-pociones") {
+      // De puntillas: el bajo pisa en el primer pulso y en el tercero, y la madera contesta entre medias.
+      note(start, .55, root, .125, "bass");
+      note(start + 2, .5, root + 7, .085, "bass");
+      if (bar % 4 === 3) note(start + 3.5, .4, root + 5, .06, "bass");
+      for (const offset of [.5, 1.5, 2.5, 3.5]) {
+        chord.slice(1, 3).forEach((pitch, index) => {
+          note(start + offset + index * .02, .3, pitch, .042, "wood", offset % 2 < 1 ? -.35 : .35);
+        });
+      }
+      // Burbujas: tres notas del acorde que suben deprisa, y una suelta que estalla.
+      const burbujas = bar % 2 ? 3 : 1.25;
+      [0, 2, 3].forEach((tone, index) => {
+        note(start + burbujas + index * .25, .3, chord[tone] + 12, bar >= 16 ? .042 : .034, "bell", index * .4 - .4, true);
+      });
+      if (bar % 2) note(start + 1.75, .12, 86, .016, "seed", .5);
+      note(start, .2, 40, .045, "tom");
+      note(start + 2, .16, 47, .03, "tom", .2);
     } else {
       note(start, 1.8, root, .10, "bass");
       note(start + 2, 1.7, root + 7, .065, "bass");

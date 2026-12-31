@@ -40,6 +40,7 @@ Las siguientes composiciones se han creado específicamente para Super Noa media
 | `dunas-doradas.mp3` | Brisa de las dunas | 4/4, 92 BPM | La menor; cuerda pulsada, palmas ligeras y estrellas lejanas | 83,478 s | 816,3 KiB |
 | `expreso-noa.mp3` | Rieles de colores | 4/4, 108 BPM | Mi mayor; piano de juguete, ruedas rítmicas y silbato amable | 71,111 s | 695,9 KiB |
 | `reino-celeste.mp3` | Puentes de estrella | 4/4, 88 BPM | Re mayor; arpa luminosa, campanas y una nube de acordes | 87,273 s | 853,6 KiB |
+| `taller-pociones.mp3` | Burbujas en el caldero | 4/4, 100 BPM | Mi menor / Sol mayor; caja de música de puntillas, madera a contratiempo y burbujas que suben | 76,800 s | 751,5 KiB |
 
 - Composición y síntesis: originales de Super Noa, generadas localmente con Node.js; codificación con FFmpeg y `libmp3lame`. No se han empleado servicios externos ni recursos musicales ajenos.
 - Cada pieza tiene su propia melodía y progresión, 32 compases y dos vueltas con pequeñas variaciones de arreglo. Ningún mundo reutiliza una pista. Las ondas contienen pocos armónicos, con ataques y salidas suaves, sin ruido explosivo ni efectos de susto.

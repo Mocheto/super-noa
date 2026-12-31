@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type ComponentProps } from "react";
+import { lazy, Suspense, useCallback, useEffect, useMemo, useReducer, useRef, useState, type ComponentProps } from "react";
 import { CAT_PARTY_LEVEL_ID } from "./game/catPartyNivel";
 import { vigilarAudio } from "./game/audio";
 import { Dialog } from "./game/Dialog";
@@ -23,10 +23,9 @@ import { useMandoEnMenus, usePausaAutomatica } from "./game/usePausaAutomatica";
 import { musicaDePantalla } from "./game/musicaDePantalla";
 import { useEfectos, useMusicaDeFondo } from "./game/useSonidoJuego";
 import { lifetimeApples } from "./game/progress";
-import { worldCatalog, type WorldId } from "./game/worldMapData";
+import { worldCatalog } from "./game/worldMapData";
 import { useTablon } from "./game/useTablon";
 import type { GameSnapshot, Level } from "./game/types";
-import type { DetourId } from "./game/types";
 import { detourLevel, detourLevels } from "./game/detours";
 import { restStopFor, restStopIndex, restStopResumenes as restStopLevels, restStopUnlocked } from "./game/restStops";
 import { funciones } from "./game/funciones";
@@ -46,6 +45,7 @@ import { VentanaAjustes } from "./game/VentanaAjustes";
 import type { Progress } from "./game/progress";
 import { useAjustes } from "./game/useAjustes";
 import { useProgreso } from "./game/useProgreso";
+import { conReloj, partidaInicial, pasoDePartida, VIDAS, type AccionPartida } from "./game/partidaEstado";
 import { useVentanas } from "./game/useVentanas";
 import { precargarAlbum, VentanaAlbum } from "./game/VentanaAlbum";
 import { VentanaTablon } from "./game/VentanaTablon";
@@ -66,25 +66,19 @@ const devPaletas = import.meta.env.DEV && new URLSearchParams(window.location.se
 const devGatitos = import.meta.env.DEV ? Number(new URLSearchParams(window.location.search).get("gatitos")) || (new URLSearchParams(window.location.search).has("bosque") ? 12 : 0) : 0;
 const CatParty = lazy(() => import("./game/CatPartyGame").then((module) => ({ default: module.CatParty })));
 
-type Screen = "home" | "map" | "game" | "boss" | "complete" | "gameover" | "finished" | "secret-transition" | "cat-party" | "avioneta" | "casa";
-const isTimedScreen = (screen: Screen) => screen === "game" || screen === "boss" || screen === "secret-transition" || screen === "cat-party" || screen === "avioneta";
-
-
-const emptySnapshot: GameSnapshot = { apples: 0, stickers: [], power: "normal", checkpoint: 0, paused: false };
-const MAX_LIVES = 3;
+type Completar = Extract<AccionPartida, { tipo: "completar" }>;
 // Los índices del guardado conservan las 18 pantallas originales y continúan con las nuevas aventuras.
 const campaignLevelCount = campaignLevels.length;
 const bossLevels = levels.flatMap((level, index) => level.boss ? [{ level, index, boss: bossCatalog[level.boss] }] : []);
 vigilarAudio();
 
 export default function App() {
-  const [screen, setScreen] = useState<Screen>(devTestLevel ? (devDuel && devTestLevel.boss ? "boss" : "game") : devTestName === "fiesta" ? "cat-party" : devTestName === "casa" ? "casa" : "home");
+  const [partida, mandar] = useReducer(pasoDePartida, devTestLevel ? (devDuel && devTestLevel.boss ? "boss" : "game") : devTestName === "fiesta" ? "cat-party" : devTestName === "casa" ? "casa" : "home", partidaInicial);
+  const { pantalla: screen, nivel: activeIndex, intento: levelRun, vidas: lives, pausa: paused, marcador: snapshot, revancha: bossReplay, desvio: activeDetour } = partida;
+  const irA = (a: Extract<AccionPartida, { tipo: "ir" }>["a"]) => mandar({ tipo: "ir", a });
+  const setPaused = useCallback((valor: boolean | ((antes: boolean) => boolean)) => mandar({ tipo: "pausa", valor }), []);
   const screenRef = useRef(screen);
   const { progress, progressRef, saveError, avisoGuardado, casaVersion, acciones } = useProgreso(screenRef);
-  const [activeIndex, setActiveIndex] = useState(0);
-  const [levelRun, setLevelRun] = useState(0);
-  const [avionetaGift, setAvionetaGift] = useState(false);
-  const [lives, setLives] = useState(MAX_LIVES);
   // Menú para adultos del mapa (issue 333): ajustes, tablón, borrar progreso, lista, zoom y ayuda.
   const [menuMapa, setMenuMapa] = useState(false);
   // Cada vida perdida hace caer su corazón del chip de vidas, que tiembla (issue 338): la clave nueva reinicia la animación.
@@ -99,7 +93,6 @@ export default function App() {
     const fin = window.setTimeout(() => setLatidoVidas(0), 650);
     return () => window.clearTimeout(fin);
   }, [lives]);
-  const [paused, setPaused] = useState(false);
   const ventanas = useVentanas();
   const { abrir, cerrar, abrirColeccion: openCollection } = ventanas;
   const tablon = useTablon({ progress, progressRef, pantalla: screen, algunaVentana: ventanas.algunaAbierta, abrir, cerrar });
@@ -107,15 +100,6 @@ export default function App() {
   const [avisosCerrados, setAvisosCerrados] = useState<ReadonlySet<string>>(() => new Set());
   const cerrarAviso = useCallback((id: string) => setAvisosCerrados((cerrados) => new Set(cerrados).add(id)), []);
   const { muted, musicVolume, effectsVolume, reduceMotion, reduceMotionAjuste, touchControls, alternarSonido, ajustarVolumen, setReduceMotion, setTouchControls } = useAjustes();
-  const [mapReturnWorld, setMapReturnWorld] = useState<WorldId>();
-  /** La pantalla recién superada ha traído un regalo para la casa. */
-  const [regaloNuevo, setRegaloNuevo] = useState(false);
-  const [showCatPartyInvite, setShowCatPartyInvite] = useState(false);
-  const [bossReplay, setBossReplay] = useState(false);
-  const [bossReplayReturn, setBossReplayReturn] = useState<"home" | "map">("map");
-  const [snapshot, setSnapshot] = useState<GameSnapshot>(emptySnapshot);
-  const [shopActive, setShopActive] = useState(false);
-  const [activeDetour, setActiveDetour] = useState<DetourId | null>(null);
   const starActive = screen === "game" && (snapshot.starSeconds ?? 0) > 0;
   const secretTransitionRef = useRef({ target: -1, remaining: 1800 });
   const playScreenRef = useRef<HTMLElement | null>(null);
@@ -124,7 +108,7 @@ export default function App() {
   const forestComplete = Boolean(progress.levelStats[CAT_PARTY_LEVEL_ID]?.completed);
   const displayedLevel = activeDetour ? detourLevel(activeDetour) : activeLevel;
   const playSound = useEfectos({ muted, effectsVolume });
-  const audioMessage = useMusicaDeFondo(musicaDePantalla(screen, activeLevel, { shopActive, paused, muted, musicVolume, starActive }));
+  const audioMessage = useMusicaDeFondo(musicaDePantalla(screen, activeLevel, { shopActive: partida.enTienda, paused, muted, musicVolume, starActive }));
 
   useEffect(() => { screenRef.current = screen; }, [screen]);
   // En el mapa, cuando el navegador está libre, se descargan la pestaña Amigos y las fotos para que el álbum no espere.
@@ -139,7 +123,7 @@ export default function App() {
     return () => window.clearTimeout(id);
   }, [screen]);
 
-  usePausaAutomatica(screen, isTimedScreen(screen), setPaused);
+  usePausaAutomatica(screen, conReloj(screen), setPaused);
   useMandoEnMenus(!((screen === "game" || screen === "boss") && !paused && !ventanas.ajustes && !ventanas.ayuda && !ventanas.creditos && !ventanas.album), screen, ajustarVolumen);
 
   useEffect(() => {
@@ -147,11 +131,7 @@ export default function App() {
     const transition = secretTransitionRef.current;
     const started = performance.now();
     const timeout = window.setTimeout(() => {
-      setActiveIndex(transition.target);
-      setLevelRun((current) => current + 1);
-      setLives(MAX_LIVES);
-      setSnapshot(emptySnapshot);
-      setScreen("game");
+      mandar({ tipo: "empezar", nivel: transition.target });
     }, transition.remaining);
     return () => {
       window.clearTimeout(timeout);
@@ -188,53 +168,30 @@ export default function App() {
     const level = levels[index];
     if (!level.boss || !progress.levelStats[level.id]?.completed) return;
     cerrar("album");
-    setBossReplayReturn(screen === "home" ? "home" : "map");
-    setActiveIndex(index);
-    setMapReturnWorld(undefined);
-    setLevelRun((current) => current + 1);
-    setLives(MAX_LIVES);
-    setSnapshot(emptySnapshot);
-    setPaused(false);
-    setBossReplay(true);
-    setScreen("boss");
+    mandar({ tipo: "revancha", nivel: index });
   };
 
   const finishBossReplay = (challengeCompleted = false) => {
     if (challengeCompleted && activeLevel.boss) acciones.retoDeJefe(activeLevel.boss);
-    setBossReplay(false);
     openCollection("bosses");
-    setScreen(bossReplayReturn);
+    mandar({ tipo: "fin-revancha" });
   };
 
   const beginLevel = (index: number) => {
-    if (!isLevelUnlocked(index)) return;
-    setActiveIndex(index);
-    setMapReturnWorld(undefined);
-    setLevelRun((current) => current + 1);
-    setLives(MAX_LIVES);
-    setSnapshot(emptySnapshot);
-    setPaused(false);
-    setBossReplay(false);
-    setScreen("game");
+    if (isLevelUnlocked(index)) mandar({ tipo: "empezar", nivel: index });
   };
 
-  const handleLoseLife = useCallback(() => {
-    setLives((current) => {
-      if (current <= 1) {
-        window.setTimeout(() => setScreen("gameover"), 0);
-        return 0;
-      }
-      return current - 1;
-    });
-  }, []);
+  const handleLoseLife = useCallback(() => mandar({ tipo: "perder-vida" }), []);
 
   const handleSnapshot = useCallback((next: GameSnapshot) => {
-    setSnapshot(next);
+    mandar({ tipo: "marcador", marcador: next });
     if (next.stickers.length === 0) return;
     acciones.pegatinas(next.stickers);
   }, [acciones]);
 
   const handleAppleCollected = acciones.manzanas;
+  const handleShopActive = useCallback((activa: boolean) => mandar({ tipo: "tienda", activa }), []);
+  const handleDetourActive = useCallback((desvio: typeof activeDetour) => mandar({ tipo: "desvio", desvio }), []);
   const handleShopVisit = acciones.visitarTienda;
   const handleShopWin = acciones.ganarTienda;
   const handleDetourVisit = acciones.visitarDesvio;
@@ -243,33 +200,29 @@ export default function App() {
   const handleDetourReveal = acciones.revelarDesvios;
 
   const handleComplete = useCallback((challengeCompleted = false, finalSnapshot = snapshot) => {
-    setSnapshot(finalSnapshot);
+    const terminar = (a: Completar["a"], extras: Pick<Completar, "invitacionFiesta" | "regaloNuevo"> = {}) => mandar({ tipo: "completar", marcador: finalSnapshot, a, ...extras });
     if (activeLevel.detour) {
       acciones.completarDesvio(activeLevel.detour);
-      setScreen("map");
+      terminar("map");
       return;
     }
     if (activeLevel.restStop) {
       acciones.visitarPaseo(activeLevel.restStop);
-      setScreen("map");
+      terminar("map");
       return;
     }
-    setShowCatPartyInvite(activeLevel.id === CAT_PARTY_LEVEL_ID && !forestComplete);
-    const como = { sinCaer: lives === MAX_LIVES, reto: challengeCompleted };
+    const como = { sinCaer: lives === VIDAS, reto: challengeCompleted };
     acciones.completarPantalla(activeLevel, finalSnapshot, como);
+    let regaloNuevo = false;
     if (funciones.regalos) {
       const ahora = new Date();
       const despues = completarPantalla(progress, activeLevel, finalSnapshot, como);
-      setRegaloNuevo(ganarRegaloDePantalla(despues, ahora) !== despues);
+      regaloNuevo = ganarRegaloDePantalla(despues, ahora) !== despues;
       acciones.ganarRegaloDePantalla(ahora);
     }
     // La primera vez que se vence a la Reina Arcoíris, ella regala la avioneta y el vuelo empieza solo.
-    if (activeLevel.world === 7 && activeLevel.boss && !progress.avioneta?.flown) {
-      setAvionetaGift(true);
-      setScreen("avioneta");
-      return;
-    }
-    setScreen(activeLevel.route?.finale ? "finished" : "complete");
+    const estrenaAvioneta = activeLevel.world === 7 && activeLevel.boss && !progress.avioneta?.flown;
+    terminar(estrenaAvioneta ? "avioneta" : activeLevel.route?.finale ? "finished" : "complete", { invitacionFiesta: activeLevel.id === CAT_PARTY_LEVEL_ID && !forestComplete, regaloNuevo });
   }, [acciones, activeLevel, forestComplete, lives, snapshot, progress]);
 
   const handleCanvasComplete = useCallback((finalSnapshot: GameSnapshot) => handleComplete(false, finalSnapshot), [handleComplete]);
@@ -278,19 +231,12 @@ export default function App() {
     const target = levelIndex(activeLevel.route?.waterExit ?? "");
     if (target < 0) return;
     acciones.desbloquearAgua();
-    setActiveIndex(target);
-    setLevelRun((current) => current + 1);
-    setLives(MAX_LIVES);
-    setSnapshot(emptySnapshot);
-    setPaused(false);
-    setScreen("game");
+    mandar({ tipo: "empezar", nivel: target });
   }, [acciones, activeLevel]);
 
   const handleBossEncounter = useCallback((finalSnapshot: GameSnapshot) => {
     handleSnapshot(finalSnapshot);
-    setPaused(false);
-    setBossReplay(false);
-    setScreen("boss");
+    mandar({ tipo: "guardian", marcador: finalSnapshot });
   }, [handleSnapshot]);
 
   const handleSecretExit = useCallback(() => {
@@ -298,73 +244,31 @@ export default function App() {
     if (target < 0) return;
     acciones.desbloquearSecreto();
     secretTransitionRef.current = { target, remaining: 1800 };
-    setPaused(false);
-    setScreen("secret-transition");
+    mandar({ tipo: "subir-al-secreto" });
   }, [acciones, activeLevel]);
 
-  const spendBossApple = useCallback(() => {
-    setSnapshot((current) => {
-      const apples = Math.max(0, current.apples - 1);
-      return { ...current, apples, power: apples === 0 && current.power === "apple" ? "normal" : current.power };
-    });
-  }, []);
-
-  const restartBossLevel = useCallback(() => {
-    setLevelRun((current) => current + 1);
-    setSnapshot(emptySnapshot);
-    setPaused(false);
-    setScreen("game");
-  }, []);
-
-  const restartCurrentLevel = useCallback(() => {
-    setLevelRun((current) => current + 1);
-    setLives(MAX_LIVES);
-    setSnapshot(emptySnapshot);
-    setActiveDetour(null);
-    setPaused(false);
-    setBossReplay(false);
-    setScreen("game");
-  }, []);
-
-  const abandonBossBattle = useCallback(() => {
-    setPaused(false);
-    setScreen("map");
-  }, []);
-
-  const openCatParty = () => {
-    setPaused(false);
-    setShowCatPartyInvite(false);
-    setScreen("cat-party");
-  };
-
-  const leaveCatParty = () => {
-    setMapReturnWorld(2);
-    setPaused(false);
-    setScreen("map");
-  };
+  const spendBossApple = useCallback(() => mandar({ tipo: "gastar-manzana" }), []);
+  const restartBossLevel = useCallback(() => mandar({ tipo: "repetir-antes-del-guardian" }), []);
+  const volverAlMapa = useCallback(() => mandar({ tipo: "al-mapa" }), []);
+  const openCatParty = () => mandar({ tipo: "fiesta" });
+  const leaveCatParty = () => mandar({ tipo: "al-mapa", mundo: 2 });
 
   const nextLevel = () => {
     const nextIndex = nextLevelIndex(activeLevel);
-    if (nextIndex < 0) { setScreen("map"); return; }
+    if (nextIndex < 0) { irA("map"); return; }
     beginLevel(nextIndex);
   };
 
   const resetProgress = () => {
     if (!window.confirm(t("adultos.app.empezar-de-nuevo-se"))) return;
-    setMapReturnWorld(undefined);
-    setLevelRun(0);
     acciones.borrar();
-    setActiveIndex(0);
-    setLives(MAX_LIVES);
+    mandar({ tipo: "de-cero" });
   };
 
   /** Al cargar una copia (o deshacerlo): el progreso cambia entero y el mapa vuelve a empezar desde él. */
   const sustituirProgreso = (nuevo: Progress) => {
-    setMapReturnWorld(undefined);
-    setLevelRun(0);
     acciones.sustituir(nuevo);
-    setActiveIndex(0);
-    setLives(MAX_LIVES);
+    mandar({ tipo: "de-cero" });
   };
 
   const toggleFullscreen = () => {
@@ -373,7 +277,7 @@ export default function App() {
   };
 
   const albumFound = progress.stickers.filter((id) => albumStickers.some((sticker) => sticker.id === id)).length;
-  const hudEsquinas = !bossReplay && <HudEsquinas lives={lives} maxLives={MAX_LIVES} latidoVidas={latidoVidas} snapshot={snapshot} starActive={starActive}
+  const hudEsquinas = !bossReplay && <HudEsquinas lives={lives} maxLives={VIDAS} latidoVidas={latidoVidas} snapshot={snapshot} starActive={starActive}
     displayedLevel={displayedLevel} mostrarPausa={screen === "game" || screen === "boss"} onPausa={() => setPaused((value) => !value)} />;
 
   return (
@@ -386,7 +290,7 @@ export default function App() {
       ]} />
       {screen === "home" && <PantallaInicio albumFound={albumFound} albumTotal={albumStickers.length} knownBosses={knownBosses} jefesTotal={bossLevels.length} muted={muted}
         partidaEmpezada={progress.unlocked > 0} secretUnlocked={progress.secretUnlocked} saveError={saveError} completedLevels={completedLevels} campaignLevelCount={campaignLevelCount}
-        onJugar={() => setScreen("map")} onAyuda={() => abrir("ayuda")} onColeccion={openCollection} onSonido={alternarSonido}
+        onJugar={() => irA("map")} onAyuda={() => abrir("ayuda")} onColeccion={openCollection} onSonido={alternarSonido}
         onAjustes={() => abrir("ajustes")} onTablon={tablon.activo ? tablon.abrirTablon : undefined} onCreditos={() => abrir("creditos")} />}
 
       {screen === "map" && (
@@ -401,7 +305,7 @@ export default function App() {
             </div>
             <div className="map-actions">
               <button className="icon-button" type="button" aria-expanded={menuMapa} onClick={() => setMenuMapa((abierto) => !abierto)} aria-label={t("mapa.menuAdultos.oculto")}>⚙</button>
-              <button className="icon-button" type="button" data-gamepad-back onClick={() => setScreen("home")} aria-label={t("mapa.volverInicio.oculto")}>⌂</button>
+              <button className="icon-button" type="button" data-gamepad-back onClick={() => irA("home")} aria-label={t("mapa.volverInicio.oculto")}>⌂</button>
             </div>
             {menuMapa && <div className="map-menu-adultos">
               <button className="album-button" type="button" onClick={() => abrir("ajustes")}>{t("mapa.ajustes")}</button>
@@ -410,27 +314,25 @@ export default function App() {
             </div>}
           </header>
           <Suspense fallback={<p className="lazy-loading" role="status"><Texto clave="partida.hud.cargando.rotulo" /></p>}>
-            <WorldMap key={progress.unlocked === 0 ? "new-adventure" : "adventure"} progress={progress} startingWorld={mapReturnWorld ?? (levelRun > 0 ? displayedLevel.world : undefined)} summaries={worldProgress} isLevelUnlocked={isLevelUnlocked} onBeginLevel={beginLevel} onOpenCatParty={openCatParty} onOpenAvioneta={() => { setAvionetaGift(false); setPaused(false); setScreen("avioneta"); }} reduceMotion={reduceMotion} onDetourReveal={handleDetourReveal}
-              onOpenCasa={funciones.casa && casaAbierta(progress.levelStats) ? () => setScreen("casa") : undefined} regaloEnCasa={funciones.regalos && regaloEsperando(progress.regalos)} onPonerTraje={funciones.trajes ? acciones.ponerTraje : undefined} menuAdultos={menuMapa} />
+            <WorldMap key={progress.unlocked === 0 ? "new-adventure" : "adventure"} progress={progress} startingWorld={partida.mundoDelMapa ?? (levelRun > 0 ? displayedLevel.world : undefined)} summaries={worldProgress} isLevelUnlocked={isLevelUnlocked} onBeginLevel={beginLevel} onOpenCatParty={openCatParty} onOpenAvioneta={() => mandar({ tipo: "avioneta" })} reduceMotion={reduceMotion} onDetourReveal={handleDetourReveal}
+              onOpenCasa={funciones.casa && casaAbierta(progress.levelStats) ? () => irA("casa") : undefined} regaloEnCasa={funciones.regalos && regaloEsperando(progress.regalos)} onPonerTraje={funciones.trajes ? acciones.ponerTraje : undefined} menuAdultos={menuMapa} />
           </Suspense>
         </section>
       )}
 
       {screen === "avioneta" && <Suspense fallback={<p className="lazy-loading" role="status"><Texto clave="partida.hud.cargando.rotulo" /></p>}>
-        <AvionetaGame paused={paused} muted={muted} musicVolume={musicVolume / 100} reduceMotion={reduceMotion} gift={avionetaGift}
+        <AvionetaGame paused={paused} muted={muted} musicVolume={musicVolume / 100} reduceMotion={reduceMotion} gift={partida.avionetaRegalada}
           bestStars={progress.avioneta?.bestStars ?? 0} playSound={playSound}
           onExit={(stars) => {
             // Rendirse no pierde nada; al cruzar el arcoíris se guarda la mejor marca. El marcador queda abierto en
             // cuanto se vence a la Reina Arcoíris, aunque no se complete el vuelo.
             acciones.terminarVuelo(stars);
-            setAvionetaGift(false);
-            setPaused(false);
-            setScreen("map");
+            mandar({ tipo: "al-mapa" });
           }} />
       </Suspense>}
       {screen === "casa" && <Suspense fallback={<p className="lazy-loading" role="status"><Texto clave="partida.hud.cargando.rotulo" /></p>}>
-        {devPaletas ? <PruebaPaletas /> : <CasaGatitos traje={traje} key={`casa-${casaVersion}`} casa={progress.casa} levelStats={devGatitos ? conMundosCompletos(progress.levelStats, devGatitos) : progress.levelStats}reduceMotion={reduceMotion} muted={muted} effectsVolume={effectsVolume} musicVolume={musicVolume}
-          onGuardar={acciones.guardarCasa} regalos={progress.regalos} onGuardarRegalos={acciones.guardarRegalos} onAmistad={acciones.amistad} onSalir={() => setScreen("map")} />}
+        {devPaletas ? <PruebaPaletas /> : <CasaGatitos traje={traje} key={`casa-${casaVersion}`} casa={progress.casa} levelStats={devGatitos ? conMundosCompletos(progress.levelStats, devGatitos) : progress.levelStats} reduceMotion={reduceMotion} muted={muted} effectsVolume={effectsVolume} musicVolume={musicVolume}
+          onGuardar={acciones.guardarCasa} regalos={progress.regalos} onGuardarRegalos={acciones.guardarRegalos} onAmistad={acciones.amistad} onSalir={() => irA("map")} />}
       </Suspense>}
       {screen === "cat-party" && <Suspense fallback={<p className="lazy-loading" role="status"><Texto clave="partida.hud.cargando.rotulo" /></p>}>
         <CatParty paused={paused} muted={muted} musicVolume={musicVolume} effectsVolume={effectsVolume} reduceMotion={reduceMotion}
@@ -450,53 +352,53 @@ export default function App() {
       {(screen === "game" || screen === "boss" || screen === "complete" || screen === "gameover" || screen === "finished") && (
         <section className="play-screen" ref={playScreenRef}>
           {!bossReplay && <Suspense fallback={<p className="lazy-loading lazy-loading-game" role="status"><Texto clave="partida.hud.cargando.rotulo" /></p>}>
-            <GameCanvas traje={traje} key={`game-${activeLevel.id}-${levelRun}`} level={activeLevel} hud={hudEsquinas} running={screen === "game" && !paused} onLoseLife={handleLoseLife} onComplete={handleCanvasComplete} onBossEncounter={handleBossEncounter} onSecretExit={handleSecretExit} onWaterExit={handleWaterExit} onSnapshot={handleSnapshot} onAppleCollected={handleAppleCollected} onShopVisit={handleShopVisit} onShopWin={handleShopWin} onShopActiveChange={setShopActive} onDetourVisit={handleDetourVisit} onDetourComplete={handleDetourComplete} onDetourActiveChange={setActiveDetour} onFriendGreeted={handleFriendGreeted} onReturn={() => setScreen("map")} reduceMotion={reduceMotion} playSound={playSound} />
+            <GameCanvas traje={traje} key={`game-${activeLevel.id}-${levelRun}`} level={activeLevel} hud={hudEsquinas} running={screen === "game" && !paused} onLoseLife={handleLoseLife} onComplete={handleCanvasComplete} onBossEncounter={handleBossEncounter} onSecretExit={handleSecretExit} onWaterExit={handleWaterExit} onSnapshot={handleSnapshot} onAppleCollected={handleAppleCollected} onShopVisit={handleShopVisit} onShopWin={handleShopWin} onShopActiveChange={handleShopActive} onDetourVisit={handleDetourVisit} onDetourComplete={handleDetourComplete} onDetourActiveChange={handleDetourActive} onFriendGreeted={handleFriendGreeted} onReturn={() => irA("map")} reduceMotion={reduceMotion} playSound={playSound} />
           </Suspense>}
 
           {screen === "boss" && activeLevel.boss && <DueloDelGuardian traje={traje} level={{ id: activeLevel.id, boss: activeLevel.boss }} levelRun={levelRun} paused={paused} muted={muted}
             musicVolume={musicVolume} effectsVolume={effectsVolume} reduceMotion={reduceMotion} levelCompleted={Boolean(progress.levelStats[activeLevel.id]?.completed)}
             apples={snapshot.apples} power={snapshot.power} bossReplay={bossReplay} onSpendApple={spendBossApple} onRestartLevel={restartBossLevel}
-            onAbandon={abandonBossBattle} onFinishReplay={finishBossReplay} onWin={handleComplete} playSound={playSound} />}
+            onAbandon={volverAlMapa} onFinishReplay={finishBossReplay} onWin={handleComplete} playSound={playSound} />}
 
           {screen === "complete" && (
-            <Ventana id="complete-title" titulo="ventanas.completada.titulo.rotulo" celebracion esperaMs={500} onClose={() => setScreen("map")}
+            <Ventana id="complete-title" titulo="ventanas.completada.titulo.rotulo" celebracion esperaMs={500} onClose={() => irA("map")}
               botones={<>
-                {showCatPartyInvite && <Boton tipo="seguir" clave="ventanas.completada.fiesta.rotulo" data-gamepad-default onClick={openCatParty} />}
-                {!showCatPartyInvite && activeLevel.world !== 7 && <Boton tipo="seguir" clave="ventanas.completada.siguiente.rotulo" data-gamepad-default onClick={nextLevel} />}
-                {funciones.casa && (regaloNuevo || llegadasPorVer(progress.casa, progress.levelStats).includes(activeLevel.world)) && <Boton clave="ventanas.completada.casa.rotulo" onClick={() => setScreen("casa")} />}
+                {partida.invitacionFiesta && <Boton tipo="seguir" clave="ventanas.completada.fiesta.rotulo" data-gamepad-default onClick={openCatParty} />}
+                {!partida.invitacionFiesta && activeLevel.world !== 7 && <Boton tipo="seguir" clave="ventanas.completada.siguiente.rotulo" data-gamepad-default onClick={nextLevel} />}
+                {funciones.casa && (partida.regaloNuevo || llegadasPorVer(progress.casa, progress.levelStats).includes(activeLevel.world)) && <Boton clave="ventanas.completada.casa.rotulo" onClick={() => irA("casa")} />}
                 {funciones.paseos && activeLevel.boss && restStopFor(activeLevel.world) && <Boton clave="ventanas.completada.paseo.rotulo" onClick={() => beginLevel(levels.length + detourLevels.length + restStopIndex(activeLevel.world))} />}
-                <Boton tipo={activeLevel.world === 7 ? "seguir" : "secundario"} clave="ventanas.completada.mapa.rotulo" data-gamepad-back onClick={() => setScreen("map")} />
+                <Boton tipo={activeLevel.world === 7 ? "seguir" : "secundario"} clave="ventanas.completada.mapa.rotulo" data-gamepad-back onClick={() => irA("map")} />
               </>}>
               <div className="ventana-dibujo">{activeLevel.boss ? <img className="completion-trophy" src="./assets/sprites/completion-trophy-v1.webp" alt={t("ventanas.completada.trofeo.oculto")} /> : <img className="completion-cat" src={worldCatalog.find((world) => world.id === activeLevel.world)?.catAsset ?? "./assets/sprites/completion-cat-v1.webp"} alt={t("ventanas.completada.gatito.oculto")} />}</div>
               <div className="medallas" role="group" aria-label={t("ventanas.completada.medallas.oculto")}>
                 <Medalla clave="ventanas.completada.meta.rotulo" conseguida />
                 <Medalla clave="ventanas.completada.pegatina.rotulo" conseguida={snapshot.stickers.length > 0 || progress.stickers.includes(activeLevel.items.find((item) => item.kind === "sticker")?.id ?? "")} />
-                <Medalla clave="ventanas.completada.sinCaer.rotulo" conseguida={lives === MAX_LIVES} />
+                <Medalla clave="ventanas.completada.sinCaer.rotulo" conseguida={lives === VIDAS} />
               </div>
               {snapshot.stickers.length > 0 && <div className="rotulo-con-frase"><p className="texto-noa"><Texto clave="ventanas.completada.insignia.rotulo" /></p><p className="juntos">{t("ventanas.completada.insignia.juntos", { n: snapshot.stickers.length })}</p></div>}
               <p className="juntos">{t("ventanas.completada.manzanas.juntos", { n: snapshot.apples })} {t(activeLevel.world === 7 ? "ventanas.completada.reina.juntos" : activeLevel.boss ? "ventanas.completada.guardian.juntos" : "ventanas.completada.siguienteAventura.juntos")}</p>
-              {regaloNuevo && <div className="rotulo-con-frase aviso-regalo"><i className="dibujo-regalo" aria-hidden="true" /><p className="texto-noa"><Texto clave="ventanas.completada.regalo.rotulo" /></p><p className="juntos">{t("ventanas.completada.regalo.juntos")}</p></div>}
-              {showCatPartyInvite && <p className="juntos">{t("ventanas.completada.fiesta.juntos")}</p>}
-              {!showCatPartyInvite && activeLevel.world !== 7 && activeLevel.route?.nextLabel && <p className="juntos">{activeLevel.route.nextLabel}</p>}
+              {partida.regaloNuevo && <div className="rotulo-con-frase aviso-regalo"><i className="dibujo-regalo" aria-hidden="true" /><p className="texto-noa"><Texto clave="ventanas.completada.regalo.rotulo" /></p><p className="juntos">{t("ventanas.completada.regalo.juntos")}</p></div>}
+              {partida.invitacionFiesta && <p className="juntos">{t("ventanas.completada.fiesta.juntos")}</p>}
+              {!partida.invitacionFiesta && activeLevel.world !== 7 && activeLevel.route?.nextLabel && <p className="juntos">{activeLevel.route.nextLabel}</p>}
             </Ventana>
           )}
 
           {screen === "gameover" && (
-            <Ventana id="gameover-title" titulo="ventanas.otraOportunidad.titulo.rotulo" esperaMs={500} onClose={() => setScreen("map")}
+            <Ventana id="gameover-title" titulo="ventanas.otraOportunidad.titulo.rotulo" esperaMs={500} onClose={() => irA("map")}
               botones={<>
                 <Boton tipo="seguir" clave="ventanas.otraOportunidad.otraVez.rotulo" data-gamepad-default onClick={() => beginLevel(activeIndex)} />
-                <Boton clave="ventanas.otraOportunidad.mapa.rotulo" data-gamepad-back onClick={() => setScreen("map")} />
+                <Boton clave="ventanas.otraOportunidad.mapa.rotulo" data-gamepad-back onClick={() => irA("map")} />
               </>}>
-              <div className="ventana-dibujo corazones" aria-hidden="true">{Array.from({ length: MAX_LIVES }, (_, vida) => <GameAssetIcon key={vida} kind="heart" />)}</div>
+              <div className="ventana-dibujo corazones" aria-hidden="true">{Array.from({ length: VIDAS }, (_, vida) => <GameAssetIcon key={vida} kind="heart" />)}</div>
               <p className="juntos">{t("ventanas.otraOportunidad.vidas.juntos")}</p>
             </Ventana>
           )}
 
           {screen === "finished" && (
-            <Ventana id="finished-title" titulo="ventanas.final.titulo.rotulo" className="finale" celebracion esperaMs={500} onClose={() => setScreen("map")}
+            <Ventana id="finished-title" titulo="ventanas.final.titulo.rotulo" className="finale" celebracion esperaMs={500} onClose={() => irA("map")}
               botones={<>
-                <Boton tipo="seguir" clave="ventanas.final.mapa.rotulo" data-gamepad-default onClick={() => setScreen("map")} />
-                <Boton clave="ventanas.final.inicio.rotulo" data-gamepad-back onClick={() => setScreen("home")} />
+                <Boton tipo="seguir" clave="ventanas.final.mapa.rotulo" data-gamepad-default onClick={() => irA("map")} />
+                <Boton clave="ventanas.final.inicio.rotulo" data-gamepad-back onClick={() => irA("home")} />
               </>}>
               <div className="ventana-dibujo cat-party" aria-hidden="true">
                 <img src="./assets/sprites/world-cat-1-v1.webp" alt="" />
@@ -511,12 +413,12 @@ export default function App() {
         </section>
       )}
 
-      {paused && isTimedScreen(screen) && (
+      {paused && conReloj(screen) && (
         <Ventana id="pause-title" titulo="partida.pausa.titulo.rotulo" className="ventana-pausa" onClose={() => setPaused(false)}
           botones={<>
             <Boton tipo="seguir" clave="partida.pausa.seguir.rotulo" data-gamepad-default onClick={() => setPaused(false)} />
-            {screen !== "cat-party" && <Boton clave="partida.pausa.otraVez.rotulo" onClick={restartCurrentLevel} />}
-            <Boton clave="partida.pausa.mapa.rotulo" data-gamepad-back onClick={screen === "cat-party" ? leaveCatParty : () => { setPaused(false); setScreen("map"); }} />
+            {screen !== "cat-party" && <Boton clave="partida.pausa.otraVez.rotulo" onClick={() => mandar({ tipo: "otra-vez" })} />}
+            <Boton clave="partida.pausa.mapa.rotulo" data-gamepad-back onClick={screen === "cat-party" ? leaveCatParty : volverAlMapa} />
             <div className="pausa-controles">
               <BotonControl pictograma={muted ? "sin-sonido" : "sonido"} etiqueta={muted ? "partida.hud.sonido.oculto" : "partida.hud.silencio.oculto"} aria-pressed={!muted} onClick={alternarSonido} />
               <BotonControl pictograma="pantalla-grande" etiqueta="partida.hud.pantallaGrande.oculto" onClick={toggleFullscreen} />
@@ -531,7 +433,7 @@ export default function App() {
 
       {ventanas.ayuda && (
         <Ventana id="help-title" titulo="inicio.ayuda.titulo.rotulo" className="ventana-ayuda" onClose={() => cerrar("ayuda")}
-          botones={<Boton tipo="seguir" clave="inicio.ayuda.lista.rotulo" data-gamepad-default onClick={() => { cerrar("ayuda"); setScreen("map"); }} />}>
+          botones={<Boton tipo="seguir" clave="inicio.ayuda.lista.rotulo" data-gamepad-default onClick={() => { cerrar("ayuda"); irA("map"); }} />}>
           <BotonControl className="ventana-cerrar" pictograma="cerrar" etiqueta="inicio.ayuda.cerrar.oculto" data-gamepad-back onClick={() => cerrar("ayuda")} />
           <div className="ayuda-tarjetas">
               <div className="ayuda-tarjeta"><Pictograma nombre="camina" doble /><div className="rotulo-con-frase"><p className="texto-noa"><Texto clave="inicio.ayuda.camina.rotulo" /></p><p className="juntos">{t("inicio.ayuda.camina.juntos")}</p></div></div>

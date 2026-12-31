@@ -65,6 +65,9 @@ const datosPegatinas: StickerDatos[] = [
   { id: "sticker-18-4", icon: "gem", world: 18 },
   { id: "sticker-18-5", icon: "sparkle", world: 18 },
   { id: "sticker-18-6", icon: "crown", world: 18 },
+  { id: "sticker-18-7", icon: "sparkle", world: 18 },
+  { id: "sticker-18-8", icon: "gem", world: 18 },
+  { id: "sticker-18-9", icon: "crown", world: 18 },
   { id: "sticker-s-1", icon: "sparkle", world: 7 },
   { id: "sticker-s-2", icon: "crown", world: 7 },
   { id: "sticker-s-3", icon: "gem", world: 7 },
@@ -77,8 +80,8 @@ export const todasLasPegatinas: StickerDefinition[] = datosPegatinas.map((pegati
 export const stickerCatalog = todasLasPegatinas.filter(({ world }) => world !== 18 || funciones.taller);
 
 export type StickerSprite = { src: string; column: 0 | 1 | 2 };
-/** Tres pegatinas por lámina: las pantallas 4 a 6 del Taller van en la segunda. */
-const laminaDe = (world: number, pantalla: number) => `world-${world}${pantalla > 3 ? "b" : ""}-v1`;
+/** Tres pegatinas por lámina: el Taller tiene una por cada tres pantallas (`world-18`, `world-18b`, `world-18c`). */
+const laminaDe = (world: number, pantalla: number) => `world-${world}${["", "b", "c"][Math.floor((pantalla - 1) / 3)]}-v1`;
 
 const stickerSprites = new Map<string, StickerSprite>(
   todasLasPegatinas.map((sticker) => [

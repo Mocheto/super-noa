@@ -8,7 +8,8 @@ import { SALAS_TALLER } from "./tallerSalas.ts";
 import type { Level } from "../comun/types";
 
 type Datos = { screen: Level["screen"]; route?: Level["route"]; boss?: Level["boss"] };
-const DATOS: Datos[] = [{ screen: 1 }, { screen: 2 }, { screen: 3 }, { screen: 4 }, { screen: 5 }, { screen: 6, boss: "mago-puf", route: { finale: true } }];
+const DATOS: Datos[] = [{ screen: 1 }, { screen: 2 }, { screen: 3 }, { screen: 4 }, { screen: 5 }, { screen: 6, boss: "mago-puf" },
+  { screen: 7 }, { screen: 8 }, { screen: 9, route: { finale: true } }];
 
 export const tallerLevels: Level[] = DATOS.map(({ screen, route, boss }) => {
   const id = `18-${screen}`, salas = SALAS_TALLER[id], primera = salas[0];

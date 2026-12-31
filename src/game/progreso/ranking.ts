@@ -220,7 +220,7 @@ export async function loadRanking(): Promise<RankingPlayer[]> {
   const body = await request("/v1/leaderboard?limit=20");
   if (!Array.isArray(body.players)) throw new RankingError("invalid_response", t("adultos.ranking.lista-ilegible"), true);
   return body.players.map((player: unknown) => {
-    if (!isRecord(player) || typeof player.alias !== "string" || !Object.entries({ world: 18, completedLevels: 51, stickers: 57, bossChallenges: 18 })
+    if (!isRecord(player) || typeof player.alias !== "string" || !Object.entries({ world: 18, completedLevels: 54, stickers: 60, bossChallenges: 18 })
       .every(([key, maximum]) => typeof player[key] === "number" && Number.isInteger(player[key]) && (player[key] as number) >= 0 && (player[key] as number) <= maximum)
       || (player.totalApples !== undefined && (!Number.isSafeInteger(player.totalApples) || (player.totalApples as number) < 0))
       || (player.achievedAt !== undefined && player.achievedAt !== null && !validProgressDate(player.achievedAt))

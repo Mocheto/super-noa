@@ -4,7 +4,7 @@ Dossier del arte del mundo 18. Ticket: [Dibujos del Taller de las Pociones](http
 
 ## Estado
 
-Generadas y montadas las trece. Se recortan con `prototypes/tools/taller-pociones-recorte.py`.
+Generadas y montadas las trece primeras. Falta la 14, del segundo piso: mientras tanto sus pegatinas son provisionales. Se recortan con `prototypes/tools/taller-pociones-recorte.py`.
 
 ## Qué hace falta
 
@@ -23,6 +23,7 @@ Generadas y montadas las trece. Se recortan con `prototypes/tools/taller-pocione
 | 11 | Las seis pegatinas | `pegatinas` | `stickers/world-18-v1.webp` y `stickers/world-18b-v1.webp` |
 | 12 | El gatito Burbuja | `gatito` | `sprites/world-cat-18-v1.webp` |
 | 13 | La torre del mapa | `torre-mapa` | `sprites/mapa-taller-v1.webp` |
+| 14 | Las tres pegatinas del segundo piso | `pegatinas-2` | `stickers/world-18c-v1.webp` |
 
 No hacen falta: las llamas, las burbujas, las chispas, las luces de la puerta, el mapa pequeño ni los medallones de las paredes (usan las caras de la lámina 6), que se hacen por código. Tampoco los trajes: cada forma se ve igual con cualquiera.
 
@@ -165,6 +166,16 @@ Same cute storybook style, same pose, same size and same soft outline as the kit
 
 ```text
 In the SAME illustration style, light and level of detail as the attached image, which is part of a storybook game map: ONE isolated landmark. A small floating grassy island with rocks underneath, and on it a tall, slightly crooked, cozy purple stone wizard's tower with a very tall pointed violet roof with golden stars, round windows with warm light, a big arched wooden door, and a chimney with three round potion bubbles, lilac, yellow and sky blue. Around it, two oversized potion bottles and a small cauldron. Seen slightly from above, like the rest of the map. One single drawing, large and centered, fully inside the image. Use only dark teal or olive tones for the grass, never bright green. NO characters, NO animals, NO path, NO sign. Plain flat solid pure green background (#00FF00) behind and between the items, very generous empty space so none of them touch, no floor, no cast shadows, no motion lines, no sparkles, no bright green on the drawings, no text, no letters, no numbers, no labels, no grid lines, no watermark.
+```
+
+## 14. Las tres pegatinas del segundo piso (`pegatinas-2`)
+
+- **Adjuntar:** `public/assets/stickers/world-18b-v1.webp`
+- **Formato:** horizontal 3:2.
+- En el orden de las pantallas: pompa, caldero y varita.
+
+```text
+Chunky, readable pixel art for a charming 16-bit game for young children: bold dark-plum outlines (#2f1d33), flat colors with at most two or three shading tones, rounded cute shapes, crisp hard pixel edges, no blur, no anti-aliasing, no gradients, no painterly brush strokes. Everything original, nothing copied from any game. Same sticker style as the attached image: cute chunky pixel art drawings, each with a thick clean white sticker border around its silhouette. NEW drawings. A sheet with exactly THREE separate stickers in ONE row, evenly spaced, all about the same size. 1. a big round light-blue soap bubble with a happy sleepy face, a white shine and one tiny bubble attached to its side; 2. a small round dark-purple cauldron with a happy face, full of bubbling sky-blue potion; 3. a purple magic wand (#5B48B8) with a big smiling golden star on its tip, tilted to the right. Plain flat solid pure green background (#00FF00) behind and between the items, very generous empty space so none of them touch, no floor, no cast shadows, no motion lines, no sparkles, no green on the drawings, no text, no letters, no numbers, no labels, no grid lines, no watermark.
 ```
 
 ## Los adjuntos

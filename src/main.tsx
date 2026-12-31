@@ -1,6 +1,7 @@
 import { lazy, StrictMode, Suspense } from "react";
 import { createRoot } from "react-dom/client";
 import App from "./App";
+import { Recuperacion } from "./game/Recuperacion";
 import { clavesSinHojaEnSilencio } from "./textos";
 import "./styles.css";
 import "./interfaz.css";
@@ -15,6 +16,6 @@ if (import.meta.env.PROD) clavesSinHojaEnSilencio();
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
-    {MuestraInterfaz ? <Suspense><MuestraInterfaz /></Suspense> : <App />}
+    {MuestraInterfaz ? <Suspense><MuestraInterfaz /></Suspense> : <Recuperacion><App /></Recuperacion>}
   </StrictMode>,
 );

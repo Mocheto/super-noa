@@ -4,7 +4,7 @@ Dossier del arte del mundo 18. Ticket: [Dibujos del Taller de las Pociones](http
 
 ## Estado
 
-Generadas y montadas todas menos la 7 (las piezas de las salas), que sigue por código. Se recortan con `prototypes/tools/taller-pociones-recorte.py`.
+Generadas y montadas las trece. Se recortan con `prototypes/tools/taller-pociones-recorte.py`.
 
 ## Qué hace falta
 

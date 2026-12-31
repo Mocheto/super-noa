@@ -1,10 +1,10 @@
 """Recorta y exporta el arte del Taller de las Pociones (docs/art/taller-pociones-v1.md).
 
 Entrada: una carpeta con las láminas de la tabla del dossier (`raton`, `abeja`, `pinguina`, `dragona`, `mago`, `calderos`,
-`terreno`, `fondo`, `fondo-apaisado`, `pegatinas`, `gatito` y `torre-mapa`), con cualquier extensión.
+`piezas`, `terreno`, `fondo`, `fondo-apaisado`, `pegatinas`, `gatito` y `torre-mapa`), con cualquier extensión.
 
 Salida en public/assets/: las cuatro formas de Noa y el mago en casillas iguales en fila, con los pies abajo y la cabeza
-en el mismo sitio; `taller-calderos-v1` (caras arriba, calderos abajo); `taller-terreno-v1`, con las piezas en los
+en el mismo sitio; `taller-calderos-v1` (caras arriba, calderos abajo); `taller-piezas-v1`, en casillas de 232 por 300 con el pie abajo; `taller-terreno-v1`, con las piezas en los
 recortes de `TERRENO` (`tallerArte.ts`); los fondos, las pegatinas, el gatito y la torre del mapa.
 
 Uso: uv run --with pillow --with numpy --with scipy python prototypes/tools/taller-pociones-recorte.py CARPETA_ORIGEN
@@ -122,6 +122,13 @@ def main(carpeta):
         lienzo.alpha_composite(encajar(cara, 240, 240), (i * 288 + 24, 0))
         lienzo.alpha_composite(caldero, (i * 288 + (288 - caldero.width) // 2, 480 - caldero.height))
     guardar(lienzo, "sprites/taller-calderos-v1.webp")
+
+    lienzo = Image.new("RGBA", (5 * 232, 2 * 300))
+    for j, fila in enumerate(rejilla(sin_verde(abrir(carpeta, "piezas")), 2, 5)):
+        for i, pieza in enumerate(fila):
+            print("   pieza", i, j, pieza.size)
+            lienzo.alpha_composite(pieza, (i * 232 + (232 - pieza.width) // 2, (j + 1) * 300 - pieza.height))
+    guardar(lienzo, "sprites/taller-piezas-v1.webp")
 
     terreno = Image.fromarray(sin_verde(abrir(carpeta, "terreno")), "RGBA")
     lienzo = Image.new("RGBA", (1000, 480))

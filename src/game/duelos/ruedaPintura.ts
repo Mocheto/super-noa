@@ -1,15 +1,17 @@
 /**
  * La escena de «La rueda de la Reina Arcoíris» sobre un lienzo (issue 730): la Reina bajo el arcoíris que se está
  * pintando, la nube de la que caen las gotas y la rueda, con Noa al lado. En vertical va todo en una columna; en
- * apaisado, el arcoíris a la izquierda y la rueda a la derecha. La rueda, las gotas y sus dibujos van por código, porque
- * cada arcoíris tiene otros gajos; cada color lleva además su dibujo, para quien no los distinga.
+ * apaisado, el arcoíris a la izquierda y la rueda a la derecha. El arte sale de `prototypes/tools/rueda-reina-recorte.py`
+ * (issue 732); el arcoíris, los gajos, las gotas y sus dibujos van por código, porque cada ronda tiene otros colores; cada color lleva además su dibujo, para quien no los distinga.
  */
 import { arriba, colores, completado, descansa, pista, primera, type Caida, type ColorId, type EstadoRueda } from "./ruedaReina.ts";
 
 type Sitio = { x: number; y: number };
-/** `arco` es el centro del arcoíris (y el pie de la Reina) y `radio`, el de su franja de fuera. */
-export type Escena = { ancho: number; alto: number; arco: Sitio; radio: number; nube: Sitio; rueda: Sitio; r: number; noa: Sitio; talla: number };
-export type Arte = Record<"cielo" | "quieta" | "magia" | "risa" | "hoja" | "victoria", HTMLImageElement>;
+/** `arco` es el centro del arcoíris (y el pie de la Reina) y `radio`, el de su franja de fuera; `pico`, por donde sale la gota (de radio `gota`) de la nube (de ancho `nube`). */
+export type Escena = { ancho: number; alto: number; arco: Sitio; radio: number; pico: Sitio; nube: number; gota: number; rueda: Sitio; r: number; noa: Sitio; talla: number };
+export type Arte = Record<"vertical" | "apaisado" | "reina" | "nube" | "nubecita" | "aro" | "pie" | "hoja" | "victoria", HTMLImageElement>;
+/** Casillas de la hoja de la Reina. */
+export const REINA = { quieta: 0, sopla: 1, orgullosa: 2, risa: 3 } as const;
 export type Efecto = Caida & { cuando: number };
 
 export const COLOR: Record<ColorId, string> = { rojo: "#e5484d", naranja: "#f58a2c", amarillo: "#ffd43b", verde: "#4fb35a", azul: "#3f8fe0", violeta: "#9a5fd0" };
@@ -19,13 +21,13 @@ const VUELTA = Math.PI * 2;
 export function escenaPara(ancho: number, alto: number): Escena {
   if (!(ancho > 0 && alto > 0)) return escenaPara(800, 1200);
   if (ancho < alto) {
-    const a = Math.round(800 * alto / ancho), r = Math.min(250, a * 0.2), y = Math.round(a - r - 56), radio = Math.min(372, a * 0.31);
-    const arco = { x: 400, y: Math.round(Math.max(radio + 24, (y - r) * 0.6)) };
-    return { ancho: 800, alto: a, arco, radio, nube: { x: 400, y: arco.y + 14 }, rueda: { x: 400, y }, r, noa: { x: 82, y: a - 34 }, talla: radio / 372 };
+    const a = Math.round(800 * alto / ancho), r = Math.min(236, a * 0.185), y = Math.round(a - r - 64), radio = Math.min(372, a * 0.29);
+    const arco = { x: 400, y: Math.round(Math.max(radio + 24, (y - r) * 0.52)) };
+    return { ancho: 800, alto: a, arco, radio, pico: { x: 400, y: arco.y + 112 * radio / 372 }, nube: 244 * radio / 372, gota: 40, rueda: { x: 400, y }, r, noa: { x: 82, y: a - 34 }, talla: radio / 372 };
   }
-  const largo = Math.round(640 * ancho / alto), x = largo * 0.68, r = 172;
+  const largo = Math.round(640 * ancho / alto), x = largo * 0.68, r = 146;
   const radio = Math.min(largo * 0.255, 380);
-  return { ancho: largo, alto: 640, arco: { x: largo * 0.275, y: 596 }, radio, nube: { x, y: 92 }, rueda: { x, y: 446 }, r, noa: { x: Math.min(largo - 66, x + r + 92), y: 618 }, talla: radio / 372 };
+  return { ancho: largo, alto: 640, arco: { x: largo * 0.275, y: 596 }, radio, pico: { x, y: 136 }, nube: 184, gota: 34, rueda: { x, y: 452 }, r, noa: { x: Math.min(largo - 66, x + r + 92), y: 618 }, talla: radio / 372 };
 }
 
 const lista = (img: HTMLImageElement) => img.complete && img.naturalWidth > 0;
@@ -68,26 +70,22 @@ function pintarDibujo(g: CanvasRenderingContext2D, color: ColorId, x: number, y:
   g.restore();
 }
 
-function pintarNubecita(g: CanvasRenderingContext2D, x: number, y: number, escala: number, color = "#ffffff") {
-  const bolas = [[-92, 4, 40], [-46, -20, 52], [16, -30, 60], [70, -8, 46], [106, 10, 30]] as const;
-  g.save(); g.translate(x, y); g.scale(escala, escala);
-  // Primero la silueta con tinta y encima el blanco: así no se ven las bolas por dentro.
-  for (const [mas, tono] of [[6, TINTA], [0, color]] as const) {
-    g.fillStyle = tono; g.beginPath();
-    for (const [bx, by, radio] of bolas) { g.moveTo(bx + radio + mas, by); g.arc(bx, by, radio + mas, 0, VUELTA); }
-    g.roundRect(-126 - mas, -6 - mas, 258 + mas * 2, 48 + mas * 2, 24); g.fill();
-  }
-  g.fillStyle = "#cfe0fa"; g.beginPath(); g.roundRect(-112, 24, 230, 14, 7); g.fill();
-  g.restore();
+function pintarFondo(g: CanvasRenderingContext2D, { ancho, alto }: Escena, arte: Arte) {
+  g.fillStyle = "#a4dafc"; g.fillRect(0, 0, ancho, alto);
+  const fondo = ancho < alto ? arte.vertical : arte.apaisado;
+  if (!lista(fondo)) return;
+  const escala = Math.max(ancho / fondo.naturalWidth, alto / fondo.naturalHeight), w = fondo.naturalWidth * escala, h = fondo.naturalHeight * escala;
+  // Lo que sobra se quita del cielo: el suelo de nubes tiene que verse.
+  g.drawImage(fondo, (ancho - w) / 2, alto - h, w, h);
 }
 
-function pintarFondo(g: CanvasRenderingContext2D, { ancho, alto }: Escena, arte: Arte) {
-  const cielo = g.createLinearGradient(0, 0, 0, alto);
-  cielo.addColorStop(0, "#6fb5f0"); cielo.addColorStop(0.6, "#b9dcfb"); cielo.addColorStop(1, "#fbe0ee");
-  g.fillStyle = cielo; g.fillRect(0, 0, ancho, alto);
-  if (!lista(arte.cielo)) return;
-  const { naturalWidth: w, naturalHeight: h } = arte.cielo, escala = Math.max(ancho / w, alto / h);
-  g.drawImage(arte.cielo, (ancho - w * escala) / 2, (alto - h * escala) / 2, w * escala, h * escala);
+/** Lo que asoma el aro por fuera de los gajos: por dentro los tapa un poco. */
+const ARO = 1.1;
+/** Pinta un dibujo entero con su centro de abajo en (x, y). */
+function pintarEntero(g: CanvasRenderingContext2D, img: HTMLImageElement, x: number, y: number, ancho: number) {
+  if (!lista(img)) return;
+  const alto = ancho * img.naturalHeight / img.naturalWidth;
+  g.drawImage(img, x - ancho / 2, y - alto, ancho, alto);
 }
 
 /** El arcoíris de esta ronda: las franjas sin pintar se ven muy claritas, con su dibujo. */
@@ -108,13 +106,12 @@ function pintarArcoiris(g: CanvasRenderingContext2D, { arco, radio }: Escena, es
   }
 }
 
-function pintarReina(g: CanvasRenderingContext2D, { arco, talla }: Escena, estado: EstadoRueda, arte: Arte, quieto: boolean) {
-  const fin = completado(estado), magia = descansa(estado) || estado.tiempo - estado.soplo < 0.9;
-  const img = fin ? arte.risa : magia ? arte.magia : arte.quieta;
-  if (!lista(img)) return;
-  const alto = 238 * talla * (img === arte.magia ? 1.1 : 1), ancho = alto * img.naturalWidth / img.naturalHeight;
-  const salta = !quieto && (fin || descansa(estado)) ? Math.abs(Math.sin(estado.tiempo * 6)) * 10 : 0;
-  g.drawImage(img, arco.x - ancho / 2, arco.y - 6 - alto - salta, ancho, alto);
+function pintarReina(g: CanvasRenderingContext2D, { arco, talla }: Escena, estado: EstadoRueda, { reina }: Arte, quieto: boolean) {
+  if (!lista(reina)) return;
+  const pose = completado(estado) ? REINA.risa : descansa(estado) ? REINA.orgullosa : estado.tiempo - estado.soplo < 0.9 ? REINA.sopla : REINA.quieta;
+  const celda = reina.naturalWidth / 4, alto = 254 * talla, ancho = alto * celda / reina.naturalHeight;
+  const salta = !quieto && descansa(estado) ? Math.abs(Math.sin(estado.tiempo * 6)) * 10 : 0;
+  g.drawImage(reina, pose * celda, 0, celda, reina.naturalHeight, arco.x - ancho / 2, arco.y - 4 - alto - salta, ancho, alto);
 }
 
 const SOPLIDO = 0.8;
@@ -125,24 +122,27 @@ function pintarSoplido(g: CanvasRenderingContext2D, { rueda, r }: Escena, estado
   g.lineCap = "round"; g.globalAlpha = 1 - parte;
   for (const [mas, tono] of [[12, "#7fa8d8"], [6, "#ffffff"]] as const) for (let i = 0; i < 4; i++) {
     const a = i * VUELTA / 4 + parte * 3;
-    g.beginPath(); g.arc(rueda.x, rueda.y, r * (1.12 + (i % 2) * 0.07), a, a + 0.8); g.lineWidth = mas; g.strokeStyle = tono; g.stroke();
+    g.beginPath(); g.arc(rueda.x, rueda.y, r * (1.18 + (i % 2) * 0.07), a, a + 0.8); g.lineWidth = mas; g.strokeStyle = tono; g.stroke();
   }
   g.globalAlpha = 1; g.lineCap = "butt";
 }
 
-function pintarRueda(g: CanvasRenderingContext2D, escena: Escena, estado: EstadoRueda, quieto: boolean) {
+function pintarRueda(g: CanvasRenderingContext2D, escena: Escena, estado: EstadoRueda, arte: Arte, quieto: boolean) {
   const { rueda, r } = escena, franjas = colores(estado), gajo = gajoDe(estado), ayuda = pista(estado);
-  // El pie.
-  g.beginPath(); g.moveTo(rueda.x - r * 0.18, rueda.y); g.lineTo(rueda.x - r * 0.62, rueda.y + r + 30); g.lineTo(rueda.x + r * 0.62, rueda.y + r + 30); g.lineTo(rueda.x + r * 0.18, rueda.y); g.closePath();
-  g.fillStyle = "#c98a3c"; g.fill(); g.strokeStyle = TINTA; g.lineWidth = 6; g.lineJoin = "round"; g.stroke();
-  g.beginPath(); g.arc(rueda.x, rueda.y, r + 10, 0, VUELTA); g.fillStyle = "#f2bd4b"; g.fill(); g.stroke();
+  const abajo = rueda.y + r * ARO + 26;
+  // El eje queda en la horquilla del pie, detrás de los gajos.
+  pintarEntero(g, arte.pie, rueda.x, abajo, (abajo - rueda.y + 24) * 382 / 301);
   franjas.forEach((color, i) => {
     const medio = (i - estado.giro) * gajo - Math.PI / 2;
     g.beginPath(); g.moveTo(rueda.x, rueda.y); g.arc(rueda.x, rueda.y, r, medio - gajo / 2, medio + gajo / 2); g.closePath();
     g.fillStyle = COLOR[color]; g.fill(); g.strokeStyle = TINTA; g.lineWidth = 5; g.stroke();
   });
+  if (lista(arte.aro)) {
+    const lado = r * ARO * 2;
+    g.save(); g.translate(rueda.x, rueda.y); g.rotate(-estado.giro * gajo); g.drawImage(arte.aro, -lado / 2, -lado / 2, lado, lado); g.restore();
+  }
   franjas.forEach((color, i) => {
-    const medio = (i - estado.giro) * gajo - Math.PI / 2, x = rueda.x + Math.cos(medio) * r * 0.68, y = rueda.y + Math.sin(medio) * r * 0.68, lado = r * (franjas.length > 4 ? 0.3 : 0.4);
+    const medio = (i - estado.giro) * gajo - Math.PI / 2, x = rueda.x + Math.cos(medio) * r * 0.62, y = rueda.y + Math.sin(medio) * r * 0.62, lado = r * (franjas.length > 4 ? 0.3 : 0.4);
     pintarDibujo(g, color, x, y, lado);
     if (ayuda?.gajo === i && ayuda.lado) {
       g.beginPath(); g.arc(x, y, lado * 0.82 + (quieto ? 0 : Math.sin(estado.tiempo * 8) * 5), 0, VUELTA);
@@ -152,29 +152,30 @@ function pintarRueda(g: CanvasRenderingContext2D, escena: Escena, estado: Estado
   g.beginPath(); g.arc(rueda.x, rueda.y, r * 0.2, 0, VUELTA); g.fillStyle = "#f2bd4b"; g.fill(); g.strokeStyle = TINTA; g.lineWidth = 5; g.stroke();
   pintarDibujo(g, "amarillo", rueda.x, rueda.y, r * 0.24);
   // Dónde caen las gotas: dos hojitas a los lados, sin taparlas.
-  const alto = rueda.y - r - 12, color = COLOR[arriba(estado)];
+  const alto = rueda.y - r * ARO - 2, color = COLOR[arriba(estado)];
   for (const lado of [-1, 1]) {
     g.beginPath(); g.moveTo(rueda.x + lado * 34, alto + 16); g.lineTo(rueda.x + lado * 66, alto - 34); g.lineTo(rueda.x + lado * 84, alto - 20); g.lineTo(rueda.x + lado * 62, alto + 20); g.closePath();
     g.fillStyle = color; g.fill(); g.strokeStyle = TINTA; g.lineWidth = 5; g.stroke();
   }
 }
 
-const LADO_GOTA = 40;
-function pintarGota(g: CanvasRenderingContext2D, color: ColorId, x: number, y: number, radio = LADO_GOTA) {
+function pintarGota(g: CanvasRenderingContext2D, color: ColorId, x: number, y: number, radio: number) {
   g.beginPath(); g.moveTo(x, y - radio * 1.75); g.bezierCurveTo(x + radio * 0.3, y - radio * 1.1, x + radio, y - radio * 0.65, x + radio, y);
   g.arc(x, y, radio, 0, Math.PI); g.bezierCurveTo(x - radio, y - radio * 0.65, x - radio * 0.3, y - radio * 1.1, x, y - radio * 1.75); g.closePath();
   g.fillStyle = COLOR[color]; g.fill(); g.strokeStyle = TINTA; g.lineWidth = 5; g.lineJoin = "round"; g.stroke();
   pintarDibujo(g, color, x, y + 2, radio * 1.1);
 }
 /** De la nube a la rueda; al final la gota queda apoyada en su borde. */
-const alturaDe = ({ nube, rueda, r }: Escena, caida: number) => { const sale = nube.y + 66, llega = rueda.y - r - LADO_GOTA - 8; return sale + (llega - sale) * caida; };
+const alturaDe = (escena: Escena, caida: number) => { const sale = escena.pico.y, llega = escena.rueda.y - escena.r * ARO - escena.gota - 4; return sale + (llega - sale) * caida; };
+/** Sale pequeña del pico y enseguida se hace grande. */
+const radioDe = ({ gota }: Escena, caida: number) => gota * Math.min(1, 0.4 + caida * 6);
 
 export const SEGUNDOS_EFECTO = 0.7;
 function pintarEfecto(g: CanvasRenderingContext2D, escena: Escena, { color, bien, cuando }: Efecto, tiempo: number) {
   const parte = (tiempo - cuando) / SEGUNDOS_EFECTO, { x } = escena.rueda, y = alturaDe(escena, 1);
   if (parte < 0 || parte >= 1) return;
   g.globalAlpha = 1 - parte * parte;
-  if (!bien) pintarGota(g, color, x + parte * 190, y - Math.sin(parte * Math.PI) * 90 + parte * parte * 120, LADO_GOTA * (1 - parte * 0.4));
+  if (!bien) pintarGota(g, color, x + parte * 190, y - Math.sin(parte * Math.PI) * 90 + parte * parte * 120, escena.gota * (1 - parte * 0.4));
   else for (let i = 0; i < 9; i++) {
     const a = Math.PI * (i + 0.5) / 9, lejos = 130 * Math.sqrt(parte), lado = 20 * (1 - parte * 0.6);
     g.fillStyle = TINTA; g.fillRect(x - Math.cos(a) * lejos - lado / 2 - 3, y + 30 - Math.sin(a) * lejos - lado / 2 - 3, lado + 6, lado + 6);
@@ -199,16 +200,16 @@ function pintarNoa(g: CanvasRenderingContext2D, { noa, rueda }: Escena, estado: 
 }
 
 export function pintar(g: CanvasRenderingContext2D, escena: Escena, estado: EstadoRueda, arte: Arte, efectos: readonly Efecto[], quieto: boolean) {
-  const { arco, nube, talla } = escena, siguiente = primera(estado);
+  const { arco, pico, nube, talla } = escena, siguiente = primera(estado);
   pintarFondo(g, escena, arte);
   pintarArcoiris(g, escena, estado, quieto);
   pintarReina(g, escena, estado, arte, quieto);
-  for (const lado of [-1, 1]) pintarNubecita(g, arco.x + lado * escena.radio * 0.8, arco.y + 6, 0.72 * talla);
-  pintarRueda(g, escena, estado, quieto);
+  for (const lado of [-1, 1]) pintarEntero(g, arte.nubecita, arco.x + lado * escena.radio * 0.8, arco.y + 44 * talla, 200 * talla);
+  pintarRueda(g, escena, estado, arte, quieto);
   if (!quieto) pintarSoplido(g, escena, estado);
-  for (const gota of estado.gotas) pintarGota(g, gota.color, nube.x + (gota === siguiente || quieto ? 0 : Math.sin(estado.tiempo * 3) * 5), alturaDe(escena, gota.caida));
-  // La nube tapa las gotas al salir.
-  pintarNubecita(g, nube.x, nube.y + (quieto ? 0 : Math.sin(estado.tiempo * 2) * 4), 0.95);
+  for (const gota of estado.gotas) pintarGota(g, gota.color, pico.x + (gota === siguiente || quieto ? 0 : Math.sin(estado.tiempo * 3) * 5), alturaDe(escena, gota.caida), radioDe(escena, gota.caida));
+  // El pico de la nube tapa las gotas al salir.
+  pintarEntero(g, arte.nube, pico.x, pico.y + (quieto ? 0 : Math.sin(estado.tiempo * 2) * 3), nube);
   for (const efecto of efectos) pintarEfecto(g, escena, efecto, estado.tiempo);
   pintarNoa(g, escena, estado, arte, quieto);
 }

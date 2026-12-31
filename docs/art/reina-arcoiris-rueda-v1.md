@@ -4,7 +4,7 @@ Dossier del arte del duelo de la rueda de colores. Ticket: [Prompts del arte del
 
 ## Estado
 
-Sin generar. El juego ya funciona con dibujos provisionales: las poses de siempre de la Reina, la nube y la rueda por código y el cielo de la avioneta.
+Las cuatro láminas están generadas y montadas ([Montar el arte del duelo de la Reina Arcoíris](https://github.com/Mocheto/super-noa/issues/732)) con `prototypes/tools/rueda-reina-recorte.py`. De la nube sale otra sin joya ni pico (`sprites/rueda-nubecita-v1.webp`), para los pies del arcoíris.
 
 ## Qué hace falta
 

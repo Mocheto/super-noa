@@ -4,20 +4,20 @@
  */
 import "../../textos/zonas/minijuegos.rueda";
 import { useEffect, useRef, useState, type PointerEvent } from "react";
-import { bossCatalog } from "./bosses";
 import { cargarImagen } from "../comun/cargaImagenes";
 import { animarLienzo, useAviso, useDuelo, type ModoDuelo, type PropsDueloConTraje } from "./duelo";
 import { firstConnectedGamepad } from "../comun/gamepad";
 import { MarcoDuelo } from "./MarcoDuelo";
 import { aciertos, ARCOIRIS, avanzar, completado, empezarRueda, meta, pista, retoConseguido, type ColorId, type EstadoRueda, type Orden, type Suceso } from "./ruedaReina";
 import { crearSonidoRueda } from "./ruedaReinaSonido";
-import { anguloEn, COLOR, enLaRueda, escenaPara, gajosDe, gajoTocado, pintar, SEGUNDOS_EFECTO, type Arte, type Efecto } from "./ruedaPintura";
+import { anguloEn, COLOR, enLaRueda, escenaPara, gajosDe, gajoTocado, pintar, REINA, SEGUNDOS_EFECTO, type Arte, type Efecto } from "./ruedaPintura";
 import { dibujoDeNoa } from "../progreso/trajes";
 import { t, type ClaveTexto } from "../../textos/index.ts";
 import { Texto } from "../../textos/Texto";
 import "./ruedaReina.css";
 
-const pose = (n: number) => `${bossCatalog["rainbow-queen"].assetPrefix}-${n}.webp`;
+const RUTA = "./assets/sprites/";
+const HOJA_REINA = `${RUTA}rueda-reina-v1.webp`;
 /** Lo que hay que mover el dedo, en radianes, para que sea girar y no tocar. */
 const ARRASTRE = 0.12;
 
@@ -64,7 +64,8 @@ export function RuedaReinaGame({ reduceMotion, traje, ...props }: PropsDueloConT
 
   useEffect(() => {
     arteRef.current = {
-      cielo: cargarImagen("./assets/worlds/cielo-avioneta-v1.webp"), quieta: cargarImagen(pose(0)), magia: cargarImagen(pose(2)), risa: cargarImagen(pose(4)),
+      vertical: cargarImagen("./assets/worlds/rueda-fondo-v1.webp"), apaisado: cargarImagen("./assets/worlds/rueda-fondo-apaisado-v1.webp"),
+      reina: cargarImagen(HOJA_REINA), nube: cargarImagen(`${RUTA}rueda-nube-v1.webp`), nubecita: cargarImagen(`${RUTA}rueda-nubecita-v1.webp`), aro: cargarImagen(`${RUTA}rueda-aro-v1.webp`), pie: cargarImagen(`${RUTA}rueda-pie-v1.webp`),
       hoja: cargarImagen(dibujoDeNoa(traje, "hoja").src), victoria: cargarImagen(dibujoDeNoa(traje, "victoria").src),
     };
   }, [traje]);
@@ -159,10 +160,10 @@ export function RuedaReinaGame({ reduceMotion, traje, ...props }: PropsDueloConT
   };
 
   const rotulo = aviso?.uy ? aviso.clave : ayuda ? "minijuegos.rueda.compas.gira.rotulo" : aviso?.clave;
-  const reina = (n: number) => <img className="rueda-retrato" src={pose(n)} alt="" />;
+  const reina = (pose: number) => <span className="rueda-retrato" style={{ backgroundImage: `url("${HOJA_REINA}")`, backgroundPositionX: `${pose * 100 / 3}%` }} aria-hidden="true" />;
 
   return <MarcoDuelo {...props} id="rueda" boss="rainbow-queen" duelo={duelo} onEmpezar={empezar} onDejar={dejar} reto={Boolean(vista?.reto)}
-    textos={TEXTOS} retrato={reina(0)} premio={reina(4)}>
+    textos={TEXTOS} retrato={reina(REINA.quieta)} premio={reina(REINA.risa)}>
     <div className="duelo-marco">
       <canvas ref={lienzoRef} role="img" aria-label={t("minijuegos.rueda.escena.oculto", { n: vista?.aciertos ?? 0, total: vista?.total ?? meta({ practica: false }) })}
         onPointerDown={coger} onPointerMove={mover} onPointerUp={soltar} onPointerCancel={soltar} />

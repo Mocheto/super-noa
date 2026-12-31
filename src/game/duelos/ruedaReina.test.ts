@@ -137,12 +137,12 @@ test("en la partida la ayuda solo sale tras dos fallos seguidos, y las gotas baj
 
 test("la escena cabe en cualquier pantalla y se toca el gajo que se ve", () => {
   for (const [ancho, alto] of [[800, 1200], [360, 640], [740, 340], [1280, 760], [600, 590], [600, 760]]) {
-    const escena = escenaPara(ancho, alto), { rueda, r, arco, radio, nube, noa } = escena, cual = `${ancho}×${alto}`;
-    assert.ok(rueda.x - r - 12 >= 0 && rueda.x + r + 12 <= escena.ancho && rueda.y + r + 12 <= escena.alto, `la rueda en ${cual}`);
+    const escena = escenaPara(ancho, alto), { rueda, r, arco, radio, pico, gota, noa } = escena, cual = `${ancho}×${alto}`;
+    assert.ok(rueda.x - r * 1.1 >= 0 && rueda.x + r * 1.1 <= escena.ancho && rueda.y + r * 1.1 + 26 <= escena.alto, `la rueda en ${cual}`);
     assert.ok(arco.x - radio >= 0 && arco.x + radio <= escena.ancho && arco.y - radio >= 0, `el arcoíris en ${cual}`);
     assert.ok(noa.x >= 60 && noa.x <= escena.ancho - 60 && noa.y < escena.alto, `Noa en ${cual}`);
     // La gota se ve caer un buen trecho.
-    assert.ok(rueda.y - r - nube.y >= 170, `la caída en ${cual}`);
+    assert.ok(rueda.y - r * 1.1 - gota - pico.y >= 100, `la caída en ${cual}`);
     for (const ronda of [0, 1, 2]) {
       const total = ARCOIRIS[ronda].length;
       for (let gajo = 0; gajo < total; gajo++) {

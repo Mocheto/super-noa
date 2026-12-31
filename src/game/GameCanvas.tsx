@@ -7,7 +7,7 @@ import { SecretShop } from "./SecretShop";
 import "./secretDoors.css";
 import { TouchControls } from "./TouchControls";
 import { cssAssetUrl, dibujarConMapas, fondoDeNivel, getImage, getLevelAssets, precargarPantalla, siluetaDorada } from "./assets";
-import { dibujoDeNoa, TRAJE_DE_SIEMPRE, type PoseNoa, type TrajeId } from "./trajes";
+import { dibujoDeNoa, GATA_CELDA, TRAJE_DE_SIEMPRE, type PoseNoa, type TrajeId } from "./trajes";
 import { drawCastleSprite, drawTinySparkle } from "./renderingShared.ts";
 import { drawEnemy } from "./enemyRendering.ts";
 import { drawAmbientForeground, drawBackground } from "./backgroundRendering.ts";
@@ -933,10 +933,9 @@ export function GameCanvas({ level, hud, running, onLoseLife, onComplete, onBoss
           // la bola de lana y la punta de la cola.
           pintar(x - 64, Math.round(player.y - 61), 165, 130);
         } else if (usesCatRunSprite) {
-          // Al correr, Noa gata usa una pose propia y un pequeño balanceo de
-          // pasos, sin volver a la hoja de sprites que cortaba las orejas.
-          const stepBob = runningFrame % 2 === 0 ? 0 : 2;
-          pintar(x - 65, Math.round(player.y - 54 + stepBob), 170, 125);
+          // Los mismos cuatro pasos, y al mismo ritmo, que Noa sin transformar. Sus celdas de 360 llevan los pies en
+          // 350; se dibujan algo más pequeñas para que con las orejas mida lo mismo que la gata quieta.
+          pintar(runningFrame * GATA_CELDA, 0, GATA_CELDA, GATA_CELDA, x - 44, Math.round(player.y + player.height - 119), 124, 121);
         } else if (usesCleanCatJump) {
           // El PNG de salto incluye margen transparente para que no se corten
           // orejas ni cola. Lo ampliamos para conservar el tamaño de Noa.

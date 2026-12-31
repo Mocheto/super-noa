@@ -4,7 +4,8 @@ Cada dibujo nuevo ocupa el sitio del dibujo del peto al que sustituye (misma alt
 el juego usa los mismos recortes con cualquier traje.
 
 Entrada: la carpeta con `<traje>-quieta`, `-correr`, `-salto`, `-gata`, `-nadar` y `-gestos` (y `-tijera` si las tijeras se repitieron aparte).
-Salida (WebP sin pérdida): public/assets/sprites/noa-<traje>-*-v1.webp.
+Salida (WebP sin pérdida): public/assets/sprites/noa-<traje>-*-v1.webp (la gata corriendo, en prototypes/assets/gata-corriendo/; después,
+`gata-pasos.py` monta con ella los cuatro pasos).
 
 Uso: uv run --with pillow --with numpy --with scipy python prototypes/tools/trajes-recorte.py CARPETA TRAJE
 Las cajas de `CAJAS` (dónde está cada dibujo en las láminas de varios) se miden a ojo en cada traje.
@@ -17,6 +18,8 @@ from PIL import Image
 from scipy import ndimage
 
 SPRITES = Path(__file__).resolve().parents[2] / "public" / "assets" / "sprites"
+# La gata corriendo no va al juego: de ella y de la hoja salen sus cuatro pasos (`gata-pasos.py`).
+CORRIENDO = Path(__file__).resolve().parents[1] / "assets" / "gata-corriendo"
 
 # (izquierda, arriba, derecha, abajo) en píxeles de cada lámina.
 CAJAS = {
@@ -101,12 +104,16 @@ def colocar(lienzo, figura, hueco, escala=None):
     return escala
 
 
+def carpeta_de(nombre):
+    return CORRIENDO if "cat-run" in nombre else SPRITES
+
+
 def peto(nombre):
-    return Image.open(SPRITES / f"{nombre}.webp").convert("RGBA")
+    return Image.open(carpeta_de(nombre) / f"{nombre}.webp").convert("RGBA")
 
 
 def guardar(imagen, nombre):
-    ruta = SPRITES / f"{nombre}.webp"
+    ruta = carpeta_de(nombre) / f"{nombre}.webp"
     imagen.save(ruta, "WEBP", lossless=True, quality=100, method=6)
     print(ruta.name, imagen.size, f"{ruta.stat().st_size // 1024} KB")
 

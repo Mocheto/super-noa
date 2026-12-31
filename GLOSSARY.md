@@ -800,6 +800,28 @@ _Avoid_: Fallo (en lo que lee Noa), golpe, vida
 Su travesura en el segundo arcoíris: mueve la rueda un gajo mientras cae la gota; con la rueda bien cogida no puede.
 _Avoid_: Ataque
 
+## La ruta del tesoro del Capitán Celeste
+
+**La ruta del tesoro**:
+Duelo de la 5-3 en el que Noa dibuja con el dedo el camino de su barquito para coger las monedas y llegar al cofre, en tres viajes.
+_Avoid_: Cañones de colores (el duelo anterior), carrera
+
+**Camino**:
+La línea que dibuja el dedo y que el barco sigue; se pinta de naranja donde pasa por un nubarrón.
+_Avoid_: Ruta (para la línea), trayectoria
+
+**Viaje**:
+Cada una de las tres partes del duelo: unas monedas y un cofre, que se abre cuando están todas.
+_Avoid_: Ronda, nivel
+
+**Diana**:
+Círculo rojo que avisa de dónde va a caer una bala del Capitán.
+_Avoid_: Objetivo, mira
+
+**Golpe**:
+Chocar con un nubarrón o estar en la diana cuando cae la bala: el barco da vueltas y se borra el camino, sin perder nada.
+_Avoid_: Vida, fallo (en lo que lee Noa)
+
 ## Piedra, papel o tijera
 
 **Bocadillo del guardián**:

@@ -1,0 +1,18 @@
+/* «La ruta del tesoro» (issue 750). El armazón está en `duelo.css`. */
+.ruta-juego { --duelo-fondo: #24617f; --duelo-escena: #8fd0f5; }
+.ruta-juego .ruta-cuenta { flex-direction: column; gap: 6px; }
+.ruta-cuenta span { display: flex; gap: 6px; }
+.ruta-cuenta svg { display: block; width: 44px; height: 38px; }
+.ruta-cuenta i { width: 22px; height: 22px; border: 3px solid var(--ciruela, #2f1d33); border-radius: 50%; background: #e6dccb; }
+.ruta-cuenta i.is-cogida { background: #ffd43b; }
+.ruta-retrato { display: block; flex: none; height: 150px; width: auto; margin-inline: auto; }
+/* Bajo el marcador, a un lado del Capitán: en el cielo taparía el camino. */
+.ruta-juego .duelo-rotulo { top: 118px; left: 10px; transform: none; }
+
+@media (max-width: 500px) { .ruta-cuenta svg { width: 28px; height: 24px; } .ruta-cuenta i { width: 14px; height: 14px; border-width: 2px; } .ruta-juego .duelo-rotulo { top: 78px; font-size: 20px; } }
+@media (orientation: landscape) and (max-height: 540px) {
+  .ruta-retrato { height: 64px; }
+  .ruta-cuenta svg { width: 26px; height: 22px; }
+  .ruta-cuenta i { width: 13px; height: 13px; border-width: 2px; }
+  .ruta-juego .duelo-rotulo { top: 68px; left: 6px; }
+}

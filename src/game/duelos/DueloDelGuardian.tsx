@@ -1,14 +1,12 @@
 import { lazy, Suspense, type ComponentType } from "react";
 import type { PropsDuelo, PropsDueloConTraje } from "./duelo";
 import type { SoundKind } from "../partida/GameCanvas";
-import { isGuardianGameId } from "./guardianGameIds";
 import type { BossId, Power } from "../comun/types";
 import type { TrajeId } from "../progreso/trajes";
 import { Texto } from "../../textos/Texto";
 
-// Cada duelo va en su propio bloque, con sus textos (zonas `duelos`, `juegos` y la de cada minijuego).
+// Cada duelo va en su propio bloque, con sus textos (zonas `duelos` y la de cada minijuego).
 const BossBattle = lazy(() => import("./BossBattle").then((module) => ({ default: module.BossBattle })));
-const GuardianMiniGame = lazy(() => import("./GuardianMiniGame").then((module) => ({ default: module.GuardianMiniGame })));
 const SantaBossBattle = lazy(() => import("./SantaBossBattle").then((module) => ({ default: module.SantaBossBattle })));
 
 /** Los duelos que se ganan sin castigo: reciben todos lo mismo. Uno nuevo se añade aquí y nada más. */
@@ -19,6 +17,7 @@ const DUELOS: Partial<Record<BossId, ComponentType<PropsDueloConTraje>>> = {
   "great-wolf": lazy(() => import("./PuenteLoboGame").then((module) => ({ default: module.PuenteLoboGame }))),
   "polar-bear": lazy(() => import("./NieveOsaGame").then((module) => ({ default: module.NieveOsaGame }))),
   "rainbow-queen": lazy(() => import("./RuedaReinaGame").then((module) => ({ default: module.RuedaReinaGame }))),
+  "sky-captain": lazy(() => import("./RutaCapitanGame").then((module) => ({ default: module.RutaCapitanGame }))),
   "mago-puf": lazy(() => import("../taller/MagoPufGame").then((module) => ({ default: module.MagoPufGame }))),
   "queen-bee": lazy(() => import("./BeeNinjaGame").then((module) => ({ default: module.BeeNinjaGame }))),
   "maestra-armonia": lazy(() => import("./ArmoniaDrumGame").then((module) => ({ default: module.ArmoniaDrumGame }))),
@@ -51,7 +50,7 @@ type Props = {
   playSound: (sound: SoundKind) => void;
 };
 
-/** El duelo del guardián de la pantalla: uno de `DUELOS`, un juego de guardián, piedra, papel o tijera, o la batalla de saltos. */
+/** El duelo del guardián de la pantalla: uno de `DUELOS`, piedra, papel o tijera, o la batalla de saltos. */
 export function DueloDelGuardian({ level, levelRun, paused, muted, musicVolume, effectsVolume, reduceMotion, levelCompleted, apples, power, traje, bossReplay,
   onSpendApple, onRestartLevel, onAbandon, onFinishReplay, onWin, playSound }: Props) {
   const { boss } = level, clave = `${level.id}-${levelRun}`;
@@ -68,7 +67,6 @@ export function DueloDelGuardian({ level, levelRun, paused, muted, musicVolume, 
       ? <SantaBossBattle key={clave} traje={traje} bossId={boss} paused={paused} apples={apples} onSpendApple={onSpendApple} onRestartLevel={onRestartLevel}
         onAbandon={onAbandon} onWin={onWin} playSound={playSound} />
       : Duelo ? <Duelo key={clave} {...final} traje={traje} muted={muted} musicVolume={musicVolume} effectsVolume={effectsVolume} reduceMotion={reduceMotion} levelCompleted={levelCompleted} />
-        : isGuardianGameId(boss) ? <GuardianMiniGame key={clave} {...final} {...manzanas} bossId={boss} />
-          : <BossBattle key={clave} {...final} {...manzanas} traje={traje} bossId={boss} />}
+        : <BossBattle key={clave} {...final} {...manzanas} traje={traje} bossId={boss} />}
   </Suspense>;
 }

@@ -7,7 +7,6 @@ import {
   responseStart, risingEdge, scoreLength, songStartAfterPause, validateScore, type DrumScore,
 } from "./armoniaDrum.ts";
 import { bossCatalog } from "./bosses.ts";
-import { guardianGames, isGuardianGameId } from "./guardianGames.ts";
 import { levels } from "../niveles/levels.ts";
 import { parseProgress, serializeProgress } from "../progreso/progress.ts";
 import { musicaDePantalla } from "../interfaz/musicaDePantalla.ts";
@@ -31,8 +30,6 @@ test("el tambor de Armonía es el duelo de la Maestra Armonía y sus recursos ex
 });
 
 test("el duelo de polillas y El eco musical se retiran y el reto pide no dejar escapar ningún golpe", () => {
-  assert.equal(isGuardianGameId("maestra-armonia"), false);
-  assert.equal("maestra-armonia" in guardianGames, false);
   for (const path of ["./ArmoniaRhythmGame.tsx", "./armoniaRhythm.ts"]) assert.equal(source(path), false, path);
   for (const path of ["worlds/armonia-rhythm-background-v1.webp", "atlases/armonia-rhythm-sprites-v1.webp"]) assert.equal(asset(path), false, path);
   const armonia = bossCatalog["maestra-armonia"];

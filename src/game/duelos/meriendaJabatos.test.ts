@@ -8,7 +8,6 @@ import {
   type MeriendaScore,
 } from "./meriendaJabatos.ts";
 import { bossCatalog } from "./bosses.ts";
-import { guardianGames, isGuardianGameId } from "./guardianGames.ts";
 import { levels } from "../niveles/levels.ts";
 import { parseProgress, serializeProgress } from "../progreso/progress.ts";
 import { musicaDePantalla } from "../interfaz/musicaDePantalla.ts";
@@ -40,10 +39,6 @@ test("la merienda de los jabatos es el duelo del Gran Jabalí en la 4-3 y sus re
 });
 
 test("«Esquiva la carrera» se retira y el reto pide que ningún jabato se quede con hambre", () => {
-  assert.equal(isGuardianGameId("great-boar"), false);
-  assert.equal("great-boar" in guardianGames, false);
-  assert.doesNotMatch(read("./guardianGames.ts"), /dodgeOptions|choiceAnswer|Esquiva la carrera/);
-  assert.doesNotMatch(read("./GuardianMiniGame.tsx"), /great-boar|choiceAnswer/);
   assert.ok(asset("sprites/guardian-game-icons-v1.webp"), "se conserva el atlas de iconos");
   const boar = bossCatalog["great-boar"];
   assert.equal(boar.challenge.id, "perfect-game");

@@ -2,7 +2,6 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import test from "node:test";
 import { bossCatalog } from "./bosses.ts";
-import { guardianGames, isGuardianGameId } from "./guardianGames.ts";
 import { musicaDePantalla } from "../interfaz/musicaDePantalla.ts";
 
 const read = (ruta: string) => readFileSync(new URL(ruta, import.meta.url), "utf8");
@@ -14,15 +13,11 @@ test("el duelo de Aurora Celeste es «El vuelo de Aurora» y el de la Reina Tric
   assert.equal(musicaDePantalla("boss", { world: 1, boss: "aurora-celeste" }, { shopActive: false, paused: false, muted: false, musicVolume: 100, starActive: false }).mundo.playing, false, "la música del mundo se silencia durante el duelo");
   assert.equal(musicaDePantalla("boss", { world: 1, boss: "triceratops-queen" }, { shopActive: false, paused: false, muted: false, musicVolume: 100, starActive: false }).mundo.playing, false, "la música del mundo se silencia durante el duelo");
   for (const id of ["aurora-celeste", "triceratops-queen"] as const) {
-    assert.equal(isGuardianGameId(id), false, id);
-    assert.equal(id in guardianGames, false, id);
     assert.equal(bossCatalog[id].challenge.id, "perfect-game", `${id}: la corona es ganar sin fallos`);
   }
 });
 
 test("«SALVA EL HUEVO» y «UNE LAS ESTRELLAS» se retiran; quedan los iconos del atlas", () => {
-  assert.doesNotMatch(read("./guardianGames.ts"), /laneOptions|starOptions|SALVA EL HUEVO|UNE LAS ESTRELLAS/);
-  assert.doesNotMatch(read("../../textos/es/juegos.ts"), /SALVA EL HUEVO|UNE LAS ESTRELLAS/);
   assert.ok(existsSync(new URL("../../../public/assets/sprites/guardian-game-icons-v1.webp", import.meta.url)), "se conserva el atlas de iconos");
 });
 

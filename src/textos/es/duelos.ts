@@ -67,19 +67,8 @@ export const duelos = {
   abandonar: {
     titulo: { rotulo: "{pictograma:mapa} ¿MAPA?" },
     duelo: { juntos: "Este duelo empezará de nuevo cuando vuelvas. Tus pegatinas encontradas siguen guardadas." },
-    juego: { juntos: "Este juego empezará de nuevo cuando vuelvas. Tus pegatinas encontradas siguen guardadas." },
     seguir: { rotulo: "{pictograma:jugar} SEGUIR" },
     salir: { rotulo: "{pictograma:mapa} MAPA" },
-  },
-  guardian: {
-    ronda: { rotulo: "{pictograma:reto} RONDA {n}/{total}" },
-    reto: { rotulo: "{pictograma:marco} SIN ERRORES", juntos: "Reto de amistad: completa las cinco rondas sin equivocarte." },
-    oportunidades: { oculto: { one: "{n} oportunidad", other: "{n} oportunidades" } },
-    perdido: { juntos: "No pasa nada. Ya sabes cómo se juega y puedes probar otra vez." },
-    casiPista: { juntos: "Casi. Mira la pista y prueba otra vez." },
-    completado: { rotulo: "{pictograma:estrella} ¡MUY BIEN!" },
-    otraVez: { rotulo: "{pictograma:otra-vez} ¡OTRA VEZ!" },
-    armadura: { juntos: "La armadura dorada de Noa sigue brillando durante el juego." },
   },
   santa: {
     "santa-claus": {

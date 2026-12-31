@@ -9,7 +9,6 @@ import {
   targetVisible, throwPulses, validateScore, type Score, type ScoreItem,
 } from "./beeNinja.ts";
 import { bossCatalog } from "./bosses.ts";
-import { guardianGames, isGuardianGameId } from "./guardianGames.ts";
 import { levels } from "../niveles/levels.ts";
 import { parseProgress, serializeProgress } from "../progreso/progress.ts";
 import { musicaDePantalla } from "../interfaz/musicaDePantalla.ts";
@@ -78,8 +77,6 @@ test("la canción y los efectos usan todos los samples y conservan el sonido de 
 });
 
 test("Flores para la colmena se retira y el reto pide no dejar caer ninguna flor", () => {
-  assert.equal(isGuardianGameId("queen-bee"), false);
-  assert.equal("queen-bee" in guardianGames, false);
   const melisa = bossCatalog["queen-bee"];
   assert.equal(melisa.challenge.id, "perfect-game");
   assert.match(melisa.challenge.label, /sin dejar caer ninguna/);

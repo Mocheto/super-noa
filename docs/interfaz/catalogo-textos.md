@@ -14,18 +14,18 @@ Todo texto visible de Super Noa vive en `src/textos/es/` y se pide por **clave**
 | `src/textos/pictogramas.ts` | Los 51 nombres de pictograma y su emoji provisional. |
 | `src/textos/exportar.ts` | Exportación a JSON con plurales ICU; la usa `npm run textos:json`. |
 
-Zonas actuales: `partida`, `ventanas`, `inicio`, `mapa`, `coleccion`, `duelos`, `minijuegos`, `adultos` (textos de la interfaz) y `pantallas`, `temas`, `mundos`, `caminos`, `paseos`, `pegatinas`, `amigos`, `guardianes`, `juegos` (textos de los datos), además de `casa` y `trajes`.
+Zonas actuales: `partida`, `ventanas`, `inicio`, `mapa`, `coleccion`, `duelos`, `minijuegos`, `adultos` (textos de la interfaz) y `pantallas`, `temas`, `mundos`, `caminos`, `paseos`, `pegatinas`, `amigos` y `guardianes` (textos de los datos), además de `casa` y `trajes`.
 
 ## Zonas base y diferidas
 
 Para que el bloque principal no cargue los textos de pantallas que aún no se han abierto (issue [Cargar los textos por zona sin que Noa vea nunca una clave](https://github.com/Mocheto/super-noa/issues/301)), las zonas se reparten así:
 
 - **Base** (`es/base.ts`, siempre cargadas): `partida`, `ventanas`, `inicio`, `mapa`, `coleccion`, `adultos`, `pantallas`, `temas`, `mundos`, `caminos`, `pegatinas`, `guardianes` (los leen el álbum y el mapa) y `minijuegos.tienda`.
-- **Diferidas** (`src/textos/zonas/`): `duelos`, `juegos`, `amigos`, `paseos`, `casa`, `trajes` y cada minijuego: `minijuegos.comun`, `.abeja`, `.tambor`, `.merienda`, `.vuelo`, `.nido`, `.gatitos` y `.avioneta`.
+- **Diferidas** (`src/textos/zonas/`): `duelos`, `amigos`, `paseos`, `casa`, `trajes` y cada minijuego: `minijuegos.comun`, `.abeja`, `.tambor`, `.merienda`, `.vuelo`, `.nido`, `.ruta` (y los demás duelos de lienzo), `.gatitos` y `.avioneta`.
 
 Una zona diferida se registra cuando se evalúa el módulo que la usa, porque ese módulo la importa con un `import` estático de efecto, por ejemplo `import "../textos/zonas/duelos";`. En ESM las dependencias se evalúan antes, así que la zona está registrada antes de cualquier `t()` y viaja en el mismo bloque que su pantalla, y `t()` sigue siendo síncrono. Si aun así se pide una clave de una zona sin cargar, en desarrollo y en las pruebas `t()` falla en el acto; en producción devuelve una cadena vacía y lo avisa en la consola. Noa ve un hueco, nunca la clave.
 
-Los datos que usa la navegación sin abrir la pantalla van aparte de sus textos: `friendData.ts` (amigos sin textos) frente a `friends.ts`, `guardianGameIds.ts` frente a `guardianGames.ts` y `restStops.ts` frente a `restStopNiveles.ts`.
+Los datos que usa la navegación sin abrir la pantalla van aparte de sus textos: `friendData.ts` (amigos sin textos) frente a `friends.ts` y `restStops.ts` frente a `restStopNiveles.ts`.
 
 ### Añadir textos a una zona diferida o crear una
 
@@ -86,7 +86,6 @@ Los datos declarativos **no llevan texto**: tienen un identificador y leen su te
 | Pegatina (`stickers.ts`) | `sticker-1-1` | `pegatinas.<id>.nombre`, `.pista.juntos` |
 | Amigo (`friends.ts`) | `slime` | `amigos.<tipo>.nombre`, `.muerde.juntos`, `.consejo.juntos`; `amigos.comida.*` |
 | Guardián (`bosses.ts`) | `shark-captain` | `guardianes.<id>.nombre`, `.presentacion.juntos`, `.reto.juntos` |
-| Juego de guardián (`guardianGames.ts`) | `sky-captain` | `juegos.<id>.titulo`, `.instruccion.juntos`, `.pista`, `.exito`, `.opciones.<opción>.rotulo` |
 
 El `rotulo` de un nombre es la palabra corta («ERIZOS»); su `juntos` conserva el título largo («El jardín de los erizos»).
 

@@ -30,8 +30,8 @@ export const guardianes = {
   },
   "sky-captain": {
     nombre: { rotulo: "CAPITAN CELESTE", juntos: "Capitán Celeste" },
-    presentacion: { juntos: "El capitán de la flota te reta por el tesoro de las nubes." },
-    reto: { juntos: "Despeja las cinco nubes sin equivocarte para conseguir su marco de nubes." },
+    presentacion: { juntos: "El capitán de la flota te reta a encontrar sus tres tesoros entre las nubes." },
+    reto: { juntos: "Recibe dos golpes como mucho para conseguir su marco de nubes." },
   },
   "vampire-count": {
     nombre: { rotulo: "CONDE VAMPIRO", juntos: "Conde Vampiro" },

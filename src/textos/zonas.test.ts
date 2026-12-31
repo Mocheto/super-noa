@@ -65,7 +65,7 @@ function cierre(inicio: string): Set<string> {
   return vistos;
 }
 
-/** Comienzos de clave escritos en el código: cadenas y la parte fija de las plantillas (`juegos.${id}.titulo` → `juegos.`). Los comentarios no cuentan. */
+/** Comienzos de clave escritos en el código: cadenas y la parte fija de las plantillas (`guardianes.${id}.nombre` → `guardianes.`). Los comentarios no cuentan. */
 function clavesDe(fuente: ts.SourceFile): Array<{ clave: string; linea: number }> {
   const resultado: Array<{ clave: string; linea: number }> = [];
   const visitar = (nodo: ts.Node) => {

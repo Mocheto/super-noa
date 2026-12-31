@@ -48,8 +48,8 @@ Lista cerrada. Una palabra nueva entra solo si llega con su pictograma, y entonc
 
 | Grupo | Palabras |
 |---|---|
-| Verbos (imperativo) | SALTA, CORRE, CAMINA, NADA, SUBE, BAJA, TOCA, MIRA, BUSCA, SIGUE, JUEGA, VUELVE, ESPERA, PASA, ENTRA, SAL, ABRE, LANZA, CORTA, DA, GOLPEA, ELIGE, GUARDA, EMPIEZA, PRUEBA, ESCUCHA, SALUDA, ACARICIA, GIRA (en la rueda de colores, con el aro sobre el color), APRIETA y SUELTA (en las piedras de lava, con la marca del salto) |
-| Partida | VIDAS, MANZANA, GATO, GATITO, LANA, PEGATINA, ESTRELLA, CAJA, BANDERA, META, CAMINO, PUERTA, SALA, LLAVE, NUBE, AGUA, LAVA, HIELO, AIRE, FLOR, PINCHOS |
+| Verbos (imperativo) | SALTA, CORRE, CAMINA, NADA, SUBE, BAJA, TOCA, MIRA, BUSCA, SIGUE, JUEGA, VUELVE, ESPERA, PASA, ENTRA, SAL, ABRE, LANZA, CORTA, DA, GOLPEA, ELIGE, GUARDA, EMPIEZA, PRUEBA, ESCUCHA, SALUDA, ACARICIA, GIRA (en la rueda de colores, con el aro sobre el color), APRIETA y SUELTA (en las piedras de lava, con la marca del salto), DIBUJA (en la ruta del tesoro, con el dedo que recorre el camino) |
+| Partida | VIDAS, MANZANA, GATO, GATITO, LANA, PEGATINA, ESTRELLA, CAJA, BANDERA, META, CAMINO, PUERTA, SALA, LLAVE, NUBE, AGUA, LAVA, HIELO, AIRE, FLOR, PINCHOS, COFRE (en la ruta del tesoro, con el cofre que brilla) |
 | Lugares y menús | MAPA, MUNDO, PANTALLA, INICIO, ALBUM, AMIGOS, JEFES, POSTAL, SECRETO, FIESTA, TIENDA, PASEO |
 | Controles | JUGAR, PAUSA, SONIDO, SIN SONIDO, CERRAR, SEGUIR, OTRA VEZ, ATRAS, ARRIBA, ABAJO, IZQUIERDA, DERECHA |
 | Elogios y avisos | ¡BIEN!, ¡MUY BIEN!, ¡BRAVO!, ¡GENIAL!, ¡CASI!, ¡OJO!, ¡CUIDADO!, ¡HOLA!, ¡ADIOS! |
@@ -283,7 +283,6 @@ Los datos se reescriben al migrar cada superficie al catálogo de textos ([Texto
 | Amigo (`friends.ts`) | nombre y «¿muerde?» | consejo y comida | «No muerde: ¡solo hace cosquillas!» → **😊 NO MUERDE** · _¡Solo hace cosquillas!_ |
 | Paseo de los amigos (`restStops.ts`) | saludo de 1–3 palabras | — (en partida, sin capa) | «¡Soy blandita y saltarina!» → **¡HOLA, NOA!**; despedida → **¡ADIOS!** |
 | Guardián (`bosses.ts`) | nombre y **👑 RETO** | presentación y premio | «El guardián del mar quiere jugar contigo…» → **DON ALETA** · _El guardián del mar quiere jugar contigo._ |
-| Juego de guardián (`guardianGames.ts`) | título e instrucción de 2–3 palabras | instrucción completa antes de empezar | «Protege los huevos» · «Mira dónde cae el huevo y coloca allí la cesta.» → **🥚 SALVA EL HUEVO** · _Mira dónde cae el huevo y pon allí la cesta._ |
 | Minijuego rítmico (práctica, avisos) | orden de 1–2 palabras al compás | explicación antes de empezar | «Flor: un corte cuando llega a la varita.» → **🌸 ¡CORTA!** · _Corta la flor cuando llegue a la varita._ |
 | Final de minijuego | **⭐ ¡PERFECTO!** / **¡MUY BIEN!** / **↺ OTRA VEZ** | premio en una frase | «¡No ha caído ni una flor! Melisa te regala su marco…» → **⭐ ¡PERFECTO!** · _Melisa te regala su marco._ |
 

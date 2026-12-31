@@ -16,7 +16,8 @@ import { DRAGONA, dondeNoa, escenaPara, pintar, type Arte } from "./lavaPintura"
 import { MarcoDuelo } from "./MarcoDuelo";
 import "./lavaRubi.css";
 
-const HOJA = "./assets/atlases/volcano-characters-v1.webp";
+const RUTA = "./assets/sprites/";
+const HOJA = `${RUTA}lava-dragona-v1.webp`;
 
 type Vista = { piedras: number; total: number; ganado: boolean; reto: boolean };
 type Aviso = { clave: ClaveTexto; uy: boolean };
@@ -56,8 +57,9 @@ export function LavaRubiGame({ reduceMotion, traje, ...props }: PropsDueloConTra
 
   useEffect(() => {
     arteRef.current = {
-      fondo: cargarImagen("./assets/worlds/world-10.webp"), dragona: cargarImagen(HOJA), terreno: cargarImagen("./assets/atlases/volcano-terrain-v1.webp"),
-      lava: cargarImagen("./assets/sprites/lava-surface-v1.webp"), chorro: cargarImagen("./assets/sprites/lava-jet-v1.webp"),
+      vertical: cargarImagen("./assets/worlds/lava-fondo-v1.webp"), apaisado: cargarImagen("./assets/worlds/lava-fondo-apaisado-v1.webp"),
+      dragona: cargarImagen(HOJA), piedra: cargarImagen(`${RUTA}lava-piedra-v1.webp`), piedraRubi: cargarImagen(`${RUTA}lava-piedra-rubi-v1.webp`), isla: cargarImagen(`${RUTA}lava-isla-v1.webp`),
+      lava: cargarImagen(`${RUTA}lava-surface-v1.webp`), chorro: cargarImagen(`${RUTA}lava-jet-v1.webp`),
       hoja: cargarImagen(dibujoDeNoa(traje, "hoja").src), salto: cargarImagen(dibujoDeNoa(traje, "salto").src), victoria: cargarImagen(dibujoDeNoa(traje, "victoria").src),
     };
   }, [traje]);
@@ -121,7 +123,7 @@ export function LavaRubiGame({ reduceMotion, traje, ...props }: PropsDueloConTra
   }, [jugando]);
 
   const rotulo = aviso?.clave ?? (dice ? AYUDAS[dice] : undefined);
-  const dragona = (pose: number) => <span className="lava-retrato" style={{ backgroundImage: `url("${HOJA}")`, backgroundPositionX: `${pose * 100 / 4}%` }} aria-hidden="true" />;
+  const dragona = (pose: number) => <span className="lava-retrato" style={{ backgroundImage: `url("${HOJA}")`, backgroundPositionX: `${pose * 100 / 3}%` }} aria-hidden="true" />;
 
   return <MarcoDuelo {...props} id="lava" boss="ruby-dragon" duelo={duelo} onEmpezar={empezar} onDejar={dejar} reto={Boolean(vista?.reto)}
     textos={TEXTOS} retrato={dragona(DRAGONA.mira)} premio={dragona(DRAGONA.risa)}>

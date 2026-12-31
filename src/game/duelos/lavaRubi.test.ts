@@ -3,7 +3,7 @@ import test from "node:test";
 import { bossCatalog } from "./bosses.ts";
 import { levels } from "../niveles/levels.ts";
 import { duelosConCancion } from "../interfaz/musicaDePantalla.ts";
-import { avanzar, CAIDAS_DEL_RETO, chorroDe, completado, conAyuda, diana, dice, empezarLava, meta, PIEDRAS_POR_RUBI, retoConseguido, RUBIES, rubies, sitio, xDe, type EstadoLava, type Orden, type Suceso } from "./lavaRubi.ts";
+import { avanzar, CAIDAS_DEL_RETO, chorroDe, completado, conAyuda, diana, dice, empezarLava, meta, PIEDRAS_POR_RUBI, retoConseguido, RUBIES, rubies, SEGUNDOS_VAIVEN, sitio, xDe, type EstadoLava, type Orden, type Suceso } from "./lavaRubi.ts";
 import { BAJOS, bajo, COMPAS, MELODIA } from "./lavaRubiSonido.ts";
 import { aPantalla, dondeNoa, escenaPara } from "./lavaPintura.ts";
 
@@ -96,12 +96,12 @@ test("lo que se ve al soltar es lo que pasa: mientras vuela, piedras y chorros e
   }
 });
 
-test("cada tramo trae lo suyo: quietas, que se mecen y con chorros", () => {
+test("se mecen todas menos las dos primeras y las del rubí; luego más deprisa, y al final con chorros", () => {
   const { piedras } = empezarLava(false, semilla(8));
   assert.equal(piedras.length, 13);
-  assert.ok(piedras.slice(0, 5).every(({ mece, chorro }) => !mece && !chorro));
-  assert.ok(piedras.slice(5, 8).every(({ mece, chorro }) => mece && !chorro));
-  assert.ok(piedras.slice(9).every(({ mece, chorro }) => !mece && chorro));
+  assert.deepEqual(piedras.map(({ mece }) => mece), [null, null, null, "tranquilo", null, "deprisa", "deprisa", "deprisa", null, "tranquilo", "tranquilo", "tranquilo", null]);
+  assert.deepEqual(piedras.map(({ chorro }) => chorro), piedras.map((_, i) => i > 8));
+  assert.ok(SEGUNDOS_VAIVEN.deprisa < SEGUNDOS_VAIVEN.tranquilo);
   assert.deepEqual(piedras.flatMap(({ rubi }, i) => rubi ? [i] : []), [4, 8, 12]);
 });
 

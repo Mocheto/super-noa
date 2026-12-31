@@ -4,9 +4,9 @@ Dossier del arte del duelo de las piedras de lava. Ticket: [Prompts del arte del
 
 ## Estado
 
-Sin generar. El juego ya funciona con dibujos provisionales: las poses de siempre de la Dragona, el terreno del volcán y la ilustración del mundo 10, oscurecida.
+Las cuatro láminas están generadas y montadas ([Montar el arte del duelo de la Dragona Rubí](https://github.com/Mocheto/super-noa/issues/742)) con `prototypes/tools/lava-rubi-recorte.py`.
 
-## Qué hace falta
+## Qué hacía falta
 
 | # | Lámina | Archivo final |
 |---|---|---|

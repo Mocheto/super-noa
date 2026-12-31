@@ -2,8 +2,8 @@
 .lava-juego { --duelo-fondo: #5a1f38; --duelo-escena: #7a2f4c; }
 /* Cada rubí se llena con cuatro piedras. */
 .lava-juego .duelo-cuenta svg { display: block; width: 44px; height: 44px; }
-/* La Dragona en la previa y en el resultado, de la hoja de personajes del volcán. */
-.lava-retrato { display: block; flex: none; height: 150px; aspect-ratio: 397 / 432; margin-inline: auto; background: 0 95% / 500% auto no-repeat; }
+/* La Dragona en la previa y en el resultado, de su hoja de casillas. */
+.lava-retrato { display: block; flex: none; height: 150px; aspect-ratio: 490 / 408; margin-inline: auto; background: 0 100% / 400% auto no-repeat; }
 
 /* A un lado: en el centro taparía a la Dragona. */
 @media (orientation: landscape) { .lava-juego .duelo-rotulo { top: 88px; left: 10px; transform: none; } }

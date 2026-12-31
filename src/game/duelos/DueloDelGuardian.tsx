@@ -18,6 +18,7 @@ const DUELOS: Partial<Record<BossId, ComponentType<PropsDueloConTraje>>> = {
   "vampire-count": lazy(() => import("./TiovivoCondeGame").then((module) => ({ default: module.TiovivoCondeGame }))),
   "great-wolf": lazy(() => import("./PuenteLoboGame").then((module) => ({ default: module.PuenteLoboGame }))),
   "polar-bear": lazy(() => import("./NieveOsaGame").then((module) => ({ default: module.NieveOsaGame }))),
+  "rainbow-queen": lazy(() => import("./RuedaReinaGame").then((module) => ({ default: module.RuedaReinaGame }))),
   "ruby-dragon": lazy(() => import("./LavaRubiGame").then((module) => ({ default: module.LavaRubiGame }))),
   "mago-puf": lazy(() => import("../taller/MagoPufGame").then((module) => ({ default: module.MagoPufGame }))),
   "queen-bee": lazy(() => import("./BeeNinjaGame").then((module) => ({ default: module.BeeNinjaGame }))),

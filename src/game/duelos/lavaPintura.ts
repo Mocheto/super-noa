@@ -1,17 +1,16 @@
 /**
  * La escena de «Las piedras de lava» sobre un lienzo (issue 740): la lava de lado, las piedras que asoman, Noa a la
  * izquierda y la Dragona Rubí mirando desde su isla. La vista sigue a Noa. La marca, la pompa, los rubíes y el movimiento de
- * la lava van por código; los chorros y la superficie son los del volcán.
+ * la lava van por código; los chorros y la superficie son los del volcán, y el resto del arte sale de
+ * `prototypes/tools/lava-rubi-recorte.py` (issue 742).
  */
 import { chorroDe, CHORRO, completado, diana, SEGUNDOS_POMPA, sitio, xDe, xDeChorro, type EstadoLava } from "./lavaRubi.ts";
 
 /** La escena: 800 de ancho en vertical y 640 de alto en apaisado. `noa` es dónde se la ve, `suelo` lo alto de las piedras, `lava` su superficie y `talla`, la escala del mundo. */
 export type Escena = { ancho: number; alto: number; noa: number; suelo: number; lava: number; talla: number; dragona: { x: number; y: number; alto: number } };
-export type Arte = Record<"fondo" | "dragona" | "terreno" | "lava" | "chorro" | "hoja" | "salto" | "victoria", HTMLImageElement>;
-/** La fila de la Dragona en la hoja del volcán: su corona asoma por encima de la mitad. */
-const FILA = { y: 343, alto: 432 };
-/** Sus casillas. */
-export const DRAGONA = { mira: 0, sopla: 2, risa: 4 } as const;
+export type Arte = Record<"vertical" | "apaisado" | "dragona" | "piedra" | "piedraRubi" | "isla" | "lava" | "chorro" | "hoja" | "salto" | "victoria", HTMLImageElement>;
+/** Casillas de la hoja de la Dragona. */
+export const DRAGONA = { mira: 0, aletea: 1, uy: 2, risa: 3 } as const;
 
 export function escenaPara(ancho: number, alto: number): Escena {
   if (!(ancho > 0 && alto > 0)) return escenaPara(800, 1200);
@@ -46,14 +45,15 @@ export function dondeNoa(estado: EstadoLava): { x: number; sube: number; giro: n
 
 function pintarFondo(g: CanvasRenderingContext2D, { ancho, alto, lava }: Escena, arte: Arte, vista: number) {
   g.fillStyle = "#7a2f4c"; g.fillRect(0, 0, ancho, alto);
-  if (lista(arte.fondo)) {
-    // Un poco más ancho que la escena: se desliza despacio al avanzar.
-    const escala = Math.max(ancho * 1.12 / arte.fondo.naturalWidth, (lava + 40) / arte.fondo.naturalHeight), w = arte.fondo.naturalWidth * escala, h = arte.fondo.naturalHeight * escala;
-    const corre = Math.min(w - ancho, (w - ancho) * 0.3 + vista * 0.05);
-    g.drawImage(arte.fondo, -corre, lava + 40 - h, w, h);
+  const fondo = ancho < alto ? arte.vertical : arte.apaisado;
+  if (lista(fondo)) {
+    // Un poco más ancho que la escena: se desliza despacio al avanzar. Se coloca por la orilla del lago, y nunca enseña su borde.
+    const escala = Math.max(ancho * 1.12 / fondo.naturalWidth, (lava + 40) / fondo.naturalHeight), w = fondo.naturalWidth * escala, h = fondo.naturalHeight * escala;
+    const corre = Math.min(w - ancho, vista * 0.03), y = Math.min(0, Math.max(lava + 40 - h, alto * 0.54 - h * (ancho < alto ? 0.53 : 0.615)));
+    g.drawImage(fondo, -Math.max(0, corre), y, w, h);
   }
-  // El fondo, apagado, para que se lean las piedras y Noa.
-  g.fillStyle = "rgba(60,20,58,.5)"; g.fillRect(0, 0, ancho, alto);
+  // Un velo, para que se lean las piedras y Noa.
+  g.fillStyle = "rgba(60,20,58,.22)"; g.fillRect(0, 0, ancho, alto);
 }
 
 function pintarLava(g: CanvasRenderingContext2D, escena: Escena, arte: Arte, vista: number, tiempo: number) {
@@ -84,16 +84,13 @@ export function pintarRubi(g: CanvasRenderingContext2D, x: number, y: number, r:
 
 function pintarPiedra(g: CanvasRenderingContext2D, escena: Escena, vista: number, estado: EstadoLava, i: number, arte: Arte, quieto: boolean) {
   const { media, rubi } = estado.piedras[i], { suelo, talla } = escena, x = aPantalla(escena, vista, xDe(estado, i));
-  const w = media * 2 * talla, h = 150 * talla;
+  const dibujo = rubi ? arte.piedraRubi : arte.piedra, w = media * 2 * talla + 6, h = lista(dibujo) ? w * dibujo.naturalHeight / dibujo.naturalWidth : 150 * talla;
   if (x + w < 0 || x - w > escena.ancho) return;
   // Se hunde un pelín bajo sus pies.
   const pisa = i === estado.en && !estado.salto && !estado.pompa && !quieto ? Math.max(0, 1 - (estado.tiempo - estado.parada) * 4) * 8 : 0;
-  if (lista(arte.terreno)) {
-    // La superficie roja del bloque ancho y su roca: se corta a lo ancho de la piedra.
-    const parte = Math.min(620, 330 * w / h);
-    g.drawImage(arte.terreno, 80 + (620 - parte) / 2, 117, parte, 330, x - w / 2, suelo - 10 * talla + pisa, w, h);
-  } else { g.fillStyle = "#3b2f3a"; g.fillRect(x - w / 2, suelo + pisa, w, h); }
-  g.strokeStyle = TINTA; g.lineWidth = 5; g.strokeRect(x - w / 2, suelo - 10 * talla + pisa, w, h);
+  // Se pisa a mitad de su cara de arriba.
+  if (lista(dibujo)) g.drawImage(dibujo, x - w / 2, suelo - 13 * talla + pisa, w, h);
+  else { g.fillStyle = "#3b2f3a"; g.fillRect(x - w / 2, suelo + pisa, w, h); }
   if (rubi && i > estado.en) pintarRubi(g, x, suelo - (62 + (quieto ? 0 : Math.sin(estado.tiempo * 3) * 6)) * talla, 34 * talla);
 }
 
@@ -118,15 +115,13 @@ function pintarChorro(g: CanvasRenderingContext2D, escena: Escena, vista: number
 }
 
 function pintarDragona(g: CanvasRenderingContext2D, { dragona, talla }: Escena, estado: EstadoLava, arte: Arte, quieto: boolean) {
-  const luego = estado.tiempo - estado.travesura, traviesa = luego < 1.6, fin = completado(estado), h = FILA.alto;
+  const luego = estado.tiempo - estado.travesura, traviesa = luego < 1.6, fin = completado(estado);
   const flota = quieto ? 0 : Math.sin(estado.tiempo * 1.3) * 7, brinca = quieto || !(fin || traviesa) ? 0 : Math.abs(Math.sin(estado.tiempo * 7)) * 12;
   const { x, alto } = dragona, y = dragona.y + flota;
-  if (lista(arte.terreno)) { const w = alto * 1.18; g.drawImage(arte.terreno, 866, 117, 759, 412, x - w / 2, y - 14 * talla, w, w * 412 / 759); }
+  if (lista(arte.isla)) { const w = alto * 1.12, h = w * arte.isla.naturalHeight / arte.isla.naturalWidth; g.drawImage(arte.isla, x - w / 2, y - 20 * talla, w, h); }
   if (lista(arte.dragona)) {
-    const pose = fin || estado.pompa ? DRAGONA.risa : traviesa ? DRAGONA.sopla : DRAGONA.mira, w = arte.dragona.naturalWidth / 5, ancho = alto * w / h;
-    g.save(); g.translate(x, 0); g.scale(-1, 1);
-    g.drawImage(arte.dragona, pose * w, FILA.y, w, h, -ancho / 2, y - alto - brinca, ancho, alto);
-    g.restore();
+    const pose = fin ? DRAGONA.risa : estado.pompa ? DRAGONA.uy : traviesa ? DRAGONA.aletea : DRAGONA.mira, w = arte.dragona.naturalWidth / 4, h = arte.dragona.naturalHeight, ancho = alto * w / h;
+    g.drawImage(arte.dragona, pose * w, 0, w, h, x - ancho / 2, y - alto - brinca, ancho, alto);
   }
 }
 

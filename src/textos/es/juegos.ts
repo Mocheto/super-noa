@@ -11,11 +11,4 @@ export const juegos = {
     exito: { rotulo: "¡DESPEJADA!" },
     opciones: { red: { rotulo: "CAÑON ROJO" }, yellow: { rotulo: "CAÑON AMARILLO" }, blue: { rotulo: "CAÑON AZUL" } },
   },
-  "rainbow-queen": {
-    titulo: { rotulo: "PINTA EL ARCOIRIS" },
-    instruccion: { juntos: "Mira los colores y repítelos en el mismo orden." },
-    pista: { rotulo: "¡MIRA!" },
-    exito: { rotulo: "¡BRILLA!" },
-    opciones: { red: { rotulo: "ROJO" }, yellow: { rotulo: "AMARILLO" }, blue: { rotulo: "AZUL" } },
-  },
 } as const;

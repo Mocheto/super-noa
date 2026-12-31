@@ -1,8 +1,8 @@
 /**
  * «LAS PIEDRAS DE LAVA» (issue 740; propuesta de #737): reglas puras del duelo de la Dragona Rubí. Noa cruza la lava de
  * piedra en piedra: mientras se aprieta, una marca se va hacia delante y vuelve, y al soltar salta justo ahí. La marca va
- * más despacio encima de la piedra. Cada cuatro piedras hay un rubí y, con cada uno, la Dragona hace una travesura: las
- * piedras se mecen y, después, sube lava entre ellas. Mientras Noa vuela todo lo demás espera, así que lo que se ve al
+ * más despacio encima de la piedra. Tras las dos primeras, todas las piedras se mecen menos las del rubí, que está cada
+ * cuatro. Con cada rubí la Dragona hace una travesura: se mecen más deprisa y, después, sube además lava entre ellas. Mientras Noa vuela todo lo demás espera, así que lo que se ve al
  * soltar es lo que pasa. Si no llega, una pompa la devuelve a su piedra: ni reloj ni perder.
  */
 export const RUBIES = 3;
@@ -15,15 +15,17 @@ export const MEDIA = 78;
 export const MEDIA_RUBI = 104;
 /** Lo que se perdona al caer junto al borde. */
 export const MARGEN = 26;
-const SEPARADAS = [270, 390] as const;
+const SEPARADAS = [300, 390] as const;
 /** Cuánto se pasa la marca de la piedra siguiente antes de volver. */
 const DE_MAS = 44;
 /** Lo que corre la marca, en unidades por segundo, y lo que se frena encima de la piedra. */
 export const VEL_MARCA = 330;
 const FRENO = 0.4;
 /** Lo que se mece una piedra y lo que tarda en ir y volver. */
-export const VAIVEN = 38;
-const SEGUNDOS_VAIVEN = 6;
+export const VAIVEN = 44;
+export const SEGUNDOS_VAIVEN = { tranquilo: 4.6, deprisa: 3.4 } as const;
+/** Las que se quedan quietas al empezar, para aprender a saltar. */
+const QUIETAS = 2;
 /** Un chorro: descansa, avisa con burbujas y sube. */
 export const CHORRO = { quieto: 2.4, avisa: 0.8, sube: 1.3 } as const;
 const CICLO = CHORRO.quieto + CHORRO.avisa + CHORRO.sube;
@@ -34,7 +36,7 @@ const RATO_CON_MARCA = 8;
 /** Tras este rato parada, se recuerda que hay que apretar. */
 const RATO_PARADA = 5;
 
-export type Piedra = { x: number; media: number; rubi: boolean; mece: boolean; /** Sube lava en el hueco de antes. */ chorro: boolean };
+export type Piedra = { x: number; media: number; rubi: boolean; mece: keyof typeof SEGUNDOS_VAIVEN | null; /** Sube lava en el hueco de antes. */ chorro: boolean };
 export type Salto = { cae: "propia" | "piedra" | "lava" | "chorro"; de: number; a: number; desde: number; dura: number };
 export type EstadoLava = {
   practica: boolean;
@@ -69,21 +71,22 @@ export const completado = (estado: EstadoLava) => estado.en === ultima(estado);
 export const retoConseguido = (estado: EstadoLava) => !estado.practica && completado(estado) && estado.caidas <= CAIDAS_DEL_RETO;
 
 export function empezarLava(practica: boolean, azar: () => number = Math.random): EstadoLava {
-  const piedras: Piedra[] = [{ x: 0, media: MEDIA_RUBI, rubi: false, mece: false, chorro: false }];
+  const piedras: Piedra[] = [{ x: 0, media: MEDIA_RUBI, rubi: false, mece: null, chorro: false }];
   for (let i = 1; i <= meta({ practica }); i++) {
     const tramo = Math.floor((i - 1) / PIEDRAS_POR_RUBI), rubi = i % PIEDRAS_POR_RUBI === 0;
     // La primera de cada tramo está cerca, para ver sin apuros lo que ha cambiado.
     const cerca = i % PIEDRAS_POR_RUBI === 1 ? 0.35 : 1;
-    piedras.push({ x: piedras[i - 1].x + Math.round(SEPARADAS[0] + azar() * (SEPARADAS[1] - SEPARADAS[0]) * cerca), media: rubi ? MEDIA_RUBI : MEDIA, rubi, mece: tramo === 1 && !rubi, chorro: tramo === 2 });
+    piedras.push({ x: piedras[i - 1].x + Math.round(SEPARADAS[0] + azar() * (SEPARADAS[1] - SEPARADAS[0]) * cerca), media: rubi ? MEDIA_RUBI : MEDIA, rubi, mece: rubi || i <= QUIETAS ? null : tramo === 1 ? "deprisa" : "tranquilo", chorro: tramo === 2 });
   }
   return { practica, piedras, en: 0, tiempo: 0, reloj: 0, marca: null, salto: null, pompa: null, aparte: 0, caidas: 0, seguidas: 0, travesura: -99, parada: 0 };
 }
 
 export function xDe({ piedras, reloj }: EstadoLava, i: number) {
   const { x, mece } = piedras[i];
-  return mece ? x + Math.sin(reloj * Math.PI * 2 / SEGUNDOS_VAIVEN + i * 1.7) * VAIVEN : x;
+  return mece ? x + Math.sin(reloj * Math.PI * 2 / SEGUNDOS_VAIVEN[mece] + i * 1.7) * VAIVEN : x;
 }
-export const xDeChorro = (estado: EstadoLava, i: number) => (xDe(estado, i - 1) + estado.piedras[i - 1].media + xDe(estado, i) - estado.piedras[i].media) / 2;
+/** El chorro no se mece: sale siempre del mismo sitio, a mitad del hueco. */
+export const xDeChorro = ({ piedras }: EstadoLava, i: number) => (piedras[i - 1].x + piedras[i - 1].media + piedras[i].x - piedras[i].media) / 2;
 /** Cómo está el chorro de antes de la piedra `i` y cuánto lleva así. */
 export function chorroDe({ piedras, reloj }: EstadoLava, i: number): { fase: keyof typeof CHORRO; lleva: number } | null {
   if (!piedras[i]?.chorro) return null;

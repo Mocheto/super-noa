@@ -40,8 +40,8 @@ export const guardianes = {
   },
   "rainbow-queen": {
     nombre: { rotulo: "REINA ARCOIRIS", juntos: "Reina Arcoíris" },
-    presentacion: { juntos: "La guardiana del cielo quiere comprobar tu magia." },
-    reto: { juntos: "Pinta el arcoíris sin equivocarte para conseguir su marco arcoíris." },
+    presentacion: { juntos: "La guardiana del cielo te reta a pintar sus arcoíris con la rueda de colores." },
+    reto: { juntos: "Equivócate dos veces como mucho para conseguir su marco arcoíris." },
   },
   "triceratops-queen": {
     nombre: { rotulo: "REINA TRICERA", juntos: "Reina Tricera" },

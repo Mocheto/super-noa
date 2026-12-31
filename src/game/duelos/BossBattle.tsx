@@ -76,9 +76,8 @@ function getRuleText(noa: Choice, boss: Choice) {
 
 function BossSprite({ assetPrefix, assetAtlas, frame, name }: { assetPrefix: string; assetAtlas?: string; frame: number; name: string }) {
   const gesture = tClave(`duelos.gesto.${frame === 1 ? "piedra" : frame === 2 ? "papel" : frame === 3 ? "tijera" : frame === 4 ? "derrota" : "reto"}.juntos`);
-  const isWideSprite = assetPrefix.includes("reina-arcoiris");
   return (
-    <div className={`boss-sprite-window ${isWideSprite ? "is-wide-sprite" : ""} ${assetAtlas ? "is-atlas-sprite" : ""}`} role="img" aria-label={t("duelos.haceGesto.oculto", { nombre: name, gesto: gesture })}>
+    <div className={`boss-sprite-window ${assetAtlas ? "is-atlas-sprite" : ""}`} role="img" aria-label={t("duelos.haceGesto.oculto", { nombre: name, gesto: gesture })}>
       {assetAtlas
         ? <span className="boss-sprite-frame boss-atlas-frame" style={{ backgroundImage: `url("${assetAtlas}")`, backgroundPosition: `${frame * 25}% 100%` }} />
         : <img className="boss-sprite-frame" src={`${assetPrefix}-${frame}.webp`} alt="" />}

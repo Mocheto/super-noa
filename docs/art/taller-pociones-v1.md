@@ -4,7 +4,7 @@ Dossier del arte del mundo 18. Ticket: [Dibujos del Taller de las Pociones](http
 
 ## Estado
 
-Generadas y montadas las trece primeras. Falta la 14, del segundo piso: mientras tanto sus pegatinas son provisionales. Se recortan con `prototypes/tools/taller-pociones-recorte.py`.
+Generadas y montadas las catorce. Se recortan con `prototypes/tools/taller-pociones-recorte.py`.
 
 ## Qué hace falta
 

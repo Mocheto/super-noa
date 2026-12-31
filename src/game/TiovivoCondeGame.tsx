@@ -5,6 +5,7 @@
 import "../textos/zonas/minijuegos.tiovivo";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { bossCatalog } from "./bosses";
+import { cargarImagen } from "./cargaImagenes";
 import { Dialog } from "./Dialog";
 import type { SoundKind } from "./GameCanvas";
 import { firstConnectedGamepad } from "./gamepad";
@@ -24,7 +25,6 @@ type Props = {
 };
 
 const HOJA_CONDE = "./assets/sprites/tiovivo-conde-v1.webp";
-const imagen = (src: string) => { const img = new Image(); img.src = src; return img; };
 
 type Modo = "juego" | "practica";
 type Vista = { saltos: number; total: number; ganado: boolean; reto: boolean };
@@ -54,10 +54,10 @@ export function TiovivoCondeGame({ paused, muted, musicVolume, effectsVolume, re
 
   useEffect(() => {
     arteRef.current = {
-      vertical: imagen("./assets/worlds/tiovivo-fondo-v1.webp"), apaisado: imagen("./assets/worlds/tiovivo-fondo-apaisado-v1.webp"),
-      conde: imagen(HOJA_CONDE), techo: imagen("./assets/sprites/tiovivo-techo-v1.webp"), tarima: imagen("./assets/sprites/tiovivo-tarima-v1.webp"),
-      montura: imagen("./assets/sprites/tiovivo-montura-v1.webp"), cosas: imagen("./assets/sprites/tiovivo-cosas-v1.webp"),
-      hoja: imagen(dibujoDeNoa(traje, "hoja").src), salto: imagen(dibujoDeNoa(traje, "salto").src), victoria: imagen(dibujoDeNoa(traje, "victoria").src),
+      vertical: cargarImagen("./assets/worlds/tiovivo-fondo-v1.webp"), apaisado: cargarImagen("./assets/worlds/tiovivo-fondo-apaisado-v1.webp"),
+      conde: cargarImagen(HOJA_CONDE), techo: cargarImagen("./assets/sprites/tiovivo-techo-v1.webp"), tarima: cargarImagen("./assets/sprites/tiovivo-tarima-v1.webp"),
+      montura: cargarImagen("./assets/sprites/tiovivo-montura-v1.webp"), cosas: cargarImagen("./assets/sprites/tiovivo-cosas-v1.webp"),
+      hoja: cargarImagen(dibujoDeNoa(traje, "hoja").src), salto: cargarImagen(dibujoDeNoa(traje, "salto").src), victoria: cargarImagen(dibujoDeNoa(traje, "victoria").src),
     };
   }, [traje]);
 

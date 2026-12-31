@@ -21,6 +21,7 @@ import { estanqueDeFoto } from "./casaEstanque.ts";
 import { tortugasDeFoto } from "./casaFauna.ts";
 import { ALCOBA, CAMA_NOA, CELDA_NOA, hojaDeNoa, PIES_NOA } from "./casaNoa.ts";
 import { cargarArteBosque, pintarClaro, pintarCopas, pintarPantalla, pintarPajarito, pintarArdilla, pintarPortillo } from "./casaBosqueArte.ts";
+import { esperarImagen, recordarPromesa } from "./cargaImagenes.ts";
 
 /** Fila de los pies dentro del cuadro del gato (la misma que en la casa). */
 export const PIES_GATITO = 152;
@@ -50,18 +51,7 @@ export function aFoto(caja: Caja, foto: Pick<FotoCasa, "vista">, anchoFoto: numb
 export const altoDeFoto = (foto: Pick<FotoCasa, "vista">, anchoFoto: number) => Math.round(ALTO * anchoFoto / foto.vista.ancho);
 
 const imagenes = new Map<string, Promise<HTMLImageElement>>();
-function cargar(src: string): Promise<HTMLImageElement> {
-  const guardada = imagenes.get(src);
-  if (guardada) return guardada;
-  const promesa = new Promise<HTMLImageElement>((resolver, fallar) => {
-    const imagen = new Image();
-    imagen.onload = () => resolver(imagen);
-    imagen.onerror = fallar;
-    imagen.src = src;
-  });
-  imagenes.set(src, promesa);
-  return promesa;
-}
+const cargar = (src: string) => recordarPromesa(imagenes, src, () => esperarImagen(src));
 
 /** La foto del bosque se vuelve a pintar entera por código, con Avellana y los pajaritos en una pose fija. */
 function pintarBosqueEnFoto(contexto: CanvasRenderingContext2D, foto: FotoCasa, escala: number) {

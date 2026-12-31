@@ -1,4 +1,5 @@
 import { cambiarTonoPared, recolorear, type ParteDeColor, type Version } from "./casaDecoracion.ts";
+import { esperarImagen } from "./cargaImagenes.ts";
 
 /**
  * Los dibujos que cambian de color por código (la pared y, de la pecera y la jaula, el mueble y la base con el tejado),
@@ -12,12 +13,7 @@ function conColor(ruta: string, version: Version, pintar: (pixeles: Uint8Clamped
   const clave = `${ruta}#${version}`;
   const guardado = pintados.get(clave);
   if (guardado) return guardado;
-  const promesa = new Promise<HTMLImageElement>((resolver, fallar) => {
-    const imagen = new Image();
-    imagen.onload = () => resolver(imagen);
-    imagen.onerror = fallar;
-    imagen.src = ruta;
-  }).then((imagen) => {
+  const promesa = esperarImagen(ruta).then((imagen) => {
     const lienzo = document.createElement("canvas");
     lienzo.width = imagen.naturalWidth;
     lienzo.height = imagen.naturalHeight;
@@ -28,7 +24,7 @@ function conColor(ruta: string, version: Version, pintar: (pixeles: Uint8Clamped
     pintar(datos.data, lienzo.width, lienzo.height);
     contexto.putImageData(datos, 0, 0);
     return new Promise<string>((resolver) => lienzo.toBlob((blob) => resolver(blob ? URL.createObjectURL(blob) : lienzo.toDataURL())));
-  }).catch(() => ruta);
+  }).catch(() => { pintados.delete(clave); return ruta; });
   pintados.set(clave, promesa);
   return promesa;
 }

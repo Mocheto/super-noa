@@ -4,6 +4,7 @@
  * collar conservando el ribete claro, los pliegues oscuros y el contorno.
  */
 import { CLAVES_GATO, MARCAS_GATITOS, modeloDibujado, PALETAS_GATITOS, recolorear, tablaDeColores, type ModeloGatito, type Rgb, type VarianteGatito } from "./casaGatoArte.ts";
+import { esperarImagen, recordarPromesa } from "./cargaImagenes.ts";
 
 export const HOJA_MANTITA = "./assets/sprites/casa-mantita-v1.webp";
 /**
@@ -72,16 +73,7 @@ export function arropadoDe(mundo: number, variante: VarianteGatito): Promise<str
   const guardada = arropados.get(clave);
   if (guardada) return guardada;
   const src = HOJAS_ARROPADO[modeloDibujado(mundo)] ?? HOJA_ARROPADO;
-  let hojaArropado = hojasArropado.get(src);
-  if (!hojaArropado) {
-    hojaArropado = new Promise((resolver, fallar) => {
-      const imagen = new Image();
-      imagen.onload = () => resolver(imagen);
-      imagen.onerror = fallar;
-      imagen.src = src;
-    });
-    hojasArropado.set(src, hojaArropado);
-  }
+  const hojaArropado = recordarPromesa(hojasArropado, src, () => esperarImagen(src));
   const promesa = hojaArropado.then((imagen) => {
     const lienzo = document.createElement("canvas");
     lienzo.width = imagen.naturalWidth;
@@ -97,7 +89,7 @@ export function arropadoDe(mundo: number, variante: VarianteGatito): Promise<str
     recolorear(datos.data, tablaDeColores(paleta, variante, MARCAS_GATITOS[mundo]));
     contexto.putImageData(datos, 0, 0);
     return new Promise<string>((resolver) => lienzo.toBlob((blob) => resolver(blob ? URL.createObjectURL(blob) : lienzo.toDataURL())));
-  }).catch(() => HOJA_ARROPADO);
+  }).catch(() => { arropados.delete(clave); return HOJA_ARROPADO; });
   arropados.set(clave, promesa);
   return promesa;
 }

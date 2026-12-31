@@ -5,6 +5,7 @@
 import "../textos/zonas/minijuegos.puente";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { bossCatalog } from "./bosses";
+import { cargarImagen } from "./cargaImagenes";
 import { Dialog } from "./Dialog";
 import type { SoundKind } from "./GameCanvas";
 import { firstConnectedGamepad } from "./gamepad";
@@ -26,7 +27,6 @@ type Props = {
 const RUTA = "./assets/sprites/";
 const HOJA_LOBO = `${RUTA}puente-lobo-v1.webp`;
 const RISA = 3;
-const imagen = (src: string) => { const img = new Image(); img.src = src; return img; };
 
 type Modo = "juego" | "practica";
 type Vista = { faroles: number; total: number; ganado: boolean; reto: boolean };
@@ -71,11 +71,11 @@ export function PuenteLoboGame({ paused, muted, musicVolume, effectsVolume, redu
 
   useEffect(() => {
     arteRef.current = {
-      rio: imagen("./assets/worlds/puente-rio-v1.webp"), lobo: imagen(HOJA_LOBO), farol: imagen(`${RUTA}puente-farol-v1.webp`), madriguera: imagen(`${RUTA}puente-madriguera-v1.webp`),
-      tabla: imagen(`${RUTA}puente-tabla-v1.webp`), tablaPaso: imagen(`${RUTA}puente-tabla-paso-v1.webp`), balsa: imagen(`${RUTA}puente-balsa-v1.webp`),
-      pino: imagen(`${RUTA}puente-pino-v1.webp`), borde: imagen(`${RUTA}puente-borde-v1.webp`),
-      carbon: imagen(`${RUTA}casa-bosque-carbon-v1.webp`), nube: imagen(`${RUTA}casa-bosque-nube-v1.webp`), tronco: imagen(`${RUTA}casa-bosque-tronco-v1.webp`),
-      hoja: imagen(dibujoDeNoa(traje, "hoja").src), victoria: imagen(dibujoDeNoa(traje, "victoria").src),
+      rio: cargarImagen("./assets/worlds/puente-rio-v1.webp"), lobo: cargarImagen(HOJA_LOBO), farol: cargarImagen(`${RUTA}puente-farol-v1.webp`), madriguera: cargarImagen(`${RUTA}puente-madriguera-v1.webp`),
+      tabla: cargarImagen(`${RUTA}puente-tabla-v1.webp`), tablaPaso: cargarImagen(`${RUTA}puente-tabla-paso-v1.webp`), balsa: cargarImagen(`${RUTA}puente-balsa-v1.webp`),
+      pino: cargarImagen(`${RUTA}puente-pino-v1.webp`), borde: cargarImagen(`${RUTA}puente-borde-v1.webp`),
+      carbon: cargarImagen(`${RUTA}casa-bosque-carbon-v1.webp`), nube: cargarImagen(`${RUTA}casa-bosque-nube-v1.webp`), tronco: cargarImagen(`${RUTA}casa-bosque-tronco-v1.webp`),
+      hoja: cargarImagen(dibujoDeNoa(traje, "hoja").src), victoria: cargarImagen(dibujoDeNoa(traje, "victoria").src),
     };
   }, [traje]);
 

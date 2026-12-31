@@ -6,6 +6,7 @@
 import "../textos/zonas/minijuegos.cofres";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { bossCatalog } from "./bosses";
+import { cargarImagen } from "./cargaImagenes";
 import { adaptar, avanzar, completado, empezarCofres, HONDURA_BARCO, meta, MEDIO_BARCO, mundoPara, retoConseguido, type EstadoCofres, type Mundo, type Punto, type Suceso } from "./cofresAleta";
 import { crearSonidoCofres, type SonidoCofres } from "./cofresAletaSonido";
 import { Dialog } from "./Dialog";
@@ -39,7 +40,6 @@ const BORDA = { alto: 0.165, ancho: 0.843 };
 /** Los seis cofres subidos se apilan a un lado de Don Aleta: tres, dos y uno. */
 const PILA = [[-112, 0], [-70, 0], [-28, 0], [-91, 1], [-49, 1], [-70, 2]] as const;
 
-const imagen = (src: string) => { const img = new Image(); img.src = src; return img; };
 const lista = (img: HTMLImageElement) => img.complete && img.naturalWidth > 0;
 type Arte = { vertical: HTMLImageElement; apaisado: HTMLImageElement; bichos: HTMLImageElement; cofres: HTMLImageElement; noa: HTMLImageElement; aleta: HTMLImageElement; barco: HTMLImageElement };
 
@@ -150,8 +150,8 @@ export function CofresAletaGame({ paused, muted, musicVolume, effectsVolume, red
 
   useEffect(() => {
     arteRef.current = {
-      vertical: imagen(FONDO_VERTICAL.src), apaisado: imagen(FONDO_APAISADO.src), bichos: imagen(HOJA_BICHOS), cofres: imagen(HOJA_COFRES),
-      noa: imagen(dibujoDeNoa(traje, "nadar").src), aleta: imagen(HOJA_ALETA), barco: imagen(BARCO),
+      vertical: cargarImagen(FONDO_VERTICAL.src), apaisado: cargarImagen(FONDO_APAISADO.src), bichos: cargarImagen(HOJA_BICHOS), cofres: cargarImagen(HOJA_COFRES),
+      noa: cargarImagen(dibujoDeNoa(traje, "nadar").src), aleta: cargarImagen(HOJA_ALETA), barco: cargarImagen(BARCO),
     };
   }, [traje]);
 

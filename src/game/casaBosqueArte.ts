@@ -14,6 +14,7 @@ import { RADIO_LUZ, RAMA_BAJA, sitioEscondite, SITIOS_ESCONDITE, type Escondite,
 import { ANIMALITOS, type AnimalitoBosque } from "./casaProgreso.ts";
 import { AGUA, ANCHO_CLARO, ANCHO_COPAS, type TipoBicho } from "./casaEstanque.ts";
 import type { AguilaDibujo, TortugaDibujo } from "./casaFauna.ts";
+import { cargarImagen } from "./cargaImagenes.ts";
 
 export type { PoseBosque };
 
@@ -84,9 +85,8 @@ const imagenes = new Map<string, { imagen: HTMLImageElement; lista: Promise<void
 function pedir(src: string) {
   let guardada = imagenes.get(src);
   if (!guardada) {
-    const imagen = new Image();
-    const lista = new Promise<void>((resolver) => { imagen.onload = () => resolver(); imagen.onerror = () => resolver(); });
-    imagen.src = src;
+    const imagen = cargarImagen(src);
+    const lista = new Promise<void>((resolver) => { imagen.addEventListener("load", () => resolver(), { once: true }); imagen.addEventListener("error", () => resolver(), { once: true }); });
     guardada = { imagen, lista };
     imagenes.set(src, guardada);
   }

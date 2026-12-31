@@ -5,6 +5,7 @@
 import "../textos/zonas/minijuegos.nieve";
 import { useEffect, useRef, useState } from "react";
 import { bossCatalog } from "./bosses";
+import { cargarImagen } from "./cargaImagenes";
 import { Dialog } from "./Dialog";
 import type { SoundKind } from "./GameCanvas";
 import { firstConnectedGamepad } from "./gamepad";
@@ -25,7 +26,6 @@ type Props = {
 
 const RUTA = "./assets/sprites/";
 const HOJA_OSA = `${RUTA}nieve-osa-v1.webp`;
-const imagen = (src: string) => { const img = new Image(); img.src = src; return img; };
 
 type Modo = "juego" | "practica";
 type Vista = { aciertos: number; total: number; ganado: boolean; reto: boolean };
@@ -71,9 +71,9 @@ export function NieveOsaGame({ paused, muted, musicVolume, effectsVolume, reduce
 
   useEffect(() => {
     arteRef.current = {
-      vertical: imagen("./assets/worlds/nieve-fondo-v1.webp"), apaisado: imagen("./assets/worlds/nieve-fondo-apaisado-v1.webp"),
-      osa: imagen(HOJA_OSA), amigos: imagen(`${RUTA}nieve-amigos-v1.webp`), muro: imagen(`${RUTA}nieve-muro-v1.webp`), bola: imagen(`${RUTA}nieve-bola-v1.webp`), bolon: imagen(`${RUTA}nieve-bolon-v1.webp`),
-      hoja: imagen(dibujoDeNoa(traje, "hoja").src), tira: imagen(dibujoDeNoa(traje, "papel").src), victoria: imagen(dibujoDeNoa(traje, "victoria").src),
+      vertical: cargarImagen("./assets/worlds/nieve-fondo-v1.webp"), apaisado: cargarImagen("./assets/worlds/nieve-fondo-apaisado-v1.webp"),
+      osa: cargarImagen(HOJA_OSA), amigos: cargarImagen(`${RUTA}nieve-amigos-v1.webp`), muro: cargarImagen(`${RUTA}nieve-muro-v1.webp`), bola: cargarImagen(`${RUTA}nieve-bola-v1.webp`), bolon: cargarImagen(`${RUTA}nieve-bolon-v1.webp`),
+      hoja: cargarImagen(dibujoDeNoa(traje, "hoja").src), tira: cargarImagen(dibujoDeNoa(traje, "papel").src), victoria: cargarImagen(dibujoDeNoa(traje, "victoria").src),
     };
   }, [traje]);
 

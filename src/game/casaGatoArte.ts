@@ -13,6 +13,7 @@ import { ANIMACIONES_GATO, type AnimacionGato, type CasaProgress } from "./casaP
 import { esMejorAmigo, estadoDe } from "./casa.ts";
 import { conComplemento } from "./casaComplementos.ts";
 import { ropaDe } from "./casaRopa.ts";
+import { esperarImagen, recordarPromesa } from "./cargaImagenes.ts";
 
 export { ANIMACIONES_GATO };
 export type { AnimacionGato };
@@ -149,16 +150,7 @@ export function hojaPintada(src: string, mundo: number, variante: VarianteGatito
   const clave = `${src}#${mundo}-${variante.sucio}-${variante.mejorAmigo}`;
   const guardada = hojas.get(clave);
   if (guardada) return guardada;
-  let base = bases.get(src);
-  if (!base) {
-    base = new Promise((resolver, fallar) => {
-      const imagen = new Image();
-      imagen.onload = () => resolver(imagen);
-      imagen.onerror = fallar;
-      imagen.src = src;
-    });
-    bases.set(src, base);
-  }
+  const base = recordarPromesa(bases, src, () => esperarImagen(src));
   const promesa = base.then((imagen) => {
     const lienzo = document.createElement("canvas");
     lienzo.width = imagen.naturalWidth;
@@ -175,7 +167,7 @@ export function hojaPintada(src: string, mundo: number, variante: VarianteGatito
     recolorear(datos.data, tabla);
     contexto.putImageData(datos, 0, 0);
     return new Promise<string>((resolver) => lienzo.toBlob((blob) => resolver(blob ? URL.createObjectURL(blob) : lienzo.toDataURL())));
-  }).catch(() => src);
+  }).catch(() => { hojas.delete(clave); return src; });
   hojas.set(clave, promesa);
   return promesa;
 }

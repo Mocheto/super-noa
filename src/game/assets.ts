@@ -1,4 +1,5 @@
 import type { Level } from "./types";
+import { cargarImagen, esperaTrasFallo } from "./cargaImagenes.ts";
 import { mechanicSpriteSheets, type MechanicSprite } from "./mechanicSprites.ts";
 import { dibujoDeNoa, TRAJE_DE_SIEMPRE, type TrajeId } from "./trajes.ts";
 
@@ -41,8 +42,7 @@ export function cssAssetUrl(src: string): string {
 export function getImage(src: string): HTMLImageElement {
   let image = cache.get(src);
   if (!image) {
-    image = new Image();
-    image.src = src;
+    image = cargarImagen(src);
     cache.set(src, image);
   }
   if (!mapas.has(image)) prepararMapa(image);
@@ -56,17 +56,23 @@ export function getImage(src: string): HTMLImageElement {
  * ese mapa en lugar de la imagen (`dibujarConMapas`). El archivo sale de la caché HTTP: no se descarga dos veces.
  */
 const mapas = new Map<HTMLImageElement, ImageBitmap | "pendiente">();
+/** Los que han fallado: cuántas veces y desde cuándo se pueden volver a pedir (`getImage` pregunta en cada cuadro). */
+const fallidos = new Map<HTMLImageElement, { fallos: number; desde: number }>();
 /** Lienzos de partida que usan los mapas: solo se preparan mientras hay alguno, y se liberan al salir de la partida. */
 let partidasConMapas = 0;
 
 function prepararMapa(image: HTMLImageElement) {
-  if (!partidasConMapas || typeof createImageBitmap !== "function" || typeof fetch !== "function" || !image.src) return;
+  if (!partidasConMapas || typeof createImageBitmap !== "function" || typeof fetch !== "function" || !image.src || (fallidos.get(image)?.desde ?? 0) > Date.now()) return;
   mapas.set(image, "pendiente");
   fetch(image.src)
     .then((respuesta) => respuesta.ok ? respuesta.blob() : Promise.reject(new Error(String(respuesta.status))))
     .then((archivo) => createImageBitmap(archivo))
-    .then((mapa) => { if (mapas.get(image) === "pendiente") mapas.set(image, mapa); else mapa.close(); })
-    .catch(() => mapas.delete(image));
+    .then((mapa) => { if (mapas.get(image) === "pendiente") { mapas.set(image, mapa); fallidos.delete(image); } else mapa.close(); })
+    .catch(() => {
+      const fallos = (fallidos.get(image)?.fallos ?? 0) + 1;
+      fallidos.set(image, { fallos, desde: Date.now() + esperaTrasFallo(fallos) });
+      mapas.delete(image);
+    });
 }
 
 /** El mapa de bits descodificado de una imagen, si ya está listo. */
@@ -88,6 +94,8 @@ export function dibujarConMapas(context: CanvasRenderingContext2D): () => void {
     if (!(image instanceof HTMLImageElement)) return dibujar(image, ...resto);
     const mapa = mapas.get(image);
     if (mapa === "pendiente") return;
+    // Una imagen que ha fallado haría saltar un error y pararía la partida.
+    if (!mapa && image.complete && !image.naturalWidth) return;
     dibujar(mapa ?? image, ...resto);
   }) as CanvasRenderingContext2D["drawImage"];
   return () => {

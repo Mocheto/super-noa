@@ -1,14 +1,16 @@
 /**
- * La escena de «La ruta del tesoro» sobre un lienzo (issue 750): el barco del Capitán arriba (a la izquierda en apaisado)
+ * La escena de «La ruta del tesoro» sobre un lienzo (issue 750; el arte sale de `prototypes/tools/ruta-capitan-recorte.py`, issue 752): el barco del Capitán arriba (a la izquierda en apaisado)
  * y, debajo, el cielo por el que navega Noa, con su camino, las monedas, los nubarrones, el cofre y las dianas. El camino,
  * las monedas y las dianas van por código.
  */
-import { abierto, completado, descansa, dentro, mareada, MAREO, DIANA, nubesEn, pista, tropieza, viajeDe, type EstadoRuta, type Mundo, type Punto, type Suceso } from "./rutaCapitan.ts";
+import { abierto, descansa, dentro, mareada, MAREO, DIANA, nubesEn, pista, tropieza, viajeDe, type EstadoRuta, type Mundo, type Punto, type Suceso } from "./rutaCapitan.ts";
 
 type Sitio = { x: number; y: number };
-/** `cielo` es por donde se navega; `k`, lo que mide en la escena una unidad de las reglas, para que quepa igual en cualquier pantalla. `capitan` es el centro de abajo de su barco, de ancho `barco`. */
-export type Escena = { ancho: number; alto: number; cielo: Sitio & { ancho: number; alto: number }; k: number; capitan: Sitio; barco: number };
-export type Arte = Record<"fondo" | "barco" | "nube" | "cofre" | "bala" | "hoja" | "victoria" | "capitan" | "apunta" | "dispara" | "risa", HTMLImageElement>;
+/** `cielo` es por donde se navega; `k`, lo que mide en la escena una unidad de las reglas, para que quepa igual en cualquier pantalla. `capitan` es el centro de abajo de su barco, de ancho `barco`, y `proa`, hacia dónde mira su cañón: siempre al cielo. */
+export type Escena = { ancho: number; alto: number; cielo: Sitio & { ancho: number; alto: number }; k: number; capitan: Sitio; barco: number; proa: 1 | -1 };
+export type Arte = Record<"vertical" | "apaisado" | "capitan" | "barco" | "barquito" | "nube" | "cofre" | "bala" | "hoja" | "victoria", HTMLImageElement>;
+/** Casillas de la hoja del Capitán. */
+export const CAPITAN = { quieto: 0, busca: 1, dispara: 2, saluda: 3 } as const;
 /** Algo que se enseña un momento en un sitio del cielo. */
 export type Efecto = Punto & { cual: Extract<Suceso, "moneda" | "salpica" | "tocada" | "choca">; cuando: number };
 
@@ -27,9 +29,9 @@ export function escenaPara(ancho: number, alto: number): Escena {
     largo = Math.round(640 * ancho / alto); a = 640;
     const lado = Math.min(330, largo * 0.27);
     cielo = { x: lado + 62, y: 76, ancho: largo - lado - 62 - 66, alto: 500 };
-    capitan = { x: lado / 2 + 8, y: 500 }; barco = lado * 0.98;
+    capitan = { x: lado / 2 + 8, y: 545 }; barco = lado * 0.98;
   }
-  return { ancho: largo, alto: a, cielo, k: Math.min(1.2, Math.sqrt(cielo.ancho * cielo.alto) / LADO), capitan, barco };
+  return { ancho: largo, alto: a, cielo, k: Math.min(1.2, Math.sqrt(cielo.ancho * cielo.alto) / LADO), capitan, barco, proa: ancho < alto * 1.3 ? -1 : 1 };
 }
 export const mundoDe = ({ cielo, k }: Escena): Mundo => ({ ancho: cielo.ancho / k, alto: cielo.alto / k });
 export const enEscena = ({ cielo }: Escena, { x, y }: Punto): Sitio => ({ x: cielo.x + x * cielo.ancho, y: cielo.y + y * cielo.alto });
@@ -43,30 +45,32 @@ function casilla(g: CanvasRenderingContext2D, img: HTMLImageElement, columna: nu
   g.drawImage(img, columna * celda, 0, celda, img.naturalHeight, x - ancho / 2, y - alto / 2, ancho, alto);
 }
 
-function pintarFondo(g: CanvasRenderingContext2D, { ancho, alto }: Escena, { fondo }: Arte) {
+function pintarFondo(g: CanvasRenderingContext2D, { ancho, alto }: Escena, arte: Arte) {
   g.fillStyle = "#8fd0f5"; g.fillRect(0, 0, ancho, alto);
+  const fondo = ancho < alto ? arte.vertical : arte.apaisado;
   if (!lista(fondo)) return;
   const escala = Math.max(ancho / fondo.naturalWidth, alto / fondo.naturalHeight), w = fondo.naturalWidth * escala, h = fondo.naturalHeight * escala;
   g.drawImage(fondo, (ancho - w) / 2, (alto - h) / 2, w, h);
-  // Un velo claro: lo que se toca tiene que verse por encima del paisaje.
-  g.fillStyle = "rgba(190,230,252,.62)"; g.fillRect(0, 0, ancho, alto);
 }
 
-function pintarCapitan(g: CanvasRenderingContext2D, { capitan, barco }: Escena, estado: EstadoRuta, arte: Arte, quieto: boolean) {
+/** El barco del Capitán: lo que mide de alto por cada unidad de ancho. */
+const CASCO = 255 / 804;
+function pintarCapitan(g: CanvasRenderingContext2D, { capitan, barco, proa }: Escena, estado: EstadoRuta, arte: Arte, quieto: boolean) {
   const bala = estado.balas[0], desde = bala ? estado.tiempo - bala.sale : 9;
-  const pose = completado(estado) || descansa(estado) ? arte.risa : desde < 0.5 ? arte.dispara : desde < 1.4 ? arte.apunta : arte.capitan;
-  const sube = quieto ? 0 : Math.sin(estado.tiempo * 1.6) * 6, x = capitan.x, y = capitan.y + sube;
-  // Él va de pie en la cubierta: el casco le tapa los pies.
-  if (lista(arte.barco)) {
-    const alto = barco * 0.7;
-    if (lista(pose)) { const h = barco * 0.72, w = h * pose.naturalWidth / pose.naturalHeight; g.drawImage(pose, x - w / 2 + barco * 0.12, y - alto * 0.3 - h, w, h); }
-    // Solo el casco: la vela taparía al Capitán.
-    const { naturalWidth: w, naturalHeight: h } = arte.barco, corte = 0.6;
-    g.drawImage(arte.barco, 0, h * corte, w / 2, h * (1 - corte), x - barco / 2, y - alto * (1 - corte), barco, alto * (1 - corte));
+  const pose = descansa(estado) ? CAPITAN.saluda : desde < 0.6 ? CAPITAN.dispara : desde < 1.5 ? CAPITAN.busca : CAPITAN.quieto;
+  const y = capitan.y + (quieto ? 0 : Math.sin(estado.tiempo * 1.6) * 6), alto = barco * CASCO;
+  // Los dibujos miran a la izquierda.
+  g.save(); g.translate(capitan.x, 0); g.scale(-proa, 1);
+  // Va de pie en la cubierta baja: la borda le tapa las botas.
+  if (lista(arte.capitan)) {
+    const celda = arte.capitan.naturalWidth / 4, h = barco * 0.7, w = h * celda / arte.capitan.naturalHeight;
+    g.drawImage(arte.capitan, pose * celda, 0, celda, arte.capitan.naturalHeight, barco * 0.015 - w / 2, y - alto * 0.7 - h, w, h);
   }
+  if (lista(arte.barco)) g.drawImage(arte.barco, -barco / 2, y - alto, barco, alto);
+  g.restore();
 }
-/** Por dónde salen las balas: la proa de su barco. */
-const bocaDe = ({ capitan, barco }: Escena): Sitio => ({ x: capitan.x - barco * 0.3, y: capitan.y - barco * 0.22 });
+/** Por dónde salen las balas: la boca de su cañón. */
+const bocaDe = ({ capitan, barco, proa }: Escena): Sitio => ({ x: capitan.x + proa * barco * 0.45, y: capitan.y - barco * CASCO * 0.47 });
 
 function pintarCamino(g: CanvasRenderingContext2D, escena: Escena, estado: EstadoRuta, puntos: readonly Punto[]) {
   if (puntos.length < 2) return;
@@ -121,24 +125,22 @@ function pintarBarco(g: CanvasRenderingContext2D, escena: Escena, estado: Estado
   // Mientras no le puede pasar nada, parpadea.
   if (!mareada(estado) && estado.tiempo - estado.golpe < 2 && !quieto) g.globalAlpha = 0.65 + 0.35 * Math.sin(estado.tiempo * 20);
   if (estado.mira < 0) g.scale(-1, 1);
-  const ancho = 138 * k;
-  const img = fiesta ? arte.victoria : arte.hoja;
-  // Noa va en la proa, delante de la vela, y el casco le tapa los pies.
-  casillaBarco(g, arte, ancho, false);
-  if (lista(img)) {
-    const [corte, largo, tramo] = fiesta ? [0, img.naturalWidth, img.naturalHeight] : [14, img.naturalWidth / 4 - 28, 342];
-    const h = (fiesta ? 88 : 74) * k, w = h * largo / tramo;
-    g.drawImage(img, corte, 0, largo, tramo, 34 * k - w / 2, 28 * k - h, w, h);
+  if (lista(arte.barquito)) {
+    const { naturalWidth: w, naturalHeight: h } = arte.barquito, ancho = 132 * k, alto = ancho * h / w, arriba = -alto * 0.62;
+    g.drawImage(arte.barquito, -ancho / 2, arriba, ancho, alto);
+    // Noa va en la proa, delante de la vela, y la borda le tapa los pies.
+    const img = fiesta ? arte.victoria : arte.hoja;
+    if (lista(img)) {
+      const [corte, largo, tramo] = fiesta ? [0, img.naturalWidth, img.naturalHeight] : [14, img.naturalWidth / 4 - 28, 342];
+      const altura = (fiesta ? 84 : 72) * k, anchura = altura * largo / tramo;
+      g.drawImage(img, corte, 0, largo, tramo, 20 * k - anchura / 2, arriba + alto * 0.84 - altura, anchura, altura);
+    }
+    g.drawImage(arte.barquito, 0, h * BORDA, w, h * (1 - BORDA), -ancho / 2, arriba + alto * BORDA, ancho, alto * (1 - BORDA));
   }
-  casillaBarco(g, arte, ancho, true);
   g.restore();
 }
-/** El barco de Noa: entero, o solo el casco por encima de ella. */
-function casillaBarco(g: CanvasRenderingContext2D, { barco }: Arte, ancho: number, casco: boolean) {
-  if (!lista(barco)) return;
-  const w = barco.naturalWidth / 2, h = barco.naturalHeight, alto = ancho * h / w, corte = casco ? 0.6 : 0;
-  g.drawImage(barco, 0, h * corte, w, h * (1 - corte), -ancho / 2, -alto * 0.6 + alto * corte, ancho, alto * (1 - corte));
-}
+/** Desde aquí hacia abajo, el casco del barquito va por delante de Noa. */
+const BORDA = 0.67;
 
 /** La diana en el sitio donde va a caer; el aro de fuera se cierra y, cuando llega al de dentro, cae. */
 function pintarDiana(g: CanvasRenderingContext2D, escena: Escena, estado: EstadoRuta, bala: EstadoRuta["balas"][number], quieto: boolean) {

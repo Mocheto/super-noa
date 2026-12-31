@@ -5,7 +5,8 @@
 .ruta-cuenta svg { display: block; width: 44px; height: 38px; }
 .ruta-cuenta i { width: 22px; height: 22px; border: 3px solid var(--ciruela, #2f1d33); border-radius: 50%; background: #e6dccb; }
 .ruta-cuenta i.is-cogida { background: #ffd43b; }
-.ruta-retrato { display: block; flex: none; height: 150px; width: auto; margin-inline: auto; }
+/* El Capitán en la previa y en el resultado, de su hoja de casillas. */
+.ruta-retrato { display: block; flex: none; height: 140px; aspect-ratio: 454 / 568; margin-inline: auto; background: 0 100% / 400% auto no-repeat; }
 /* Bajo el marcador, a un lado del Capitán: en el cielo taparía el camino. */
 .ruta-juego .duelo-rotulo { top: 118px; left: 10px; transform: none; }
 

@@ -9,16 +9,15 @@ import { firstConnectedGamepad } from "../comun/gamepad";
 import { dibujoDeNoa } from "../progreso/trajes";
 import { animarLienzo, useAviso, useDuelo, type ModoDuelo, type PropsDueloConTraje } from "./duelo";
 import { MarcoDuelo } from "./MarcoDuelo";
-import { bossCatalog } from "./bosses";
 import { avanzar, completado, descansa, empezarRuta, meta, pista, recogidas, retoConseguido, sigueElCamino, VIAJES, type EstadoRuta, type Orden, type Punto, type Suceso } from "./rutaCapitan";
 import { crearSonidoRuta, MONEDAS } from "./rutaCapitanSonido";
-import { enCielo, escenaPara, mundoDe, pintar, SEGUNDOS_EFECTO, type Arte, type Efecto } from "./rutaPintura";
+import { CAPITAN, enCielo, escenaPara, mundoDe, pintar, SEGUNDOS_EFECTO, type Arte, type Efecto } from "./rutaPintura";
 import { t, type ClaveTexto } from "../../textos/index.ts";
 import { Texto } from "../../textos/Texto";
 import "./rutaCapitan.css";
 
 const RUTA = "./assets/sprites/";
-const CAPITAN = bossCatalog["sky-captain"].assetPrefix;
+const HOJA_CAPITAN = `${RUTA}ruta-capitan-v1.webp`;
 
 type Vista = { viaje: number; cogidas: number; monedas: number; cofres: number; recogidas: number; total: number; ganado: boolean; reto: boolean };
 type Aviso = { clave: ClaveTexto; uy: boolean };
@@ -65,9 +64,9 @@ export function RutaCapitanGame({ reduceMotion, traje, ...props }: PropsDueloCon
 
   useEffect(() => {
     arteRef.current = {
-      fondo: cargarImagen("./assets/worlds/world-5-hd-v1.webp"), barco: cargarImagen(`${RUTA}flying-ship-v1.webp`), nube: cargarImagen(`${RUTA}nubarron-v1.webp`),
-      cofre: cargarImagen(`${RUTA}cofres-cofre-v1.webp`), bala: cargarImagen(`${RUTA}cannonball-v1.webp`),
-      capitan: cargarImagen(`${CAPITAN}-0.webp`), dispara: cargarImagen(`${CAPITAN}-1.webp`), apunta: cargarImagen(`${CAPITAN}-2.webp`), risa: cargarImagen(`${CAPITAN}-4.webp`),
+      vertical: cargarImagen("./assets/worlds/ruta-fondo-v1.webp"), apaisado: cargarImagen("./assets/worlds/ruta-fondo-apaisado-v1.webp"),
+      capitan: cargarImagen(HOJA_CAPITAN), barco: cargarImagen(`${RUTA}ruta-barco-capitan-v1.webp`), barquito: cargarImagen(`${RUTA}ruta-barquito-v1.webp`),
+      cofre: cargarImagen(`${RUTA}ruta-cofre-v1.webp`), nube: cargarImagen(`${RUTA}nubarron-v1.webp`), bala: cargarImagen(`${RUTA}cannonball-v1.webp`),
       hoja: cargarImagen(dibujoDeNoa(traje, "hoja").src), victoria: cargarImagen(dibujoDeNoa(traje, "victoria").src),
     };
   }, [traje]);
@@ -150,10 +149,10 @@ export function RutaCapitanGame({ reduceMotion, traje, ...props }: PropsDueloCon
   const soltar = (event: PointerEvent<HTMLCanvasElement>) => { if (dedoRef.current === event.pointerId) dedoRef.current = null; };
 
   const rotulo = aviso?.clave ?? (ayuda ? "minijuegos.ruta.compas.dibuja.rotulo" : null);
-  const capitan = (pose: number) => <img className="ruta-retrato" src={`${CAPITAN}-${pose}.webp`} alt="" />;
+  const capitan = (pose: number) => <span className="ruta-retrato" style={{ backgroundImage: `url("${HOJA_CAPITAN}")`, backgroundPositionX: `${pose * 100 / 3}%` }} aria-hidden="true" />;
 
   return <MarcoDuelo {...props} id="ruta" boss="sky-captain" duelo={duelo} onEmpezar={empezar} onDejar={dejar} reto={Boolean(vista?.reto)}
-    textos={TEXTOS} retrato={capitan(0)} premio={capitan(4)}>
+    textos={TEXTOS} retrato={capitan(CAPITAN.quieto)} premio={capitan(CAPITAN.saluda)}>
     <div className="duelo-marco">
       <canvas ref={lienzoRef} role="img" aria-label={t("minijuegos.ruta.escena.oculto", { n: vista?.recogidas ?? 0, total: vista?.total ?? meta({ practica: false }) })}
         onPointerDown={coger} onPointerMove={mover} onPointerUp={soltar} onPointerCancel={soltar} />

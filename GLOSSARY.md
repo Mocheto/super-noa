@@ -800,6 +800,28 @@ _Avoid_: Fallo (en lo que lee Noa), golpe, vida
 Su travesura en el segundo arcoíris: mueve la rueda un gajo mientras cae la gota; con la rueda bien cogida no puede.
 _Avoid_: Ataque
 
+## Las piedras de lava de la Dragona Rubí
+
+**Las piedras de lava**:
+Duelo de saltos de la 10-3 en el que Noa cruza la lava de piedra en piedra, apretando para apuntar y soltando para saltar.
+_Avoid_: Carrera, plataformas
+
+**Marca del salto**:
+Aro que enseña dónde caerá Noa si se suelta ahora; verde sobre la piedra, naranja si la tapa un chorro.
+_Avoid_: Mira, cursor, barra de fuerza
+
+**Pompa**:
+Lo que recoge a Noa cuando no llega y la devuelve a su piedra, sin perder nada.
+_Avoid_: Vida, fallo (en lo que lee Noa), quemarse
+
+**Chorro de lava**:
+Columna que sube en el hueco entre dos piedras tras avisar con burbujas; mientras está arriba no se puede pasar.
+_Avoid_: Ataque, géiser
+
+**Travesura de la Dragona**:
+Lo que hace con cada rubí: mece las piedras más deprisa o llama a los chorros.
+_Avoid_: Ataque
+
 ## La ruta del tesoro del Capitán Celeste
 
 **La ruta del tesoro**:

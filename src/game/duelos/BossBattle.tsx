@@ -165,7 +165,6 @@ export function BossBattle({ bossId, paused, apples, protectedByApple, onSpendAp
   const challengeCompleted = (challengeId: BossChallengeId) => {
     if (challengeId === "clean-sweep") return battle.bossScore === 0;
     if (challengeId === "no-apple") return !usedApple;
-    if (challengeId === "finish-rock") return battle.noaChoice === "rock";
     if (challengeId === "finish-scissors") return battle.noaChoice === "scissors";
     return history.some((round) => round.winner === "tie");
   };

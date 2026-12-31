@@ -1,7 +1,7 @@
 import type { BossId } from "../comun/types";
 import { conTextos } from "../../textos/index.ts";
 
-export type BossChallengeId = "clean-sweep" | "no-apple" | "finish-rock" | "tie-then-win" | "finish-scissors" | "perfect-game";
+export type BossChallengeId = "clean-sweep" | "no-apple" | "tie-then-win" | "finish-scissors" | "perfect-game";
 
 type BossDatos = { assetPrefix: string; assetAtlas?: string; challenge: { id: BossChallengeId } };
 export type BossDefinition = { name: string; assetPrefix: string; assetAtlas?: string; intro: string; challenge: { id: BossChallengeId; label: string } };
@@ -17,7 +17,7 @@ const datosGuardianes: Record<BossId, BossDatos> = {
   "vampire-count": { assetPrefix: "./assets/sprites/boss-conde-vampiro", challenge: { id: "clean-sweep" } },
   "rainbow-queen": { assetPrefix: "./assets/sprites/boss-reina-arcoiris-v2", challenge: { id: "perfect-game" } },
   "triceratops-queen": { assetPrefix: "./assets/sprites/boss-reina-tricera", challenge: { id: "perfect-game" } },
-  "ruby-dragon": { assetPrefix: "", assetAtlas: "./assets/atlases/volcano-characters-v1.webp", challenge: { id: "finish-rock" } },
+  "ruby-dragon": { assetPrefix: "", assetAtlas: "./assets/atlases/volcano-characters-v1.webp", challenge: { id: "clean-sweep" } },
   "queen-bee": { assetPrefix: "", assetAtlas: "./assets/atlases/giant-valley-characters-v1.webp", challenge: { id: "perfect-game" } },
   "polar-bear": { assetPrefix: "", assetAtlas: "./assets/atlases/ice-mountain-characters-v1.webp", challenge: { id: "clean-sweep" } },
   "santa-claus": { assetPrefix: "", assetAtlas: "./assets/sprites/boss-papa-noel-sheet-v2.webp", challenge: { id: "clean-sweep" } },

@@ -4,7 +4,7 @@ Dossier del arte del duelo del Capitán Celeste. Ticket: [Prompts del arte del d
 
 ## Estado
 
-El juego funciona con dibujos que ya había: las poses del Capitán de siempre, el barco volador de su mundo (el suyo y el de Noa), el cofre de Don Aleta y el fondo del mundo 5 aclarado. Faltan las cuatro láminas.
+Las cuatro láminas están generadas y montadas ([Montar el arte del duelo del Capitán Celeste](https://github.com/Mocheto/super-noa/issues/752)) con `prototypes/tools/ruta-capitan-recorte.py`.
 
 ## Qué hace falta
 

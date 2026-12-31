@@ -13,7 +13,7 @@ export const ruta = {
   fase: { cofre: { rotulo: "¡AL COFRE!" } },
   escena: { oculto: "El cielo de la flota. Monedas: {n} de {total}. Se dibuja el camino del barco con el dedo, o se lleva con las flechas." },
   resultado: {
-    bravo: { juntos: "Los tres cofres son tuyos y el Capitán Celeste se ríe contigo." },
+    bravo: { juntos: "Los tres cofres son tuyos y el Capitán Celeste se quita el sombrero." },
     reto: { juntos: "¡Eres una gran capitana! Has conseguido el marco de nubes." },
   },
   salir: { juntos: "Podrás volver a navegar entre las nubes cuando quieras." },

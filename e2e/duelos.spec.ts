@@ -4,7 +4,7 @@
  */
 import { boton, expect, irAlMapa, test } from "./comun.ts";
 
-const DUELOS = 17;
+const DUELOS = 18;
 
 for (let duelo = 0; duelo < DUELOS; duelo++) {
   test(`el duelo ${duelo + 1} empieza y se sale al mapa`, async ({ page }) => {
@@ -57,7 +57,7 @@ test("la fiesta de los gatitos: la práctica empieza y se sale al mapa", async (
 });
 
 test("pilla al mago: la práctica empieza y se sale al mapa", async ({ page }) => {
-  await irAlMapa(page, "?funciones=taller");
+  await irAlMapa(page);
   await boton(page, "Abrir jefes amigos").click();
   const revancha = page.locator(".boss-friend-card").filter({ hasText: "PUF" }).getByRole("button");
   await revancha.click();

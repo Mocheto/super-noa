@@ -78,11 +78,14 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
  */
 const MARCA_REGALOS = 1;
 
+const deEntonces = levels.filter(({ world }) => world !== 18);
+
 function regalosGuardados(saved: Record<string, unknown>, levelStats: LevelStats): { regalos?: RegalosProgress } {
   const guardados = normalizeRegalos(saved.regalos);
   const regalos = saved.regalosDesde === MARCA_REGALOS ? guardados
     : regalosAtrasados(guardados, normalizeCasa(saved.casa)?.decoracion ?? DECORACION_DE_SIEMPRE,
-      Object.values(levelStats).filter((pantalla) => pantalla.completed).length, levels.length);
+      // Sin el Taller, que vino después de los regalos.
+      deEntonces.filter(({ id }) => levelStats[id]?.completed).length, deEntonces.length);
   return regalos ? { regalos } : {};
 }
 

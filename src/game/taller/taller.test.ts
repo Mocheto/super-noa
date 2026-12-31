@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import test from "node:test";
 import { conTaller, nivelesCampana, resumenDeNivel } from "../niveles/nivelesIndice.ts";
-import { datosCampana, datosTaller } from "../niveles/nivelesIndiceDatos.ts";
+import { datosCampana } from "../niveles/nivelesIndiceDatos.ts";
 import { emptyProgress, parseProgress, serializeProgress } from "../progreso/progress.ts";
 import { rankingProgress } from "../progreso/ranking.ts";
 import { getStickerSprite, todasLasPegatinas } from "../progreso/stickers.ts";
@@ -10,7 +10,7 @@ import { ALTO_BASE, empezarSala, pasoSala, SUELO, totalLuces, type EstadoSala, t
 import { LAMINAS_TALLER } from "./tallerArte.ts";
 import { tallerLevels } from "./tallerNiveles.ts";
 import { sala, SALAS_TALLER } from "./tallerSalas.ts";
-import { todosLosMundos, TORRE_DEL_MAPA } from "../mapa/worldMapData.ts";
+import { todosLosMundos, TORRE_DEL_MAPA, worldAvailable } from "../mapa/worldMapData.ts";
 
 const salas = Object.values(SALAS_TALLER).flat();
 const soluciones = JSON.parse(readFileSync(new URL("./tallerSoluciones.json", import.meta.url), "utf8")) as Record<string, [number, string][]>;
@@ -103,16 +103,20 @@ test("el arte del taller existe", () => {
 
 test("encendido, el taller va tras el Reino Celeste sin mover ningún índice guardado", () => {
   const campana = conTaller(datosCampana, tallerLevels.map(resumenDeNivel)), ids = campana.map(({ id }) => id), final = ids.indexOf("17-3");
-  assert.deepEqual(datosTaller, tallerLevels.map(resumenDeNivel));
+  assert.deepEqual(nivelesCampana.map(({ id }) => id), ids);
   assert.deepEqual(ids.slice(0, final + 1), datosCampana.slice(0, final + 1).map(({ id }) => id));
   assert.deepEqual(ids.slice(final + 1), ["18-1", "18-2", "18-3", "18-4", "18-5", "18-6", "S-1"]);
   assert.deepEqual(campana[final].route, { next: "18-1" });
   assert.deepEqual(campana.filter(({ route }) => route?.finale).map(({ id }) => id), ["18-6"]);
 });
 
-test("apagado, la campaña acaba donde siempre, pero el progreso del taller no se borra ni va al tablón", () => {
-  assert.equal(nivelesCampana.some(({ world }) => world === 18), false);
-  assert.equal(nivelesCampana.find(({ id }) => id === "17-3")?.route?.finale, true);
+test("apagado, la campaña acabaría en el Reino Celeste", () => {
+  assert.equal(conTaller(datosCampana, []).find(({ id }) => id === "17-3")?.route?.finale, true);
+});
+
+test("quien ya había superado la 17-3 tiene abierto el taller, y su progreso no va al tablón", () => {
+  const antes = parseProgress(JSON.stringify({ version: 1, unlocked: 0, levelStats: { "17-3": { completed: true, bestApples: 0 } } }));
+  assert.ok(worldAvailable(18, antes));
   const jugado = { ...emptyProgress, levelStats: { "18-1": { completed: true, bestApples: 3, flawless: true } }, stickers: ["sticker-18-1", "sticker-1-1"], bossChallenges: { "mago-puf": true } };
   const leido = parseProgress(serializeProgress(jugado));
   assert.equal(leido.levelStats["18-1"]?.completed, true);

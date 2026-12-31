@@ -7,12 +7,12 @@ import { levels } from "../niveles/levels.ts";
 import { emptyProgress } from "../progreso/progress.ts";
 import { acentoMundo, emblemaMundo, findMapJourney, MAP_HEIGHT, MAP_WIDTH, mapLandscape, mapRoutes, mapRouteState, shortcutRoutes, worldAvailable, worldCatalog } from "./worldMapData.ts";
 
-test("el mapa representa los diecisiete mundos y todos sus caminos tienen destinos", () => {
-  assert.equal(worldCatalog.length, 17);
-  assert.equal(new Set(worldCatalog.map((world) => world.id)).size, 17);
+test("el mapa representa los dieciocho mundos y todos sus caminos tienen destinos", () => {
+  assert.equal(worldCatalog.length, 18);
+  assert.equal(new Set(worldCatalog.map((world) => world.id)).size, 18);
   assert.ok(existsSync(new URL(`../../../public/${mapLandscape.slice(2)}`, import.meta.url)));
   for (const world of worldCatalog) {
-    assert.ok(levels.some((level) => level.world === world.id));
+    assert.ok(world.id === 18 || levels.some((level) => level.world === world.id));
     assert.ok(world.x > 0 && world.x < 100 && world.y > 0 && world.y < 100);
     assert.ok(existsSync(new URL(`../../../public/${world.catAsset.slice(2)}`, import.meta.url)), `Falta el gatito de ${world.name}`);
   }
@@ -77,7 +77,8 @@ test("las rutas de la S y sus ramales coinciden con sus marcadores", () => {
   for (const route of [...mapRoutes, ...shortcutRoutes]) check(route.path, worlds.get(route.from)!, worlds.get(route.to)!);
   for (const detour of detourCatalog) check(detour.path, worlds.get(detour.world)!, detour);
 
-  const campaign = mapRoutes.filter((route) => !route.branch);
+  // El Taller cuelga del último mundo de la S, en su torre.
+  const campaign = mapRoutes.filter((route) => !route.branch && route.to !== 18);
   const campaignIds = [campaign[0].from, ...campaign.map((route) => route.to)];
   const rows = [campaignIds.slice(0, 5), campaignIds.slice(5, 10), campaignIds.slice(10)];
   for (const [row, ids] of rows.entries()) {

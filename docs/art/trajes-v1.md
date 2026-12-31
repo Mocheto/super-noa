@@ -32,6 +32,10 @@ Peso: 1830 KB los once archivos de la caballera (5302 KB los del peto). Se usaro
 
 Los adjuntos y los originales van fuera del repositorio, en `../super-noa-arte-original/trajes-v1/` (adjuntos en `referencias/`). Un adjunto nuevo se prepara con `prototypes/tools/trajes-referencia.py`.
 
+## Los pasos de la gata
+
+La lámina de gata solo trae un dibujo corriendo, y con él las piernas no se movían (solo un temblor de 2 px). Los cuatro pasos (`noa-cat-walk-v1` y `noa-<traje>-cat-walk-v1`, celdas de 360 × 360 con los pies en 350) los monta `prototypes/tools/gata-pasos.py`: los de Noa sin transformar, con las orejas y la cola de ese dibujo. En el peto, cuyos cuatro pasos apenas cambian de piernas, el segundo y el cuarto se rehacen con sus propias piernas sueltas y giradas (`PIERNAS`). El dibujo suelto ya no se publica; está en `prototypes/assets/gata-corriendo/`. Con un traje nuevo, tras `trajes-recorte.py` hay que medir en `TRAJES` la cara, las orejas, la cola y la cadera, y ejecutar `gata-pasos.py`.
+
 ## 1. Caballera quieta
 
 Adjunta `noa-quieta.png`. Formato vertical 3:4. Un solo dibujo.

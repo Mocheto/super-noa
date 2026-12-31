@@ -114,12 +114,12 @@ test("apagado, la campaña acabaría en el Reino Celeste", () => {
   assert.equal(conTaller(datosCampana, []).find(({ id }) => id === "17-3")?.route?.finale, true);
 });
 
-test("quien ya había superado la 17-3 tiene abierto el taller, y su progreso no va al tablón", () => {
+test("quien ya había superado la 17-3 tiene abierto el taller, y su progreso cuenta en el tablón", () => {
   const antes = parseProgress(JSON.stringify({ version: 1, unlocked: 0, levelStats: { "17-3": { completed: true, bestApples: 0 } } }));
   assert.ok(worldAvailable(18, antes));
   const jugado = { ...emptyProgress, levelStats: { "18-1": { completed: true, bestApples: 3, flawless: true } }, stickers: ["sticker-18-1", "sticker-1-1"], bossChallenges: { "mago-puf": true } };
   const leido = parseProgress(serializeProgress(jugado));
   assert.equal(leido.levelStats["18-1"]?.completed, true);
   const { completedLevels, stickers, bossChallenges, world } = rankingProgress(leido);
-  assert.deepEqual({ completedLevels, stickers, bossChallenges, world }, { completedLevels: 0, stickers: 1, bossChallenges: 0, world: 0 });
+  assert.deepEqual({ completedLevels, stickers, bossChallenges, world }, { completedLevels: 1, stickers: 2, bossChallenges: 1, world: 18 });
 });

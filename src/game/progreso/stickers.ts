@@ -1,10 +1,11 @@
 import type { PixelIconKind } from "../interfaz/PixelIcon";
+import { funciones } from "../comun/funciones.ts";
 import { conTextos } from "../../textos/index.ts";
 
 type StickerDatos = {
   id: string;
   icon: PixelIconKind;
-  world: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17;
+  world: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18;
 };
 export type StickerDefinition = StickerDatos & { name: string; hint: string };
 
@@ -58,23 +59,33 @@ const datosPegatinas: StickerDatos[] = [
   { id: "sticker-17-1", icon: "sparkle", world: 17 },
   { id: "sticker-17-2", icon: "moon", world: 17 },
   { id: "sticker-17-3", icon: "crown", world: 17 },
+  { id: "sticker-18-1", icon: "sparkle", world: 18 },
+  { id: "sticker-18-2", icon: "gem", world: 18 },
+  { id: "sticker-18-3", icon: "sparkle", world: 18 },
+  { id: "sticker-18-4", icon: "gem", world: 18 },
+  { id: "sticker-18-5", icon: "sparkle", world: 18 },
+  { id: "sticker-18-6", icon: "crown", world: 18 },
   { id: "sticker-s-1", icon: "sparkle", world: 7 },
   { id: "sticker-s-2", icon: "crown", world: 7 },
   { id: "sticker-s-3", icon: "gem", world: 7 },
 ];
 
-export const stickerCatalog: StickerDefinition[] = datosPegatinas.map((pegatina) => conTextos(pegatina, {
+/** Todas, también las de un mundo apagado. */
+export const todasLasPegatinas: StickerDefinition[] = datosPegatinas.map((pegatina) => conTextos(pegatina, {
   name: `pegatinas.${pegatina.id}.nombre.rotulo`, hint: `pegatinas.${pegatina.id}.pista.juntos`,
 }) as StickerDefinition);
+export const stickerCatalog = todasLasPegatinas.filter(({ world }) => world !== 18 || funciones.taller);
 
 export type StickerSprite = { src: string; column: 0 | 1 | 2 };
+/** Tres pegatinas por lámina: las pantallas 4 a 6 del Taller van en la segunda. */
+const laminaDe = (world: number, pantalla: number) => `world-${world}${pantalla > 3 ? "b" : ""}-v${world === 18 ? 0 : 1}`;
 
 const stickerSprites = new Map<string, StickerSprite>(
-  stickerCatalog.map((sticker) => [
+  todasLasPegatinas.map((sticker) => [
     sticker.id,
     {
-      src: `./assets/stickers/world-${sticker.world}-v1.webp`,
-      column: (Number(sticker.id.at(-1)) - 1) as StickerSprite["column"],
+      src: `./assets/stickers/${laminaDe(sticker.world, Number(sticker.id.at(-1)))}.webp`,
+      column: ((Number(sticker.id.at(-1)) - 1) % 3) as StickerSprite["column"],
     },
   ]),
 );

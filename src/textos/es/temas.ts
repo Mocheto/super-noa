@@ -37,4 +37,5 @@ export const temas = {
   "sky-dawn": { rotulo: "AMANECER", juntos: "Las nubes del amanecer" },
   "sky-blue": { rotulo: "ESCALERA", juntos: "La escalera del cielo" },
   "sky-stars": { rotulo: "ESTRELLAS", juntos: "La puerta de las estrellas" },
+  "potion-workshop": { rotulo: "POCIONES", juntos: "El Taller de las Pociones" },
 } as const;

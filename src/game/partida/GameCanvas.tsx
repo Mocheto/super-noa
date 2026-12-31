@@ -1,12 +1,13 @@
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { cajaRedondeada, drawCartel, medirCartel, medirTexto, ponerEscalaLienzo, tamanoLegible } from "./cartelLienzo";
 import { CARTEL_ARRIBA, colocarCarteles, pistaDeLaPartida, techoCarteles, type Caja } from "./carteles";
 import { acentoMundo } from "../mapa/worldMapData";
 import { Emblema } from "../interfaz/Emblema";
+import { marcoMundo } from "./marcoMundo";
 import { SecretShop } from "../minijuegos/SecretShop";
 import "../minijuegos/secretDoors.css";
 import { TouchControls } from "./TouchControls";
-import { cssAssetUrl, dibujarConMapas, fondoDeNivel, getImage, getLevelAssets, precargarPantalla, siluetaDorada } from "../comun/assets";
+import { dibujarConMapas, getImage, getLevelAssets, precargarPantalla, siluetaDorada } from "../comun/assets";
 import { dibujoDeNoa, GATA_CELDA, TRAJE_DE_SIEMPRE, type PoseNoa, type TrajeId } from "../progreso/trajes";
 import { drawCastleSprite, drawTinySparkle } from "./renderingShared.ts";
 import { drawEnemy } from "./enemyRendering.ts";
@@ -147,12 +148,6 @@ function drawTransitionLayer(context: CanvasRenderingContext2D, capa: CapaTransi
   }
   context.restore();
 }
-
-/** Colores del marco caramelo del mundo (decisión «El marco exterior de la partida»). */
-const marcoMundo = (level: Level) => {
-  const { base, oscuro, claro } = acentoMundo(level.world);
-  return { "--acento": base, "--acento-oscuro": oscuro, "--acento-claro": claro, "--fondo-mundo": cssAssetUrl(fondoDeNivel(level)) } as CSSProperties;
-};
 
 export function GameCanvas({ level, hud, running, onLoseLife, onComplete, onBossEncounter, onSecretExit, onWaterExit, onSnapshot, onAppleCollected, onShopVisit, onShopWin, onShopActiveChange, onDetourVisit, onDetourComplete, onDetourActiveChange, onFriendGreeted, onReturn, reduceMotion = false, playSound, traje = TRAJE_DE_SIEMPRE }: GameCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);

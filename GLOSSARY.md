@@ -67,6 +67,44 @@ _Avoid_: Final (reservado a la pantalla final de la campaña), clímax
 Ropa entera que Noa elige llevar en sus viajes (las pantallas y el mapa), como el de exploradora, pirata o caballera; lleva uno a la vez y solo cambia su aspecto. El peto morado de siempre también es un traje. Los minijuegos con disfraz propio no lo usan.
 _Avoid_: Uniforme, disfraz (es el de cada minijuego), accesorio (es de los gatitos), armadura (a secas: la armadura dorada es la protección de la manzana)
 
+## Transformaciones
+
+**Transformación**:
+Forma que toma Noa al tocar un caldero y que le da una habilidad sin la que no puede seguir: abeja (planea), pingüina (se desliza), dragoncita (sopla fuego) o ratoncita (cabe por agujeros). Dura hasta salir de la sala y se ve igual con cualquier traje.
+_Avoid_: Traje (solo cambia el aspecto), disfraz (es el de los minijuegos), poder (son la manzana y la gata)
+
+**Caldero**:
+Olla de color que transforma a Noa al tocarla; su color y su dibujo dicen en qué.
+_Avoid_: Poción (a secas), caja
+
+**Taller de las Pociones**:
+Mundo de las transformaciones, después del Reino Celeste. Es ampliable: cada pantalla nueva es más larga o más difícil que la anterior.
+
+**Luz de la puerta**:
+Cada una de las luces de una puerta que se encienden al resolver algo de la sala (botón, flor, hielo en su placa o antorcha); la puerta se abre con todas.
+_Avoid_: Llave, cerrojo
+
+**Mago Puf**:
+Guardián del Taller de las Pociones. Se esconde por su torre y hay que pillarlo con la forma que llega a cada escondite.
+
+## Encargos y puesto de manzanas
+
+**Encargo**:
+Lo que un animal amigo le pide a Noa desde su mundo del mapa: encontrar algo que ha perdido en una pantalla ya superada. Uno a la vez, sin fecha límite; el siguiente sale al día siguiente.
+_Avoid_: Misión, tarea
+
+**Recuerdo**:
+Cosa que un amigo le da a Noa al cumplir su encargo y que se queda en la casa.
+_Avoid_: Regalo (es el de las decoraciones), premio
+
+**Puesto de manzanas**:
+Puestecito del jardín de la casa donde Noa cambia manzanas por comida especial y objetos para los gatitos.
+_Avoid_: Tienda (es la secreta de las pantallas)
+
+**Comida especial**:
+Comida del puesto que se gasta al dársela a un gatito y le hace hacer algo gracioso. No sustituye a la comida de siempre, que es gratis.
+_Avoid_: Comida favorita (es la que más le gusta a cada gatito), chuche
+
 ## Laguna
 
 **Roca que asoma**:

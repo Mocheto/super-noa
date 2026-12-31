@@ -112,7 +112,7 @@ Los cañones, sus bolas, los puntos de control y los banderines usan sprites pro
 
 ## Organización del código
 
-`src/App.tsx` coordina las pantallas y `src/game/` está repartido por zonas: partida, niveles, mapa, duelos, minijuegos, casa, bosque, progreso, interfaz y común. Cada zona se explica en su documento de [`docs/arquitectura/`](docs/arquitectura/), con el índice en [`AGENTS.md`](AGENTS.md).
+`src/App.tsx` coordina las pantallas y `src/game/` está repartido por zonas: partida, niveles, mapa, duelos, minijuegos, taller, casa, bosque, progreso, interfaz y común. Cada zona se explica en su documento de [`docs/arquitectura/`](docs/arquitectura/), con el índice en [`AGENTS.md`](AGENTS.md).
 
 ## Licencias
 

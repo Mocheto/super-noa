@@ -26,6 +26,7 @@ const kittenColors: Record<Level["world"], string> = {
   9: "#ffd090", 10: "#ff9020", 11: "#ff70a0", 12: "#d0e0ff", 13: "#ffe0a0",
   14: "#f2b85f", 15: "#d35f52", 16: "#8d6ad1",
   17: "#84cce9",
+  18: "#a97fd6",
 };
 const partNames = ["orejas", "carita", "patitas"];
 const prompts = [t("minijuegos.tienda.parte.orejas.rotulo"), t("minijuegos.tienda.parte.carita.rotulo"), t("minijuegos.tienda.parte.patitas.rotulo")];

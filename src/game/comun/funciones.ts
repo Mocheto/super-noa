@@ -8,18 +8,20 @@
  *   que la v1 está entera.
  * - `regalos`: las versiones de lo que se decora se ganan con regalos (mapa «Ganar decoraciones de la casa»).
  * - `trajes`: los trajes de Noa (botón TRAJES del mapa y su dibujo). Encendidos desde que está montado el arte.
+ * - `taller`: el mundo 18, el Taller de las Pociones, con las transformaciones. Apagado hasta que tenga su arte.
  *
  * Los amigos y los paseos están apagados mientras se rehace la parte de amigos. Para probarlos, también en la web
- * publicada, se encienden a petición con `?funciones=amigos,paseos` en la dirección.
+ * publicada, se encienden a petición con `?funciones=amigos,paseos,taller` en la dirección.
  */
-export type Funcion = "amigos" | "paseos" | "casa" | "regalos" | "trajes";
+export type Funcion = "amigos" | "paseos" | "casa" | "regalos" | "trajes" | "taller";
 
-export const FUNCIONES_POR_DEFECTO: Readonly<Record<Funcion, boolean>> = { amigos: false, paseos: false, casa: true, regalos: true, trajes: true };
+export const FUNCIONES_POR_DEFECTO: Readonly<Record<Funcion, boolean>> = { amigos: false, paseos: false, casa: true, regalos: true, trajes: true, taller: false };
 
 /** Funciones activas: las de por defecto más las que pide `?funciones=`. */
 export function leerFunciones(busqueda: string | null, base: Readonly<Record<Funcion, boolean>> = FUNCIONES_POR_DEFECTO): Record<Funcion, boolean> {
   const activas = { ...base };
-  const pedidas = new URLSearchParams(busqueda ?? "").get("funciones");
+  if (!busqueda) return activas;
+  const pedidas = new URLSearchParams(busqueda).get("funciones");
   for (const nombre of pedidas?.split(",") ?? []) {
     const limpia = nombre.trim();
     if (limpia in activas) activas[limpia as Funcion] = true;
@@ -27,6 +29,7 @@ export function leerFunciones(busqueda: string | null, base: Readonly<Record<Fun
   return activas;
 }
 
-const busqueda = typeof window !== "undefined" ? window.location.search : null;
+// En las pruebas del motor hay `window`, pero no dirección.
+const busqueda = typeof window !== "undefined" ? window.location?.search ?? null : null;
 
 export const funciones: Readonly<Record<Funcion, boolean>> = leerFunciones(busqueda);

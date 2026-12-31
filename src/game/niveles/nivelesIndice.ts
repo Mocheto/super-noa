@@ -1,5 +1,6 @@
 import { conTextos, existeClave } from "../../textos/index.ts";
-import { datosCampana, datosAgua } from "./nivelesIndiceDatos.ts";
+import { funciones } from "../comun/funciones.ts";
+import { datosCampana, datosAgua, datosTaller } from "./nivelesIndiceDatos.ts";
 import type { Level } from "../comun/types";
 
 /**
@@ -29,6 +30,7 @@ export function resumenDeNivel(level: Level): NivelResumenDatos {
   const resumen: NivelResumenDatos = { id: level.id, world: level.world, screen: level.screen, theme: level.theme, checkpoints: [...level.checkpoints], items: level.items.map(({ id, kind }) => ({ id, kind })), enemies: [...new Set(level.enemies.map(({ kind }) => kind))].map((kind) => ({ kind })) };
   if (level.verticalCheckpoints) resumen.verticalCheckpoints = level.verticalCheckpoints.map(({ x, y }) => ({ x, y }));
   if (level.puzzleRooms) resumen.puzzleRooms = level.puzzleRooms.map(() => ({}));
+  if (level.salasTaller) resumen.puzzleRooms = level.salasTaller.map(() => ({}));
   if (level.orientation) resumen.orientation = level.orientation;
   if (level.boss) resumen.boss = level.boss;
   if (level.route) {
@@ -50,7 +52,19 @@ function conTextosDeResumen(datos: NivelResumenDatos): NivelResumen {
   return nivel;
 }
 
-/** Las pantallas de la campaña en el mismo orden que `levels`. */
-export const nivelesCampana: NivelResumen[] = datosCampana.map(conTextosDeResumen);
+/**
+ * La campaña con el Taller de las Pociones detrás del Reino Celeste, que deja de ser el final. El taller va antes del
+ * reino secreto: los índices de la campaña guardados no se mueven.
+ */
+export function conTaller(campana: readonly NivelResumenDatos[], taller: readonly NivelResumenDatos[]): NivelResumenDatos[] {
+  const final = campana.findIndex((nivel) => nivel.route?.finale);
+  if (final < 0 || !taller.length) return [...campana];
+  return [...campana.slice(0, final), { ...campana[final], route: { next: taller[0].id } }, ...taller, ...campana.slice(final + 1)];
+}
+
+/** Las pantallas de la campaña en el mismo orden que `levels`, más el taller si está encendido (`funciones.taller`). */
+export const nivelesCampana: NivelResumen[] = conTaller(datosCampana, funciones.taller ? datosTaller : []).map(conTextosDeResumen);
+/** Todas las pantallas que se pueden guardar, también con el taller apagado: así su progreso no se borra. */
+export const idsDeCampana: ReadonlySet<string> = new Set([...datosCampana, ...datosTaller].map(({ id }) => id));
 /** Las pantallas acuáticas en el mismo orden que `waterLevels`. */
 export const nivelesAgua: NivelResumen[] = datosAgua.map(conTextosDeResumen);

@@ -80,7 +80,7 @@ vigilarAudio();
 export default function App() {
   const [screen, setScreen] = useState<Screen>(devTestLevel ? (devDuel && devTestLevel.boss ? "boss" : "game") : devTestName === "fiesta" ? "cat-party" : devTestName === "casa" ? "casa" : "home");
   const screenRef = useRef(screen);
-  const { progress, progressRef, saveError, casaVersion, acciones } = useProgreso(screenRef);
+  const { progress, progressRef, saveError, avisoGuardado, casaVersion, acciones } = useProgreso(screenRef);
   const [activeIndex, setActiveIndex] = useState(0);
   const [levelRun, setLevelRun] = useState(0);
   const [avionetaGift, setAvionetaGift] = useState(false);
@@ -380,6 +380,7 @@ export default function App() {
     <main className={`app-shell ${reduceMotion ? "reduce-motion" : ""} ${touchControls === "always" ? "touch-controls-always" : ""}`}>
       <Avisos esperar={(screen === "game" || screen === "boss") && !paused} cerrados={avisosCerrados} onCerrar={cerrarAviso} avisos={[
         ...(saveError ? [{ id: "guardar", clase: "save-warning", rol: "alert" as const, contenido: t("adultos.app.no-se-pudo-guardar") }] : []),
+        ...(avisoGuardado ? [{ id: `guardado-${avisoGuardado}`, clase: "save-warning", rol: "alert" as const, contenido: t(`adultos.app.guardado-${avisoGuardado}`) }] : []),
         ...(tablon.activo && tablon.device && tablon.syncState === "pending" ? [{ id: `tablon-pendiente:${tablon.syncMessage}`, clase: "ranking-sync-warning", rol: "status" as const, contenido: <>{t("adultos.app.tus-logros-del-tablon")} {tablon.syncMessage} {saveError ? t("adultos.app.puedes-seguir-jugando-aunque") : t("adultos.app.tu-partida-sigue-guardada")} <button type="button" onClick={tablon.reintentarEnvio}>{t("adultos.app.reintentar-envio")}</button></> }] : []),
         ...(audioMessage && !muted && musicVolume > 0 ? [{ id: `musica:${audioMessage}`, clase: "audio-warning", rol: "status" as const, contenido: audioMessage }] : []),
       ]} />

@@ -87,6 +87,12 @@ function regalosGuardados(saved: Record<string, unknown>, levelStats: LevelStats
   return regalos ? { regalos } : {};
 }
 
+/** Hay algo guardado, pero no es un progreso (un texto cortado, por ejemplo): `parseProgress` lo daría por vacío. */
+export function guardadoDanado(raw: string | null): boolean {
+  if (!raw) return false;
+  try { return !isRecord(JSON.parse(raw)); } catch { return true; }
+}
+
 export function parseProgress(raw: string | null): Progress {
   if (!raw) return emptyProgress;
   try {

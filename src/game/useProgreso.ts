@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type RefObject } from "react";
 import { accionesProgreso } from "./progressAcciones";
-import { adoptarProgreso, parseProgress, readProgress, serializeProgress, STORAGE_KEY, textoNormalizado, type Progress } from "./progress";
+import { adoptarProgreso, guardadoDanado, parseProgress, serializeProgress, STORAGE_KEY, textoNormalizado, type Progress } from "./progress";
+import { abrirGuardado } from "./guardadoSeguro";
 import { readStorage, writeStorage } from "./storage";
 
 type Acciones = typeof accionesProgreso;
@@ -12,7 +13,8 @@ export type AccionesProgreso = { [K in keyof Acciones]: SinProgreso<Acciones[K]>
  * lo que guarde otra pestaña. `pantallaRef` dice si la casa está abierta, para volver a montarla con lo adoptado.
  */
 export function useProgreso(pantallaRef: RefObject<string>) {
-  const [progress, setProgress] = useState<Progress>(readProgress);
+  const [apertura] = useState(abrirGuardado);
+  const [progress, setProgress] = useState<Progress>(apertura.progress);
   const [saveError, setSaveError] = useState(false);
   // Lo último que se sabe que hay guardado: lo que escribió esta pestaña o lo que leyó de otra.
   const guardadoRef = useRef<string | null | undefined>(undefined);
@@ -40,6 +42,12 @@ export function useProgreso(pantallaRef: RefObject<string>) {
   // Otra pestaña ha guardado (o se vuelve a esta pestaña): se adopta su progreso en lugar de pisarlo en la siguiente escritura.
   useEffect(() => {
     const adoptar = (remoto: string | null) => {
+      // Lo dañado no se adopta: se vuelve a escribir lo de esta pestaña, que está bien.
+      if (guardadoDanado(remoto)) {
+        const propio = serializeProgress(progressRef.current);
+        if (writeStorage(STORAGE_KEY, propio)) guardadoRef.current = propio;
+        return;
+      }
       const normal = textoNormalizado(remoto);
       if (normal === guardadoRef.current) return;
       const conocida = guardadoRef.current ?? null;
@@ -68,5 +76,5 @@ export function useProgreso(pantallaRef: RefObject<string>) {
     (...args: unknown[]) => setProgress((current) => (accion as (current: Progress, ...args: unknown[]) => Progress)(current, ...args)),
   ])) as AccionesProgreso, []);
 
-  return { progress, progressRef, saveError, casaVersion, acciones };
+  return { progress, progressRef, saveError, avisoGuardado: apertura.aviso, casaVersion, acciones };
 }

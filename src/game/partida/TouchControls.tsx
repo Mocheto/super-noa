@@ -1,4 +1,5 @@
 import type { CSSProperties, PointerEvent, ReactNode } from "react";
+import { sinGestosTactiles } from "../comun/sinGestos";
 import { PixelIcon } from "../interfaz/PixelIcon";
 import { t } from "../../textos";
 import { Texto } from "../../textos/Texto";
@@ -63,7 +64,7 @@ export function TouchControls({ onPress, onRelease, onCancel, showYarn = true, f
       event.preventDefault(); onKeyboardRelease(control);
     } : undefined}
   >{content}</button>;
-  return <div className="touch-controls" style={variablesTactiles} aria-label={t("partida.controles.grupo.oculto")}>
+  return <div ref={sinGestosTactiles} className="touch-controls" style={variablesTactiles} aria-label={t("partida.controles.grupo.oculto")}>
     <div className="touch-group touch-move">
       {button("left", "touch-direction", t("partida.controles.izquierda.oculto"), <Texto clave="partida.controles.izquierda.rotulo" />)}
       {button("right", "touch-direction", t("partida.controles.derecha.oculto"), <Texto clave="partida.controles.derecha.rotulo" />)}

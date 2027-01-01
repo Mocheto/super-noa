@@ -567,6 +567,7 @@ export function GameCanvas({ level, hud, running, onLoseLife, onComplete, onBoss
       if (level.transformacion && transformacion) {
         for (const suceso of avanzarTransformacion(level.transformacion, transformacion, player, delta)) {
           callbacksRef.current.playSound(suceso === "boton" ? "checkpoint" : suceso === "forma" ? "cat" : "sticker");
+          if (statusRef.current) statusRef.current.textContent = t(suceso === "boton" ? "partida.avisos.puertaAbre.oculto" : suceso === "forma" ? "partida.avisos.caldero.oculto" : "partida.avisos.arco.oculto");
           if (suceso !== "boton") efectos.lanzar("fuente", player.x + player.width / 2, player.y + player.height - 20);
         }
       }

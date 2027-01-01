@@ -1,7 +1,7 @@
 /** Dibujo del tramo con transformación: usa las láminas del Taller; la puerta y el arco, por código (provisionales). */
 import { getImage } from "../comun/assets";
 import type { Platform, TramoTransformacion } from "../comun/types";
-import { LAMINAS_TALLER, pintarCara, pintarForma, pintarOlla, pintarPieza, POSES_FORMA } from "../taller/tallerArte";
+import { LAMINAS_TALLER, lista, pintarCara, pintarForma, pintarOlla, pintarPieza, POSES_FORMA } from "../taller/tallerArte";
 import type { FormaCaldero } from "../taller/taller";
 import type { Player } from "./gameState";
 import type { EstadoTransformacion } from "./transformacion";
@@ -63,6 +63,11 @@ export function drawTransformacion(c: CanvasRenderingContext2D, tramo: TramoTran
 /** Noa transformada, con los pies donde los tiene. */
 export function drawNoaTransformada(c: CanvasRenderingContext2D, laminas: LaminasTransformacion, player: Player, x: number, paso: number, platforms: readonly Platform[]) {
   if (!player.forma) return;
+  if (!lista(laminas.forma)) {
+    c.fillStyle = "#aa6bd5";
+    c.fillRect(x, player.y, player.width, player.height);
+    return;
+  }
   const bajoTecho = platforms.some((p) => p.kind === "castle-wall" && p.x < player.x + player.width && p.x + p.width > player.x && p.y + p.height <= player.y && p.y + p.height > player.y - 40);
   const { quieta, correr, salto, propia } = POSES_FORMA;
   const pose = !player.grounded ? salto : Math.abs(player.vx) > 25 ? correr[Math.floor(paso * 9) % correr.length] : bajoTecho ? propia : quieta;

@@ -51,7 +51,7 @@ test("reto de un jefe en la revancha", () => {
   assert.equal(a.retoDeJefe(ejemplo, "bramble-king").bossChallenges["bramble-king"], true);
 });
 
-test("tienda secreta, desvíos y paseo con saludos", () => {
+test("tienda secreta y desvíos", () => {
   const tienda = a.ganarTienda(a.visitarTienda(ejemplo, "1-2"), "1-2");
   assert.ok(tienda.secretShops);
   estable(tienda);
@@ -60,9 +60,6 @@ test("tienda secreta, desvíos y paseo con saludos", () => {
   assert.equal(a.completarDesvio(visto, "fireflies").detours?.fireflies?.completed, true);
   assert.equal(a.revelarDesvios(visto, ["fireflies"]).detours?.fireflies?.revealed, true);
   estable(a.completarDesvio(visto, "fireflies"));
-  const paseo = a.saludar(a.visitarPaseo(ejemplo, 1), 1, "wolf");
-  assert.ok(paseo.restStops);
-  estable(paseo);
 });
 
 test("revelar desvíos: sin desvíos descubiertos no cambia nada", () => {
@@ -77,12 +74,9 @@ test("avioneta: rendirse deja el marcador abierto sin marca; cruzar el arcoíris
   estable(vuelo);
 });
 
-test("casa y amistad", () => {
+test("casa", () => {
   const casa = casaVacia(new Date("2026-11-24T10:00:00Z"));
   assert.equal(a.guardarCasa(ejemplo, casa).casa, casa);
-  const amigo = a.amistad(ejemplo, "wolf");
-  assert.equal(amigo.friends?.wolf?.hearts, 1);
-  estable(amigo);
 });
 
 test("borrar el progreso vuelve a empezar la campaña", () => {
@@ -96,7 +90,6 @@ test("ninguna acción toca el progreso que recibe", () => {
   completarPantalla(ejemplo, nivel("1-3"), { stickers: ["sticker-1-3"], apples: 1 }, { sinCaer: true, reto: true });
   a.pegatinas(ejemplo, ["x"]);
   a.terminarVuelo(ejemplo, 2);
-  a.amistad(ejemplo, "wolf");
   assert.equal(JSON.stringify(ejemplo), copia);
 });
 

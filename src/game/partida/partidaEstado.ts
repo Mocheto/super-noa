@@ -15,7 +15,7 @@ export const MARCADOR_VACIO: GameSnapshot = { apples: 0, stickers: [], power: "n
 
 export type Partida = {
   pantalla: Pantalla;
-  /** Puesto del nivel en la lista de la campaña, los desvíos, los paseos y las islas. */
+  /** Puesto del nivel en la lista de la campaña, los desvíos y las islas. */
   nivel: number;
   /** Cambia en cada intento: vuelve a montar la partida y el duelo. */
   intento: number;

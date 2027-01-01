@@ -32,9 +32,8 @@ export function HudEsquinas({ lives, maxLives, latidoVidas, snapshot, starActive
     </div>
     <div className="hud-centro">
       {displayedLevel.detour ? <span className="hud-chip hud-pantalla"><Texto clave="partida.hud.secreto.rotulo" /></span>
-        : displayedLevel.restStop ? <span className="hud-chip hud-pantalla"><Texto clave="partida.hud.paseo.rotulo" /></span>
           : <span className="hud-chip hud-pantalla">{displayedLevel.id}</span>}
-      {!displayedLevel.detour && !displayedLevel.restStop && <span className="hud-chip hud-banderas" role="img" aria-label={displayedLevel.puzzleRooms
+      {!displayedLevel.detour && <span className="hud-chip hud-banderas" role="img" aria-label={displayedLevel.puzzleRooms
         ? t("partida.hud.salas.oculto", { n: snapshot.checkpoint + 1, total: displayedLevel.puzzleRooms.length })
         : t("partida.hud.banderas.oculto", { n: snapshot.checkpoint, total: displayedLevel.verticalCheckpoints?.length ?? displayedLevel.checkpoints.length })}>
         {displayedLevel.puzzleRooms ? <Texto clave="partida.hud.sala.rotulo" variables={{ puntos: puntos(snapshot.checkpoint + 1, displayedLevel.puzzleRooms.length) }} /> : <Texto clave="partida.hud.bandera.rotulo" variables={{ puntos: puntos(snapshot.checkpoint, displayedLevel.verticalCheckpoints?.length ?? displayedLevel.checkpoints.length) }} />}

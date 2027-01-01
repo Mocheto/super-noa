@@ -12,20 +12,16 @@ import { worldArtwork, worldCatalog } from "../mapa/worldMapData";
 import { puntos, sinPictogramas, t } from "../../textos";
 import { Boton, BotonControl, PalabraConDibujo, Texto } from "../../textos/Texto";
 
-// La pestaña Amigos (que arrastra el dibujo de los enemigos) y las fotos de la casa van en su propio bloque; se precargan en reposo
-// desde el mapa (`precargarAlbum`) para que el álbum las abra sin espera.
-const cargarFriendsTab = () => import("../progreso/FriendsTab");
+// Las fotos de la casa van en su propio bloque; se precargan en reposo desde el mapa (`precargarAlbum`) para que el álbum las abra sin espera.
 const cargarFotosCasa = () => import("../casa/FotosCasa");
-const FriendsTab = lazy(() => cargarFriendsTab().then((module) => ({ default: module.FriendsTab })));
 const FotosCasa = lazy(() => cargarFotosCasa().then((module) => ({ default: module.FotosCasa })));
 
-/** Pide en segundo plano los bloques de la pestaña Amigos y de las fotos. */
+/** Pide en segundo plano el bloque de las fotos. */
 export function precargarAlbum() {
-  void cargarFriendsTab().catch(() => {});
   void cargarFotosCasa().catch(() => {});
 }
 
-export type CollectionTab = "stickers" | "bosses" | "memories" | "friends" | "photos";
+export type CollectionTab = "stickers" | "bosses" | "memories" | "photos";
 export type JefeDelAlbum = { level: NivelResumen; index: number; boss: BossDefinition };
 export type RecuerdoDeMundo = { complete: number; total: number; stickers: number; stickerTotal: number; flawless: number; bossFriend: boolean; remembered: boolean };
 
@@ -40,24 +36,22 @@ type Props = {
   worldProgress: Record<number, RecuerdoDeMundo>;
   onTab: (pestana: CollectionTab) => void;
   onReplayBoss: (index: number) => void;
-  onHeart: (kind: string) => void;
   onClose: () => void;
 };
 
-/** El álbum: pegatinas con sus pistas, jefes con su revancha, amigos, postales de los mundos y fotos de la casa. */
-export function VentanaAlbum({ progress, collectionTab, albumStickers, albumHints, setAlbumHints, bossLevels, knownBosses, worldProgress, onTab, onReplayBoss, onHeart, onClose }: Props) {
+/** El álbum: pegatinas con sus pistas, jefes con su revancha, postales de los mundos y fotos de la casa. */
+export function VentanaAlbum({ progress, collectionTab, albumStickers, albumHints, setAlbumHints, bossLevels, knownBosses, worldProgress, onTab, onReplayBoss, onClose }: Props) {
   return (
     <Dialog labelledBy="album-title" className="game-modal album-modal ventana-coleccion" onClose={onClose}>
       <BotonControl className="ventana-cerrar" pictograma="cerrar" etiqueta="coleccion.cerrar.oculto" data-gamepad-back onClick={onClose} />
-      <h2 id="album-title" className="ventana-cinta texto-noa titulo pictograma-doble"><Texto clave={collectionTab === "stickers" ? "coleccion.titulo.pegatinas.rotulo" : collectionTab === "bosses" ? "coleccion.titulo.jefes.rotulo" : collectionTab === "friends" ? "coleccion.titulo.amigos.rotulo" : collectionTab === "photos" ? "coleccion.titulo.fotos.rotulo" : "coleccion.titulo.postales.rotulo"} /></h2>
+      <h2 id="album-title" className="ventana-cinta texto-noa titulo pictograma-doble"><Texto clave={collectionTab === "stickers" ? "coleccion.titulo.pegatinas.rotulo" : collectionTab === "bosses" ? "coleccion.titulo.jefes.rotulo" : collectionTab === "photos" ? "coleccion.titulo.fotos.rotulo" : "coleccion.titulo.postales.rotulo"} /></h2>
       <div className="collection-tabs" aria-label={t("coleccion.grupo.oculto")}>
         <button className={`pestana texto-noa ${collectionTab === "stickers" ? "is-active" : ""}`} type="button" aria-pressed={collectionTab === "stickers"} aria-label={sinPictogramas(t("coleccion.pestana.pegatinas.rotulo"))} onClick={() => onTab("stickers")}><PalabraConDibujo clave="coleccion.pestana.pegatinas.rotulo" /></button>
         <button className={`pestana texto-noa ${collectionTab === "bosses" ? "is-active" : ""}`} type="button" aria-pressed={collectionTab === "bosses"} aria-label={sinPictogramas(t("coleccion.pestana.jefes.rotulo"))} onClick={() => onTab("bosses")}><PalabraConDibujo clave="coleccion.pestana.jefes.rotulo" /></button>
-        {funciones.amigos && <button className={`pestana texto-noa ${collectionTab === "friends" ? "is-active" : ""}`} type="button" aria-pressed={collectionTab === "friends"} aria-label={sinPictogramas(t("coleccion.pestana.amigos.rotulo"))} onClick={() => onTab("friends")}><PalabraConDibujo clave="coleccion.pestana.amigos.rotulo" /></button>}
         <button className={`pestana texto-noa ${collectionTab === "memories" ? "is-active" : ""}`} type="button" aria-pressed={collectionTab === "memories"} aria-label={sinPictogramas(t("coleccion.pestana.postales.rotulo"))} onClick={() => onTab("memories")}><PalabraConDibujo clave="coleccion.pestana.postales.rotulo" /></button>
         {funciones.casa && progress.casa && <button className={`pestana texto-noa ${collectionTab === "photos" ? "is-active" : ""}`} type="button" aria-pressed={collectionTab === "photos"} aria-label={sinPictogramas(t("coleccion.pestana.fotos.rotulo"))} onClick={() => onTab("photos")}><PalabraConDibujo clave="coleccion.pestana.fotos.rotulo" /></button>}
       </div>
-      {collectionTab === "photos" ? <Suspense fallback={<p className="lazy-loading" role="status"><Texto clave="partida.hud.cargando.rotulo" /></p>}><FotosCasa fotos={progress.casa?.fotos ?? []} /></Suspense> : funciones.amigos && collectionTab === "friends" ? <Suspense fallback={<p className="lazy-loading" role="status"><Texto clave="partida.hud.cargando.rotulo" /></p>}><FriendsTab progress={progress} onHeart={onHeart} /></Suspense> : collectionTab === "stickers" ? <>
+      {collectionTab === "photos" ? <Suspense fallback={<p className="lazy-loading" role="status"><Texto clave="partida.hud.cargando.rotulo" /></p>}><FotosCasa fotos={progress.casa?.fotos ?? []} /></Suspense> : collectionTab === "stickers" ? <>
         <p className="juntos">{t(progress.secretUnlocked ? "coleccion.pegatinas.introConSecreto.juntos" : "coleccion.pegatinas.introSinSecreto.juntos")}</p>
         <div className="sticker-grid">
           {albumStickers.map((sticker) => {

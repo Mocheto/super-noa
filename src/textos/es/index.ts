@@ -7,7 +7,6 @@ import { pegatinas } from "./pegatinas.ts";
 import { caminos } from "./caminos.ts";
 import { mundos } from "./mundos.ts";
 import { pantallas } from "./pantallas.ts";
-import { paseos } from "./paseos.ts";
 import { temas } from "./temas.ts";
 import { coleccion } from "./coleccion.ts";
 import { inicio } from "./inicio.ts";
@@ -37,7 +36,6 @@ export const es = {
   caminos,
   mundos,
   pantallas,
-  paseos,
   temas,
   ventanas,
   casa,

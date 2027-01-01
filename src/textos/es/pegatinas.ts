@@ -284,6 +284,18 @@ export const pegatinas = {
     nombre: { rotulo: "OSITO GOLOSO", juntos: "Osito goloso" },
     pista: { juntos: "Está en la repisa más alta, al lado del polen azul. Rebota y vuela." },
   },
+  "sticker-h-1": {
+    nombre: { rotulo: "PEZ CON BUFANDA", juntos: "Pez con bufanda" },
+    pista: { juntos: "Está debajo de la segunda placa de hielo. Pasa buceando." },
+  },
+  "sticker-h-2": {
+    nombre: { rotulo: "PELOTA CONTENTA", juntos: "Pelota contenta" },
+    pista: { juntos: "Está encima del último tanque de la torre. Salta desde el escalón." },
+  },
+  "sticker-h-3": {
+    nombre: { rotulo: "FOQUITA RISUEÑA", juntos: "Foquita risueña" },
+    pista: { juntos: "Está encima de la segunda columna de piedra. Coge impulso desde lo más hondo." },
+  },
   "sticker-s-1": {
     nombre: { rotulo: "PLUMA CELESTE", juntos: "Pluma celeste" },
     pista: { juntos: "Sube con la primera columna de aire y salta a la nube de la derecha." },

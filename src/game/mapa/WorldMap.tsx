@@ -49,6 +49,8 @@ type WorldMapProps = {
   onOpenCasa?: () => void;
   /** Abre el mapa de las islas; sin él, no hay botón ISLAS. */
   onOpenIslas?: () => void;
+  /** Abre los libros de letras; sin él, no hay botón LETRAS. */
+  onOpenLetras?: () => void;
   /** Guarda el traje elegido; sin él, no hay botón TRAJES. */
   onPonerTraje?: (traje: TrajeId) => void;
   /** Compra un traje con manzanas; sin él, no se ofrecen los de pago. */
@@ -63,7 +65,7 @@ type WorldMapProps = {
   menuAdultos?: boolean;
 };
 
-export function WorldMap({ progress, startingWorld, summaries, isLevelUnlocked, onBeginLevel, onOpenCatParty, reduceMotion, onDetourReveal, onOpenAvioneta, onOpenCasa, regaloEnCasa = false, menuAdultos = false, onPonerTraje, onComprarTraje, onDevolverEncargo, onVerRecuerdos, onOpenIslas }: WorldMapProps) {
+export function WorldMap({ progress, startingWorld, summaries, isLevelUnlocked, onBeginLevel, onOpenCatParty, reduceMotion, onDetourReveal, onOpenAvioneta, onOpenCasa, regaloEnCasa = false, menuAdultos = false, onPonerTraje, onComprarTraje, onDevolverEncargo, onVerRecuerdos, onOpenIslas, onOpenLetras }: WorldMapProps) {
   const [eligiendoTraje, setEligiendoTraje] = useState(false);
   const traje = trajePuesto(progress.traje, funciones.trajes);
   const [view, setView] = useState<"map" | "list">("map");
@@ -242,6 +244,7 @@ export function WorldMap({ progress, startingWorld, summaries, isLevelUnlocked, 
           <Texto clave="mapa.trajes.rotulo" />
         </button>}
         {onOpenIslas && <Boton className="map-islas" clave="mapa.islas.rotulo" onClick={onOpenIslas} />}
+        {onOpenLetras && <Boton className="map-letras" clave="mapa.letras.rotulo" onClick={onOpenLetras} />}
         <Boton className="map-volver-noa" clave="mapa.volverANoa.rotulo" onClick={() => camera.showNear(noaPosition)} />
         {onOpenCasa && <Boton tipo="seguir" className={`map-casa${regaloEnCasa ? " con-regalo" : ""}`} clave="mapa.casa.rotulo" onClick={onOpenCasa} />}
       </div>}

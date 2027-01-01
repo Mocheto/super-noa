@@ -101,6 +101,10 @@ export function devolverEncargo(current: Progress, ahora: Date): Progress {
 }
 
 /** El traje elegido en el mapa; elegir el que ya lleva, o uno de pago sin comprar, no cambia nada. */
+/** Un juego acabado de un libro de letras (`marcaDe`). */
+export const hacerJuegoDeLetras = (current: Progress, marca: string): Progress =>
+  current.letras?.includes(marca) ? current : { ...current, letras: [...current.letras ?? [], marca] };
+
 export const ponerTraje = (current: Progress, traje: TrajeId): Progress =>
   current.traje === traje || !tieneTraje(current.puesto, traje) ? current : { ...current, traje };
 /** Comprar un traje con manzanas: queda puesto. Si no llegan, el mismo objeto. */
@@ -131,6 +135,7 @@ export const accionesProgreso = {
   encontrarEncargo,
   devolverEncargo,
   ponerTraje,
+  hacerJuegoDeLetras,
   comprarTraje,
   borrar: resetCampaignProgress,
   /** Cargar una copia (o deshacerlo): el progreso entero es otro. */

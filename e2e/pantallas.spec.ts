@@ -49,7 +49,9 @@ test("las pantallas con transformación abren sin errores", async ({ page }) => 
 test("las pantallas de las islas se abren desde su mapa", async ({ page }) => {
   await irAlMapa(page);
   await boton(page, "ISLAS").click();
-  await expect(boton(page, "Isla en la bruma")).toBeVisible();
+  // Las cuatro tienen ya sus pantallas: ninguna queda en la bruma.
+  await expect(boton(page, "Isla de la pingüina")).toBeVisible();
+  await expect(page.getByRole("button", { name: /^Isla en la bruma/ })).toHaveCount(0);
   await boton(page, "Isla de la ratoncita").click();
   await page.getByRole("button", { name: /^Jugar / }).first().click();
   await expect(page.locator("canvas").first()).toBeVisible();

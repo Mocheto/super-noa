@@ -94,6 +94,26 @@ test("los pisos nuevos no quitan la postal ni el gatito a quien ya había ganado
   assert.ok(leido.unlocked >= campaignLevels.findIndex(({ id }) => id === "18-7"));
 });
 
+test("la 18-9 no encierra a nadie: la madriguera tiene techo y la abeja que cae junto a las pompas vuelve a subir", () => {
+  const torre = SALAS_TALLER["18-9"][0], MEDIDAS = { noa: [42, 66], abeja: [42, 66], dragona: [42, 66], raton: [28, 26], pinguina: [42, 58] } as const;
+  const puesta = (forma: keyof typeof MEDIDAS, x: number, pies: number, luces: string[] = []): EstadoSala => {
+    const [width, height] = MEDIDAS[forma];
+    return { ...empezarSala(torre), forma, x, width, height, y: pies - height, luces };
+  };
+  for (const forma of ["noa", "raton", "pinguina", "dragona", "abeja"] as const) {
+    const s = puesta(forma, 440, 126);
+    for (let i = 0; i < 12; i++) jugar(torre, s, 30, i % 2 ? "i" : "is");
+    assert.ok(s.y + s.height <= 126, `${forma} pasa por encima del hielo y cae en la madriguera`);
+  }
+  const abeja = puesta("abeja", 1700, -400, ["h0", "b0"]);
+  jugar(torre, abeja, 60);
+  jugar(torre, abeja, 60, "i");
+  assert.equal(abeja.forma, "raton");
+  for (let i = 0; i < 90 && abeja.x < 1790; i++) jugar(torre, abeja, 1, "d");
+  jugar(torre, abeja, 240);
+  assert.ok(abeja.y + abeja.height < -560, "las pompas la suben otra vez");
+});
+
 test("caerse no cuesta nada: Noa vuelve al último suelo firme, y al empezar la sala conserva lo recogido", () => {
   const una = SALAS_TALLER["18-1"][1], s = empezarSala(una);
   let cae = false;

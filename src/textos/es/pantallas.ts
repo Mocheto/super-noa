@@ -315,6 +315,18 @@ export const pantallas = {
     titulo: { rotulo: "LA MESA", juntos: "La mesa del gran banquete" },
     pista: { rotulo: "{pictograma:erizo} DOS ERIZOS", juntos: "No te comas las balsas de queso de la fondue. Después, escóndete de los dos erizos y busca la salida del queso laberinto." },
   },
+  "R-4": {
+    titulo: { rotulo: "QUESOS QUE CAEN", juntos: "Los quesos que caen" },
+    pista: { rotulo: "ROE EL DE ABAJO", juntos: "Roe el queso de abajo y el montón baja. Así haces escalones, puentes y hasta una cena para el erizo." },
+  },
+  "R-5": {
+    titulo: { rotulo: "EL GATO DORMILON", juntos: "El gato dormilón" },
+    pista: { rotulo: "ESCONDETE SI SE MUEVE", juntos: "El gato duerme. Cuando se despereza va a mirar: corre a esconderte debajo de una mesita hasta que se duerma otra vez." },
+  },
+  "R-6": {
+    titulo: { rotulo: "LAS RATONERAS", juntos: "Las ratoneras de la pared" },
+    pista: { rotulo: "BUSCA TRES LLAVES", juntos: "Párate delante de una ratonera y toca ENTRA: sales por la del mismo color. Hay tres llaves, y hacen falta todas para abrir la salida." },
+  },
   "D-1": {
     titulo: { rotulo: "LOS GLOBOS", juntos: "Los globos del volcán" },
     pista: { rotulo: "{pictograma:aire} SOPLA Y SUBE", juntos: "Sube a un globo y mantén el botón del fuego: avanza mientras soplas y, al soltar, se enfría y vuelve." },
@@ -358,6 +370,18 @@ export const pantallas = {
   "H-3": {
     titulo: { rotulo: "LAS CORRIENTES", juntos: "Las corrientes del mar helado" },
     pista: { rotulo: "MIRA LAS FLECHAS", juntos: "Las flechas del agua dicen hacia dónde empuja. Si te empuja para atrás, busca otro camino. Al final, alguien quiere jugar a la pelota." },
+  },
+  "H-4": {
+    titulo: { rotulo: "EL TOBOGAN", juntos: "El tobogán de hielo" },
+    pista: { rotulo: "DESLIZATE Y SALTA", juntos: "La pingüina se tira de barriga por el hielo. Salta en las cuestas para coger los pescaditos." },
+  },
+  "H-5": {
+    titulo: { rotulo: "PINGUINITOS", juntos: "Los pingüinitos perdidos" },
+    pista: { rotulo: "LLEVALOS AL NIDO", juntos: "Seis pingüinitos se han perdido. Tócalos y te siguen en fila. Llévalos todos al nido para abrir la salida." },
+  },
+  "H-6": {
+    titulo: { rotulo: "LA BALLENA", juntos: "La ballena amiga" },
+    pista: { rotulo: "SUBE A SU LOMO", juntos: "Súbete a la ballena y te lleva por el mar. Salta en su lomo y su chorro te sube muy alto." },
   },
   "S-1": {
     titulo: { rotulo: "NUBES", juntos: "El reino secreto de las nubes" },

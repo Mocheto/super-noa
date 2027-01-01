@@ -80,6 +80,14 @@ _Avoid_: Mundo (son los de la campaña), nivel
 Sala vista desde arriba de las pantallas de «El suelo es lava», en la isla de la dragoncita: una cuadrícula de **losas** que pasan de tierra a lava. Se acaba al pisar todas las losas azules. La que tiembla va a ser lava; la roca gris nunca quema.
 _Avoid_: Baldosa, casilla, tablero (es el de los amigos)
 
+**Ratonera**:
+Puerta pequeña en la pared de la despensa. Dos del mismo color y dibujo van juntas: se entra por una y se sale por la otra. Solo la ratoncita, en su isla.
+_Avoid_: Portal, túnel, trampa
+
+**Ballena amiga**:
+La que lleva a Noa en el lomo por el mar helado. Al saltar sobre ella, su **chorro** la sube muy alto.
+_Avoid_: Barco, montura
+
 **Roer**:
 Quitar bloques de queso a mordiscos, con el botón de la lana, para abrir camino o hacerse un escondite. Solo la ratoncita, en su isla.
 _Avoid_: Cavar, romper

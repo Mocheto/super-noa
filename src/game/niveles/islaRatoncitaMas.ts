@@ -93,14 +93,16 @@ export const gatoDormilon: Base = {
 /** Nueve salas de galleta, tres por piso; `c` y `f` cuentan desde arriba a la izquierda. */
 const ANCHO = 640, ALTO = 290, MURO = 48;
 const sx = (c: number, dx = 0) => MURO + c * (ANCHO + MURO) + dx, pie = (f: number) => (f + 1) * (ALTO + MURO);
+/** Suelo de más bajo el último piso: la cámara sube a Noa por encima del botón de entrar y de los mandos. */
+const BAJOS = 150;
 const muros: Platform[] = [
-  ...[0, 1, 2, 3].map((c) => galleta(c * (ANCHO + MURO), 0, MURO, 3 * (ALTO + MURO) + MURO)),
-  ...[0, 1, 2, 3].map((f) => galleta(0, f * (ALTO + MURO), 3 * (ANCHO + MURO) + MURO, MURO)),
+  ...[0, 1, 2, 3].map((c) => galleta(c * (ANCHO + MURO), 0, MURO, 3 * (ALTO + MURO) + MURO + BAJOS)),
+  ...[0, 1, 2, 3].map((f) => galleta(0, f * (ALTO + MURO), 3 * (ANCHO + MURO) + MURO, f === 3 ? MURO + BAJOS : MURO)),
 ];
 const puerta = (par: number, c: number, f: number, dx: number, alza = 0) => ({ par, x: sx(c, dx), y: pie(f) - alza });
 const escondite = plano(sx(0, 400), pie(1), ["QQQ", "QQQ", "QQQ", "QQQ", "QQQ"], "r6q");
 export const ratoneras: Base = {
-  id: "R-6", world: 6, screen: 6, theme: "haunted-castle", width: 3 * (ANCHO + MURO) + MURO, height: 3 * (ALTO + MURO) + MURO, start: { x: sx(0, 50), y: pie(2) - 60 }, goalX: sx(2, 420), goalY: pie(0),
+  id: "R-6", world: 6, screen: 6, theme: "haunted-castle", width: 3 * (ANCHO + MURO) + MURO, height: 3 * (ALTO + MURO) + MURO + BAJOS, start: { x: sx(0, 50), y: pie(2) - 60 }, goalX: sx(2, 420), goalY: pie(0),
   beats: { development: 700, twist: 1400, finale: 1800, twistKind: "shape" },
   platforms: [
     ...muros,
@@ -131,6 +133,6 @@ export const ratoneras: Base = {
       ],
       llaves: [{ x: sx(2, 300), y: pie(1) - 160 }, { x: sx(0, 80), y: pie(0) - 50 }, { x: sx(1, 300), y: pie(0) - 190 }],
     },
-    letreros: [{ x: sx(0, 180), y: pie(2) - 215, letrero: "llaves" }, { x: sx(0, 450), y: pie(2) - 215, letrero: "entra" }, { x: sx(0, 470), y: pie(1) - 288, letrero: "roe" }],
+    letreros: [{ x: sx(0, 180), y: pie(2) - 215, letrero: "llaves" }, { x: sx(0, 450), y: pie(2) - 215, letrero: "entra" }, { x: sx(0, 290), y: pie(1) - 215, letrero: "roe" }],
   },
 };

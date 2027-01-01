@@ -36,7 +36,7 @@ test("cada isla la abre la pantalla de la campaña donde Noa ya usa su forma", (
   assert.equal(pantallaDeIslaAbierta("R-2", { "6-1": hecha }), false, "en orden");
   assert.ok(pantallaDeIslaAbierta("R-2", { "6-1": hecha, "R-1": hecha }));
   assert.equal(nivelesIslas[siguienteDeIsla("R-1")].id, "R-2");
-  assert.equal(siguienteDeIsla("R-3"), -1, "de una isla no se pasa a otra");
+  assert.equal(siguienteDeIsla("R-6"), -1, "de una isla no se pasa a otra");
   assert.ok(pantallaDeIslaAbierta("D-1", { "10-1": hecha }), "sin hacer la ratoncita");
   assert.equal(estadoDeIsla(ratoncita, { "6-1": hecha, ...Object.fromEntries(nivelesIslas.map(({ id }) => [id, hecha])) }), "hecha");
   assert.equal(siguienteDeIsla(nivelesIslas.at(-1)!.id), -1);
@@ -55,7 +55,7 @@ test("el resumen y la geometría van juntos, y los objetos no se repiten", () =>
   assert.deepEqual(nivelesIslas.map(({ id }) => id), islaLevels.map(({ id }) => id));
   for (const nivel of nivelesIslas) {
     const completa = nivelCompleto(nivel);
-    assert.ok(completa.isla?.quesos.length || completa.isla?.globos?.length || completa.suelo?.length || completa.isla?.jardin || completa.isla?.mar);
+    assert.ok(completa.isla?.quesos.length || completa.isla?.globos?.length || completa.suelo?.length || completa.isla?.jardin || completa.isla?.mar || completa.isla?.extra);
     assert.equal(new Set(completa.items.map(({ id }) => id)).size, completa.items.length);
   }
 });
@@ -81,10 +81,10 @@ test("cada pantalla de la dragoncita tiene su pegatina, con su lámina, y su art
   for (const ruta of ["atlases/isla-volcan-v1", "sprites/isla-dragon-v1", "stickers/world-20-v1", "sprites/world-cat-20-v1"]) assert.ok(existsSync(new URL(`../../../public/assets/${ruta}.webp`, import.meta.url)), ruta);
 });
 
-test("cada pantalla de la ratoncita tiene su pegatina, con su lámina, y el arte de la isla existe", () => {
+test("cada pantalla de la ratoncita hasta su guardián tiene su pegatina, con su lámina, y el arte de la isla existe", () => {
   const existe = (ruta: string) => assert.ok(existsSync(new URL(`../../../public/${ruta.slice(2)}`, import.meta.url)), ruta);
-  const suyas = islaLevels.filter(({ isla }) => isla?.id === "ratoncita").map((nivel) => nivel.items.filter(({ kind }) => kind === "sticker").map(({ id }) => id));
-  assert.deepEqual(suyas, [["sticker-r-1"], ["sticker-r-2"], ["sticker-r-3"]]);
-  assert.deepEqual(suyas.flat().map((id) => getStickerSprite(id)), [0, 1, 2].map((column) => ({ src: "./assets/stickers/world-19-v1.webp", column })));
+  const suyas = islaLevels.filter(({ isla }) => isla?.id === "ratoncita").flatMap((nivel) => nivel.items.filter(({ kind }) => kind === "sticker").map(({ id }) => id));
+  assert.deepEqual(suyas, ["sticker-r-1", "sticker-r-2", "sticker-r-3"]);
+  assert.deepEqual(suyas.map((id) => getStickerSprite(id)), [0, 1, 2].map((column) => ({ src: "./assets/stickers/world-19-v1.webp", column })));
   for (const ruta of [...ARTE_ISLA, "./assets/sprites/isla-islas-v1.webp", "./assets/sprites/world-cat-19-v1.webp"]) existe(ruta);
 });

@@ -39,7 +39,7 @@ export function crearRatoneras(config: Config): ReglasExtra<EstadoRatoneras> {
       }
       return sucesos;
     },
-    reaparece: (player) => { const puerta = config.puertas[estado.ultima]; if (puerta) { player.x = puerta.x - player.width / 2; player.y = puerta.y - player.height; } },
+    reaparece: (player) => { estado.viaje = null; player.oculta = false; const puerta = config.puertas[estado.ultima]; if (puerta) { player.x = puerta.x - player.width / 2; player.y = puerta.y - player.height; } },
     sinMeta: () => estado.llaves.size < config.llaves.length,
   };
 }

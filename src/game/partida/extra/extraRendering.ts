@@ -243,7 +243,12 @@ export function drawEnMedio(c: C, e: EstadoExtra, cam: Camara, t: number) {
 export function drawAvisos(c: C, e: EstadoExtra, player: Player, cam: Camara, t: number) {
   c.save();
   if (e.tipo === "crias") avisosCrias(c, e, player, cam, t);
-  if (e.tipo === "ratoneras") e.config.llaves.forEach((_, i) => llave(c, vista.derecha - 40 - i * 40, 150, 1.1, e.llaves.has(i)));
+  if (e.tipo === "ratoneras") {
+    // En su placa, junto a la pausa: sueltas se confundían con las de la pantalla.
+    const n = e.config.llaves.length, x = vista.derecha - 100 - n * 40;
+    c.fillStyle = "#2b1c3ae6"; c.fillRect(x, 14, n * 40, 56);
+    e.config.llaves.forEach((_, i) => llave(c, x + 20 + i * 40, 36, 1.1, e.llaves.has(i)));
+  }
   if (e.tipo === "gato" && e.fase === "avisa") letras(c, "!", player.x + player.width / 2 - cam.x, player.y - 34 - cam.y, 34, "#ffd45f");
   c.restore();
 }

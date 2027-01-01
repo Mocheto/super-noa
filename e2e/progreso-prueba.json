@@ -313,6 +313,21 @@
       "bestApples": 0,
       "flawless": false
     },
+    "R-1": {
+      "completed": true,
+      "bestApples": 0,
+      "flawless": false
+    },
+    "R-2": {
+      "completed": true,
+      "bestApples": 0,
+      "flawless": false
+    },
+    "R-3": {
+      "completed": true,
+      "bestApples": 0,
+      "flawless": false
+    },
     "D-1": {
       "completed": true,
       "bestApples": 0,
@@ -585,6 +600,18 @@
         "dia": "2026-12-01",
         "lanzamientos": 0
       },
+      "19": {
+        "necesidades": {
+          "comer": 0,
+          "mimos": 0,
+          "bano": 0,
+          "jugar": 0
+        },
+        "corazones": 0,
+        "corazonesHoy": 0,
+        "dia": "2026-12-01",
+        "lanzamientos": 0
+      },
       "20": {
         "necesidades": {
           "comer": 0,
@@ -643,6 +670,7 @@
       16,
       17,
       18,
+      19,
       20,
       21,
       22

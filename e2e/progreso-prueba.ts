@@ -10,8 +10,8 @@ import { emptyProgress, parseProgress, serializeProgress } from "../src/game/pro
 import { levels } from "../src/game/niveles/levels.ts";
 
 const ahora = new Date("2026-12-01T12:00:00");
-// Con la isla de la dragoncita hasta su guardián, para abrir las pantallas de detrás.
-const levelStats = { ...conMundosCompletos({}, 18), ...Object.fromEntries(["D-1", "D-2", "D-3", "B-1", "B-2", "B-3", "H-1", "H-2", "H-3"].map((id) => [id, { completed: true, bestApples: 0 }])) };
+// Con las islas hasta su guardián, para abrir las pantallas de detrás.
+const levelStats = { ...conMundosCompletos({}, 18), ...Object.fromEntries(["R-1", "R-2", "R-3", "D-1", "D-2", "D-3", "B-1", "B-2", "B-3", "H-1", "H-2", "H-3"].map((id) => [id, { completed: true, bestApples: 0 }])) };
 const mundos = gatitosRescatados(levelStats);
 const casa = { ...asegurarGatitos(casaVacia(ahora), mundos, ahora), presentados: mundos };
 const progreso = { ...emptyProgress, levelStats, unlocked: levels.length - 1, casa };

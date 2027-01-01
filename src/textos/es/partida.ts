@@ -97,7 +97,7 @@ export const partida = {
       erizos: { rotulo: "{pictograma:erizo} ¡OJO, ERIZOS!" },
     },
     interaccion: {
-      entrar: { rotulo: "ENTRA", oculto: "Entrar en la tienda secreta" },
+      entrar: { rotulo: "ENTRA", oculto: "Entrar" },
       explorar: { rotulo: "ENTRA", oculto: "Explorar el desvío secreto" },
       subir: { rotulo: "SUBE", oculto: "Activar el ascensor de nubes" },
       activar: { rotulo: "TOCA", oculto: "Activar mecanismo" },

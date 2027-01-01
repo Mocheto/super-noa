@@ -29,5 +29,8 @@ export const islas = {
     enciende: { rotulo: "SUBE Y SOPLA" },
     espera: { rotulo: "ESPERA" },
     llama: { rotulo: "SOPLA LEJOS" },
+    polen: { rotulo: "COGE POLEN" },
+    lleva: { rotulo: "A SU FLOR" },
+    vuela: { rotulo: "MANTEN Y VUELA" },
   },
 } as const;

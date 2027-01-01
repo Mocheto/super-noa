@@ -12,6 +12,8 @@ export type FormaCaldero = "raton" | "abeja" | "pinguina" | "dragona";
 export type Forma = "noa" | FormaCaldero;
 type Punto = { x: number; y: number };
 
+/** Repisa. `con`: solo aparece al encender esa luz. `va`: es una bandeja voladora, que va y vuelve esa distancia cada `ciclo` segundos. */
+export type Repisa = Rect & { con?: string; va?: { x?: number; y?: number; ciclo: number } };
 export type ItemSala = Punto & { id: string; kind: "apple" | "sticker" };
 /** Sala tal como se declara. Cada cerrojo (botón, flor, hielo en su placa o antorcha) enciende una luz de la puerta. */
 export type SalaTaller = {
@@ -23,7 +25,7 @@ export type SalaTaller = {
   calderos: (Punto & { forma: FormaCaldero })[];
   solidos: Rect[];
   /** Se atraviesan desde abajo. `con`: solo aparece al encender esa luz (`a0` es la primera antorcha; `b0`, el primer botón). */
-  repisas: (Rect & { con?: string })[];
+  repisas: Repisa[];
   /** Columnas de pompas: solo suben a la ratoncita, que no pesa, hasta su borde de arriba. `con`, como en las repisas. */
   pompas: (Rect & { con?: string })[];
   /** Muros de hielo: se derriten con dos llamas. */
@@ -65,6 +67,8 @@ export type EstadoSala = {
   llamas: Llama[];
   recogidos: string[];
   planea: boolean;
+  /** La bandeja voladora que pisa, por su puesto en `repisas`. */
+  bandeja: number | null;
   /** Una columna de pompas la lleva. */
   flota: boolean;
   desliza: boolean;
@@ -97,14 +101,20 @@ export function empezarSala(sala: SalaTaller, recogidos: readonly string[] = [])
     t: 0, forma: "noa", x: sala.inicio, y: SUELO - height, width, height, vx: 0, vy: 0, mira: 1, pisa: true,
     calderos: sala.calderos.map((caldero) => ({ ...caldero })), luces: [], abierta: false, polen: false,
     hielos: sala.hielos.map(nuevoHielo), muros: sala.muros.map(() => 2), llamas: [], recogidos: [...recogidos],
-    planea: false, flota: false, desliza: false, fin: false,
+    planea: false, bandeja: null, flota: false, desliza: false, fin: false,
     coyote: 0, bufer: 0, saltos: 0, saltoAntes: false, fuegoAntes: false, seguro: sala.inicio,
   };
 }
 
 const duros = (sala: SalaTaller, s: EstadoSala): Rect[] => [...sala.solidos, ...sala.muros.filter((_, i) => s.muros[i] > 0), ...s.hielos];
 const puestas = <T extends { con?: string }>(cosas: readonly T[], s: EstadoSala) => cosas.filter(({ con }) => !con || s.luces.includes(con));
-export const repisasPuestas = (sala: SalaTaller, s: EstadoSala) => puestas(sala.repisas, s);
+/** Dónde está una repisa a los `t` segundos: las bandejas salen de su sitio y frenan en cada punta. */
+export function repisaEn(repisa: Repisa, t: number): Repisa {
+  if (!repisa.va) return repisa;
+  const { x = 0, y = 0, ciclo } = repisa.va, ida = (1 - Math.cos(t / ciclo * Math.PI * 2)) / 2;
+  return { ...repisa, x: repisa.x + x * ida, y: repisa.y + y * ida };
+}
+export const repisasPuestas = (sala: SalaTaller, s: EstadoSala) => puestas(sala.repisas, s).map((repisa) => repisaEn(repisa, s.t));
 export const pompasPuestas = (sala: SalaTaller, s: EstadoSala) => puestas(sala.pompas, s);
 
 /** Cambia el tamaño de Noa sin moverle los pies; si no cabe, lo deja como estaba. */
@@ -156,7 +166,19 @@ function flotar(sala: SalaTaller, s: EstadoSala, mandos: Mandos, dt: number, suc
   if (falta < 14) { s.coyote = .12; s.saltos = 0; }
 }
 
+/** La bandeja lleva a Noa. Si no cabe por donde pasa, la bandeja sigue sin ella. */
+function llevar(sala: SalaTaller, s: EstadoSala, dt: number) {
+  if (s.bandeja === null) return;
+  const repisa = sala.repisas[s.bandeja], antes = repisaEn(repisa, s.t - dt), ahora = repisaEn(repisa, s.t);
+  for (const [eje, cuanto] of [["y", ahora.y - antes.y], ["x", ahora.x - antes.x]] as const) {
+    const nueva = { x: s.x, y: s.y, width: s.width, height: s.height, [eje]: s[eje] + cuanto };
+    if (!duros(sala, s).some((duro) => chocan(nueva, duro))) s[eje] = nueva[eje];
+  }
+}
+
 function mover(sala: SalaTaller, s: EstadoSala, dt: number, sucesos: SucesoSala[]) {
+  llevar(sala, s, dt);
+  s.bandeja = null;
   for (const hielo of s.hielos) {
     const hacia = Math.sign(hielo.placa - hielo.x);
     const toca = hacia > 0 ? s.x + s.width <= hielo.x + 1 && s.x + s.width + s.vx * dt > hielo.x
@@ -168,9 +190,11 @@ function mover(sala: SalaTaller, s: EstadoSala, dt: number, sucesos: SucesoSala[
   const pies = s.y + s.height;
   s.y += s.vy * dt;
   s.pisa = false;
-  if (s.vy >= 0) for (const repisa of repisasPuestas(sala, s)) {
-    if (s.x < repisa.x + repisa.width && s.x + s.width > repisa.x && pies <= repisa.y + 1 && s.y + s.height >= repisa.y) { s.y = repisa.y - s.height; s.vy = 0; s.pisa = true; }
-  }
+  if (s.vy >= 0) sala.repisas.forEach((dato, i) => {
+    if (dato.con && !s.luces.includes(dato.con)) return;
+    const repisa = repisaEn(dato, s.t), antes = repisaEn(dato, s.t - dt).y;
+    if (s.x < repisa.x + repisa.width && s.x + s.width > repisa.x && pies <= Math.max(repisa.y, antes) + 1 && s.y + s.height >= repisa.y) { s.y = repisa.y - s.height; s.vy = 0; s.pisa = true; s.bandeja = dato.va ? i : null; }
+  });
   for (const duro of duros(sala, s)) if (chocan(s, duro)) {
     if (s.vy > 0) { s.y = duro.y - s.height; s.pisa = true; } else s.y = duro.y + duro.height;
     s.vy = 0;

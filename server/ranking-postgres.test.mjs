@@ -322,6 +322,6 @@ test("PostgreSQL real: la migración amplía los máximos que se quedan cortos y
   await pool.query(rankingSchema);
   await pool.query(rankingSchema);
   assert.match(await maximo("world"), /<= 20/);
-  assert.match(await maximo("stickers"), /<= 60/);
+  assert.match(await maximo("stickers"), /<= 64/);
   assert.match(await maximo("alias_status"), /pending/);
 });

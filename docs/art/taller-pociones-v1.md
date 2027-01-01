@@ -178,6 +178,10 @@ In the SAME illustration style, light and level of detail as the attached image,
 Chunky, readable pixel art for a charming 16-bit game for young children: bold dark-plum outlines (#2f1d33), flat colors with at most two or three shading tones, rounded cute shapes, crisp hard pixel edges, no blur, no anti-aliasing, no gradients, no painterly brush strokes. Everything original, nothing copied from any game. Same sticker style as the attached image: cute chunky pixel art drawings, each with a thick clean white sticker border around its silhouette. NEW drawings. A sheet with exactly THREE separate stickers in ONE row, evenly spaced, all about the same size. 1. a big round light-blue soap bubble with a happy sleepy face, a white shine and one tiny bubble attached to its side; 2. a small round dark-purple cauldron with a happy face, full of bubbling sky-blue potion; 3. a purple magic wand (#5B48B8) with a big smiling golden star on its tip, tilted to the right. Plain flat solid pure green background (#00FF00) behind and between the items, very generous empty space so none of them touch, no floor, no cast shadows, no motion lines, no sparkles, no green on the drawings, no text, no letters, no numbers, no labels, no grid lines, no watermark.
 ```
 
+## Las pegatinas del tercer piso (sin lámina)
+
+Las cuatro de la 18-10 a la 18-13 (flor, bandeja, hielo y mago) se montan con dibujos que ya están en el juego: `prototypes/tools/taller-pegatinas-montaje.py`. Ninguna va en una sala donde se confunda con una pieza. Salen en `stickers/world-18d-v1.webp` y `stickers/world-18e-v1.webp`.
+
 ## Los adjuntos
 
 Van fuera del repositorio, en `../super-noa-arte-original/taller-pociones-v1/para-adjuntar/`: `noa-16x9` (la quieta del peto), `abeja-16x9` (primera pose de `noa-abeja-v1`), `piezas-de-salas` (`puzzle-pieces-v1`), `pegatinas-17` (`world-17-v1`), `gatito-17` (`world-cat-17-v1`) y `mapa-recorte` (la zona del castillo de `noa-adventure-map-v2`).

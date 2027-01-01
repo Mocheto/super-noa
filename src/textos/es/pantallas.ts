@@ -287,6 +287,22 @@ export const pantallas = {
     titulo: { rotulo: "LA CIMA", juntos: "La cima de la torre" },
     pista: { rotulo: "{pictograma:reto} LAS CUATRO FORMAS", juntos: "Cada forma abre el camino de la siguiente. Mira la torre entera antes de empezar." },
   },
+  "18-10": {
+    titulo: { rotulo: "BANDEJAS", juntos: "Las bandejas voladoras" },
+    pista: { rotulo: "{pictograma:salta} SUBE A LA BANDEJA", juntos: "La bandeja con alas va y viene y lleva a cualquiera. Por el túnel solo pasa quien cabe." },
+  },
+  "18-11": {
+    titulo: { rotulo: "EL HIELO MAGICO", juntos: "El hielo que enciende la bandeja" },
+    pista: { rotulo: "{pictograma:hielo} EMPUJA EL HIELO", juntos: "Derrite el muro, ve a por la pingüina y vuelve a empujar el hielo: entonces sale la bandeja." },
+  },
+  "18-12": {
+    titulo: { rotulo: "EL TUNEL", juntos: "El túnel de la bandeja" },
+    pista: { rotulo: "{pictograma:busca} MIRA LA ANTORCHA", juntos: "Sopla la llama desde la bandeja, cuando esté a la altura de la antorcha. Luego, la ratoncita sube por las pompas." },
+  },
+  "18-13": {
+    titulo: { rotulo: "EL ESCONDRIJO", juntos: "El escondrijo del Mago Puf" },
+    pista: { rotulo: "{pictograma:reto} BUSCA AL MAGO", juntos: "Hacen falta las cuatro formas. Detrás de la puerta, el Mago Puf quiere jugar otra vez." },
+  },
   "S-1": {
     titulo: { rotulo: "NUBES", juntos: "El reino secreto de las nubes" },
     pista: { rotulo: "{pictograma:aire} SUBE POR EL AIRE", juntos: "Entra en las columnas de aire: suben suave. Sal a un lado para bajar." },

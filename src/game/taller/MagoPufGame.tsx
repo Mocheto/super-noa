@@ -1,5 +1,5 @@
 /**
- * «PILLA AL MAGO» (reglas en `magoPuf.ts`): el duelo de la 18-6. Es una sala más del Taller, con los mandos de la partida,
+ * «PILLA AL MAGO» (reglas en `magoPuf.ts`): los duelos de la 18-6 y la 18-13, cada uno en su torre. Es una sala más del Taller, con los mandos de la partida,
  * que se ve siempre entera. No se pierde: solo se tarda más.
  */
 import "../../textos/zonas/minijuegos.mago";
@@ -7,7 +7,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { bossCatalog } from "../duelos/bosses";
 import type { SoundKind } from "../partida/GameCanvas";
 import { LienzoTaller } from "./LienzoTaller";
-import { capturas, empezarMago, ganado, pasoMago, retoDelMago, TORRE, type EstadoMago, type SucesoMago } from "./magoPuf";
+import { capturas, empezarMago, ganado, pasoMago, retoDelMago, TORRE, TORRE_ALTA, type EstadoMago, type SucesoMago } from "./magoPuf";
 import { crearSonidoMago, type SonidoMago } from "./magoPufSonido";
 import { PantallaPrevia, ResultadoMinijuego } from "../minijuegos/minijuegoComun";
 import { empezarSala, type Mandos } from "./taller";
@@ -20,6 +20,7 @@ type Props = {
   paused: boolean; muted: boolean; musicVolume: number; effectsVolume: number; reduceMotion: boolean; levelCompleted: boolean; traje: TrajeId;
   onAbandon: () => void; onWin: (challengeCompleted: boolean) => void; playSound: (kind: SoundKind) => void; friendlyReplay?: boolean;
 };
+const TORRES = { "mago-puf": TORRE, "mago-puf-2": TORRE_ALTA } as const;
 type Modo = "juego" | "practica";
 type Vista = { pillado: number; total: number; ganado: boolean; reto: boolean };
 const vistaDe = (estado: EstadoMago): Vista => ({ pillado: estado.pillado, total: capturas(estado), ganado: ganado(estado), reto: retoDelMago(estado) });
@@ -28,14 +29,18 @@ const ROTULOS: Partial<Record<SucesoMago, ClaveTexto>> = {
 };
 const RETRATO = `${bossCatalog["mago-puf"].assetPrefix}-0.webp`, RIE = `${bossCatalog["mago-puf"].assetPrefix}-1.webp`;
 
-export function MagoPufGame({ paused, muted, musicVolume, effectsVolume, reduceMotion, levelCompleted, traje, onAbandon, onWin, playSound, friendlyReplay = false }: Props) {
+/** El segundo encuentro, en la torre alta. */
+export const MagoPufOtraVez = (props: Props) => <MagoPufGame {...props} guardian="mago-puf-2" />;
+
+export function MagoPufGame({ guardian = "mago-puf", paused, muted, musicVolume, effectsVolume, reduceMotion, levelCompleted, traje, onAbandon, onWin, playSound, friendlyReplay = false }: Props & { guardian?: keyof typeof TORRES }) {
+  const torre = TORRES[guardian];
   const [modo, setModo] = useState<Modo | null>(null);
   const [vista, setVista] = useState<Vista | null>(null);
   const [practicado, setPracticado] = useState(false);
   const [mostrarSalir, setMostrarSalir] = useState(false);
   const [aviso, setAviso] = useState<{ clave: ClaveTexto } | null>(null);
   // Antes de empezar, la torre de fondo.
-  const [deFondo] = useState(() => empezarMago(true));
+  const [deFondo] = useState(() => empezarMago(true, Math.random, torre));
   const estadoRef = useRef(deFondo);
   const jugando = modo !== null && !paused && !mostrarSalir && !vista?.ganado;
 
@@ -62,7 +67,7 @@ export function MagoPufGame({ paused, muted, musicVolume, effectsVolume, reduceM
 
   const empezar = (nuevo: Modo) => {
     sonidoRef.current?.despertar();
-    const estado = empezarMago(nuevo === "practica");
+    const estado = empezarMago(nuevo === "practica", Math.random, torre);
     estadoRef.current = estado;
     setModo(nuevo); setVista(vistaDe(estado)); setAviso(null); setMostrarSalir(false);
   };
@@ -70,11 +75,11 @@ export function MagoPufGame({ paused, muted, musicVolume, effectsVolume, reduceM
   /** Noa vuelve al centro de la torre, sin perder lo pillado, por si se queda en un rincón. */
   const reiniciar = () => {
     const estado = estadoRef.current;
-    estado.noa = { ...empezarSala(TORRE), calderos: estado.noa.calderos };
+    estado.noa = { ...empezarSala(torre.sala), calderos: estado.noa.calderos };
     playSound("checkpoint");
   };
 
-  const escena = useCallback(() => { const mago = estadoRef.current; return { sala: TORRE, noa: mago.noa, mago }; }, []);
+  const escena = useCallback(() => { const mago = estadoRef.current; return { sala: mago.torre.sala, noa: mago.noa, mago }; }, []);
   const paso = (mandos: Mandos): boolean => {
     const estado = estadoRef.current, sucesos = pasoMago(estado, mandos);
     for (const suceso of sucesos) {
@@ -103,8 +108,8 @@ export function MagoPufGame({ paused, muted, musicVolume, effectsVolume, reduceM
       {aviso && jugando && <span className="mago-rotulo" role="status"><Texto clave={aviso.clave} /></span>}
     </LienzoTaller>
 
-    {!modo && !mostrarSalir && !paused && <PantallaPrevia id="mago-previa" nombre="minijuegos.mago.previa.nombre.rotulo" guardian={retrato}
-      regla={`${t("minijuegos.mago.previa.regla.juntos")} ${bossCatalog["mago-puf"].challenge.label}`}
+    {!modo && !mostrarSalir && !paused && <PantallaPrevia id="mago-previa" nombre={guardian === "mago-puf" ? "minijuegos.mago.previa.nombre.rotulo" : "minijuegos.mago.previa.otraVez.rotulo"} guardian={retrato}
+      regla={`${t(guardian === "mago-puf" ? "minijuegos.mago.previa.regla.juntos" : "minijuegos.mago.previa.otraVez.juntos")} ${bossCatalog[guardian].challenge.label}`}
       practicaPrimero={!levelCompleted && !friendlyReplay && !practicado}
       onPracticar={() => empezar("practica")} onJugar={() => empezar("juego")} onSalir={leave} />}
 

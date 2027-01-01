@@ -232,6 +232,22 @@ export const pegatinas = {
     nombre: { rotulo: "VARITA", juntos: "Varita del Mago Puf" },
     pista: { juntos: "Está dentro de la segunda columna de pompas." },
   },
+  "sticker-18-10": {
+    nombre: { rotulo: "FLOR", juntos: "Flor contenta" },
+    pista: { juntos: "Está al otro lado del túnel, encima de la puerta." },
+  },
+  "sticker-18-11": {
+    nombre: { rotulo: "BANDEJA", juntos: "Bandeja voladora" },
+    pista: { juntos: "Está cerca del caldero de la dragoncita: salta dos veces." },
+  },
+  "sticker-18-12": {
+    nombre: { rotulo: "HIELO", juntos: "Bloque de hielo" },
+    pista: { juntos: "Está debajo del túnel: salta desde la bandeja del centro." },
+  },
+  "sticker-18-13": {
+    nombre: { rotulo: "RISA", juntos: "La risa del Mago Puf" },
+    pista: { juntos: "Está abajo, al fondo a la derecha." },
+  },
   "sticker-s-1": {
     nombre: { rotulo: "PLUMA CELESTE", juntos: "Pluma celeste" },
     pista: { juntos: "Sube con la primera columna de aire y salta a la nube de la derecha." },

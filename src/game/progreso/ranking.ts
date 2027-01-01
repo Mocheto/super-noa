@@ -1,4 +1,5 @@
 import type { Progress } from "./progress";
+import { nivelesCampana } from "../niveles/nivelesIndice.ts";
 import { readStorage, writeStorage } from "./storage.ts";
 import { campaignLevels } from "../niveles/routes.ts";
 import { lifetimeApples, normalizeProgressDate, validProgressDate } from "./progress.ts";
@@ -66,7 +67,8 @@ export function rankingProgress(progress: Progress) {
     campaignWorld: campaignWorld(world),
     completedLevels: finished.length,
     stickers: progress.stickers.length,
-    bossChallenges: Object.values(progress.bossChallenges).filter(Boolean).length,
+    // Solo los de la campaña: las islas no cuentan en el tablón.
+    bossChallenges: nivelesCampana.filter(({ boss }) => boss && progress.bossChallenges[boss]).length,
     totalApples: lifetimeApples(progress),
     achievedAt: normalizeProgressDate(progress.achievedAt),
   };

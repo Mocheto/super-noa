@@ -14,6 +14,7 @@ import { drawEnemy } from "./enemyRendering.ts";
 import { drawAmbientForeground, drawBackground } from "./backgroundRendering.ts";
 import { drawPlatform, drawAdventurePrecipices } from "./terrainRendering.ts";
 import { drawBloomBridge, drawCannon, drawCannonball, drawDeadlyWater, drawLavaJet, drawSkyLift, drawUpdraft, drawWaterEntrance, drawWaterJumper, drawWindZone } from "./hazardRendering.ts";
+import type { DueloEnPartida } from "./dueloEnPartida";
 import { alcance, avanzarRoer, crearRoer, esErizo, hacerRatoncita, quesosEnteros } from "./roer";
 import { drawBordes, drawDespensa, drawErizo, drawFondue, drawHormiga, drawLetreros, drawMuebleDespensa, drawQuesito, drawQuesos } from "./despensaRendering";
 import { LAMINAS_TALLER } from "../taller/tallerArte";
@@ -92,6 +93,8 @@ type GameCanvasProps = {
   /** Lo que ha perdido un amigo en esta pantalla; se toma al montar la partida. */
   encargo?: EncargoEnPartida | null;
   onEncargo?: (id: string) => void;
+  /** El duelo que se juega sobre esta partida; se toma al montarla. */
+  duelo?: DueloEnPartida;
   onReturn?: () => void;
   reduceMotion?: boolean;
   playSound: (kind: SoundKind) => void;
@@ -164,11 +167,12 @@ function drawTransitionLayer(context: CanvasRenderingContext2D, capa: CapaTransi
   context.restore();
 }
 
-export function GameCanvas({ level, hud, running, onLoseLife, onComplete, onBossEncounter, onSecretExit, onWaterExit, onSnapshot, onAppleCollected, onShopVisit, onShopWin, onShopActiveChange, onDetourVisit, onDetourComplete, onDetourActiveChange, onFriendGreeted, encargo = null, onEncargo, onReturn, reduceMotion = false, playSound, traje = TRAJE_DE_SIEMPRE }: GameCanvasProps) {
+export function GameCanvas({ level, hud, running, onLoseLife, onComplete, onBossEncounter, onSecretExit, onWaterExit, onSnapshot, onAppleCollected, onShopVisit, onShopWin, onShopActiveChange, onDetourVisit, onDetourComplete, onDetourActiveChange, onFriendGreeted, encargo = null, onEncargo, onReturn, reduceMotion = false, playSound, traje = TRAJE_DE_SIEMPRE, duelo }: GameCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   // Fijo mientras dure la partida: si otra pestaña cambia de traje, no se reinicia la pantalla.
   const [trajePartida] = useState(traje);
   const [encargoPartida] = useState(encargo);
+  const [dueloPartida] = useState(duelo);
   const statusRef = useRef<HTMLParagraphElement>(null);
   const [shopOpen, setShopOpen] = useState(false);
   const [doorAvailable, setDoorAvailable] = useState(false);
@@ -603,7 +607,9 @@ export function GameCanvas({ level, hud, running, onLoseLife, onComplete, onBoss
       }
 
       if (isla && roer) {
-        if (avanzarRoer(player, isla.quesos, roer, pulsaRoer, shoot, delta) >= 0) callbacksRef.current.playSound("block");
+        const comido = avanzarRoer(player, isla.quesos, roer, pulsaRoer, shoot, delta);
+        if (comido >= 0) callbacksRef.current.playSound("block");
+        dueloPartida?.avanzar({ player, enemies, roer, comido, delta, lanzar: (x, y) => efectos.lanzar("fuente", x, y) });
       }
 
       for (const block of golpearCajas(player, level.rewardBlocks, hitBlocks, { y: previousY, bottom: previousBottom })) {
@@ -716,6 +722,14 @@ export function GameCanvas({ level, hud, running, onLoseLife, onComplete, onBoss
           player.jumpsUsed = 1;
           bursts.push({ x: enemy.x + enemy.width / 2, y: hitbox.y + 8, life: 0.5, color: "#ffe477", kind: "stars" });
           callbacksRef.current.playSound("stomp");
+        } else if (dueloPartida) {
+          if (player.invincible > 0) return;
+          dueloPartida.empujon();
+          player.invincible = 2;
+          player.vy = -330;
+          player.vx = player.x < enemy.x + enemy.width / 2 ? -360 : 360;
+          skyBounceSteerLock = .4;
+          bursts.push({ x: player.x + player.width / 2, y: player.y + 10, life: .45, color: "#ff8b9d", kind: "stars" });
         } else {
           hurt();
         }
@@ -1109,6 +1123,7 @@ export function GameCanvas({ level, hud, running, onLoseLife, onComplete, onBoss
         level.platforms.forEach((platform) => drawMuebleDespensa(context, platform, cameraX, platform.x === lastSpringX && frame - lastSpringFrame < 9));
         drawBordes(context, level.platforms.filter(({ kind }) => kind === "castle-wall"), cameraX);
         drawLetreros(context, isla.letreros, cameraX);
+        dueloPartida?.dibujar(context, { x: vista.izquierda, ancho: vista.derecha - vista.izquierda }, levelAge);
       } else {
         level.platforms.forEach((platform) => drawPlatform(context, platform, cameraX, level.world, player.x, frame, raster, platform.x === lastSpringX && frame - lastSpringFrame < 9));
         drawContornos(context, level.platforms, cameraX, VIEW_WIDTH);
@@ -1187,7 +1202,7 @@ export function GameCanvas({ level, hud, running, onLoseLife, onComplete, onBoss
         // Halo rojizo en lo que hace daño (issue 325); en el paseo de los amigos nadie muerde.
         const pantallaX = enemy.x - cameraX;
         if (!restStop && enemy.active && pantallaX > -120 && pantallaX < VIEW_WIDTH + 120) drawHalo(context, pantallaX, enemy.y, enemy.width, enemy.height);
-        if (isla && esErizo(enemy)) drawErizo(context, enemy, cameraX, levelAge, player.y >= enemy.y + enemy.height && player.y < enemy.y + 200 && Math.abs(player.x - enemy.x - 60) < 170);
+        if (isla && esErizo(enemy)) { if (enemy.active) drawErizo(context, enemy, cameraX, levelAge, player.y >= enemy.y + enemy.height && player.y < enemy.y + 200 && Math.abs(player.x - enemy.x - 60) < 170); }
         else if (isla) drawHormiga(context, enemy, cameraX, levelAge);
         else drawEnemy(context, hop ? { ...enemy, y: enemy.y - hop } : enemy, cameraX, !restStop && (enemy.kind === "wolf" || enemy.kind === "boar") && Math.abs(player.x - enemy.x) < 360, raster, level.world === 3 && !restStop ? wolfSleepState(enemy, levelAge) : "awake", levelAge);
       });
@@ -1378,7 +1393,7 @@ export function GameCanvas({ level, hud, running, onLoseLife, onComplete, onBoss
       callbacksRef.current.onShopActiveChange?.(false);
       callbacksRef.current.onDetourActiveChange?.(null);
     };
-  }, [level, inputRef, trajePartida, encargoPartida]);
+  }, [level, inputRef, trajePartida, encargoPartida, dueloPartida]);
 
   return (
     <>

@@ -85,7 +85,7 @@ export function VentanaAlbum({ progress, collectionTab, albumStickers, albumHint
             const challengeDone = Boolean(progress.bossChallenges[level.boss ?? ""]);
             return (
               <article className={`boss-friend-card ${known ? "is-friend" : "is-mystery"} ${challengeDone ? "has-challenge-frame" : ""}`} key={level.id}>
-                <span className="boss-friend-world">{level.world === 7 ? (progress.secretUnlocked ? <Texto clave="mapa.mundo.secreto.rotulo" /> : <Texto clave="coleccion.jefes.misterioso.rotulo" />) : level.world === 8 ? <Texto clave="mapa.mundo.agua.rotulo" /> : <Texto clave="mapa.mundo.numero.rotulo" variables={{ n: level.world }} />}</span>
+                <span className="boss-friend-world">{level.isla ? <Texto clave="coleccion.jefes.isla.rotulo" /> : level.world === 7 ? (progress.secretUnlocked ? <Texto clave="mapa.mundo.secreto.rotulo" /> : <Texto clave="coleccion.jefes.misterioso.rotulo" />) : level.world === 8 ? <Texto clave="mapa.mundo.agua.rotulo" /> : <Texto clave="mapa.mundo.numero.rotulo" variables={{ n: level.world }} />}</span>
                 <div className="boss-friend-portrait" aria-hidden="true">
                   {known ? boss.assetAtlas
                     ? <span className={`boss-friend-atlas ${level.boss === "santa-claus" ? "boss-friend-atlas-santa" : ""}`} style={{ backgroundImage: `url("${boss.assetAtlas}")` }} />

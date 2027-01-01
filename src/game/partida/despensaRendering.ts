@@ -50,7 +50,8 @@ export function drawMuebleDespensa(c: C, p: Platform, cameraX: number, hundido: 
     c.fillStyle = "#8a5428";
     for (let fy = Math.ceil(alto / 48) * 48; fy < alto + h - 12; fy += 48) for (let fx = 24; fx < p.width; fx += 48) { c.beginPath(); c.arc(x + fx, fy + 24, 5, 0, 7); c.fill(); }
   } else if (p.kind === "castle-ledge") {
-    caja(c, x - 90, p.y + 4, p.width + 90, 11, 6, "#aab4c4");
+    // El mango, hacia el lado de la pared: junto al queso de la Rata Reina, a la derecha.
+    caja(c, p.x > 800 && p.x < 960 ? x : x - 90, p.y + 4, p.width + 90, 11, 6, "#aab4c4");
     caja(c, x, p.y, p.width, 20, 10, "#dfe6ee");
   } else if (p.kind === "spring") {
     // La ratonera, que aquí es un trampolín.

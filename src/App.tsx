@@ -83,7 +83,8 @@ type Completar = Extract<AccionPartida, { tipo: "completar" }>;
 /** Dónde empiezan las pantallas de las islas en la lista de la partida. */
 const primeraIsla = levels.length + detourLevels.length + restStopLevels.length;
 const campaignLevelCount = campaignLevels.length;
-const bossLevels = levels.flatMap((level, index) => level.boss ? [{ level, index, boss: bossCatalog[level.boss] }] : []);
+const bossLevels = [...levels.map((level, index) => ({ level, index })), ...(funciones.islas ? nivelesIslas.map((level, n) => ({ level, index: primeraIsla + n })) : [])]
+  .flatMap(({ level, index }) => level.boss ? [{ level, index, boss: bossCatalog[level.boss] }] : []);
 vigilarAudio();
 
 export default function App() {
@@ -192,8 +193,8 @@ export default function App() {
   };
 
   const replayBoss = (index: number) => {
-    const level = levels[index];
-    if (!level.boss || !progress.levelStats[level.id]?.completed) return;
+    const level = bossLevels.find((jefe) => jefe.index === index)?.level;
+    if (!level || !progress.levelStats[level.id]?.completed) return;
     cerrar("album");
     mandar({ tipo: "revancha", nivel: index });
   };
@@ -409,7 +410,7 @@ export default function App() {
                 {partida.invitacionFiesta && <Boton tipo="seguir" clave="ventanas.completada.fiesta.rotulo" data-gamepad-default onClick={openCatParty} />}
                 {!partida.invitacionFiesta && activeLevel.world !== 7 && (!enIsla || siguienteIsla >= 0) && <Boton tipo="seguir" clave="ventanas.completada.siguiente.rotulo" data-gamepad-default onClick={nextLevel} />}
                 {funciones.casa && (partida.regaloNuevo || llegadasPorVer(progress.casa, progress.levelStats).includes(activeLevel.world)) && <Boton clave="ventanas.completada.casa.rotulo" onClick={() => irA("casa")} />}
-                {funciones.paseos && activeLevel.boss && restStopFor(activeLevel.world) && <Boton clave="ventanas.completada.paseo.rotulo" onClick={() => beginLevel(levels.length + detourLevels.length + restStopIndex(activeLevel.world))} />}
+                {funciones.paseos && !enIsla && activeLevel.boss && restStopFor(activeLevel.world) && <Boton clave="ventanas.completada.paseo.rotulo" onClick={() => beginLevel(levels.length + detourLevels.length + restStopIndex(activeLevel.world))} />}
                 <Boton tipo={activeLevel.world === 7 || (enIsla && siguienteIsla < 0) ? "seguir" : "secundario"} clave="ventanas.completada.mapa.rotulo" data-gamepad-back onClick={volverAlMapa} />
               </>}>
               <div className="ventana-dibujo">{activeLevel.boss ? <img className="completion-trophy" src="./assets/sprites/completion-trophy-v1.webp" alt={t("ventanas.completada.trofeo.oculto")} /> : <img className="completion-cat" src={(enIsla ? undefined : worldCatalog.find((world) => world.id === activeLevel.world)?.catAsset) ?? "./assets/sprites/completion-cat-v1.webp"} alt={t("ventanas.completada.gatito.oculto")} />}</div>

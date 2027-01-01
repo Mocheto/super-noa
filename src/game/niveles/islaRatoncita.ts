@@ -126,7 +126,7 @@ const balsas = [...plano(1130, 456, ["QQ"]).quesos, ...plano(1470, 456, ["QQ"]).
 const pasilloDoble = plano(2086, 504, ["GGGG.GGGGQQGGG.GGGGGQQGGGG.GGG"]);
 /** El remate: balsas de queso sobre la fondue (si se las come, se cae), un pasillo con dos erizos y el queso laberinto. */
 const laMesa: Omit<Level, "title" | "subtitle"> = {
-  id: "R-3", world: 6, screen: 3, theme: "haunted-castle", width: 5900, start: { x: 80, y: 380 }, goalX: 5650,
+  id: "R-3", world: 6, screen: 3, boss: "rat-queen", theme: "haunted-castle", width: 5900, start: { x: 80, y: 380 }, goalX: 5650,
   beats: { development: 900, twist: 2086, finale: 4050, twistKind: "combine" },
   platforms: [
     suelo(0, 900), cuchara(960, 400, 110), cuchara(1290, 360, 120), suelo(1630, 360), galleta(1990, -200, 96, 608),

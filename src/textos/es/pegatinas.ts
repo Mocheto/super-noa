@@ -272,6 +272,18 @@ export const pegatinas = {
     nombre: { rotulo: "DRAGON CON MOCOS", juntos: "Dragón con mocos" },
     pista: { juntos: "Está en una repisa, al lado del primer brasero. Sube en el globo y salta." },
   },
+  "sticker-b-1": {
+    nombre: { rotulo: "FLOR CONTENTA", juntos: "Flor contenta" },
+    pista: { juntos: "Está arriba, al lado del polen azul. Rebota en la flor rosa y vuela." },
+  },
+  "sticker-b-2": {
+    nombre: { rotulo: "TARRO DE MIEL", juntos: "Tarro de miel" },
+    pista: { juntos: "Está en una repisa de la colmena, encima del polen amarillo. Vuela hasta ella." },
+  },
+  "sticker-b-3": {
+    nombre: { rotulo: "OSITO GOLOSO", juntos: "Osito goloso" },
+    pista: { juntos: "Está en la repisa más alta, al lado del polen azul. Rebota y vuela." },
+  },
   "sticker-s-1": {
     nombre: { rotulo: "PLUMA CELESTE", juntos: "Pluma celeste" },
     pista: { juntos: "Sube con la primera columna de aire y salta a la nube de la derecha." },

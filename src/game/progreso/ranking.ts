@@ -67,7 +67,7 @@ export function rankingProgress(progress: Progress) {
     campaignWorld: campaignWorld(world),
     completedLevels: finished.length,
     // Las islas no cuentan en el tablón: ni sus pegatinas ni sus guardianes.
-    stickers: progress.stickers.filter((id) => !/^sticker-[rd]-/.test(id)).length,
+    stickers: progress.stickers.filter((id) => !/^sticker-[rdb]-/.test(id)).length,
     bossChallenges: nivelesCampana.filter(({ boss }) => boss && progress.bossChallenges[boss]).length,
     totalApples: lifetimeApples(progress),
     achievedAt: normalizeProgressDate(progress.achievedAt),

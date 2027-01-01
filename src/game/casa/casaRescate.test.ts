@@ -11,7 +11,7 @@ const completo = (...mundos: number[]) => Object.fromEntries(levels.filter((leve
 const ahora = new Date(2026, 10, 19, 10);
 
 test("un gatito está rescatado con su mundo completo, como la postal, y se mudan los de los dieciocho mundos y los de las islas", () => {
-  assert.equal(MUNDOS_CASA.length, 20);
+  assert.equal(MUNDOS_CASA.length, 21);
   const casi = { ...completo(1), [levels.find((level) => level.world === 1)!.id]: { completed: false } };
   assert.equal(mundoCompleto(casi, 1), false);
   assert.deepEqual(gatitosRescatados(completo(1, 2, 3, 4, 8, 17)), [1, 2, 3, 4, 8, 17]);
@@ -21,6 +21,7 @@ test("un gatito está rescatado con su mundo completo, como la postal, y se muda
   assert.deepEqual(gatitosRescatados(isla("R-1", "R-2")), []);
   assert.deepEqual(gatitosRescatados(isla("R-1", "R-2", "R-3")), [19]);
   assert.deepEqual(gatitosRescatados(isla("D-1", "D-2", "D-3")), [20], "y Brasa, con las de la dragoncita");
+  assert.deepEqual(gatitosRescatados(isla("B-1", "B-2", "B-3")), [21], "y Melosa, con las de la abeja");
 });
 
 test("el botón CASA aparece al rescatar al gatito del mundo 1", () => {

@@ -6,6 +6,7 @@ const SUELO = 456;
 const suelo = (x: number, width: number): Platform => ({ x, y: SUELO, width, height: 120, kind: "garden-ground" });
 const repisa = (x: number, y: number, width: number): Platform => ({ x, y, width, height: 24, kind: "garden-ledge" });
 const miel = (n: number, x: number, y: number, pantalla = 1) => ({ id: `b${pantalla}a${n}`, kind: "apple" as const, x, y });
+const pegatina = (n: number, x: number, y: number) => ({ id: `sticker-b-${n}`, kind: "sticker" as const, x, y });
 const bicho = (id: string, kind: "ant" | "snail" | "bee", x: number, minX: number, maxX: number, y = SUELO): Enemy => {
   const [width, height, speed] = kind === "ant" ? [54, 36, 46] : kind === "snail" ? [58, 36, 28] : [62, 56, 60];
   return { id, kind, x, y: y - height, width, height, minX, maxX, speed };
@@ -23,7 +24,7 @@ const elPolen: Omit<Level, "title" | "subtitle"> = {
   enemies: [bicho("b1e1", "ant", 1160, 1340, 1500), bicho("b1e2", "snail", 3450, 3380, 3540), bicho("b1e3", "ant", 5700, 5600, 5860)],
   items: [
     miel(1, 260, 390), miel(2, 590, 390), miel(3, 780, 250), miel(4, 980, 130), miel(5, 1180, 130),
-    miel(6, 1800, 250), miel(7, 1800, 140), miel(8, 1620, 90), miel(9, 2280, 390), miel(10, 2540, 390), miel(11, 2800, 390),
+    miel(6, 1800, 250), miel(7, 1800, 140), miel(8, 1620, 90), pegatina(1, 1446, 82), miel(9, 2280, 390), miel(10, 2540, 390), miel(11, 2800, 390),
     miel(12, 3600, 250), miel(13, 3280, 230), miel(14, 3280, 130), miel(15, 4340, 390), miel(16, 4640, 200), miel(17, 4860, 120), miel(18, 5080, 200), miel(19, 5330, 290), miel(20, 5800, 390),
   ],
   rewardBlocks: [{ id: "b1r1", x: 340, y: 330, reward: "apple" }, { id: "b1r2", x: 3500, y: 330, reward: "apple" }],
@@ -61,7 +62,7 @@ const laColmena: Omit<Level, "title" | "subtitle"> = {
   enemies: [bicho("b2e1", "snail", 560, 500, 680, PISOS[0]), bicho("b2e2", "ant", 300, 260, 420, PISOS[1]), bicho("b2e3", "bee", 640, 470, 760, 760), bicho("b2e4", "ant", 360, 300, 560, PISOS[4])],
   items: [
     miel(1, 240, 1794, 2), miel(2, 640, 1740, 2), miel(3, 820, 1650, 2), miel(4, 820, 1590, 2), miel(5, 560, 1454, 2), miel(6, 490, 1280, 2), miel(7, 108, 1310, 2), miel(8, 108, 1230, 2),
-    miel(9, 240, 1114, 2), miel(10, 635, 940, 2), miel(11, 830, 970, 2), miel(12, 830, 890, 2), miel(13, 560, 774, 2), miel(14, 400, 640, 2), miel(15, 108, 630, 2), miel(16, 108, 550, 2), miel(17, 440, 430, 2), miel(18, 600, 430, 2),
+    miel(9, 240, 1114, 2), pegatina(2, 635, 940), miel(11, 830, 970, 2), miel(12, 830, 890, 2), miel(13, 560, 774, 2), miel(14, 400, 640, 2), miel(15, 108, 630, 2), miel(16, 108, 550, 2), miel(17, 440, 430, 2), miel(18, 600, 430, 2),
   ],
   rewardBlocks: [{ id: "b2r1", x: 380, y: PISOS[0] - 126, reward: "apple" }, { id: "b2r2", x: 700, y: PISOS[3] - 126, reward: "apple" }],
   checkpoints: [], verticalCheckpoints: [{ x: 740, y: PISOS[1] }, { x: 250, y: PISOS[2] }, { x: 730, y: PISOS[3] }],
@@ -95,7 +96,7 @@ const laPradera: Omit<Level, "title" | "subtitle"> = {
   deadlyWater: [agua(800, 1700), agua(3000, 3260), agua(3420, 4000), agua(5070, 5490)],
   enemies: [bicho("b3e1", "ant", 1240, 1000, 1500, 450), bicho("b3e2", "snail", 2200, 2050, 2300), bicho("b3e3", "bee", 2860, 2820, 2960, 250), bicho("b3e4", "bee", 3650, 3520, 3860, 330), bicho("b3e5", "ant", 5780, 5700, 5900)],
   items: [
-    miel(1, 120, 390, 3), miel(2, 385, 250, 3), miel(3, 900, 390, 3), miel(4, 1120, 390, 3), miel(5, 1360, 390, 3), miel(6, 1600, 390, 3), miel(7, 1880, 250, 3), miel(8, 1880, 130, 3), miel(9, 2240, 190, 3), miel(10, 2700, 390, 3),
+    miel(1, 120, 390, 3), miel(2, 385, 250, 3), miel(3, 900, 390, 3), miel(4, 1120, 390, 3), miel(5, 1360, 390, 3), miel(6, 1600, 390, 3), miel(7, 1880, 250, 3), miel(8, 1880, 130, 3), pegatina(3, 1988, 62), miel(9, 2240, 190, 3), miel(10, 2700, 390, 3),
     miel(11, 3130, 250, 3), miel(12, 3560, 390, 3), miel(13, 3860, 390, 3), miel(14, 4400, 240, 3), miel(15, 4400, 130, 3), miel(16, 4680, 250, 3), miel(17, 4900, 130, 3), miel(18, 5200, 170, 3), miel(19, 5390, 270, 3), miel(20, 5620, 390, 3),
   ],
   rewardBlocks: [{ id: "b3r1", x: 2150, y: 330, reward: "apple" }, { id: "b3r2", x: 5600, y: 330, reward: "apple" }],

@@ -44,6 +44,25 @@ CAJAS = {
         "nadar": [(0, 0, 690, 370), (690, 0, 1376, 370), (0, 370, 690, 768), (690, 370, 1376, 768)],
         "gestos": [(0, 0, 370, 768), (370, 0, 712, 768), (712, 0, 1015, 768), (1015, 0, 1376, 768)],
     },
+    "astronauta": {
+        "correr": [(0, 0, 323, 756), (323, 0, 672, 756), (672, 0, 1004, 756), (1004, 0, 1344, 756)],
+        "gata": [(0, 0, 296, 756), (296, 0, 653, 756), (653, 0, 968, 756), (968, 0, 1344, 756)],
+        "nadar": [(0, 0, 521, 512), (521, 0, 1024, 512), (0, 512, 521, 1024), (521, 512, 1024, 1024)],
+        "gestos": [(0, 0, 335, 756), (335, 0, 672, 756), (672, 0, 998, 756), (998, 0, 1344, 756)],
+    },
+    "bombera": {
+        "correr": [(0, 0, 341, 756), (341, 0, 672, 756), (672, 0, 1000, 756), (1000, 0, 1344, 756)],
+        "gata": [(0, 0, 313, 756), (313, 0, 655, 756), (655, 0, 968, 756), (968, 0, 1344, 756)],
+        "nadar": [(0, 0, 503, 474), (503, 0, 1024, 474), (0, 474, 503, 1024), (503, 474, 1024, 1024)],
+        "gestos": [(0, 0, 343, 756), (343, 0, 672, 756), (672, 0, 993, 756), (993, 0, 1344, 756)],
+    },
+    # Sus láminas salen de `trajes-laminas.py`.
+    "maga": {
+        "correr": [(0, 0, 268, 378), (268, 0, 540, 378), (540, 0, 805, 378), (805, 0, 1068, 378)],
+        "gata": [(0, 0, 310, 378), (310, 0, 665, 378), (665, 0, 990, 378), (990, 0, 1344, 378)],
+        "nadar": [(0, 0, 345, 378), (345, 0, 665, 378), (665, 0, 1000, 378), (1000, 0, 1344, 378)],
+        "gestos": [(0, 0, 330, 378), (330, 0, 670, 378), (670, 0, 1000, 378), (1000, 0, 1344, 378)],
+    },
 }
 
 
@@ -57,15 +76,19 @@ def lamina(carpeta, nombre):
 
 
 def dibujo(imagen, caja=None, cortes=()):
-    """El dibujo de una lámina sin su fondo verde, recortado a su tamaño.
+    """El dibujo de una lámina sin su fondo (verde o magenta), recortado a su tamaño.
 
     Con varios en la lámina, son suyas las piezas sueltas (cuerpo, estrellas, ovillo) cuyo centro cae en `caja`: así una
     cola o un mechón que se asoma a la caja del vecino no se corta ni se cuela.
     """
     rgb = np.array(imagen).astype(int)
     r, g, b = rgb[..., 0], rgb[..., 1], rgb[..., 2]
-    # Solo el verde vivo del fondo: el pañuelo verde de la exploradora (#3E9B52) se queda.
-    solido = ~((g > 180) & (r < 130) & (b < 120))
+    magenta = rgb[3, 3, 0] > 200 and rgb[3, 3, 2] > 200 and rgb[3, 3, 1] < 70
+    if magenta:
+        solido = ~((r > 150) & (b > 150) & (g < 90))
+    else:
+        # Solo el verde vivo del fondo: el pañuelo verde de la exploradora (#3E9B52) se queda.
+        solido = ~((g > 180) & (r < 130) & (b < 120))
     for x in cortes:
         solido[:, x - 1:x + 2] = False
     marcas, n = ndimage.label(solido)
@@ -78,9 +101,14 @@ def dibujo(imagen, caja=None, cortes=()):
         centros = ndimage.center_of_mass(solido, marcas, suyas)
         suyas = [marca for marca, (y, x) in zip(suyas, centros) if x0 <= x < x1 and y0 <= y < y1]
     solido = np.isin(marcas, suyas)
-    # El borde mezclado con el verde se queda sin él.
+    # El borde mezclado con el fondo se queda sin su tinte.
     borde = solido & ~ndimage.binary_erosion(solido, iterations=2)
-    rgb[..., 1] = np.where(borde, np.minimum(g, np.maximum(r, b)), g)
+    if magenta:
+        sobra = np.clip(np.minimum(r, b) - g - 30, 0, None) * borde
+        rgb[..., 0] -= sobra
+        rgb[..., 2] -= sobra
+    else:
+        rgb[..., 1] = np.where(borde, np.minimum(g, np.maximum(r, b)), g)
     salida = Image.fromarray(np.dstack([rgb, solido * 255]).astype(np.uint8), "RGBA")
     return salida.crop(salida.getbbox())
 
@@ -157,6 +185,8 @@ def main():
     salida = vacio(base)
     huecos = [sitio(base, (i * lado, 0, (i + 1) * lado, alto)) for i in range(2)]
     escala = np.mean([(h[2] - h[0]) / f.width for h, f in zip(huecos, nado[:2])])
+    # Si nada más de pie que el peto, que no se salga de su fila.
+    escala = min(escala, *[(alto - 8) / f.height for f in nado])
     for fila, figuras in [(0, nado[:2]), (1, nado[:2]), (2, nado[2:])]:
         for columna, figura in enumerate(figuras):
             e = min(escala, lado / figura.width)

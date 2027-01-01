@@ -7,8 +7,9 @@ colocan buscando la misma cara en cada paso y la cola va detrás, saliendo de la
 Entrada: la hoja de cada traje (public/assets/sprites/) y su gata corriendo (prototypes/assets/gata-corriendo/).
 Salida (WebP sin pérdida): noa-cat-walk-v1.webp y noa-<traje>-cat-walk-v1.webp, cuatro celdas de 360 × 360 con los pies en 350.
 
-Uso: uv run --with pillow --with numpy --with scipy --with opencv-python-headless python prototypes/tools/gata-pasos.py
+Uso: uv run --with pillow --with numpy --with scipy --with opencv-python-headless python prototypes/tools/gata-pasos.py [TRAJE...]
 """
+import sys
 from pathlib import Path
 
 import cv2
@@ -67,6 +68,41 @@ TRAJES = {
         "cola": [(281, 528), (425, 528), (469, 590), (500, 678), (528, 730), (562, 742), (606, 748), (606, 796), (538, 802), (450, 740), (406, 628), (388, 590), (350, 609), (281, 628)],
         "nace": (598, 772),
         "cadera": [(174, 239), (175, 239), (172, 250), (177, 239)],
+    },
+    "astronauta": {
+        "archivos": ("noa-astronauta-sheet-v1", "noa-astronauta-cat-run-v1", "noa-astronauta-cat-walk-v1"),
+        "cara": (600, 300, 1000, 560),
+        # Sus pasos llevan antenitas, que de gata cambia por las orejas.
+        "antenas": True,
+        "orejas": [
+            [(598, 105), (660, 103), (724, 160), (724, 178), (690, 190), (655, 225), (642, 262), (610, 282), (598, 272)],
+            [(850, 152), (905, 106), (950, 106), (950, 208), (902, 208), (893, 190), (858, 172)],
+        ],
+        "cola": [(305, 652), (405, 652), (440, 686), (500, 734), (605, 734), (605, 802), (500, 802), (440, 778), (400, 738), (305, 738)],
+        "nace": (600, 770),
+        "cadera": [(180, 252), (185, 252), (180, 252), (182, 252)],
+    },
+    "bombera": {
+        "archivos": ("noa-bombera-sheet-v1", "noa-bombera-cat-run-v1", "noa-bombera-cat-walk-v1"),
+        "cara": (600, 300, 1000, 560),
+        "orejas": [
+            [(530, 120), (592, 120), (660, 163), (668, 180), (640, 205), (610, 236), (580, 274), (564, 282), (530, 262)],
+            [(890, 142), (935, 106), (972, 110), (972, 222), (952, 222), (930, 182), (904, 156)],
+        ],
+        "cola": [(288, 658), (405, 658), (440, 688), (500, 750), (552, 756), (560, 776), (596, 804), (590, 822), (500, 824), (440, 802), (400, 748), (288, 748)],
+        "nace": (570, 790),
+        "cadera": [(180, 256), (185, 256), (180, 256), (182, 256)],
+    },
+    "maga": {
+        "archivos": ("noa-maga-sheet-v1", "noa-maga-cat-run-v1", "noa-maga-cat-walk-v1"),
+        "cara": (600, 300, 1000, 560),
+        "orejas": [
+            [(594, 292), (594, 236), (606, 152), (632, 152), (722, 206), (722, 222), (640, 270), (606, 292)],
+            [(836, 180), (890, 108), (924, 108), (938, 166), (936, 176), (900, 182)],
+        ],
+        "cola": [(270, 652), (385, 652), (440, 700), (500, 776), (562, 778), (548, 802), (560, 830), (480, 830), (410, 780), (350, 732), (270, 732)],
+        "nace": (550, 800),
+        "cadera": [(168, 250), (172, 250), (168, 250), (172, 250)],
     },
 }
 # Los cuatro pasos del peto apenas cambian de piernas: se rehacen con las suyas, sueltas y giradas. Medidas en la celda
@@ -135,6 +171,19 @@ def sin(imagen, *contornos):
     return pieza(salida, [(0, 0), (LADO, 0), (LADO, LADO), (0, LADO)])
 
 
+def sin_antenas(paso):
+    """El paso sin lo fino que asoma por encima de la cabeza (los tallos y las bolitas de la diadema)."""
+    pixeles = np.array(paso)
+    solido = pixeles[..., 3] > 128
+    arriba = int(np.nonzero(solido.any(axis=1))[0][0])
+    y, x = np.ogrid[-13:14, -13:14]
+    grueso = ndimage.binary_dilation(ndimage.binary_opening(solido, x * x + y * y <= 169), iterations=2)
+    quitar = solido & ~grueso
+    quitar[arriba + 62:] = False
+    pixeles[quitar] = 0
+    return pieza(Image.fromarray(pixeles, "RGBA"), [(0, 0), (LADO, 0), (LADO, LADO), (0, LADO)])
+
+
 def pasos_del_peto(pasos):
     """Zancada, apoyo con el pie de atrás en alto, zancada y apoyo con el pie de delante en alto."""
     piernas = {
@@ -174,6 +223,8 @@ def montar(traje):
         pasos.append(lienzo)
     if traje == "peto":
         pasos = pasos_del_peto(pasos)
+    if datos.get("antenas"):
+        pasos = [sin_antenas(paso) for paso in pasos]
     caras = [buscar_cara(gata, paso, datos["cara"]) for paso in pasos]
     # Una sola escala para los cuatro: las orejas no crecen ni encogen al andar.
     escala = float(np.median([c[1] for c in caras]))
@@ -199,5 +250,5 @@ def montar(traje):
 
 
 if __name__ == "__main__":
-    for nombre in TRAJES:
+    for nombre in sys.argv[1:] or TRAJES:
         montar(nombre)

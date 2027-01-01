@@ -6,6 +6,36 @@ test("abrir el juego y llegar al mapa", async ({ page }) => {
   await expect(boton(page, "Ver MANZANOS")).toBeAttached();
 });
 
+test("cambiar de traje en el mapa", async ({ page }) => {
+  await irAlMapa(page);
+  await boton(page, "TRAJES").click();
+  const pirata = page.getByRole("radio", { name: "PIRATA" });
+  await pirata.click();
+  await expect(pirata).toBeChecked();
+  await boton(page, "¡LISTO!").click();
+  await boton(page, "TRAJES").click();
+  await expect(page.getByRole("radio", { name: "PIRATA" })).toBeChecked();
+});
+
+test("probar un traje de pago, salir sin comprarlo y comprarlo", async ({ page }) => {
+  await page.addInitScript(() => {
+    const progreso = JSON.parse(localStorage.getItem("super-noa-progress-v1")!) as Record<string, unknown>;
+    if (!progreso.puesto) localStorage.setItem("super-noa-progress-v1", JSON.stringify({ ...progreso, totalApples: 200 }));
+  });
+  await irAlMapa(page);
+  const astronauta = page.getByRole("radio", { name: /^ASTRONAUTA/ });
+  await boton(page, "TRAJES").click();
+  await astronauta.click();
+  await boton(page, "VUELVE").click();
+  await boton(page, "TRAJES").click();
+  await expect(page.getByRole("radio", { name: "PETO" })).toBeChecked();
+  await astronauta.click();
+  await boton(page, "COMPRA").click();
+  await boton(page, "¡LISTO!").click();
+  await boton(page, "TRAJES").click();
+  await expect(astronauta).toBeChecked();
+});
+
 test("jugar un rato la pantalla 1-1, pausar y volver al mapa", async ({ page }) => {
   await irAlMapa(page);
   // El mapa sigue a Noa con su cámara: el mundo se enfoca y se abre con el teclado, como con el mando.

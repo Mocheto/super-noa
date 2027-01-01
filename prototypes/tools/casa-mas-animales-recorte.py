@@ -9,7 +9,8 @@ dossier.
 El claro nuevo es una `v2`: la `v1`, con la guarida y el tronco, sigue en el juego hasta que se construyan las
 pantallas, y de ella sale el estanque (x 1280–1680).
 
-Uso: uv run --with pillow --with numpy --with scipy python prototypes/tools/casa-mas-animales-recorte.py CARPETA_ORIGEN
+Uso: uv run --with pillow --with numpy --with scipy python prototypes/tools/casa-mas-animales-recorte.py CARPETA_ORIGEN [TRAJE...]
+Con trajes, monta solo la Noa de la casa de esos (los nuevos, docs/art/trajes-v2.md).
 """
 import importlib.util
 import sys
@@ -135,14 +136,19 @@ def cabeza(d):
     return float((xs.min() + xs.max()) / 2), float(xs.max() - xs.min() + 1)
 
 
-def noa(folder):
-    for traje in TRAJES:
-        andar = laminas(folder, f"{traje}-andar", 8, "verde")
-        cosas = laminas(folder, f"{traje}-cosas", 5 if traje == "pijama" else 4, "verde")
+def noa(folder, trajes=TRAJES):
+    for traje in trajes:
+        # La maga, que va de verde, trae el fondo magenta.
+        clave = "magenta" if b.load(folder, f"{traje}-andar").getpixel((3, 3))[0] > 200 else "verde"
+        andar = laminas(folder, f"{traje}-andar", 8, clave)
+        cosas = laminas(folder, f"{traje}-cosas", 5 if traje == "pijama" else 4, clave)
         if traje == "pijama":
             quieta = laminas(folder, "pijama-quieta", 1, "verde")[0]
         else:
-            quieta = b.piezas(b.sin_fondo(Image.open(REFS / f"noa-{traje}.png").convert("RGB"), "verde"), 1)[0]
+            # Los trajes posteriores a estas láminas traen su quieta en la misma carpeta.
+            ref = REFS / f"noa-{traje}.png"
+            ref = ref if ref.exists() else Path(folder) / f"{traje}-quieta.png"
+            quieta = b.piezas(b.sin_fondo(Image.open(ref).convert("RGB"), clave), 1)[0]
         # La de pie (pies juntos) mide ALTO_NOA. La lámina de las cosas salió a otra escala: se iguala la que riega, que
         # está de pie, a medias entre la altura y el ancho de la cabeza.
         de_pie = andar[1]
@@ -218,4 +224,7 @@ def main(folder):
 
 
 if __name__ == "__main__":
-    main(Path(sys.argv[1]))
+    if len(sys.argv) > 2:
+        noa(Path(sys.argv[1]), sys.argv[2:])
+    else:
+        main(Path(sys.argv[1]))

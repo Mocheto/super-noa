@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { comprar, impedimento, MAX_ESPECIAL, normalizePuesto, quedan, sacarEspecial, saldoDe, TOPE_BIENVENIDA, tieneJuguete } from "./puesto.ts";
-import { abrirPuesto, comprarEnPuesto, darEspecialDelPuesto } from "./progressAcciones.ts";
+import { comprar, comprarTraje as cobrarTraje, impedimento, MAX_ESPECIAL, normalizePuesto, quedan, sacarEspecial, PRECIO_TRAJE, saldoDe, TOPE_BIENVENIDA, tieneJuguete, tieneTraje } from "./puesto.ts";
+import { abrirPuesto, comprarEnPuesto, comprarTraje, ponerTraje, darEspecialDelPuesto } from "./progressAcciones.ts";
 import { collectLifetimeApples, emptyProgress, fusionarProgreso, lifetimeApples, parseProgress, resetCampaignProgress, serializeProgress } from "./progress.ts";
 
 test("el saldo de bienvenida tiene un tope y lo que se coge después cuenta entero", () => {
@@ -57,6 +57,36 @@ test("dos pestañas que compran a la vez no pierden nada", () => {
   assert.ok(tieneJuguete(fusion.puesto, "castillo"));
   assert.equal(quedan(fusion.puesto, "tarta"), 1);
   assert.equal(lifetimeApples(fusion), 60);
+});
+
+test("un traje de pago se compra una vez, con el mismo saldo que el puesto, y queda puesto", () => {
+  const antes = { ...emptyProgress, totalApples: 45 };
+  assert.equal(ponerTraje(antes, "maga"), antes);
+  const con = comprarTraje(antes, "maga");
+  assert.equal(con.traje, "maga");
+  assert.ok(tieneTraje(con.puesto, "maga"));
+  assert.equal(lifetimeApples(con), 45);
+  assert.equal(saldoDe(con.puesto, 45), 45 - PRECIO_TRAJE);
+  assert.equal(cobrarTraje(con.puesto, 500, "maga"), con.puesto);
+  assert.equal(comprarTraje(con, "bombera"), con);
+  assert.equal(comprarEnPuesto(con, "castillo"), con);
+  // Los libres no se cobran, y se puede ir y volver sin pagar otra vez.
+  assert.equal(comprarTraje(antes, "pirata"), antes);
+  assert.equal(ponerTraje(ponerTraje(con, "peto"), "maga").traje, "maga");
+});
+
+test("los trajes comprados se guardan, se leen con tolerancia y sobreviven a dos pestañas", () => {
+  const base = { ...emptyProgress, totalApples: 60 };
+  const con = comprarTraje(base, "astronauta");
+  assert.deepEqual(parseProgress(serializeProgress(con)), con);
+  assert.deepEqual(normalizePuesto({ trajes: ["maga", "pirata", "sirena", "maga"] })?.trajes, ["maga"]);
+  assert.equal("trajes" in normalizePuesto({ gastadas: 5 })!, false);
+  const fusion = fusionarProgreso(con, comprarTraje(base, "maga"));
+  assert.ok(tieneTraje(fusion.puesto, "astronauta") && tieneTraje(fusion.puesto, "maga"));
+  // Lo compró otra pestaña con un guardado sin trajes aquí: no se pierde en ningún sentido.
+  const juguete = comprarEnPuesto(base, "castillo");
+  for (const mezcla of [fusionarProgreso(con, juguete), fusionarProgreso(juguete, con)]) assert.ok(tieneTraje(mezcla.puesto, "astronauta") && tieneJuguete(mezcla.puesto, "castillo"));
+  assert.equal(tieneTraje(resetCampaignProgress(con).puesto, "astronauta"), false);
 });
 
 test("al borrar el progreso, el puesto vuelve a la bienvenida y el total del tablón se conserva", () => {

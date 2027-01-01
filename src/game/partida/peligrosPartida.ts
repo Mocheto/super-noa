@@ -22,7 +22,7 @@ export const tocaLava = (level: Level, player: Player, levelAge: number) => Bool
 
 /** Se ha caído: en vertical, 100 px por debajo de la vista; en exploración, 80 px bajo el mundo; si no, 120 px bajo la pantalla. */
 export function seCayo(level: Level, player: Player, cameraY: number, exploracion: boolean): boolean {
-  return player.y > (level.orientation === "vertical" ? cameraY + VIEW_HEIGHT + 100 : exploracion ? (level.height ?? VIEW_HEIGHT) + 80 : VIEW_HEIGHT + 120);
+  return player.y > (level.isla?.mar ? (level.height ?? VIEW_HEIGHT) + 80 : level.orientation === "vertical" ? cameraY + VIEW_HEIGHT + 100 : exploracion ? (level.height ?? VIEW_HEIGHT) + 80 : VIEW_HEIGHT + 120);
 }
 
 export type PuntoSeguro =

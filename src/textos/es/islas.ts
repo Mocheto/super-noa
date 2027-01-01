@@ -32,6 +32,10 @@ export const islas = {
     polen: { rotulo: "COGE POLEN" },
     lleva: { rotulo: "A SU FLOR" },
     vuelve: { rotulo: "VUELVE POR POLEN" },
+    tirate: { rotulo: "TIRATE AL AGUA" },
+    pulsa: { rotulo: "MANTEN Y SUBE" },
+    hondo: { rotulo: "MAS HONDO, MAS ALTO" },
+    rompe: { rotulo: "ROMPE EL HIELO" },
     vuela: { rotulo: "MANTEN Y VUELA" },
   },
 } as const;

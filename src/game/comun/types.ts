@@ -21,7 +21,7 @@ export type Platform = Rect & {
 
 /** Las islas de transformaciones (`niveles/islas.ts`); de momento, solo la de la ratoncita tiene pantallas. */
 export type IslaId = "ratoncita" | "dragoncita" | "abeja" | "pinguina";
-export type LetreroIsla = "escondete" | "roe" | "roeYEscondete" | "sube" | "salta" | "sopla" | "enciende" | "espera" | "llama" | "polen" | "lleva" | "vuela" | "vuelve";
+export type LetreroIsla = "escondete" | "roe" | "roeYEscondete" | "sube" | "salta" | "sopla" | "enciende" | "espera" | "llama" | "polen" | "lleva" | "vuela" | "vuelve" | "tirate" | "pulsa" | "hondo" | "rompe";
 /** Globo de la isla de la dragoncita: la cesta fría está en `x`, `y`; con calor va a `hasta` y vuelve a `baja` píxeles por segundo. */
 export type GloboIsla = { x: number; y: number; hasta: { x: number; y: number }; baja?: number; /** Se calienta también de lejos: lleva un aro dorado, como los braseros. */ lejos?: boolean };
 /** Brasero de esa isla: una llama lo enciende y su reja se abre para siempre. */
@@ -33,6 +33,9 @@ export type PolenIsla = { x: number; y: number; color: ColorPolen };
 /** Un capullo de esa isla: con polen de su color se abre para siempre y pone `caja` (o, si es un seto, lo quita). */
 export type FlorIsla = { x: number; y: number; color: ColorPolen; da: "escalon" | "muelle" | "puente" | "seto"; caja: Rect };
 export type JardinIsla = { polenes: PolenIsla[]; flores: FlorIsla[]; /** Paredes de panal: no se atraviesan. */ panales: Rect[] };
+
+/** El mar de la isla de la pingüina: todo es agua por debajo de `y` menos el hielo, el `fondo` y los hielos `finos`, que se rompen de un golpe. */
+export type MarIsla = { y: number; hielos: Rect[]; finos: Rect[]; fondo: Rect[]; /** Los finos empiezan rotos: los hiela la foca. */ abiertos?: boolean };
 
 /** Símbolo que comparten un activador y la puerta que abre. */
 export type PuzzleSymbol = "paw" | "star" | "moon";
@@ -282,7 +285,7 @@ export type Level = {
   /** Tramo que solo se pasa transformada (`partida/transformacion.ts`). */
   transformacion?: TramoTransformacion;
   /** Pantalla de una isla: Noa juega transformada de principio a fin. Los bloques que se roen y los letreros (`islas.letrero.<letrero>`). */
-  isla?: { id: IslaId; quesos: Rect[]; globos?: GloboIsla[]; braseros?: BraseroIsla[]; jardin?: JardinIsla; letreros: { x: number; y: number; letrero: LetreroIsla }[] };
+  isla?: { id: IslaId; quesos: Rect[]; globos?: GloboIsla[]; braseros?: BraseroIsla[]; jardin?: JardinIsla; mar?: MarIsla; letreros: { x: number; y: number; letrero: LetreroIsla }[] };
   /** Pantalla de persecución amable. */
   chase?: Chase;
   /** Paseo de los amigos de este mundo: pantalla de descanso sin peligros, fuera de la campaña. */

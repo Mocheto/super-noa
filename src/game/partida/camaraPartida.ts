@@ -12,6 +12,7 @@ export type Camara = { x: number; y: number };
 
 /** Altura del suelo de la meta: la plataforma bajo `goalX` (la más alta en el mundo 8 y en vertical). */
 export function superficieMeta(level: Level): number {
+  if (level.isla?.mar) return level.isla.mar.y - 20;
   const debajo = level.platforms.filter((platform) => level.goalX >= platform.x && level.goalX <= platform.x + platform.width);
   return level.world === 8 || level.orientation === "vertical"
     ? Math.min(...debajo.map((platform) => platform.y))
@@ -32,7 +33,7 @@ export const encuadreVertical = (level: Level, y: number) => Math.max(0, Math.mi
 export function camaraInicial(level: Level, player: Player): Camara {
   return {
     x: 0,
-    y: level.orientation === "vertical" ? Math.max(0, (level.height ?? VIEW_HEIGHT) - VIEW_HEIGHT)
+    y: level.isla?.mar ? encuadreVertical(level, level.start.y) : level.orientation === "vertical" ? Math.max(0, (level.height ?? VIEW_HEIGHT) - VIEW_HEIGHT)
       : level.orientation === "explore" ? exploreCameraTarget(level, player, { width: VIEW_WIDTH, height: VIEW_HEIGHT }).y : 0,
   };
 }
@@ -51,7 +52,9 @@ export function seguirCamara(level: Level, player: Player, camara: Camara, delta
     const objetivo = opciones.salaX ?? player.x - 330;
     x += (Math.max(0, Math.min(level.width - VIEW_WIDTH, objetivo)) - x) * Math.min(1, delta * (opciones.salaX !== null ? 9 : 5));
   }
-  if (level.orientation === "vertical") {
+  // En el mar de la pingüina sube y baja con ella.
+  if (level.isla?.mar) y += (encuadreVertical(level, player.y) - y) * Math.min(1, delta * 6);
+  else if (level.orientation === "vertical") {
     const sigue = y + (encuadreVertical(level, player.y) - y) * Math.min(1, delta * 5);
     // En las torres de la dragoncita y la abeja también se baja y cada piso es entero: la cámara baja con ella.
     y = level.isla && level.isla.id !== "ratoncita" ? sigue : Math.min(y, sigue);

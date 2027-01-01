@@ -242,7 +242,7 @@ export function GameCanvas({ level, hud, running, onLoseLife, onComplete, onBoss
     const braseros = volcan?.braseros ?? [], caminosGlobo = volcan?.globos ?? [], globos = volcan ? crearGlobos(caminosGlobo, braseros) : null;
     // Sus dibujos se descargan solo en la isla de la dragoncita.
     let pintaVolcan: typeof import("./globosRendering") | null = null;
-    if (volcan) void import("./globosRendering").then((modulo) => { pintaVolcan = modulo; }, () => {});
+    if (volcan) void import("./globosRendering").then((modulo) => { pintaVolcan = modulo; getImage(modulo.ARTE_VOLCAN); }, () => {});
     if (volcan) player.forma = "dragona";
     const laminasForma = level.transformacion ? laminasTransformacion(level.transformacion)
       // En la isla es ratoncita siempre: la misma lámina que en los tramos con caldero.
@@ -968,7 +968,8 @@ export function GameCanvas({ level, hud, running, onLoseLife, onComplete, onBoss
       if (player.forma && laminasForma) {
         context.save();
         context.globalAlpha = starRemaining <= 0 ? opacidadInvencible(player.invincible, motionRef.current) : 1;
-        drawNoaTransformada(context, laminasForma, player, { x, paso: walkCycleTime, t: levelAge, polen: Boolean(transformacion?.polen && transformacion.abierta === null) }, level.platforms);
+        if (globos && globos.bocanada >= 0 && pintaVolcan) pintaVolcan.drawNoaSopla(context, player, x);
+        else drawNoaTransformada(context, laminasForma, player, { x, paso: walkCycleTime, t: levelAge, polen: Boolean(transformacion?.polen && transformacion.abierta === null) }, level.platforms);
         context.restore();
         return;
       }
@@ -1222,7 +1223,7 @@ export function GameCanvas({ level, hud, running, onLoseLife, onComplete, onBoss
         else if (item.kind === "cat") drawCatPower(context, x, y + bob, raster.collectibles);
         else {
           const sticker = getStickerSprite(item.id);
-          drawSticker(context, x, y + bob, Math.floor(frame / 12) % 2, raster.collectibles, sticker ? isla ? getImage(sticker.src) : raster.stickerSheets[level.world] : undefined, sticker?.column);
+          drawSticker(context, x, y + bob, Math.floor(frame / 12) % 2, raster.collectibles, sticker ? level.isla ? getImage(sticker.src) : raster.stickerSheets[level.world] : undefined, sticker?.column);
         }
       });
       if (perdido && laminaEncargos) drawEncargo(context, perdido, laminaEncargos, cameraX, frame, motionRef.current);

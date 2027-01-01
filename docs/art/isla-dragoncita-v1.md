@@ -1,10 +1,12 @@
 # La isla de la dragoncita
 
-Dossier del arte de la isla, del mapa [La isla de la dragoncita](https://github.com/Mocheto/super-noa/issues/793). Sustituye los dibujos hechos por código de `globosRendering.ts` y `dragonResfriadoPintura.ts`.
+Dossier del arte de la isla, del mapa [La isla de la dragoncita](https://github.com/Mocheto/super-noa/issues/793). Lo pintan `globosRendering.ts` y `dragonResfriadoPintura.ts`.
 
 ## Estado
 
-Pendiente: faltan las tres láminas. La isla se juega ya con dibujos provisionales. El fondo del volcán, el suelo y la isla del mapa no hacen falta: ya existen.
+Hecho (1-1-2027): las tres láminas están montadas. Se recortan con `uv run --with pillow --with numpy --with scipy python prototypes/tools/isla-dragoncita-recorte.py CARPETA_ORIGEN`.
+
+Se arregló con los propios dibujos: las cabezas sueltas pierden su bufanda (el cuerpo ya lleva una), el dragón sale en azul, lila y rojo, y el globo en cuatro colores. La reja repite un trozo de la hoja izquierda. La bufanda de la gatita Brasa en la casa sale de la de Estrella. El fondo del volcán, el suelo y la isla del mapa no hacen falta: ya existen.
 
 ## Las tres láminas
 

@@ -21,7 +21,7 @@ test("visitas y estrellas de las cinco tiendas no añaden medallas ni objetivos 
     assert.deepEqual(getLevelObjectives(entry, visited), original);
     assert.deepEqual(getLevelObjectives(entry, completed), original);
   }
-  assert.equal(stickerCatalog.length, 67);
+  assert.equal(stickerCatalog.length, 70);
   assert.equal(levels.reduce((total, entry) => total + entry.items.filter((item) => item.kind === "sticker").length, 0), 51);
   assert.deepEqual(completed.stickers, []);
   assert.deepEqual(completed.bossChallenges, {});

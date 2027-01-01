@@ -43,7 +43,7 @@ export function completarPantalla(
   current: Progress,
   level: Pick<NivelResumen, "id" | "boss"> & Parameters<typeof campaignUnlockIndex>[0],
   final: { stickers: readonly string[]; apples: number },
-  { sinCaer, reto }: { sinCaer: boolean; reto: boolean },
+  { sinCaer, reto, transformada = false }: { sinCaer: boolean; reto: boolean; /** Con el tramo de su caldero. */ transformada?: boolean },
 ): Progress {
   const previous = current.levelStats[level.id];
   return progressMilestone(current, {
@@ -55,6 +55,7 @@ export function completarPantalla(
       [level.id]: { completed: true, bestApples: Math.max(previous?.bestApples ?? 0, final.apples), flawless: previous?.flawless || sinCaer },
     },
     bossChallenges: level.boss && reto ? { ...current.bossChallenges, [level.boss]: true } : current.bossChallenges,
+    ...(transformada ? { transformadas: [...new Set([...current.transformadas ?? [], level.id])] } : {}),
   });
 }
 

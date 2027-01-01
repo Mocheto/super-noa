@@ -1,0 +1,16 @@
+/* El caldero de las pantallas con transformación (lámina del Taller: cuatro columnas, las ollas abajo). */
+.caldero-mapa { position: absolute; z-index: 1; display: block; width: 44px; height: 37px; pointer-events: none; }
+.caldero-olla { position: absolute; inset: 0; background-size: 400% 200%; background-repeat: no-repeat; filter: drop-shadow(0 0 2px #fff8e9) drop-shadow(0 2px 0 #24152f88); }
+.caldero-mapa.is-burbujeando::before, .caldero-mapa.is-burbujeando::after { content: ""; position: absolute; top: -2px; left: 11px; width: 9px; height: 9px; border: 2px solid #2f1d33; border-radius: 50%; background: #fff2a3; animation: caldero-burbuja 1.5s ease-out infinite; }
+.caldero-mapa.is-burbujeando::after { left: 24px; width: 6px; height: 6px; animation-delay: .7s; }
+.caldero-mapa.is-burbujeando .caldero-olla { animation: caldero-tiembla .8s ease-in-out infinite; }
+/* En el mapa, a la izquierda de su mundo: el amigo que pide algo asoma por la derecha. */
+.map-caldero { top: -26px; left: -20px; }
+.map-board.is-overview .map-caldero { top: -17px; left: -13px; width: 28px; height: 24px; }
+.map-board.is-overview .map-caldero::before, .map-board.is-overview .map-caldero::after { display: none; }
+/* En la tarjeta, al lado del botón de jugar: su esquina es la del encargo. */
+.level-caldero { top: -22px; right: 74px; }
+@keyframes caldero-burbuja { 0% { transform: translateY(4px) scale(.5); opacity: 0; } 30% { opacity: 1; } 100% { transform: translateY(-15px) scale(1.15); opacity: 0; } }
+@keyframes caldero-tiembla { 50% { transform: rotate(3deg); } }
+@media (prefers-reduced-motion: reduce) { .caldero-mapa::before, .caldero-mapa::after, .caldero-mapa .caldero-olla { animation: none !important; } }
+.reduce-motion .caldero-mapa::before, .reduce-motion .caldero-mapa::after, .reduce-motion .caldero-mapa .caldero-olla { animation: none !important; }

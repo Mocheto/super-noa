@@ -32,6 +32,7 @@ import { funciones } from "./game/comun/funciones";
 import { trajePuesto } from "./game/progreso/trajes";
 import { casaAbierta, conMundosCompletos, llegadasPorVer, mundoCompleto } from "./game/casa/casaRescate";
 import { completarPantalla, ganarRegaloDePantalla } from "./game/progreso/progressAcciones";
+import { pantallaConCaldero } from "./game/progreso/calderos";
 import { encargoDeHoy, sitioDelEncargo } from "./game/progreso/encargos";
 import { regaloEsperando } from "./game/progreso/regalos";
 import "./game/casa/regaloArte";
@@ -232,7 +233,7 @@ export default function App() {
       terminar("map");
       return;
     }
-    const como = { sinCaer: lives === VIDAS, reto: challengeCompleted };
+    const como = { sinCaer: lives === VIDAS, reto: challengeCompleted, transformada: funciones.transformaciones && pantallaConCaldero(activeLevel.id) };
     acciones.completarPantalla(activeLevel, finalSnapshot, como);
     let regaloNuevo = false;
     if (funciones.regalos) {

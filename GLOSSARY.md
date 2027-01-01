@@ -70,12 +70,16 @@ _Avoid_: Uniforme, disfraz (es el de cada minijuego), accesorio (es de los gatit
 ## Transformaciones
 
 **Transformación**:
-Forma que toma Noa al tocar un caldero y que le da una habilidad sin la que no puede seguir: abeja (planea), pingüina (se desliza), dragoncita (sopla fuego) o ratoncita (cabe por agujeros). Dura hasta salir de la sala y se ve igual con cualquier traje.
+Forma que toma Noa al tocar un caldero y que le da una habilidad sin la que no puede seguir: abeja (planea), pingüina (se desliza), dragoncita (sopla fuego) o ratoncita (cabe por agujeros). En el Taller de las Pociones dura hasta salir de la sala; en las demás pantallas, hasta cruzar el arco de chispas del final de su tramo. Se ve igual con cualquier traje.
 _Avoid_: Traje (solo cambia el aspecto), disfraz (es el de los minijuegos), poder (son la manzana y la gata)
 
 **Caldero**:
 Olla de color que transforma a Noa al tocarla; su color y su dibujo dicen en qué.
 _Avoid_: Poción (a secas), caja
+
+**Arco de chispas**:
+Final de un tramo con caldero fuera del Taller: al cruzarlo, Noa vuelve a ser ella.
+_Avoid_: Puerta, meta
 
 **Taller de las Pociones**:
 Mundo de las transformaciones, después del Reino Celeste. Es ampliable: cada pantalla nueva es más larga o más difícil que la anterior.

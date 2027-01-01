@@ -9,6 +9,7 @@ import { normalizeAvioneta, type AvionetaProgress } from "../minijuegos/avioneta
 import { DECORACION_DE_SIEMPRE, normalizeCasa, type CasaProgress } from "../casa/casaProgreso.ts";
 import { normalizeRegalos, regalosAtrasados, type RegalosProgress } from "./regalos.ts";
 import { normalizePuesto, type PuestoProgress } from "./puesto.ts";
+import { normalizeTransformadas } from "./calderos.ts";
 import { normalizeEncargos, type EncargosProgress } from "./encargos.ts";
 import { normalizeTraje, type TrajeId } from "./trajes.ts";
 
@@ -19,7 +20,7 @@ export const SAVE_VERSION = 2;
 const campaignLevelCount = campaignLevels.length;
 
 export type LevelStats = Record<string, { completed: boolean; bestApples: number; flawless?: boolean }>;
-export type Progress = { unlocked: number; levelStats: LevelStats; stickers: string[]; secretUnlocked: boolean; waterUnlocked: boolean; bossChallenges: Record<string, boolean>; totalApples?: number; achievedAt?: string | null; secretShops?: SecretShopVisits; detours?: DetourProgress; restStops?: RestStopProgress; friends?: FriendProgress; avioneta?: AvionetaProgress; casa?: CasaProgress; regalos?: RegalosProgress; puesto?: PuestoProgress; encargos?: EncargosProgress; traje?: TrajeId };
+export type Progress = { unlocked: number; levelStats: LevelStats; stickers: string[]; secretUnlocked: boolean; waterUnlocked: boolean; bossChallenges: Record<string, boolean>; totalApples?: number; achievedAt?: string | null; secretShops?: SecretShopVisits; detours?: DetourProgress; restStops?: RestStopProgress; friends?: FriendProgress; avioneta?: AvionetaProgress; casa?: CasaProgress; regalos?: RegalosProgress; puesto?: PuestoProgress; encargos?: EncargosProgress; traje?: TrajeId; transformadas?: string[] };
 
 export const emptyProgress: Progress = { unlocked: 0, levelStats: {}, stickers: [], secretUnlocked: false, waterUnlocked: false, bossChallenges: {}, totalApples: 0, achievedAt: null, secretShops: {}, detours: {}, restStops: {}, friends: {} };
 
@@ -142,6 +143,7 @@ export function parseProgress(raw: string | null): Progress {
       ...regalosGuardados(saved, levelStats),
       ...(normalizePuesto(saved.puesto) ? { puesto: normalizePuesto(saved.puesto) } : {}),
       ...(normalizeEncargos(saved.encargos) ? { encargos: normalizeEncargos(saved.encargos) } : {}),
+      ...(normalizeTransformadas(saved.transformadas) ? { transformadas: normalizeTransformadas(saved.transformadas) } : {}),
       ...(normalizeTraje(saved.traje) ? { traje: normalizeTraje(saved.traje) } : {}),
     };
   } catch {

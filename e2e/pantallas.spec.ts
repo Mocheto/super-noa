@@ -31,3 +31,17 @@ for (const mundo of MUNDOS) {
     }
   });
 }
+
+test("las pantallas con transformación abren sin errores", async ({ page }) => {
+  await irAlMapa(page, "?funciones=transformaciones");
+  await boton(page, "Ver CASTILLO:").focus();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("img", { name: "Aquí Noa se transforma" }).first()).toBeVisible();
+  const calderos = page.waitForResponse(/taller-calderos/);
+  await page.getByRole("button", { name: /^Jugar / }).first().click();
+  await expect(page.locator("canvas").first()).toBeVisible();
+  await calderos;
+  await page.keyboard.down("ArrowRight");
+  await page.waitForTimeout(1_500);
+  await page.keyboard.up("ArrowRight");
+});

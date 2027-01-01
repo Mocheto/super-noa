@@ -1,9 +1,14 @@
 import type { LavaJet, Level, LevelItem, Power, Rect, WaterJumper } from "../comun/types";
+import type { FormaCaldero } from "../taller/taller";
 
 export type Player = Rect & {
   vx: number; vy: number; grounded: boolean; facing: 1 | -1; power: Power;
   invincible: number; coyote: number; jumpBuffer: number; jumpsUsed: number;
   springLaunch: boolean; doubleJumpFx: number; shootFx: number;
+  /** Transformada en un tramo con caldero (`transformacion.ts`); sin ella, es Noa. */
+  forma?: FormaCaldero;
+  /** La pingüina, deslizándose sobre la barriga. */
+  tumbada?: boolean;
 };
 export type LiveEnemy = Level["enemies"][number] & { vx: number; active: boolean; phase: number };
 export type LiveItem = LevelItem & { age: number; rise: number; fromBlock: boolean };

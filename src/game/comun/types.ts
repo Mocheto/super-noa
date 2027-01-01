@@ -1,4 +1,4 @@
-import type { SalaTaller } from "../taller/taller.ts";
+import type { FormaCaldero, SalaTaller } from "../taller/taller.ts";
 
 export type Theme = "orchard-day" | "orchard-sunset" | "forest-dusk" | "forest-night" | "crystal-cave" | "wolf-pines" | "wolf-moon" | "boar-canopy" | "boar-storm" | "sky-pirates" | "sky-storm" | "haunted-castle" | "secret-sky" | "water-lagoon" | "dinosaur-island" | "dragon-volcano" | "giant-valley" | "ice-mountain" | "winter-snow" | "toy-factory" | "gift-warehouse" | "desert-dunes" | "desert-oasis" | "desert-ruins" | "train-station" | "train-valley" | "train-engine" | "music-garden" | "music-bells" | "music-theater" | "sky-dawn" | "sky-blue" | "sky-stars" | "potion-workshop";
 
@@ -194,6 +194,28 @@ export type LevelBeats = {
   twistKind: TwistKind;
 };
 
+/** Un tramo de la pantalla con caldero: Noa se transforma al tocarlo y vuelve a ser ella al cruzar el arco. */
+export type TramoTransformacion = {
+  forma: FormaCaldero;
+  /** Por dónde se entra; si vuelve atrás de aquí, también deja de estar transformada. */
+  desde: number;
+  caldero: { x: number; y: number };
+  /** Corta el paso hasta pisar el botón (reja) o dar el polen a la flor (zarzas). */
+  puerta?: Rect;
+  /** Ratoncita. */
+  boton?: { x: number; y: number };
+  /** Abeja. */
+  polen?: { x: number; y: number };
+  flor?: { x: number; y: number };
+  /** Dragoncita: `y` es el fuego y `pie`, donde se apoya. Al encenderla sale su piedra. */
+  antorchas?: { x: number; y: number; pie: number; piedra: Platform }[];
+  /** Pingüina: bloque de hielo que se empuja hacia la derecha, cae en la `orilla` y se queda en `flota`. */
+  bloque?: Rect & { orilla: number; flota: { x: number; y: number } };
+  arco: { x: number; y: number };
+  /** Medallones con la cara del animal junto a los sitios por los que solo cabe él. */
+  carteles: { x: number; y: number }[];
+};
+
 export type Level = {
   id: string;
   world: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18;
@@ -239,6 +261,8 @@ export type Level = {
   puzzleRooms?: PuzzleRoom[];
   /** Pantalla del Taller de las Pociones: sus salas con calderos (`taller.ts`), que juega `TallerGame.tsx`. */
   salasTaller?: readonly SalaTaller[];
+  /** Tramo que solo se pasa transformada (`partida/transformacion.ts`). */
+  transformacion?: TramoTransformacion;
   /** Pantalla de persecución amable. */
   chase?: Chase;
   /** Paseo de los amigos de este mundo: pantalla de descanso sin peligros, fuera de la campaña. */

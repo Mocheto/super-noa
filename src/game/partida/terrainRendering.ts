@@ -34,7 +34,7 @@ const drawDinosaurTerrainSprite = (context: CanvasRenderingContext2D, image: HTM
 const newWorldTerrainSources = {
   10: { ground: [70, 100, 610, 520], ledge: [815, 95, 720, 435], wall: [1730, 100, 275, 520] },
   11: { ground: [55, 75, 780, 550], ledge: [895, 75, 660, 520], wall: [1640, 70, 350, 555] },
-  12: { ground: [45, 115, 745, 525], ledge: [855, 110, 685, 445], wall: [1610, 5, 390, 650] },
+  12: { ground: [45, 115, 745, 525], ledge: [855, 110, 685, 445], wall: [1722, 5, 382, 680] },
 } as const;
 
 // Aire transparente sobre la superficie de cada atlas, medido en la primera fila opaca del recorte.

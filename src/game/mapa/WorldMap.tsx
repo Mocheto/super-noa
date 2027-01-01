@@ -5,6 +5,8 @@ import { PixelIcon } from "../interfaz/PixelIcon";
 import { nivelesCampana as levels } from "../niveles/nivelesIndice";
 import { campaignLevels } from "../niveles/routes";
 import { encargoDeHoy, encargoPorDar } from "../progreso/encargos";
+import { CalderoMapa } from "./CalderoMapa";
+import { calderoDe } from "../progreso/calderos";
 import { sitioDelAmigo } from "./encargoMapa";
 import { lifetimeApples, type Progress } from "../progreso/progress";
 import { dibujoDeNoa, trajePuesto, type TrajeId } from "../progreso/trajes";
@@ -89,6 +91,7 @@ export function WorldMap({ progress, startingWorld, summaries, isLevelUnlocked, 
   const porDar = onDevolverEncargo ? encargoPorDar(progress.encargos) : null;
   const encargo = onDevolverEncargo ? porDar ?? encargoDeHoy(progress.encargos, progress.levelStats, hoy) : null;
   const mundoDelEncargo = worldCatalog.find((world) => world.id === encargo?.mundo);
+  const calderoEn = (id: string, index: number) => funciones.transformaciones ? calderoDe(id, isLevelUnlocked(index), progress.transformadas) : null;
   const noaLocation = worldCatalog.find((world) => world.id === noaWorld)!;
   const discoveredDetours = detourCatalog.filter((entry) => progress.detours?.[entry.id]?.discovered);
   const newDetours = discoveredDetours.filter((entry) => !progress.detours?.[entry.id]?.revealed).map((entry) => entry.id);
@@ -274,11 +277,12 @@ export function WorldMap({ progress, startingWorld, summaries, isLevelUnlocked, 
             const available = worldAvailable(world.id, progress);
             const summary = summaries[world.id];
             const shop = getWorldSecretShopBadge(world.id, progress);
+            const caldero = levels.flatMap((level, index) => level.world === world.id ? calderoEn(level.id, index) ?? [] : [])[0];
             return <button
               className={`map-node map-node-${world.id} ${available ? "is-open" : "is-locked"} ${summary.remembered ? "is-remembered" : ""}${available && summary.complete < summary.total ? " is-next" : ""}`}
               style={{ left: `${world.x}%`, top: `${world.y}%` }}
               type="button"
-              aria-label={`Ver ${world.name}: ${available ? `${summary.complete} de ${summary.total} pantallas completadas` : "todavía cerrado"}${shop ? `. ${shop.label}` : ""}`}
+              aria-label={`Ver ${world.name}: ${available ? `${summary.complete} de ${summary.total} pantallas completadas` : "todavía cerrado"}${shop ? `. ${shop.label}` : ""}${caldero ? `. ${t(caldero.burbujea ? "mapa.caldero.nuevo.oculto" : "mapa.caldero.hecho.oculto")}` : ""}`}
               data-gamepad-default={world.id === noaWorld || undefined}
               onFocus={() => camera.ensureVisible(world)}
               onClick={(event) => camera.overview ? camera.showNear(world) : openWorld(world, event.currentTarget)}
@@ -289,6 +293,7 @@ export function WorldMap({ progress, startingWorld, summaries, isLevelUnlocked, 
               <span className="map-node-name">{world.shortName}</span>
               {available && <span className="map-node-count">{summary.complete}/{summary.total}</span>}
               {shop && <span className={`shop-visit-badge map-shop-badge is-${shop.state}`} style={{ backgroundImage: "url('./assets/sprites/secret-shop-door-v1.webp')" }} role="img" aria-label={shop.label} title={shop.label} />}
+              {caldero && <CalderoMapa caldero={caldero} className="map-caldero" />}
             </button>;
           })}
           {discoveredDetours.map((entry) => <button key={entry.id} type="button"
@@ -369,7 +374,7 @@ export function WorldMap({ progress, startingWorld, summaries, isLevelUnlocked, 
             <div className="level-row">
               {worldLevels.map(({ level, index }) => <LevelSelectCard key={level.id}
                 level={level} index={index} unlocked={isLevelUnlocked(index)} suggested={index === suggestedLevel}
-                progress={progress} encargo={level.id === encargoAqui?.pantalla ? encargoAqui.id : undefined} onBeginLevel={onBeginLevel}
+                progress={progress} encargo={level.id === encargoAqui?.pantalla ? encargoAqui.id : undefined} caldero={calderoEn(level.id, index)} onBeginLevel={onBeginLevel}
                 details={openObjectives?.levelId === level.id ? openObjectives : null}
                 onOpenDetails={(pinned) => setOpenObjectives((current) => !pinned && current?.pinned ? current : { levelId: level.id, pinned })}
                 onCloseDetails={() => setOpenObjectives((current) => current?.levelId === level.id ? null : current)}

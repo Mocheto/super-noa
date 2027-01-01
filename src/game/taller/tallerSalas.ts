@@ -68,10 +68,12 @@ const POMPAS_Y_FUEGO = sala({ id: "pompas-y-fuego", ancho: 1400, alto: 1200, ini
   pompas: [pompas(785, -206, SUELO, "a0")], antorchas: [punto(1010, 70)], botones: [punto(480, -200)], polenes: [punto(420, -340)], flores: [punto(140, -300)],
   carteles: [de("dragona", 1135, 290), de("raton", 830, 200), de("raton", 615, -270), de("abeja", 980, -330)], puerta: punto(60),
   items: [manzana("h1", 400, 300), manzana("h2", 1250, 330), manzana("h3", 830, 40), manzana("h4", 1100, -260), pegatina(8, 1040, 400)] });
+// Sin encierros: a la madriguera de la ratoncita solo se entra derritiendo su puerta, porque tiene techo; la abeja que cae junto
+// a las pompas de arriba tiene allí otro caldero de ratoncita para volver a subir, y la flor pone un escalón hasta la puerta.
 const TORRE_ENTERA = sala({ id: "torre-entera", ancho: 1920, alto: 1400, inicio: 900,
-  calderos: [de("pinguina", 640, 236), de("dragona", 1230, 126), de("raton", 80), de("abeja", 1560, -580)],
-  solidos: [suelo(0, 1920), caja(1340, 236, 230, 178), caja(1170, -100, 700, 30), caja(1370, -400, 120, 270)], muros: [caja(330, 126, 80, 330)],
-  repisas: [repisa(760, 346, 130), repisa(570, 236, 150), repisa(330, 126, 170), repisa(960, 236, 140), repisa(1110, 126, 160), repisa(1450, -580, 310), repisa(80, -300, 200), repisa(420, -190, 200, "f0")],
+  calderos: [de("pinguina", 640, 236), de("dragona", 1230, 126), de("raton", 80), de("abeja", 1560, -580), de("raton", 1590, -100)],
+  solidos: [suelo(0, 1920), caja(1340, 236, 230, 178), caja(1170, -100, 750, 30), caja(1370, -400, 120, 270), caja(0, 126, 410, 30)], muros: [caja(330, 156, 80, 300)],
+  repisas: [repisa(760, 346, 130), repisa(570, 236, 150), repisa(410, 126, 90), repisa(960, 236, 140), repisa(1110, 126, 160), repisa(1450, -580, 310), repisa(80, -300, 200), repisa(250, -30, 130, "f0"), repisa(420, -190, 200, "f0")],
   hielos: [{ x: 1640, placa: 1760 }], pompas: [pompas(1080, -106, SUELO, "h0"), pompas(1760, -586, SUELO - 556, "b0")], antorchas: [punto(560, 70)], botones: [punto(1700, -100)],
   polenes: [punto(1000, -520)], flores: [punto(150, -300)],
   carteles: [de("pinguina", 1455, 340), de("dragona", 370, 250), de("raton", 1125, 300), de("raton", 1430, -200), de("abeja", 1300, -640)], puerta: punto(520, -190),

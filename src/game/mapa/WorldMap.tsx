@@ -14,7 +14,6 @@ import { getWorldSecretShopBadge } from "../minijuegos/secretShopProgress";
 import { findMapJourney, MAP_HEIGHT, MAP_WIDTH, mapLandscape, mapRoutes, mapRouteState, shortcutRoutes, TORRE_DEL_MAPA, worldArtwork, worldAvailable, worldCatalog, type WorldId } from "./worldMapData";
 import { Emblema } from "../interfaz/Emblema";
 import { detourArtwork, detourCatalog, detourLevels } from "../niveles/detours";
-import { restStopCatalog, restStopUnlocked } from "../niveles/restStops";
 import { funciones } from "../comun/funciones";
 import { TOTAL_STARS } from "../minijuegos/avioneta";
 import type { DetourId } from "../comun/types";
@@ -383,13 +382,6 @@ export function WorldMap({ progress, startingWorld, summaries, isLevelUnlocked, 
                 onCloseDetails={() => setOpenObjectives((current) => current?.levelId === level.id ? null : current)}
               />)}
             </div>
-            {funciones.paseos && restStopUnlocked(selected.id, progress.levelStats) && (() => {
-              // El paseo de los amigos se ofrece dentro del mundo, no como un botón más sobre el mapa.
-              const index = restStopCatalog.findIndex((stop) => stop.world === selected.id);
-              const visited = progress.restStops?.[selected.id]?.visited;
-              return <Boton className="world-rest-stop" clave="mapa.paseo.rotulo" onClick={() => onBeginLevel(levels.length + detourLevels.length + index)}
-                aria-label={t(visited ? "mapa.paseo.visitado" : "mapa.paseo.oculto", { mundo: selected.name })} />;
-            })()}
             {selected.id === 2 && progress.levelStats[CAT_PARTY_LEVEL_ID]?.completed && <Boton clave="mapa.mundo.fiesta.rotulo" onClick={onOpenCatParty} />}
             <div className="detour-list" aria-label={t("mapa.mundo.desvios.oculto")}>
               {discoveredDetours.filter((entry) => entry.world === selected.id).map((entry) => <button key={entry.id} type="button" onClick={() => beginDetour(entry.id)}>

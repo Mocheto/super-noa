@@ -288,8 +288,6 @@ export type Level = {
   isla?: { id: IslaId; quesos: Rect[]; globos?: GloboIsla[]; braseros?: BraseroIsla[]; jardin?: JardinIsla; mar?: MarIsla; letreros: { x: number; y: number; letrero: LetreroIsla }[] };
   /** Pantalla de persecución amable. */
   chase?: Chase;
-  /** Paseo de los amigos de este mundo: pantalla de descanso sin peligros, fuera de la campaña. */
-  restStop?: number;
   /** Exploración: puerta de los gatitos (la meta), los tres gatitos perdidos y el atajo del remate, que se abre
    * al tenerlos a todos. */
   exploreGate?: Rect;

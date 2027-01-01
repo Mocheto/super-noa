@@ -46,8 +46,3 @@ test("calla en los duelos con canción propia (abeja, tambor, merienda y los de 
   // En la partida de la pantalla del duelo (antes de llegar al guardián) sí suena.
   assert.equal(musicaDePantalla("game", { world: 11, boss: "queen-bee" }, tranquila).mundo.playing, true);
 });
-
-test("en el paseo de los amigos suena al 60 %", () => {
-  assert.equal(musicaDePantalla("game", { world: 3, restStop: 3 }, tranquila).mundo.volume, 48);
-  assert.equal(musicaDePantalla("game", { world: 3, restStop: 3 }, tranquila).estrella.volume, 80);
-});

@@ -23,7 +23,6 @@ export const partida = {
     bandera: { rotulo: "{pictograma:bandera} {puntos}" },
     gatitos: { rotulo: "{pictograma:gato} {puntos}", oculto: "Gatitos encontrados: {n} de {total}" },
     secreto: { rotulo: "{pictograma:secreto} SECRETO" },
-    paseo: { rotulo: "{pictograma:amigos} PASEO" },
     cargando: { rotulo: "{pictograma:espera} ESPERA" },
   },
   pausa: {
@@ -63,7 +62,6 @@ export const partida = {
     gatitoRescatado: { rotulo: "{pictograma:gato} ¡GATITO!" },
     amigoEncontrado: { rotulo: "{pictograma:vidas} ¡UN AMIGO!" },
     duelo: { rotulo: "{pictograma:reto} RETO" },
-    noMuerde: { rotulo: "{pictograma:no-muerde} ¡NO MUERDE!" },
     miau: { rotulo: "¡MIAU!" },
     tuLana: { rotulo: "{pictograma:lana} ¡TU LANA!" },
     /** Cartel que sale tras la tienda secreta, según el mundo. */
@@ -149,7 +147,6 @@ export const partida = {
     manzana: { oculto: "Manzana conseguida." },
     gata: { oculto: "¡Noa se ha convertido en gata! Ya puede lanzar lana." },
     insignia: { oculto: "Insignia encontrada." },
-    amigoSaludado: { oculto: "Has saludado a un amigo: {linea}" },
     perritoAvisa: { oculto: "¡El perrito avisa! Salta por arriba o espera lejos de su cadena." },
     bandera: { oculto: "Bandera {n} conseguida." },
     nubeSegura: { oculto: "Nube segura {n} conseguida." },

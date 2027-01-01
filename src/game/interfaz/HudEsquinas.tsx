@@ -18,7 +18,7 @@ type Props = {
 
 /** HUD de esquinas sobre el escenario (decisión «El HUD de la partida»): vidas y contadores a la izquierda, pantalla y banderas en el centro y la pausa a la derecha. */
 export function HudEsquinas({ lives, maxLives, latidoVidas, snapshot, starActive, displayedLevel, mostrarPausa, onPausa }: Props) {
-  return <div className="hud-esquinas">
+  return <div className={`hud-esquinas${displayedLevel.isla ? ` en-${displayedLevel.isla.id}` : ""}`}>
     <div className="hud-izquierda">
       <span key={latidoVidas} className={`hud-chip hud-vidas${latidoVidas ? " late" : ""}`} role="img" aria-label={t("partida.hud.vidas.oculto", { n: lives })}>{Array.from({ length: maxLives }, (_, vida) => <span key={vida} className="hud-vida">
         <GameAssetIcon kind="heart" className={vida < lives ? "" : "vida-perdida"} />
@@ -27,7 +27,7 @@ export function HudEsquinas({ lives, maxLives, latidoVidas, snapshot, starActive
       <span className="hud-contadores">
         <span className="hud-chip" role="img" aria-label={t("partida.hud.manzanas.oculto", { n: snapshot.apples })}><GameAssetIcon kind="apple" /> {snapshot.apples}</span>
         <span className="hud-chip" role="img" aria-label={t("partida.hud.pegatinas.oculto", { n: snapshot.stickers.length })}><Pictograma nombre="pegatina" />{snapshot.stickers.length}</span>
-        {(starActive || snapshot.power === "cat" || snapshot.power === "apple") && <span className={`hud-chip power-chip power-${snapshot.power} ${starActive ? "star-power-chip" : ""}`} role="img" aria-label={t(starActive ? "partida.hud.poder.estrella.oculto" : snapshot.power === "cat" ? "partida.hud.poder.gata.oculto" : "partida.hud.poder.manzana.oculto")}><Texto clave={starActive ? "partida.hud.poder.estrella.rotulo" : snapshot.power === "cat" ? "partida.hud.poder.gata.rotulo" : "partida.hud.poder.manzana.rotulo"} /></span>}
+        {(starActive || snapshot.power === "cat" || snapshot.power === "apple") && <span className={`hud-chip power-chip power-${snapshot.power} ${starActive ? "star-power-chip" : ""}`} role="img" aria-label={t(starActive ? "partida.hud.poder.estrella.oculto" : snapshot.power === "cat" ? "partida.hud.poder.gata.oculto" : "partida.hud.poder.manzana.oculto")}>{displayedLevel.isla && !starActive ? <GameAssetIcon kind="apple" /> : <Texto clave={starActive ? "partida.hud.poder.estrella.rotulo" : snapshot.power === "cat" ? "partida.hud.poder.gata.rotulo" : "partida.hud.poder.manzana.rotulo"} />}</span>}
       </span>
     </div>
     <div className="hud-centro">

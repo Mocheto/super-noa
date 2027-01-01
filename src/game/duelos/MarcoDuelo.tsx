@@ -9,7 +9,7 @@ import type { BossId } from "../comun/types";
 import { Ventana } from "../interfaz/Ventana";
 import "./duelo.css";
 
-type Props = Pick<PropsDuelo, "levelCompleted" | "onAbandon" | "onWin" | "playSound" | "friendlyReplay"> & {
+type PropsVentanas = Pick<PropsDuelo, "levelCompleted" | "onAbandon" | "onWin" | "playSound" | "friendlyReplay"> & {
   /** Prefijo de sus clases y de los identificadores de sus ventanas. */
   id: string;
   boss: BossId;
@@ -21,6 +21,9 @@ type Props = Pick<PropsDuelo, "levelCompleted" | "onAbandon" | "onWin" | "playSo
   /** Ha conseguido además el reto del guardián. */
   reto: boolean;
   onEmpezar: (modo: ModoDuelo) => void;
+};
+
+type Props = PropsVentanas & {
   onDejar: () => void;
   /** El mando mueve los botones (y no el juego). Por defecto, siempre que no se esté jugando. */
   mandoEnBotones?: boolean;
@@ -31,9 +34,9 @@ type Props = Pick<PropsDuelo, "levelCompleted" | "onAbandon" | "onWin" | "playSo
 };
 
 /** El armazón de un duelo de una escena (issue 697): la escena, la pausa, la previa, el resultado y la ventana de salir. */
-export function MarcoDuelo({ id, boss, duelo, textos, retrato, premio, reto, levelCompleted, friendlyReplay = false, onEmpezar, onDejar, onAbandon, onWin, playSound, mandoEnBotones, controles, children }: Props) {
-  const { modo, jugando, ganado, practicado, mostrarSalir, setMostrarSalir } = duelo;
-  const salir = () => friendlyReplay && !modo ? onAbandon() : setMostrarSalir(true);
+export function MarcoDuelo({ mandoEnBotones, controles, children, onDejar, ...ventanas }: Props) {
+  const { id, duelo, textos } = ventanas;
+  const { modo, jugando, setMostrarSalir } = duelo;
   return <>
     <Dialog labelledBy={`${id}-titulo`} backdropClassName="boss-backdrop" className={`boss-battle duelo-juego ${id}-juego`} gamepad={mandoEnBotones ?? !jugando}>
       <h2 id={`${id}-titulo`} className="sr-only"><Texto clave={textos.nombre} /></h2>
@@ -45,6 +48,15 @@ export function MarcoDuelo({ id, boss, duelo, textos, retrato, premio, reto, lev
       </div>}
     </Dialog>
 
+    <VentanasDuelo {...ventanas} />
+  </>;
+}
+
+/** Las ventanas de un duelo sin su marco (también para el que se juega dentro de la partida): la previa, el resultado y la de salir. */
+export function VentanasDuelo({ id, boss, duelo, textos, retrato, premio, reto, levelCompleted, friendlyReplay = false, onEmpezar, onAbandon, onWin, playSound }: PropsVentanas) {
+  const { modo, ganado, practicado, mostrarSalir, setMostrarSalir } = duelo;
+  const salir = () => friendlyReplay && !modo ? onAbandon() : setMostrarSalir(true);
+  return <>
     {!modo && !mostrarSalir && <PantallaPrevia id={`${id}-previa`} nombre={textos.nombre} guardian={retrato}
       regla={`${t(textos.regla)} ${bossCatalog[boss].challenge.label}`}
       practicaPrimero={!levelCompleted && !friendlyReplay && !practicado}

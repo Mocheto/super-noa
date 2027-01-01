@@ -8,7 +8,7 @@ import type { Player } from "./gameState.ts";
 import type { Platform, RewardBlock } from "../comun/types";
 
 /** Paredes con techo: al subir, Noa se da con su parte de abajo. */
-const PAREDES_CON_TECHO: ReadonlySet<Platform["kind"]> = new Set(["cave-wall", "castle-wall", "sea-wall", "dino-wall", "volcano-wall", "ice-wall", "puzzle-block"]);
+const PAREDES_CON_TECHO: ReadonlySet<Platform["kind"]> = new Set(["cave-wall", "castle-wall", "cheese-wall", "sea-wall", "dino-wall", "volcano-wall", "ice-wall", "puzzle-block"]);
 const MUELLES: ReadonlySet<Platform["kind"]> = new Set(["spring", "dew", "gift-spring", "sky-bounce"]);
 
 /** Dónde estaba Noa al empezar el paso. */

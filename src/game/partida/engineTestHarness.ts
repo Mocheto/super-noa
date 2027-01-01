@@ -1,3 +1,4 @@
+import type { DueloEnPartida } from "./dueloEnPartida.ts";
 import { existsSync, readFileSync } from "node:fs";
 import vm from "node:vm";
 import ts from "typescript";
@@ -39,7 +40,7 @@ export function engineModules(overrides: Record<string, unknown> = {}, globals: 
   return loadFrom(new URL("./", import.meta.url));
 }
 
-export function mountEngine(level: Level) {
+export function mountEngine(level: Level, extra: { duelo?: DueloEnPartida } = {}) {
   const pending = new Map<number, (time: number) => void>();
   const requested: string[] = [];
   const snapshots: GameSnapshot[] = [];
@@ -142,11 +143,13 @@ export function mountEngine(level: Level) {
     };
   };
   envolver<typeof import("./backgroundRendering"), "drawBackground">("./backgroundRendering", "drawBackground", (args) => { cameraX = args[2]; });
+  envolver<typeof import("./despensaRendering"), "drawDespensa">("./despensaRendering", "drawDespensa", (args) => { cameraX = args[1]; });
+  envolver<typeof import("./despensaRendering"), "drawErizo">("./despensaRendering", "drawErizo", (args) => { drawnEnemies.push({ enemy: { ...args[1] } as LiveEnemy, sleepPhase: "awake" }); });
   envolver<typeof import("./enemyRendering"), "drawEnemy">("./enemyRendering", "drawEnemy", (args) => { drawnEnemies.push({ enemy: { ...args[1] }, sleepPhase: args[5] ?? "awake" }); });
   envolver<typeof import("./playerFxRendering"), "drawChainGuardian">("./playerFxRendering", "drawChainGuardian", (args) => { drawnGuardians.push({ ...args[1] }); });
   const { GameCanvas } = load("./GameCanvas") as { GameCanvas: (props: unknown) => unknown };
   const props = {
-    level, running: true,
+    level, running: true, ...extra,
     onSnapshot: (snapshot: GameSnapshot) => { snapshots.push(snapshot); events.push("snapshot"); },
     onAppleCollected: (count: number) => applePickups.push(count),
     onShopVisit: (id: string) => shopVisits.push(id),

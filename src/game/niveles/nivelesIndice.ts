@@ -1,6 +1,6 @@
 import { conTextos, existeClave } from "../../textos/index.ts";
 import { funciones } from "../comun/funciones.ts";
-import { datosCampana, datosAgua, datosTaller } from "./nivelesIndiceDatos.ts";
+import { datosCampana, datosAgua, datosIslas, datosTaller } from "./nivelesIndiceDatos.ts";
 import type { Level } from "../comun/types";
 
 /**
@@ -16,6 +16,8 @@ export type NivelResumen = Pick<Level, "id" | "world" | "screen" | "title" | "su
   puzzleRooms?: object[];
   route?: Omit<NonNullable<Level["route"]>, "nextLabel"> & { nextLabel?: string };
   secretShop?: { id: string };
+  /** De qué isla es, sin su queso. */
+  isla?: { id: NonNullable<Level["isla"]>["id"] };
   detourEntrance?: { id: NonNullable<Level["detourEntrance"]>["id"] };
   items: Array<Pick<Level["items"][number], "id" | "kind">>;
   /** Un tipo de animal por entrada, sin repetir: basta para saber qué animales salen. */
@@ -40,6 +42,7 @@ export function resumenDeNivel(level: Level): NivelResumenDatos {
   }
   if (level.detour) resumen.detour = level.detour;
   if (level.restStop !== undefined) resumen.restStop = level.restStop;
+  if (level.isla) resumen.isla = { id: level.isla.id };
   if (level.secretShop) resumen.secretShop = { id: level.secretShop.id };
   if (level.detourEntrance) resumen.detourEntrance = { id: level.detourEntrance.id };
   if (level.chainGuardians) resumen.chainGuardians = level.chainGuardians.map(({ id }) => ({ id }));
@@ -72,7 +75,9 @@ export function pantallasDeLaPostal(mundo: number): NivelResumen[] {
   const suyas = nivelesCampana.filter(({ world }) => world === mundo), guardian = suyas.findIndex(({ boss }) => boss);
   return guardian < 0 ? suyas : suyas.slice(0, guardian + 1);
 }
-/** Todas las pantallas que se pueden guardar, también con el taller apagado: así su progreso no se borra. */
-export const idsDeCampana: ReadonlySet<string> = new Set([...datosCampana, ...datosTaller].map(({ id }) => id));
+/** Todas las pantallas que se pueden guardar, también con el taller o las islas apagados: así su progreso no se borra. */
+export const idsDeCampana: ReadonlySet<string> = new Set([...datosCampana, ...datosTaller, ...datosIslas].map(({ id }) => id));
 /** Las pantallas acuáticas en el mismo orden que `waterLevels`. */
 export const nivelesAgua: NivelResumen[] = datosAgua.map(conTextosDeResumen);
+/** Las pantallas de las islas, en el mismo orden que `islaLevels`. Van fuera de la campaña, con su propio mapa. */
+export const nivelesIslas: NivelResumen[] = datosIslas.map(conTextosDeResumen);

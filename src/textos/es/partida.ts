@@ -161,6 +161,7 @@ export const partida = {
     izquierda: { rotulo: "◀", oculto: "Mover a la izquierda" },
     derecha: { rotulo: "▶", oculto: "Mover a la derecha" },
     fuego: { oculto: "Soplar fuego" },
+    roe: { oculto: "Roer queso" },
     lana: { oculto: "Lanzar bola de lana" },
     salta: { oculto: "Saltar; vuelve a tocar para hacer doble salto" },
   },

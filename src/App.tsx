@@ -5,7 +5,7 @@ import { Dialog } from "./game/interfaz/Dialog";
 import { bossCatalog } from "./game/duelos/bosses";
 import { GameAssetIcon } from "./game/interfaz/GameAssetIcon";
 import { PixelIcon } from "./game/interfaz/PixelIcon";
-import { nivelesCampana as levels, type NivelResumen } from "./game/niveles/nivelesIndice";
+import { nivelesCampana as levels, nivelesIslas, type NivelResumen } from "./game/niveles/nivelesIndice";
 import { campaignLevels, levelIndex, nextLevelIndex } from "./game/niveles/routes";
 import { testScreens } from "./game/niveles/testScreens";
 
@@ -28,6 +28,7 @@ import { useTablon } from "./game/progreso/useTablon";
 import type { GameSnapshot, Level } from "./game/comun/types";
 import { detourLevel, detourLevels } from "./game/niveles/detours";
 import { restStopFor, restStopIndex, restStopResumenes as restStopLevels, restStopUnlocked } from "./game/niveles/restStops";
+import { hayIslaAbierta, pantallaDeIslaAbierta, siguienteDeIsla } from "./game/niveles/islas";
 import { funciones } from "./game/comun/funciones";
 import { trajePuesto } from "./game/progreso/trajes";
 import { casaAbierta, conMundosCompletos, llegadasPorVer, mundoCompleto } from "./game/casa/casaRescate";
@@ -67,6 +68,7 @@ const TallerGame = lazy(() => Promise.all([import("./game/taller/TallerGame"), i
     return completa ? <juego.TallerGame {...props} level={completa} /> : null;
   },
 })));
+const MapaIslas = lazy(() => import("./game/mapa/MapaIslas").then((module) => ({ default: module.MapaIslas })));
 const CasaGatitos = lazy(() => import("./game/casa/CasaGatitos").then((module) => ({ default: module.CasaGatitos })));
 const PruebaPaletas = lazy(() => import("./game/casa/PruebaPaletas").then((module) => ({ default: module.PruebaPaletas })));
 /** En desarrollo, `?prueba=casa&paletas` enseña los gatitos de la casa con su paleta, en vez de la casa. */
@@ -78,8 +80,11 @@ const CatParty = lazy(() => import("./game/minijuegos/CatPartyGame").then((modul
 
 type Completar = Extract<AccionPartida, { tipo: "completar" }>;
 // Los índices del guardado conservan las 18 pantallas originales y continúan con las nuevas aventuras.
+/** Dónde empiezan las pantallas de las islas en la lista de la partida. */
+const primeraIsla = levels.length + detourLevels.length + restStopLevels.length;
 const campaignLevelCount = campaignLevels.length;
-const bossLevels = levels.flatMap((level, index) => level.boss ? [{ level, index, boss: bossCatalog[level.boss] }] : []);
+const bossLevels = [...levels.map((level, index) => ({ level, index })), ...(funciones.islas ? nivelesIslas.map((level, n) => ({ level, index: primeraIsla + n })) : [])]
+  .flatMap(({ level, index }) => level.boss ? [{ level, index, boss: bossCatalog[level.boss] }] : []);
 vigilarAudio();
 
 export default function App() {
@@ -113,7 +118,7 @@ export default function App() {
   const starActive = screen === "game" && (snapshot.starSeconds ?? 0) > 0;
   const secretTransitionRef = useRef({ target: -1, remaining: 1800 });
   const playScreenRef = useRef<HTMLElement | null>(null);
-  const activeLevel = devTestLevel ?? levels[activeIndex] ?? detourLevels[activeIndex - levels.length] ?? restStopLevels[activeIndex - levels.length - detourLevels.length];
+  const activeLevel = devTestLevel ?? levels[activeIndex] ?? detourLevels[activeIndex - levels.length] ?? restStopLevels[activeIndex - levels.length - detourLevels.length] ?? nivelesIslas[activeIndex - primeraIsla];
   const traje = trajePuesto(progress.traje, funciones.trajes);
   const forestComplete = Boolean(progress.levelStats[CAT_PARTY_LEVEL_ID]?.completed);
   const displayedLevel = activeDetour ? detourLevel(activeDetour) : activeLevel;
@@ -177,8 +182,9 @@ export default function App() {
   })), [progress.levelStats, progress.stickers]);
 
   const isLevelUnlocked = (index: number) => {
-    const level = levels[index] ?? detourLevels[index - levels.length] ?? restStopLevels[index - levels.length - detourLevels.length];
+    const level = levels[index] ?? detourLevels[index - levels.length] ?? restStopLevels[index - levels.length - detourLevels.length] ?? nivelesIslas[index - primeraIsla];
     if (!level) return false;
+    if (level.isla) return funciones.islas && pantallaDeIslaAbierta(level.id, progress.levelStats);
     if (level.detour) return progress.detours?.[level.detour]?.discovered === true;
     if (level.restStop) return funciones.paseos && restStopUnlocked(level.restStop, progress.levelStats);
     if (level.world === 7) return progress.secretUnlocked;
@@ -187,8 +193,8 @@ export default function App() {
   };
 
   const replayBoss = (index: number) => {
-    const level = levels[index];
-    if (!level.boss || !progress.levelStats[level.id]?.completed) return;
+    const level = bossLevels.find((jefe) => jefe.index === index)?.level;
+    if (!level || !progress.levelStats[level.id]?.completed) return;
     cerrar("album");
     mandar({ tipo: "revancha", nivel: index });
   };
@@ -271,11 +277,14 @@ export default function App() {
 
   const spendBossApple = useCallback(() => mandar({ tipo: "gastar-manzana" }), []);
   const restartBossLevel = useCallback(() => mandar({ tipo: "repetir-antes-del-guardian" }), []);
-  const volverAlMapa = useCallback(() => mandar({ tipo: "al-mapa" }), []);
+  const enIsla = Boolean(activeLevel.isla);
+  const volverAlMapa = useCallback(() => mandar({ tipo: "al-mapa", islas: enIsla }), [enIsla]);
+  const siguienteIsla = activeLevel.isla ? siguienteDeIsla(activeLevel.id) : -1;
   const openCatParty = () => mandar({ tipo: "fiesta" });
   const leaveCatParty = () => mandar({ tipo: "al-mapa", mundo: 2 });
 
   const nextLevel = () => {
+    if (siguienteIsla >= 0) { beginLevel(primeraIsla + siguienteIsla); return; }
     const nextIndex = nextLevelIndex(activeLevel);
     if (nextIndex < 0) { irA("map"); return; }
     beginLevel(nextIndex);
@@ -339,10 +348,15 @@ export default function App() {
             <WorldMap key={progress.unlocked === 0 ? "new-adventure" : "adventure"} progress={progress} startingWorld={partida.mundoDelMapa ?? (levelRun > 0 ? displayedLevel.world : undefined)} summaries={worldProgress} isLevelUnlocked={isLevelUnlocked} onBeginLevel={beginLevel} onOpenCatParty={openCatParty} onOpenAvioneta={() => mandar({ tipo: "avioneta" })} reduceMotion={reduceMotion} onDetourReveal={handleDetourReveal}
               onDevolverEncargo={funciones.encargos ? () => acciones.devolverEncargo(new Date()) : undefined}
               onVerRecuerdos={funciones.casa && casaAbierta(progress.levelStats) ? () => { setAbrirRecuerdos(true); irA("casa"); } : undefined}
-              onOpenCasa={funciones.casa && casaAbierta(progress.levelStats) ? () => { setAbrirRecuerdos(false); irA("casa"); } : undefined} regaloEnCasa={funciones.regalos && regaloEsperando(progress.regalos)} onPonerTraje={funciones.trajes ? acciones.ponerTraje : undefined} onComprarTraje={funciones.puesto ? acciones.comprarTraje : undefined} menuAdultos={menuMapa} />
+              onOpenCasa={funciones.casa && casaAbierta(progress.levelStats) ? () => { setAbrirRecuerdos(false); irA("casa"); } : undefined} regaloEnCasa={funciones.regalos && regaloEsperando(progress.regalos)} onPonerTraje={funciones.trajes ? acciones.ponerTraje : undefined} onComprarTraje={funciones.puesto ? acciones.comprarTraje : undefined} menuAdultos={menuMapa}
+              onOpenIslas={funciones.islas && hayIslaAbierta(progress.levelStats) ? () => irA("islas") : undefined} />
           </Suspense>
         </section>
       )}
+
+      {screen === "islas" && <Suspense fallback={<p className="lazy-loading" role="status"><Texto clave="partida.hud.cargando.rotulo" /></p>}>
+        <MapaIslas progress={progress} traje={traje} onJugar={(puesto) => beginLevel(primeraIsla + puesto)} onVolver={() => irA("map")} />
+      </Suspense>}
 
       {screen === "avioneta" && <Suspense fallback={<p className="lazy-loading" role="status"><Texto clave="partida.hud.cargando.rotulo" /></p>}>
         <AvionetaGame paused={paused} muted={muted} musicVolume={musicVolume / 100} reduceMotion={reduceMotion} gift={partida.avionetaRegalada}
@@ -391,22 +405,22 @@ export default function App() {
             onAbandon={volverAlMapa} onFinishReplay={finishBossReplay} onWin={handleComplete} playSound={playSound} />}
 
           {screen === "complete" && (
-            <Ventana id="complete-title" titulo="ventanas.completada.titulo.rotulo" celebracion esperaMs={500} onClose={() => irA("map")}
+            <Ventana id="complete-title" titulo="ventanas.completada.titulo.rotulo" celebracion esperaMs={500} onClose={volverAlMapa}
               botones={<>
                 {partida.invitacionFiesta && <Boton tipo="seguir" clave="ventanas.completada.fiesta.rotulo" data-gamepad-default onClick={openCatParty} />}
-                {!partida.invitacionFiesta && activeLevel.world !== 7 && <Boton tipo="seguir" clave="ventanas.completada.siguiente.rotulo" data-gamepad-default onClick={nextLevel} />}
+                {!partida.invitacionFiesta && activeLevel.world !== 7 && (!enIsla || siguienteIsla >= 0) && <Boton tipo="seguir" clave="ventanas.completada.siguiente.rotulo" data-gamepad-default onClick={nextLevel} />}
                 {funciones.casa && (partida.regaloNuevo || llegadasPorVer(progress.casa, progress.levelStats).includes(activeLevel.world)) && <Boton clave="ventanas.completada.casa.rotulo" onClick={() => irA("casa")} />}
-                {funciones.paseos && activeLevel.boss && restStopFor(activeLevel.world) && <Boton clave="ventanas.completada.paseo.rotulo" onClick={() => beginLevel(levels.length + detourLevels.length + restStopIndex(activeLevel.world))} />}
-                <Boton tipo={activeLevel.world === 7 ? "seguir" : "secundario"} clave="ventanas.completada.mapa.rotulo" data-gamepad-back onClick={() => irA("map")} />
+                {funciones.paseos && !enIsla && activeLevel.boss && restStopFor(activeLevel.world) && <Boton clave="ventanas.completada.paseo.rotulo" onClick={() => beginLevel(levels.length + detourLevels.length + restStopIndex(activeLevel.world))} />}
+                <Boton tipo={activeLevel.world === 7 || (enIsla && siguienteIsla < 0) ? "seguir" : "secundario"} clave="ventanas.completada.mapa.rotulo" data-gamepad-back onClick={volverAlMapa} />
               </>}>
-              <div className="ventana-dibujo">{activeLevel.boss ? <img className="completion-trophy" src="./assets/sprites/completion-trophy-v1.webp" alt={t("ventanas.completada.trofeo.oculto")} /> : <img className="completion-cat" src={worldCatalog.find((world) => world.id === activeLevel.world)?.catAsset ?? "./assets/sprites/completion-cat-v1.webp"} alt={t("ventanas.completada.gatito.oculto")} />}</div>
+              <div className="ventana-dibujo">{activeLevel.boss ? <img className="completion-trophy" src="./assets/sprites/completion-trophy-v1.webp" alt={t("ventanas.completada.trofeo.oculto")} /> : <img className="completion-cat" src={(enIsla ? undefined : worldCatalog.find((world) => world.id === activeLevel.world)?.catAsset) ?? "./assets/sprites/completion-cat-v1.webp"} alt={t("ventanas.completada.gatito.oculto")} />}</div>
               <div className="medallas" role="group" aria-label={t("ventanas.completada.medallas.oculto")}>
                 <Medalla clave="ventanas.completada.meta.rotulo" conseguida />
-                <Medalla clave="ventanas.completada.pegatina.rotulo" conseguida={snapshot.stickers.length > 0 || progress.stickers.includes(activeLevel.items.find((item) => item.kind === "sticker")?.id ?? "")} />
+                {activeLevel.items.some(({ kind }) => kind === "sticker") && <Medalla clave="ventanas.completada.pegatina.rotulo" conseguida={snapshot.stickers.length > 0 || progress.stickers.includes(activeLevel.items.find((item) => item.kind === "sticker")?.id ?? "")} />}
                 <Medalla clave="ventanas.completada.sinCaer.rotulo" conseguida={lives === VIDAS} />
               </div>
               {snapshot.stickers.length > 0 && <div className="rotulo-con-frase"><p className="texto-noa"><Texto clave="ventanas.completada.insignia.rotulo" /></p><p className="juntos">{t("ventanas.completada.insignia.juntos", { n: snapshot.stickers.length })}</p></div>}
-              <p className="juntos">{t("ventanas.completada.manzanas.juntos", { n: snapshot.apples })} {t(activeLevel.world === 7 ? "ventanas.completada.reina.juntos" : activeLevel.boss ? "ventanas.completada.guardian.juntos" : "ventanas.completada.siguienteAventura.juntos")}</p>
+              <p className="juntos">{t("ventanas.completada.manzanas.juntos", { n: snapshot.apples })} {t(activeLevel.world === 7 ? "ventanas.completada.reina.juntos" : activeLevel.boss ? "ventanas.completada.guardian.juntos" : enIsla ? "ventanas.completada.isla.juntos" : "ventanas.completada.siguienteAventura.juntos")}</p>
               {partida.regaloNuevo && <div className="rotulo-con-frase aviso-regalo"><i className="dibujo-regalo" aria-hidden="true" /><p className="texto-noa"><Texto clave="ventanas.completada.regalo.rotulo" /></p><p className="juntos">{t("ventanas.completada.regalo.juntos")}</p></div>}
               {partida.invitacionFiesta && <p className="juntos">{t("ventanas.completada.fiesta.juntos")}</p>}
               {!partida.invitacionFiesta && activeLevel.world !== 7 && activeLevel.route?.nextLabel && <p className="juntos">{activeLevel.route.nextLabel}</p>}
@@ -414,10 +428,10 @@ export default function App() {
           )}
 
           {screen === "gameover" && (
-            <Ventana id="gameover-title" titulo="ventanas.otraOportunidad.titulo.rotulo" esperaMs={500} onClose={() => irA("map")}
+            <Ventana id="gameover-title" titulo="ventanas.otraOportunidad.titulo.rotulo" esperaMs={500} onClose={volverAlMapa}
               botones={<>
                 <Boton tipo="seguir" clave="ventanas.otraOportunidad.otraVez.rotulo" data-gamepad-default onClick={() => beginLevel(activeIndex)} />
-                <Boton clave="ventanas.otraOportunidad.mapa.rotulo" data-gamepad-back onClick={() => irA("map")} />
+                <Boton clave="ventanas.otraOportunidad.mapa.rotulo" data-gamepad-back onClick={volverAlMapa} />
               </>}>
               <div className="ventana-dibujo corazones" aria-hidden="true">{Array.from({ length: VIDAS }, (_, vida) => <GameAssetIcon key={vida} kind="heart" />)}</div>
               <p className="juntos">{t("ventanas.otraOportunidad.vidas.juntos")}</p>

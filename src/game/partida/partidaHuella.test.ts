@@ -9,6 +9,7 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import test, { after } from "node:test";
 import { mountEngine } from "./engineTestHarness.ts";
+import { islaLevels } from "../niveles/islaRatoncita.ts";
 import { levels, waterLevels } from "../niveles/levels.ts";
 import { testScreens } from "../niveles/testScreens.ts";
 import type { Level } from "../comun/types";
@@ -43,7 +44,7 @@ const GUIONES: Record<string, Guion> = {
 };
 
 // `levels` ya trae las acuáticas; `waterLevels` se añade por si alguna dejara de estar allí.
-const PANTALLAS: Level[] = [...new Map([...levels, ...waterLevels, ...Object.values(testScreens)].map((level) => [level.id, level])).values()];
+const PANTALLAS: Level[] = [...new Map([...levels, ...waterLevels, ...Object.values(testScreens), ...islaLevels].map((level) => [level.id, level])).values()];
 
 const redondo = (valor: number) => Math.round(valor * 10) / 10;
 
@@ -79,9 +80,9 @@ function jugar(level: Level, guion: Guion): Huella {
 const guardada: Record<string, Record<string, Huella>> = existsSync(ARCHIVO) && !ACTUALIZAR ? JSON.parse(readFileSync(ARCHIVO, "utf8")) : {};
 const nueva: Record<string, Record<string, Huella>> = {};
 
-test("la huella cubre todas las pantallas de campaña, las acuáticas y las de prueba", () => {
+test("la huella cubre todas las pantallas de campaña, las acuáticas, las de prueba y las de las islas", () => {
   assert.ok(waterLevels.every((agua) => PANTALLAS.includes(agua)));
-  assert.equal(PANTALLAS.length, levels.length + Object.keys(testScreens).length);
+  assert.equal(PANTALLAS.length, levels.length + Object.keys(testScreens).length + islaLevels.length);
   if (!ACTUALIZAR) assert.deepEqual(Object.keys(guardada).sort(), PANTALLAS.map((level) => level.id).sort(), "partidaHuella.json no tiene las mismas pantallas: npm run huella:partida");
 });
 

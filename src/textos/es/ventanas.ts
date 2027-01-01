@@ -8,6 +8,7 @@ export const ventanas = {
     manzanas: { juntos: { one: "Noa ha recogido {n} manzana.", other: "Noa ha recogido {n} manzanas." } },
     reina: { juntos: "La Reina Arcoíris guarda para siempre las insignias encontradas." },
     guardian: { juntos: "El guardián deja libre el camino." },
+    isla: { juntos: "¡La isla ya tiene una pantalla más superada!" },
     siguienteAventura: { juntos: "¡La siguiente aventura ya está abierta!" },
     medallas: { oculto: "Medallas de esta pantalla" },
     casa: { rotulo: "{pictograma:inicio} A CASA" },

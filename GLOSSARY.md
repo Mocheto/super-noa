@@ -84,6 +84,14 @@ _Avoid_: Puerta, meta
 **Taller de las Pociones**:
 Mundo de las transformaciones, después del Reino Celeste. Es ampliable: cada pantalla nueva es más larga o más difícil que la anterior.
 
+**Isla**:
+Lugar del mapa de las islas, aparte de la campaña, donde Noa juega transformada de principio a fin, con una sola forma. Se abre al superar la primera pantalla de la campaña con esa transformación. En la de la ratoncita los **quesos** hacen de manzanas: suman, protegen y se gastan igual.
+_Avoid_: Mundo (son los de la campaña), nivel
+
+**Roer**:
+Quitar bloques de queso a mordiscos, con el botón de la lana, para abrir camino o hacerse un escondite. Solo la ratoncita, en su isla.
+_Avoid_: Cavar, romper
+
 **Luz de la puerta**:
 Cada una de las luces de una puerta que se encienden al resolver algo de la sala (botón, flor, hielo en su placa o antorcha); la puerta se abre con todas.
 _Avoid_: Llave, cerrojo

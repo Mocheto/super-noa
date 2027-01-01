@@ -822,3 +822,7 @@
 .map-screen .map-casa.con-regalo { position: relative; overflow: visible; }
 .map-screen .map-casa.con-regalo::after { content: ""; position: absolute; right: -14px; top: -20px; width: 46px; height: 34px; background: var(--lazo) center / contain no-repeat; pointer-events: none; }
 @media (max-height: 500px) { .dibujo-regalo:is(i) { width: 40px; height: 40px; } }
+/* En la isla de la ratoncita los quesos hacen de manzanas: suman y protegen igual. */
+.en-ratoncita .game-asset-apple { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M2 13 16 4q6 2 6 9v7H2z' fill='%23ffce3d' stroke='%233d1430' stroke-width='2'/%3E%3Cpath d='M2 13h20' stroke='%233d1430' stroke-width='2'/%3E%3C/svg%3E") center / contain no-repeat; }
+.en-ratoncita .game-asset-apple img { visibility: hidden; }
+.touch-queso { width: 56%; height: 56%; }

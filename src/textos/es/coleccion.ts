@@ -39,6 +39,7 @@ export const coleccion = {
   jefes: {
     intro: { juntos: "Gana el juego de cada guardián y será tu amigo. Luego podéis jugar otra vez." },
     misterioso: { rotulo: "{pictograma:por-descubrir}" },
+    isla: { rotulo: "ISLAS" },
     porDescubrir: { rotulo: "{pictograma:por-descubrir}", oculto: "Amigo por descubrir" },
     marco: { rotulo: "{pictograma:marco} ¡MARCO!" },
     retoPendiente: { rotulo: "{pictograma:reto} RETO" },

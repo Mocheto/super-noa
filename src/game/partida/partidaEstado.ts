@@ -6,7 +6,7 @@
 import type { DetourId, GameSnapshot } from "../comun/types";
 import type { WorldId } from "../mapa/worldMapData";
 
-export type Pantalla = "home" | "map" | "game" | "boss" | "complete" | "gameover" | "finished" | "secret-transition" | "cat-party" | "avioneta" | "casa";
+export type Pantalla = "home" | "map" | "game" | "boss" | "complete" | "gameover" | "finished" | "secret-transition" | "cat-party" | "avioneta" | "casa" | "islas";
 /** Las pantallas con reloj: se pueden pausar. */
 export const conReloj = (pantalla: Pantalla) => pantalla === "game" || pantalla === "boss" || pantalla === "secret-transition" || pantalla === "cat-party" || pantalla === "avioneta";
 
@@ -15,7 +15,7 @@ export const MARCADOR_VACIO: GameSnapshot = { apples: 0, stickers: [], power: "n
 
 export type Partida = {
   pantalla: Pantalla;
-  /** Puesto del nivel en la lista de la campaña, los desvíos y los paseos. */
+  /** Puesto del nivel en la lista de la campaña, los desvíos, los paseos y las islas. */
   nivel: number;
   /** Cambia en cada intento: vuelve a montar la partida y el duelo. */
   intento: number;
@@ -59,7 +59,7 @@ export type AccionPartida =
   | { tipo: "revancha"; nivel: number }
   | { tipo: "fin-revancha" }
   /** Deja lo que estuviera haciendo. */
-  | { tipo: "al-mapa"; mundo?: WorldId }
+  | { tipo: "al-mapa"; mundo?: WorldId; /** Al de las islas. */ islas?: boolean }
   | { tipo: "fiesta" }
   | { tipo: "avioneta" }
   | { tipo: "pausa"; valor: boolean | ((antes: boolean) => boolean) }
@@ -96,7 +96,7 @@ export function pasoDePartida(partida: Partida, accion: AccionPartida): Partida 
       ...intentoNuevo(partida), pantalla: "boss", nivel: accion.nivel, vidas: VIDAS, revancha: true, vueltaRevancha: partida.pantalla === "home" ? "home" : "map", mundoDelMapa: undefined,
     };
     case "fin-revancha": return { ...partida, pantalla: partida.vueltaRevancha, revancha: false };
-    case "al-mapa": return { ...partida, pantalla: "map", pausa: false, avionetaRegalada: false, mundoDelMapa: accion.mundo ?? partida.mundoDelMapa };
+    case "al-mapa": return { ...partida, pantalla: accion.islas ? "islas" : "map", pausa: false, avionetaRegalada: false, mundoDelMapa: accion.mundo ?? partida.mundoDelMapa };
     case "fiesta": return { ...partida, pantalla: "cat-party", pausa: false, invitacionFiesta: false };
     case "avioneta": return { ...partida, pantalla: "avioneta", pausa: false, avionetaRegalada: false };
     case "pausa": return { ...partida, pausa: typeof accion.valor === "function" ? accion.valor(partida.pausa) : accion.valor };

@@ -25,5 +25,7 @@ export const islas = {
     roeYEscondete: { rotulo: "ROE Y ESCONDETE" },
     sube: { rotulo: "SUBE" },
     salta: { rotulo: "SALTA" },
+    sopla: { rotulo: "SOPLA" },
+    enciende: { rotulo: "SOPLA ARRIBA" },
   },
 } as const;

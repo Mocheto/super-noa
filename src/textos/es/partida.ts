@@ -40,6 +40,8 @@ export const partida = {
     /** Palabra con dibujo al recoger un objeto, la primera vez en cada pantalla. */
     recoger: {
       manzana: { rotulo: "{pictograma:manzana} MANZANA" },
+      queso: { rotulo: "QUESO" },
+      guindilla: { rotulo: "GUINDILLA" },
       pegatina: { rotulo: "{pictograma:pegatina} PEGATINA" },
       gato: { rotulo: "{pictograma:gato} GATO" },
       bandera: { rotulo: "{pictograma:bandera} BANDERA" },

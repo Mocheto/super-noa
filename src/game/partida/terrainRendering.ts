@@ -32,7 +32,7 @@ const drawDinosaurTerrainSprite = (context: CanvasRenderingContext2D, image: HTM
 };
 
 const newWorldTerrainSources = {
-  10: { ground: [70, 100, 610, 520], ledge: [815, 95, 720, 435], wall: [1730, 100, 275, 520] },
+  10: { ground: [70, 100, 610, 520], ledge: [815, 95, 720, 435], wall: [1842, 118, 240, 526] },
   11: { ground: [55, 75, 780, 550], ledge: [895, 75, 660, 520], wall: [1640, 70, 350, 555] },
   12: { ground: [45, 115, 745, 525], ledge: [855, 110, 685, 445], wall: [1722, 5, 382, 680] },
 } as const;
@@ -50,7 +50,11 @@ const drawNewWorldTerrain = (context: CanvasRenderingContext2D, image: HTMLImage
     return true;
   }
   if (part === "wall") {
-    context.drawImage(image, sx, sy, sw, sh, x, y, width, height);
+    // Un risco ancho del volcán repite las rocas del suelo, sin estirarlas.
+    if (world === 10 && width > height) {
+      const pasos = Math.round(width / height / 1.18), ancho = width / pasos;
+      for (let i = 0; i < pasos; i++) context.drawImage(image, 82, 118, 618, 526, x + i * ancho, y, ancho, height);
+    } else context.drawImage(image, sx, sy, sw, sh, x, y, width, height);
     return true;
   }
   const groundLift = newWorldSurfaceLift[world].ground;

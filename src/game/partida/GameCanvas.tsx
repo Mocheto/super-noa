@@ -15,6 +15,8 @@ import { drawAmbientForeground, drawBackground } from "./backgroundRendering.ts"
 import { drawPlatform, drawAdventurePrecipices } from "./terrainRendering.ts";
 import { drawBloomBridge, drawCannon, drawCannonball, drawDeadlyWater, drawLavaJet, drawSkyLift, drawUpdraft, drawWaterEntrance, drawWaterJumper, drawWindZone } from "./hazardRendering.ts";
 import type { DueloEnPartida } from "./dueloEnPartida";
+import { avanzarLlamas, crearGlobos, moverGlobos, solidosDelVolcan, soplarEnElVolcan } from "./globos";
+import { drawGuindilla, drawVolcan } from "./globosRendering";
 import { alcance, avanzarRoer, crearRoer, esErizo, hacerRatoncita, quesosEnteros } from "./roer";
 import { ARTE_ISLA, drawBordes, drawDespensa, drawErizo, drawFondue, drawHormiga, drawLetreros, drawMuebleDespensa, drawQuesito, drawQuesos } from "./despensaRendering";
 import { LAMINAS_TALLER } from "../taller/tallerArte";
@@ -28,7 +30,7 @@ import { capaTransicion, createLevelTransition, SALIDA_SEGUNDOS, type CapaTransi
 import { beatPlatformActive, getMechanicPlatforms, hasWorldMechanics, mechanicRespawn, skyLiftPlatform, updraftVelocity, visibleSkyRespawn, wolfSleepState } from "./worldMechanics";
 import { getStickerSprite } from "../progreso/stickers";
 import { createChainGuardian, guardianHitbox, updateChainGuardian } from "../duelos/chainGuardians";
-import type { Level, GameSnapshot, ShopMatchCount } from "../comun/types";
+import type { IslaId, Level, GameSnapshot, ShopMatchCount } from "../comun/types";
 import { canEnterSecretShop, secretShopRewardSeconds } from "../minijuegos/secretShopRuntime";
 import { starPowerLight } from "./starPowerVisuals";
 import { detourLevel } from "../niveles/detours";
@@ -112,14 +114,15 @@ type Interaccion = "entrar" | "explorar" | "subir" | "activar";
 
 
 const CLAVE_PALABRA = { apple: "partida.lienzo.recoger.manzana.rotulo", sticker: "partida.lienzo.recoger.pegatina.rotulo", cat: "partida.lienzo.recoger.gato.rotulo", flag: "partida.lienzo.recoger.bandera.rotulo" } as const;
+const CLAVE_FRUTA = { ratoncita: "partida.lienzo.recoger.queso.rotulo", dragoncita: "partida.lienzo.recoger.guindilla.rotulo" } as const satisfies Partial<Record<IslaId, string>>;
 
 /** Etiqueta crema con el dibujo y la palabra del objeto recogido, sobre la cabeza de Noa sin salirse de la pantalla. */
-function drawPalabraRecogida(context: CanvasRenderingContext2D, capa: CapaPalabra, x: number, cabeza: number, techo = CARTEL_ARRIBA) {
+function drawPalabraRecogida(context: CanvasRenderingContext2D, capa: CapaPalabra, x: number, cabeza: number, techo = CARTEL_ARRIBA, isla?: IslaId) {
   context.save();
   context.globalAlpha = capa.alfa;
   const letra = tamanoLegible(24) * capa.escala;
   context.font = `${Math.round(letra)}px "Press Start 2P", monospace`;
-  const texto = textoLienzo(CLAVE_PALABRA[capa.objeto]);
+  const texto = textoLienzo(capa.objeto === "apple" && (isla === "ratoncita" || isla === "dragoncita") ? CLAVE_FRUTA[isla] : CLAVE_PALABRA[capa.objeto]);
   const ancho = medirTexto(context, texto, letra) + 32;
   const alto = letra * 2;
   const centro = Math.max(vista.izquierda + ancho / 2 + 8, Math.min(vista.derecha - ancho / 2 - 8, x));
@@ -179,7 +182,7 @@ export function GameCanvas({ level, hud, running, onLoseLife, onComplete, onBoss
   const [excursion, setExcursion] = useState<DetourId | null>(null);
   const [interaction, setInteraction] = useState<Interaccion>("entrar");
   const [roomHint, setRoomHint] = useState(false);
-  const [soplaFuego, setSoplaFuego] = useState(false);
+  const [soplaFuego, setSoplaFuego] = useState(level.isla?.id === "dragoncita");
   const restartRoomRef = useRef<(() => void) | null>(null);
   const interactionRef = useRef<Interaccion | "">("");
   const returnFromDetourRef = useRef<(() => void) | null>(null);
@@ -234,11 +237,13 @@ export function GameCanvas({ level, hud, running, onLoseLife, onComplete, onBoss
     const puzzle = level.puzzleRooms ? createPuzzleState(level) : null;
     const sparks: SparkTrail[] = [];
     const transformacion = level.transformacion ? crearTransformacion(level.transformacion) : null;
-    const isla = level.isla, roer = isla ? crearRoer() : null;
+    const isla = level.isla?.id === "ratoncita" ? level.isla : undefined, volcan = level.isla?.id === "dragoncita" ? level.isla : undefined, roer = isla ? crearRoer() : null;
     if (isla) hacerRatoncita(player);
+    const braseros = volcan?.braseros ?? [], caminosGlobo = volcan?.globos ?? [], globos = volcan ? crearGlobos(caminosGlobo, braseros) : null;
+    if (volcan) player.forma = "dragona";
     const laminasForma = level.transformacion ? laminasTransformacion(level.transformacion)
       // En la isla es ratoncita siempre: la misma lámina que en los tramos con caldero.
-      : isla ? { forma: getImage(LAMINAS_TALLER.raton), calderos: getImage(LAMINAS_TALLER.calderos), piezas: getImage(LAMINAS_TALLER.piezas) } : null;
+      : level.isla ? { forma: getImage(isla ? LAMINAS_TALLER.raton : LAMINAS_TALLER.dragona), calderos: getImage(LAMINAS_TALLER.calderos), piezas: getImage(LAMINAS_TALLER.piezas) } : null;
     const chase = level.chase ? createChaseState(level.chase) : null;
     let chaseSay: { text: string; life: number } | null = level.chase ? { text: level.chase.stops[0].talk, life: 2.6 } : null;
     let chaseCaughtAge = 0;
@@ -335,7 +340,7 @@ export function GameCanvas({ level, hud, running, onLoseLife, onComplete, onBoss
     restartRoomRef.current = () => restartRoom(false);
 
     const respawn = () => {
-      if (!isla && volverANoa(player)) setSoplaFuego(false);
+      if (!level.isla && volverANoa(player)) setSoplaFuego(false);
       // En las salas caer o tocar un peligro no cuesta vidas: se vuelve a la entrada.
       if (puzzle) {
         restartRoom(true);
@@ -465,9 +470,10 @@ export function GameCanvas({ level, hud, running, onLoseLife, onComplete, onBoss
         const index = level.skyLifts?.findIndex((lift) => lift.id === standingOnSkyLift) ?? -1;
         if (index >= 0) player.y += liftPlatforms[index].y - previousLiftPlatforms[index].y;
       }
+      if (globos) moverGlobos(caminosGlobo, globos, player, delta);
       const platforms = [...getMechanicPlatforms(level, levelAge), ...supports, ...liftPlatforms];
       if (explore) platforms.push(...shortcutWalls(level, explore));
-      const delTramo = level.transformacion && transformacion ? solidosDelTramo(level.transformacion, transformacion) : isla && roer ? quesosEnteros(isla.quesos, roer) : [];
+      const delTramo = level.transformacion && transformacion ? solidosDelTramo(level.transformacion, transformacion) : isla && roer ? quesosEnteros(isla.quesos, roer) : globos ? solidosDelVolcan(braseros, globos) : [];
       platforms.push(...delTramo);
       if (puzzle) {
         if (slideCrates(puzzle, delta, player).length) callbacksRef.current.playSound("block");
@@ -512,6 +518,13 @@ export function GameCanvas({ level, hud, running, onLoseLife, onComplete, onBoss
       }
       if (transformacion && player.forma === "dragona" && (input.shootQueued || (shoot && !previousShoot)) && shootCooldown === 0) {
         soplar(transformacion, player);
+        shootCooldown = 0.35;
+        player.shootFx = 0.24;
+        callbacksRef.current.playSound("yarn");
+      }
+      // En su isla basta con mantenerlo pulsado: sopla una llama tras otra.
+      if (globos && (input.shootQueued || shoot) && shootCooldown === 0) {
+        if (soplarEnElVolcan(globos, player)) callbacksRef.current.playSound("checkpoint");
         shootCooldown = 0.35;
         player.shootFx = 0.24;
         callbacksRef.current.playSound("yarn");
@@ -597,7 +610,12 @@ export function GameCanvas({ level, hud, running, onLoseLife, onComplete, onBoss
             setSoplaFuego(player.forma === "dragona");
           }
         }
-        for (const llama of transformacion.llamas) for (const enemy of enemies) {
+      }
+      if (globos) for (const suceso of avanzarLlamas(caminosGlobo, braseros, globos, player, [...level.platforms, ...delTramo], delta)) {
+        callbacksRef.current.playSound(suceso === "brasero" ? "checkpoint" : "block");
+      }
+      if (transformacion || globos) {
+        for (const llama of (transformacion ?? globos)!.llamas) for (const enemy of enemies) {
           if (!enemy.active || llama.vida <= 0 || !intersects(cajaDeLlama(llama), { ...enemy, y: enemyY(enemy) })) continue;
           enemy.active = false;
           llama.vida = 0;
@@ -1128,6 +1146,10 @@ export function GameCanvas({ level, hud, running, onLoseLife, onComplete, onBoss
         level.platforms.forEach((platform) => drawPlatform(context, platform, cameraX, level.world, player.x, frame, raster, platform.x === lastSpringX && frame - lastSpringFrame < 9));
         drawContornos(context, level.platforms, cameraX, VIEW_WIDTH);
       }
+      if (globos) {
+        drawVolcan(context, caminosGlobo, braseros, globos, cameraX, levelAge, motionRef.current);
+        drawLetreros(context, volcan!.letreros, [], cameraX);
+      }
       if (level.transformacion && transformacion) solidosDelTramo(level.transformacion, transformacion).filter(({ kind }) => kind !== "puzzle-block")
         .forEach((piedra) => drawPlatform(context, piedra, cameraX, level.world, player.x, frame, raster));
       if (level.transformacion && transformacion && laminasForma) drawTransformacion(context, level.transformacion, transformacion, laminasForma, player, cameraX, levelAge, motionRef.current);
@@ -1189,6 +1211,7 @@ export function GameCanvas({ level, hud, running, onLoseLife, onComplete, onBoss
         const y = item.y + (1 - item.rise) * 48;
         const bob = Math.round(Math.sin(frame * 0.08 + item.x) * 4);
         if (isla && item.kind === "apple") drawQuesito(context, x, y + bob);
+        else if (volcan && item.kind === "apple") drawGuindilla(context, x, y + bob);
         else if (item.kind === "apple") drawApple(context, x + 4, y + bob, raster.collectibles);
         else if (item.kind === "cat") drawCatPower(context, x, y + bob, raster.collectibles);
         else {
@@ -1350,7 +1373,7 @@ export function GameCanvas({ level, hud, running, onLoseLife, onComplete, onBoss
       }
 
       const palabra = palabras.capa(motionRef.current);
-      if (palabra) drawPalabraRecogida(context, palabra, player.x + player.width / 2 - cameraX, player.y - cameraY, techoCartel);
+      if (palabra) drawPalabraRecogida(context, palabra, player.x + player.width / 2 - cameraX, player.y - cameraY, techoCartel, level.isla?.id);
       const radioMaximo = Math.hypot(VIEW_WIDTH, VIEW_HEIGHT);
       const salida = transition.remaining();
       const capa = salida !== undefined ? capaTransicion("salida", salida, radioMaximo, motionRef.current)
@@ -1417,7 +1440,7 @@ export function GameCanvas({ level, hud, running, onLoseLife, onComplete, onBoss
         // También se puede salir desde la pantalla previa, sin jugar: entonces no hay estrellas.
         returnFromShopRef.current?.();
       }} />}
-      <TouchControls fuego={soplaFuego} roe={Boolean(level.isla)} onPress={handleTouchStart} onRelease={handleTouchEnd} onCancel={handleTouchCancel} />
+      <TouchControls fuego={soplaFuego} roe={level.isla?.id === "ratoncita"} onPress={handleTouchStart} onRelease={handleTouchEnd} onCancel={handleTouchCancel} />
     </div>
     {excursion && <GameCanvas traje={trajePartida} level={detourLevel(excursion)} hud={hud} running={running} reduceMotion={reduceMotion}
       onLoseLife={onLoseLife} onSnapshot={onSnapshot} onAppleCollected={onAppleCollected} playSound={playSound}

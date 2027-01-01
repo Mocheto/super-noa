@@ -108,6 +108,11 @@ export const guardianes = {
     presentacion: { juntos: "El guardián del volcán está helado y no para de estornudar. Solo se cura con guindillas." },
     reto: { juntos: "Deja que el frío te alcance dos veces como mucho para conseguir su marco de guindillas." },
   },
+  "honey-bear": {
+    nombre: { rotulo: "OSO GOLOSO", juntos: "Oso Goloso" },
+    presentacion: { juntos: "El guardián del jardín quiere llevarse toda la miel. Solo lo para un buen ataque de cosquillas." },
+    reto: { juntos: "Deja que robe miel dos veces como mucho para conseguir su marco de miel." },
+  },
   "rat-queen": {
     nombre: { rotulo: "RATA REINA", juntos: "Rata Reina" },
     presentacion: { juntos: "La guardiana de la despensa quiere jugar al escondite en su queso gigante." },

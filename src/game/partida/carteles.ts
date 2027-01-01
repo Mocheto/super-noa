@@ -39,7 +39,7 @@ export function pistasPosibles(estado: EstadoPista): Pista[] {
   if (estado.mecanicas && estado.levelAge < 7 && estado.cameraX < 360 && estado.playerY > 150 && !estado.completed) {
     pistas.push({ claves: [`partida.lienzo.ayudaInicio.${AYUDA_INICIO[estado.world] ?? "aire"}.rotulo`], centroX: centro });
   }
-  if (!estado.vertical && !estado.detour && estado.screen === 1 && estado.cameraX < 520 && estado.world >= 10 && !(estado.world === 11 && estado.bloomBridges)) {
+  if (!estado.levelId.startsWith("B-") && !estado.vertical && !estado.detour && estado.screen === 1 && estado.cameraX < 520 && estado.world >= 10 && !(estado.world === 11 && estado.bloomBridges)) {
     pistas.push({ claves: [`partida.lienzo.ayudaMundo.${AYUDA_MUNDO[estado.world] ?? "hielo"}.rotulo`], centroX: centro - estado.cameraX * .22 });
   }
   if (estado.levelId === "1-1" && estado.playerX >= 130 && estado.playerX < 1120) {

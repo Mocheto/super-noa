@@ -53,8 +53,8 @@ export function seguirCamara(level: Level, player: Player, camara: Camara, delta
   }
   if (level.orientation === "vertical") {
     const sigue = y + (encuadreVertical(level, player.y) - y) * Math.min(1, delta * 5);
-    // En la torre de la dragoncita los globos también bajan y cada piso es entero: la cámara baja con ella.
-    y = level.isla?.id === "dragoncita" ? sigue : Math.min(y, sigue);
+    // En las torres de la dragoncita y la abeja también se baja y cada piso es entero: la cámara baja con ella.
+    y = level.isla && level.isla.id !== "ratoncita" ? sigue : Math.min(y, sigue);
   }
   return { x, y };
 }

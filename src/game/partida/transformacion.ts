@@ -67,8 +67,8 @@ export function solidosDelTramo(tramo: TramoTransformacion, estado: EstadoTransf
 }
 
 /** La abeja, con el salto pulsado, baja despacio. Se llama después de la gravedad. */
-export function planear(player: Player, salto: boolean) {
-  if (player.forma === "abeja" && salto && player.vy > PLANEAR) player.vy = PLANEAR;
+export function planear(player: Player, salto: boolean, baja = PLANEAR) {
+  if (player.forma === "abeja" && salto && player.vy > baja) player.vy = baja;
 }
 
 /** La dragoncita sopla una llama recta hacia donde mira. */

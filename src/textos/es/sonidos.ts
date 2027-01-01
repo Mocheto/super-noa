@@ -15,6 +15,7 @@ export const sonidos = {
     nombres: "Cómo se llaman las consonantes",
     silabas: "Sílabas",
     palabras: "Palabras",
+    guia: "Lo que guía a Noa en los juegos",
   },
   oirTodas: "Oír seguidas",
   parar: "Parar",

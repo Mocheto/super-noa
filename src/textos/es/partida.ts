@@ -126,6 +126,8 @@ export const partida = {
     puertaAbre: { oculto: "¡Clic! Se abre una puerta." },
     plataformasColor: { oculto: "Las plataformas cambian de color." },
     botonHuella: { oculto: "Botón de huella pulsado." },
+    caldero: { oculto: "¡Noa se ha transformado! Ahora cabe por los agujeros pequeños." },
+    arco: { oculto: "Noa vuelve a ser Noa." },
     salaNueva: { oculto: "Sala {n}. La puerta se cierra detrás." },
     manzana: { oculto: "Manzana conseguida." },
     gata: { oculto: "¡Noa se ha convertido en gata! Ya puede lanzar lana." },

@@ -52,6 +52,8 @@ import { crearEfectos, drawEfectos } from "../comun/efectos";
 import { avanzarEncargo, crearEncargo, pistaDelEncargo, type EncargoEnPartida } from "./encargoPartida";
 import { drawEncargo, drawPistaEncargo } from "./encargoRendering";
 import { LAMINA_ENCARGOS } from "../progreso/encargos";
+import { avanzarTransformacion, crearTransformacion, puertaPuesta, volverANoa } from "./transformacion";
+import { drawNoaTransformada, drawTransformacion, laminasTransformacion } from "./transformacionRendering";
 import {
   createInitialPlayer, enemyY, positiveModulo, waterJumperState, type LiveEnemy, type LiveItem, type LiveWaterJumper,
   type Projectile, type LiveCannon, type Cannonball, type PixelBurst,
@@ -219,6 +221,8 @@ export function GameCanvas({ level, hud, running, onLoseLife, onComplete, onBoss
     const chainGuardians = (level.chainGuardians ?? []).map(createChainGuardian);
     const puzzle = level.puzzleRooms ? createPuzzleState(level) : null;
     const sparks: SparkTrail[] = [];
+    const transformacion = level.transformacion ? crearTransformacion() : null;
+    const laminasForma = level.transformacion ? laminasTransformacion(level.transformacion) : null;
     const chase = level.chase ? createChaseState(level.chase) : null;
     let chaseSay: { text: string; life: number } | null = level.chase ? { text: level.chase.stops[0].talk, life: 2.6 } : null;
     let chaseCaughtAge = 0;
@@ -315,6 +319,7 @@ export function GameCanvas({ level, hud, running, onLoseLife, onComplete, onBoss
     restartRoomRef.current = () => restartRoom(false);
 
     const respawn = () => {
+      volverANoa(player);
       // En las salas caer o tocar un peligro no cuesta vidas: se vuelve a la entrada.
       if (puzzle) {
         restartRoom(true);
@@ -446,6 +451,8 @@ export function GameCanvas({ level, hud, running, onLoseLife, onComplete, onBoss
       }
       const platforms = [...getMechanicPlatforms(level, levelAge), ...supports, ...liftPlatforms];
       if (explore) platforms.push(...shortcutWalls(level, explore));
+      const puerta = level.transformacion && transformacion ? puertaPuesta(level.transformacion, transformacion) : [];
+      platforms.push(...puerta);
       if (puzzle) {
         if (slideCrates(puzzle, delta, player).length) callbacksRef.current.playSound("block");
         platforms.push(...puzzlePlatforms(level, puzzle, levelAge));
@@ -475,7 +482,7 @@ export function GameCanvas({ level, hud, running, onLoseLife, onComplete, onBoss
       if (resolverSalto(player, { jump, pulsado: newStroke, swimming: Boolean(swimming), inUpdraft: Boolean(inUpdraft) }, delta)) callbacksRef.current.playSound("jump");
 
       shootCooldown = Math.max(0, shootCooldown - delta);
-      if ((input.shootQueued || (shoot && !previousShoot)) && player.power === "cat" && shootCooldown === 0) {
+      if ((input.shootQueued || (shoot && !previousShoot)) && player.power === "cat" && !player.forma && shootCooldown === 0) {
         projectiles.push({
           x: player.x + player.width / 2 + player.facing * 20,
           y: player.y + 24,
@@ -497,7 +504,7 @@ export function GameCanvas({ level, hud, running, onLoseLife, onComplete, onBoss
         ? wrapHorizontalPosition(player.x, player.width, level.width)
         : Math.max(0, Math.min(level.width - player.width, player.x));
       if (puzzle && player.grounded) player.x = pushCrates(puzzle, player, previousX, player.x, delta, levelAge);
-      for (const platform of puzzle ? [...level.platforms, ...puzzlePlatforms(level, puzzle, levelAge)] : explore ? [...level.platforms, ...shortcutWalls(level, explore)] : level.platforms) {
+      for (const platform of puzzle ? [...level.platforms, ...puzzlePlatforms(level, puzzle, levelAge)] : explore ? [...level.platforms, ...shortcutWalls(level, explore)] : [...level.platforms, ...puerta]) {
         const resolvedX = resolveHorizontalWallCollision(previousX, player.x, player.y, player.width, player.height, platform);
         if (resolvedX === player.x) continue;
         player.x = resolvedX;
@@ -554,6 +561,14 @@ export function GameCanvas({ level, hud, running, onLoseLife, onComplete, onBoss
         if (hint !== roomHintShown) {
           roomHintShown = hint;
           setRoomHint(hint);
+        }
+      }
+
+      if (level.transformacion && transformacion) {
+        for (const suceso of avanzarTransformacion(level.transformacion, transformacion, player, delta)) {
+          callbacksRef.current.playSound(suceso === "boton" ? "checkpoint" : suceso === "forma" ? "cat" : "sticker");
+          if (statusRef.current) statusRef.current.textContent = t(suceso === "boton" ? "partida.avisos.puertaAbre.oculto" : suceso === "forma" ? "partida.avisos.caldero.oculto" : "partida.avisos.arco.oculto");
+          if (suceso !== "boton") efectos.lanzar("fuente", player.x + player.width / 2, player.y + player.height - 20);
         }
       }
 
@@ -879,6 +894,13 @@ export function GameCanvas({ level, hud, running, onLoseLife, onComplete, onBoss
 
     const drawPlayer = () => {
       const x = Math.round(player.x - cameraX);
+      if (player.forma && laminasForma) {
+        context.save();
+        context.globalAlpha = starRemaining <= 0 ? opacidadInvencible(player.invincible, motionRef.current) : 1;
+        drawNoaTransformada(context, laminasForma, player, x, walkCycleTime, level.platforms);
+        context.restore();
+        return;
+      }
       const protectedByApple = player.power === "apple" && starRemaining <= 0;
       if (waterAt(player, level.waterZones) && !player.grounded && raster.swim.complete && raster.swim.naturalWidth) {
         const nado = dibujoDeNoa(trajePartida, "nadar", protectedByApple);
@@ -1048,6 +1070,7 @@ export function GameCanvas({ level, hud, running, onLoseLife, onComplete, onBoss
       drawAdventurePrecipices(context, level, cameraX, raster.adventurePrecipices);
       level.platforms.forEach((platform) => drawPlatform(context, platform, cameraX, level.world, player.x, frame, raster, platform.x === lastSpringX && frame - lastSpringFrame < 9));
       drawContornos(context, level.platforms, cameraX, VIEW_WIDTH);
+      if (level.transformacion && transformacion && laminasForma) drawTransformacion(context, level.transformacion, transformacion, laminasForma, player, cameraX, levelAge, motionRef.current);
       if (puzzle) drawPuzzleRooms(context, level, puzzle, cameraX, sparks, frame, levelAge);
       if (explore) drawExploreWorld(context, level, explore, cameraX, frame);
       level.beatPlatforms?.forEach((platform) => {

@@ -60,7 +60,7 @@ export const alacena: Level = {
     galleta(5226, 216, 192, 240), galleta(5226, -200, 192, 368),
   ],
   deadlyWater: [{ x: 2220, y: 470, width: 350, height: 120 }],
-  enemies: [erizo(1, 1500, 790, 1726), hormiga(1, 2060, 1860, 1960), erizo(2, 3400, 2860, 3700), hormiga(2, 4900, 4780, 5060), hormiga(3, 5700, 5500, 5900)],
+  enemies: [erizo(1, 1500, 790, 1726), erizo(2, 3400, 2860, 3700), hormiga(2, 4940, 4850, 5060), hormiga(3, 5750, 5640, 5900)],
   items: [
     quesito(1, 220, 390), quesito(2, 560, 390), quesito(3, 706, 412), quesito(4, 1016, 458), quesito(5, 1276, 458), quesito(6, 1536, 458),
     quesito(7, 2310, 340), quesito(8, 2460, 285), quesito(9, 2776, 412), quesito(10, 3736, 412),

@@ -26,7 +26,7 @@ export const mapa = {
   noaEsta: { oculto: "Noa está en {lugar}" },
   avioneta: { oculto: "La avioneta de las nubes: mejor marca {n} de {total} estrellas" },
   casa: { rotulo: "{pictograma:inicio} CASA" },
-  islas: { rotulo: "ISLAS" },
+  islas: { rotulo: "{pictograma:isla} ISLAS" },
   caldero: {
     nuevo: { oculto: "Aquí Noa se transforma" },
     hecho: { oculto: "Aquí Noa ya se ha transformado" },

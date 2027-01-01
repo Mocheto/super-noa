@@ -31,11 +31,11 @@ El pictograma va **delante** de la palabra, centrado en vertical, con 8 px de se
 
 ## Lista de palabras con dibujo
 
-51 en total: 36 objetos a color y 15 controles. Sale de la lista base de la [guía de escritura](guia-texto-noa.md). Una palabra nueva entra en la lista solo cuando tiene su dibujo en el atlas.
+52 en total: 37 objetos a color y 15 controles. Sale de la lista base de la [guía de escritura](guia-texto-noa.md). Una palabra nueva entra en la lista solo cuando tiene su dibujo en el atlas.
 
-### Atlas a color: `public/assets/sprites/pictogramas-v1.webp`
+### Atlas a color: `public/assets/sprites/pictogramas-v2.webp`
 
-Seis columnas por seis filas. Cada celda mide 96 × 96 px en el archivo, es decir, la rejilla de 24 con cada píxel a 4 × 4. Fondo transparente. El orden es estable: el código recorta por posición.
+Seis columnas por siete filas (la última, con sitio para cinco más). Cada celda mide 96 × 96 px en el archivo, es decir, la rejilla de 24 con cada píxel a 4 × 4. Fondo transparente. El orden es estable: el código recorta por posición.
 
 | Fila | 1 | 2 | 3 | 4 | 5 | 6 |
 |---|---|---|---|---|---|---|
@@ -45,6 +45,7 @@ Seis columnas por seis filas. Cada celda mide 96 × 96 px en el archivo, es deci
 | 4 | FLOR | NUBE | ERIZO | PERRITO | MUSICA (nota) | REGALO |
 | 5 | ENREDADERA | TREN (vagón) | MAPA | INICIO (casa) | ALBUM | AMIGOS (huella) |
 | 6 | POSTAL (sobre) | FIESTA (confeti) | SECRETO (destello de cuatro puntas) | NO MUERDE (cara sonriente) | PISTA (bombilla) | CERRADO (candado) |
+| 7 | ISLAS (islita con palmera, pintada a mano en la rejilla) | | | | | |
 
 ### Atlas de controles: `public/assets/sprites/pictogramas-controles-v1.webp`
 
@@ -100,4 +101,4 @@ En los controles, el fondo negro se elimina después para dejar el blanco sobre 
   Los nombres van en el orden de los dibujos de la lámina, y «-» salta un dibujo que no tiene casilla.
 - `<Pictograma>` pinta la celda del atlas si el pictograma ya tiene dibujo y su emoji si todavía no. Los controles son una máscara blanca que toma el color del texto. En el lienzo (`textoLienzo`) siguen los emoji.
 - El catálogo de textos expresa la palabra con dibujo como `{pictograma:manzana} MANZANA`. El nombre del pictograma coincide con la palabra de la lista, en minúsculas, sin tildes y con guiones (`no-muerde`, `sin-sonido`).
-- Cada atlas nuevo lleva una prueba de recursos: tamaño 576 × 576 y 480 × 288, fondo transparente y celdas no vacías, como las de los demás atlas.
+- Cada atlas nuevo lleva una prueba de recursos: tamaño 576 × 672 y 480 × 288, fondo transparente y celdas no vacías, como las de los demás atlas.

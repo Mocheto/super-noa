@@ -1,10 +1,12 @@
 # La isla de la pingüina
 
-Dossier del arte de la isla, del mapa [La isla de la pingüina](https://github.com/Mocheto/super-noa/issues/808). Sustituye los dibujos hechos por código de `marRendering.ts` y `focaPelotaPintura.ts`.
+Dossier del arte de la isla, del mapa [La isla de la pingüina](https://github.com/Mocheto/super-noa/issues/808). Lo pintan `marRendering.ts` y `focaPelotaPintura.ts`.
 
 ## Estado
 
-Pendiente: faltan las tres láminas. La isla se juega ya con dibujos provisionales. El fondo helado, el agua, Noa pingüina y la isla del mapa no hacen falta: ya existen. Con las láminas entran también las tres pegatinas y la gatita 22.
+Hecho (1-1-2027): las tres láminas están montadas. Se recortan con `uv run --with pillow --with numpy --with scipy python prototypes/tools/isla-pinguina-recorte.py CARPETA_ORIGEN`.
+
+Se arregló con los propios dibujos: el hielo se repite por dentro de su marco y el borde lo pone el juego; la roca, la nieve, el hielo fino y la arena se repiten con su reflejo; el verde que se veía a través de la burbuja es transparente; y el cuerpo de la foca ya trae las aletas, así que la suelta no se usa. La bufanda de la gatita Escarcha en la casa sale de la de Estrella.
 
 ## Las tres láminas
 

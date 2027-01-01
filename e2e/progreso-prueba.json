@@ -610,6 +610,18 @@
         "corazonesHoy": 0,
         "dia": "2026-12-01",
         "lanzamientos": 0
+      },
+      "22": {
+        "necesidades": {
+          "comer": 0,
+          "mimos": 0,
+          "bano": 0,
+          "jugar": 0
+        },
+        "corazones": 0,
+        "corazonesHoy": 0,
+        "dia": "2026-12-01",
+        "lanzamientos": 0
       }
     },
     "huellas": [],
@@ -634,7 +646,8 @@
       17,
       18,
       20,
-      21
+      21,
+      22
     ],
     "enCasa": [
       1,

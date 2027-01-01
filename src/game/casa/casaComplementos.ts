@@ -42,6 +42,7 @@ export const COMPLEMENTOS: Readonly<Record<number, Complemento>> = {
   19: { tipo: "bufanda", columna: 16 }, // pañuelo de cuadros con un quesito
   20: { tipo: "bufanda", columna: 17 }, // bufanda amarilla con una guindilla
   21: { tipo: "bufanda", columna: 18 }, // bufanda color miel con un trocito de panal
+  22: { tipo: "bufanda", columna: 19 }, // bufanda roja con un copo de nieve
   6: { tipo: "capa", columna: 0 }, // capita con luna
   17: { tipo: "capa", columna: 1 }, // esclavina de alitas
 };

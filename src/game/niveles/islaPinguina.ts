@@ -9,6 +9,7 @@ const de = (x: number, hasta: number, y: number, abajo: number): Rect => ({ x, y
 const placa = (x: number, hasta: number) => de(x, hasta, HIELO, 622);
 const fondo = (x: number, hasta: number, y: number) => de(x, hasta, y, ALTO + 40);
 const pez = (n: number, x: number, y: number, pantalla = 1) => ({ id: `h${pantalla}a${n}`, kind: "apple" as const, x: x - 20, y });
+const pegatina = (n: number, x: number, y: number) => ({ id: `sticker-h-${n}`, kind: "sticker" as const, x: x - 22, y });
 const pinchon = (id: string, x: number, y: number, hasta = x, speed = 0): Enemy => ({ id, kind: "urchin", x: x - 27, y: y - 27, width: 54, height: 54, minX: x - 27, maxX: hasta - 27, speed });
 
 /**
@@ -22,7 +23,7 @@ const losAgujeros: Omit<Level, "title" | "subtitle"> = {
   enemies: [pinchon("h1e1", 3100, 1000), pinchon("h1e2", 5170, 800)],
   items: [
     pez(1, 420, 470), pez(2, 780, 640), pez(3, 900, 730), pez(4, 1060, 730), pez(5, 1220, 730), pez(6, 1360, 640), pez(7, 1360, 440), pez(8, 1360, 370),
-    pez(28, 1580, 730), pez(9, 1840, 640), pez(10, 2020, 940), pez(11, 2020, 760), pez(12, 2020, 380), pez(13, 2020, 240), pez(14, 2300, 170),
+    pegatina(1, 1580, 725), pez(9, 1840, 640), pez(10, 2020, 940), pez(11, 2020, 760), pez(12, 2020, 380), pez(13, 2020, 240), pez(14, 2300, 170),
     pez(15, 3070, 700), pez(16, 3290, 850), pez(17, 3640, 900), pez(18, 3640, 420), pez(19, 3840, 190), pez(20, 4030, 380), pez(21, 4230, 850), pez(22, 4420, 640),
     pez(23, 4860, 420), pez(24, 4980, 220), pez(25, 5100, 420), pez(26, 5330, 160), pez(27, 5480, 400),
   ],
@@ -64,7 +65,7 @@ const laTorre: Omit<Level, "title" | "subtitle"> = {
   platforms: [], rewardBlocks: [], enemies: [pinchon("h2e1", 92, 1810), pinchon("h2e2", 720, 1510, 870, 50)],
   items: [
     pez(1, 630, 2030, 2), pez(2, 795, 2180, 2), pez(3, 795, 2430, 2), pez(4, 795, 1930, 2), pez(5, 595, 1750, 2), pez(6, 420, 1575, 2), pez(7, 210, 1775, 2), pez(8, 165, 2000, 2), pez(9, 165, 1490, 2), pez(10, 365, 1325, 2),
-    pez(11, 560, 1150, 2), pez(12, 795, 1470, 2), pez(13, 795, 1010, 2), pez(14, 595, 900, 2), pez(15, 400, 725, 2), pez(16, 24, 640, 2), pez(17, 165, 900, 2), pez(18, 165, 1150, 2), pez(19, 165, 600, 2), pez(20, 365, 405, 2),
+    pez(11, 560, 1150, 2), pez(12, 795, 1470, 2), pez(13, 795, 1010, 2), pez(14, 595, 900, 2), pez(15, 400, 725, 2), pez(16, 24, 640, 2), pez(17, 165, 900, 2), pez(18, 165, 1150, 2), pegatina(2, 165, 600), pez(20, 365, 405, 2),
   ],
   checkpoints: [], verticalCheckpoints: [{ x: 420, y: PISOS[1] }, { x: 540, y: PISOS[2] }, { x: 420, y: PISOS[3] }],
   isla: {
@@ -95,7 +96,7 @@ const lasCorrientes: Omit<Level, "title" | "subtitle"> = {
   items: [
     pez(1, 420, 470, 3), pez(2, 800, 640, 3), pez(3, 1000, 770, 3), pez(4, 1180, 800, 3), pez(5, 1330, 770, 3), pez(6, 1480, 720, 3), pez(7, 1650, 770, 3), pez(8, 1820, 420, 3),
     pez(9, 2040, 920, 3), pez(10, 2260, 910, 3), pez(11, 2420, 960, 3), pez(12, 2700, 900, 3), pez(13, 2810, 420, 3), pez(14, 3200, 900, 3), pez(15, 3200, 300, 3), pez(16, 3390, 170, 3),
-    pez(17, 3540, 420, 3), pez(18, 3540, 720, 3), pez(19, 3690, 850, 3), pez(20, 3830, 700, 3), pez(21, 3830, 400, 3), pez(22, 4380, 400, 3), pez(23, 4500, 200, 3), pez(24, 4630, 940, 3), pez(25, 4780, 380, 3), pez(26, 4900, 160, 3), pez(27, 5240, 700, 3), pez(28, 5330, 380, 3),
+    pez(17, 3540, 420, 3), pez(18, 3540, 720, 3), pez(19, 3690, 850, 3), pez(20, 3830, 700, 3), pez(21, 3830, 400, 3), pez(22, 4380, 400, 3), pez(23, 4500, 200, 3), pez(24, 4630, 940, 3), pez(25, 4780, 380, 3), pegatina(3, 4900, 160), pez(27, 5240, 700, 3), pez(28, 5330, 380, 3),
   ],
   checkpoints: [1940, 2960, 4020, 5520],
   isla: {

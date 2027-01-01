@@ -5,7 +5,7 @@ import { conTextos } from "../../textos/index.ts";
 type StickerDatos = {
   id: string;
   icon: PixelIconKind;
-  world: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 | 20 | 21;
+  world: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 | 20 | 21 | 22;
 };
 export type StickerDefinition = StickerDatos & { name: string; hint: string };
 
@@ -72,7 +72,7 @@ const datosPegatinas: StickerDatos[] = [
   { id: "sticker-18-11", icon: "gem", world: 18 },
   { id: "sticker-18-12", icon: "sparkle", world: 18 },
   { id: "sticker-18-13", icon: "crown", world: 18 },
-  // Del 19 al 21 son las islas de la ratoncita, la dragoncita y la abeja: no cuentan en ningún mundo del mapa.
+  // Del 19 al 22 son las islas de la ratoncita, la dragoncita, la abeja y la pingüina: no cuentan en ningún mundo del mapa.
   { id: "sticker-r-1", icon: "apple", world: 19 },
   { id: "sticker-r-2", icon: "sparkle", world: 19 },
   { id: "sticker-r-3", icon: "crown", world: 19 },
@@ -82,6 +82,9 @@ const datosPegatinas: StickerDatos[] = [
   { id: "sticker-b-1", icon: "sparkle", world: 21 },
   { id: "sticker-b-2", icon: "gem", world: 21 },
   { id: "sticker-b-3", icon: "crown", world: 21 },
+  { id: "sticker-h-1", icon: "sparkle", world: 22 },
+  { id: "sticker-h-2", icon: "gem", world: 22 },
+  { id: "sticker-h-3", icon: "crown", world: 22 },
   { id: "sticker-s-1", icon: "sparkle", world: 7 },
   { id: "sticker-s-2", icon: "crown", world: 7 },
   { id: "sticker-s-3", icon: "gem", world: 7 },

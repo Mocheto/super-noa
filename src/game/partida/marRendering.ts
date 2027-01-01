@@ -1,5 +1,6 @@
-/** El mar helado de la isla de la pingüina: agua, hielo, hielo fino, fondo, pescaditos y pinchones. Todo por código, provisional hasta que lleguen las láminas. */
+/** El mar helado de la isla de la pingüina, de la lámina `isla-mar-v1` (docs/art/isla-pinguina-v1.md): hielo, hielo fino, fondo, pescaditos y erizos. El agua y sus corrientes van por código. */
 import type { MarIsla, Rect } from "../comun/types";
+import { getImage } from "../comun/assets";
 import { pintarForma, POSES_FORMA } from "../taller/tallerArte";
 import { VIEW_HEIGHT, VIEW_WIDTH } from "./constants";
 import { bajoElAgua, type EstadoMar } from "./bucear";
@@ -7,6 +8,22 @@ import type { Player } from "./gameState";
 
 type C = CanvasRenderingContext2D;
 const TINTA = "#2f1d33";
+export const ARTE_MAR = "./assets/atlases/isla-mar-v1.webp";
+/** Recortes de la lámina: x, y, ancho y alto. Hielo, roca, nieve, hielo fino y arena casan al repetirse. */
+export const MAR_ARTE = {
+  hielo: [0, 0, 144, 144], roca: [148, 0, 416, 416], nieve: [568, 0, 416, 103], fino: [0, 420, 416, 76], arena: [420, 420, 416, 121], trozos: [840, 420, 193, 157], alga: [1037, 420, 134, 216], coral: [0, 640, 189, 189], erizo: [193, 640, 216, 212], pez: [413, 640, 198, 144], burbuja: [615, 640, 136, 135], chapuzon: [755, 640, 216, 148],
+} as const;
+type Pieza = keyof typeof MAR_ARTE;
+export function pintarMar(c: C, pieza: Pieza, x: number, y: number, w: number, h: number) {
+  const hoja = getImage(ARTE_MAR), [sx, sy, sw, sh] = MAR_ARTE[pieza];
+  if (hoja.complete && hoja.naturalWidth) c.drawImage(hoja, sx, sy, sw, sh, x, y, w, h);
+}
+/** Repite una pieza por `r` (ya en pantalla), sujeta al mundo: dos bloques pegados casan. */
+function repite(c: C, pieza: Pieza, r: Rect, camaraX: number, e: number, filas = true) {
+  const [, , sw, sh] = MAR_ARTE[pieza], w = Math.round(sw * e), h = Math.round(sh * e), cam = Math.round(camaraX), izq = Math.max(r.x, -4), der = Math.min(r.x + r.width, VIEW_WIDTH + 4);
+  for (let b = filas ? Math.floor(r.y / h) * h : r.y; b < (filas ? r.y + r.height : r.y + 1); b += h) for (let a = Math.floor((izq + cam) / w) * w - cam; a < der; a += w) pintarMar(c, pieza, a, b, w + .5, h + .5);
+}
+
 /** Siempre el mismo número para el mismo sitio. */
 const azar = (n: number) => { const s = Math.sin(n * 127.1) * 43758.5; return s - Math.floor(s); };
 
@@ -15,8 +32,7 @@ export function drawAgua(c: C, mar: MarIsla, camara: { x: number; y: number }, t
   for (const lago of mar.lagos ?? []) {
     const x = Math.round(lago.x - camara.x), g = c.createLinearGradient(0, lago.y, 0, lago.y + lago.height);
     g.addColorStop(0, "#58c4e8"); g.addColorStop(1, "#1f5ca0"); c.fillStyle = g; c.fillRect(x, lago.y, lago.width, lago.height);
-    c.strokeStyle = "rgba(220,248,255,.6)"; c.lineWidth = 2;
-    for (let k = 0; k * 46 < lago.width; k += 1) { const sube = quieto ? azar(k) : (t * (.1 + azar(k + 7) * .1) + azar(k)) % 1; c.beginPath(); c.arc(x + 20 + k * 46 + azar(k + lago.x) * 12, lago.y + lago.height * (1 - sube), 2 + azar(k + 5) * 3, 0, 7); c.stroke(); }
+    for (let k = 0; k * 46 < lago.width; k += 1) { const sube = quieto ? azar(k) : (t * (.1 + azar(k + 7) * .1) + azar(k)) % 1; const r = 4 + azar(k + 5) * 6; pintarMar(c, "burbuja", x + 20 + k * 46 + azar(k + lago.x) * 12 - r, lago.y + lago.height * (1 - sube) - r, r * 2, r * 2); }
   }
   if (mar.lagos) return;
   const abajo = camara.y + VIEW_HEIGHT, arriba = Math.max(mar.y, camara.y);
@@ -30,10 +46,9 @@ export function drawAgua(c: C, mar: MarIsla, camara: { x: number; y: number }, t
     const x = k * 300 - camara.x + (quieto ? 0 : Math.sin(t * .4 + k) * 20), w = 50 + azar(k) * 60;
     c.beginPath(); c.moveTo(x, mar.y); c.lineTo(x + w, mar.y); c.lineTo(x + w - 130, mar.y + 430); c.lineTo(x - 190, mar.y + 430); c.fill();
   }
-  c.strokeStyle = "rgba(220,248,255,.55)"; c.lineWidth = 2;
   for (let k = Math.floor(camara.x / 90) - 1; k * 90 < camara.x + VIEW_WIDTH + 90; k += 1) {
     const sube = quieto ? azar(k) : (t * (.06 + azar(k + 7) * .08) + azar(k)) % 1;
-    c.beginPath(); c.arc(k * 90 + azar(k + 3) * 80 - camara.x, mar.y + 460 * (1 - sube) + 8, 2 + azar(k + 5) * 4, 0, 7); c.stroke();
+    const r = 4 + azar(k + 5) * 8; pintarMar(c, "burbuja", k * 90 + azar(k + 3) * 80 - camara.x - r, mar.y + 460 * (1 - sube) + 8, r * 2, r * 2);
   }
   for (const { x, y, width, height, empuja } of mar.corrientes ?? []) {
     const a = x - camara.x, dir = Math.sign(empuja), paso = 150;
@@ -50,38 +65,36 @@ export function drawAgua(c: C, mar: MarIsla, camara: { x: number; y: number }, t
 /** Si lo de encima de `r` está al aire; en la torre, todo menos el suelo de los tanques. */
 const alAire = (mar: MarIsla, r: Rect) => mar.lagos ? !mar.lagos.some((lago) => r.width <= lago.width + 80 && r.y > lago.y + 20 && r.y < lago.y + lago.height + 12 && r.x < lago.x + lago.width && r.x + r.width > lago.x) : r.y < mar.y;
 
-/** Hielo macizo: nieve donde se pisa, al aire, y brillos en diagonal. */
+/** Hielo macizo: nieve donde se pisa, al aire, y su propio borde. */
 function drawHielo(c: C, r: Rect, camaraX: number, mar: MarIsla) {
-  const x = Math.round(r.x - camaraX), izq = Math.max(x, -20), der = Math.min(x + r.width, VIEW_WIDTH + 20);
-  if (der <= izq) return;
-  const g = c.createLinearGradient(0, r.y, 0, r.y + Math.max(160, r.height));
-  g.addColorStop(0, "#d9f4ff"); g.addColorStop(.5, "#9fdcf5"); g.addColorStop(1, "#69b4de");
-  c.save(); c.beginPath(); c.roundRect(x, r.y, r.width, r.height, 12); c.fillStyle = g; c.fill(); c.save(); c.clip();
-  c.strokeStyle = "rgba(255,255,255,.55)"; c.lineWidth = 7; c.lineCap = "round";
-  for (let k = Math.floor((izq - x) / 74); k * 74 < der - x; k += 1) for (let j = 0; j * 118 < r.height; j += 1) {
-    const a = x + k * 74 + 22 + (j % 2) * 34, b = r.y + 42 + j * 118 + azar(k + j * 9 + r.x) * 26;
-    c.beginPath(); c.moveTo(a, b + 24); c.lineTo(a + 20, b); c.stroke();
-  }
-  if (alAire(mar, r) && r.width > 30) {
-    c.fillStyle = "#fff"; c.fillRect(x, r.y, r.width, 13);
-    for (let k = Math.floor((izq - x) / 34); k * 34 < der - x; k += 1) { c.beginPath(); c.arc(x + k * 34 + 17, r.y + 11, 15 + azar(k + r.x) * 5, 0, Math.PI); c.fill(); }
-  }
-  c.restore(); c.strokeStyle = TINTA; c.lineWidth = 4; c.beginPath(); c.roundRect(x, r.y, r.width, r.height, 12); c.stroke(); c.restore();
+  const x = Math.round(r.x - camaraX), nieve = alAire(mar, r) && r.width > 30;
+  if (x + r.width < -20 || x > VIEW_WIDTH + 20) return;
+  const q = { ...r, x };
+  c.save(); c.beginPath(); c.roundRect(x, r.y, r.width, r.height, 10); c.fillStyle = "#9fdcf5"; c.fill(); c.save(); c.clip();
+  repite(c, "hielo", q, camaraX, .62);
+  c.fillStyle = "rgba(235,251,255,.8)"; c.fillRect(x, r.y, 7, r.height); c.fillStyle = "rgba(70,140,190,.5)"; c.fillRect(x + r.width - 7, r.y, 7, r.height); c.fillRect(x, r.y + r.height - 7, r.width, 7);
+  c.restore(); c.strokeStyle = "#35618f"; c.lineWidth = 4; c.beginPath(); c.roundRect(x, r.y, r.width, r.height, 10); c.stroke();
+  if (nieve) drawNieve(c, q, camaraX);
+  c.restore();
+}
+
+/** Un palmo de nieve por encima del borde. */
+function drawNieve(c: C, r: Rect, camaraX: number) {
+  c.save(); c.beginPath(); c.roundRect(r.x - 3, r.y - 4, r.width + 6, Math.min(46, r.height + 4), 8); c.clip(); repite(c, "nieve", { ...r, x: r.x - 3, y: r.y - 4, width: r.width + 6 }, camaraX, .4, false); c.restore();
 }
 
 function drawFondo(c: C, r: Rect, camaraX: number, mar: MarIsla) {
-  const seco = alAire(mar, r);
-  const x = Math.round(r.x - camaraX);
+  const seco = alAire(mar, r), x = Math.round(r.x - camaraX), q = { ...r, x };
   if (x + r.width < -20 || x > VIEW_WIDTH + 20) return;
-  c.save(); c.beginPath(); c.roundRect(x, r.y, r.width, r.height, 14); c.fillStyle = "#4a5f9a"; c.fill(); c.save(); c.clip();
-  if (!seco) { c.fillStyle = "#e9dcb4"; c.fillRect(x, r.y, r.width, 12); c.fillStyle = "#c9b789"; c.fillRect(x, r.y + 12, r.width, 5); }
-  for (let k = 0; k * 70 < r.width; k += 1) for (let j = 0; j * 60 < r.height; j += 1) { c.fillStyle = (k + j) % 2 ? "#3f5288" : "#5870ae"; c.beginPath(); c.roundRect(x + k * 70 + (j % 2) * 30 + 8, r.y + 30 + j * 60, 44, 32, 10); c.fill(); }
-  if (seco) { c.fillStyle = "#fff"; c.fillRect(x, r.y, r.width, 16); for (let k = 0; k * 34 < r.width; k += 1) { c.beginPath(); c.arc(x + k * 34 + 17, r.y + 14, 16 + azar(k + r.x) * 6, 0, Math.PI); c.fill(); } }
-  c.restore(); c.strokeStyle = TINTA; c.lineWidth = 4; c.beginPath(); c.roundRect(x, r.y, r.width, r.height, 14); c.stroke(); c.restore();
-  if (!seco) for (let k = 0; k * 150 < r.width - 40; k += 1) {
-    const a = x + 40 + k * 150 + azar(k + r.x) * 60, h = 34 + azar(k + 4 + r.x) * 40;
-    if (a > x + r.width - 16) continue;
-    c.strokeStyle = TINTA; c.lineWidth = 11; c.lineCap = "round"; for (const color of [TINTA, "#4fbf8a"]) { c.strokeStyle = color; c.lineWidth = color === TINTA ? 11 : 6; c.beginPath(); c.moveTo(a, r.y); c.quadraticCurveTo(a + 16, r.y - h * .5, a, r.y - h); c.stroke(); }
+  c.save(); c.beginPath(); c.roundRect(x, r.y, r.width, r.height, 10); c.fillStyle = "#4a5f9a"; c.fill(); c.save(); c.clip();
+  repite(c, "roca", q, camaraX, .46);
+  c.restore(); c.strokeStyle = TINTA; c.lineWidth = 4; c.beginPath(); c.roundRect(x, r.y, r.width, r.height, 10); c.stroke(); c.restore();
+  if (seco) { drawNieve(c, q, camaraX); return; }
+  c.save(); c.beginPath(); c.rect(x, r.y - 8, r.width, 40); c.clip(); repite(c, "arena", { ...q, y: r.y - 7 }, camaraX, .36, false); c.restore();
+  for (let k = 0; k * 150 < r.width - 40; k += 1) {
+    const a = x + 46 + k * 150 + azar(k + r.x) * 60, e = .7 + azar(k + 4 + r.x) * .45, coral = azar(k + 9 + r.x) > .6, [w, h] = coral ? [60 * e, 60 * e] : [50 * e, 80 * e];
+    if (a + w / 2 > x + r.width - 6 || a < -60 || a > VIEW_WIDTH + 60) continue;
+    pintarMar(c, coral ? "coral" : "alga", a - w / 2, r.y - h + 6, w, h);
   }
 }
 
@@ -90,16 +103,14 @@ function drawFino(c: C, r: Rect, camaraX: number, desde: number, toc: number) {
   if (x + r.width < -120 || x > VIEW_WIDTH + 120) return;
   if (desde >= 0) {
     if (desde > .9) return;
-    for (let k = 0; k < 9; k += 1) {
-      const lado = k / 8 - .5, a = x + r.width * (k + .5) / 9 + lado * 190 * desde, b = r.y - 260 * desde * (.6 + azar(k)) + 620 * desde * desde;
-      c.save(); c.translate(a, b); c.rotate(desde * (k % 2 ? 7 : -6)); c.globalAlpha = 1 - desde / .9; c.fillStyle = "#e6faff"; c.strokeStyle = TINTA; c.lineWidth = 3; c.beginPath(); c.moveTo(-13, 9); c.lineTo(0, -13); c.lineTo(14, 7); c.closePath(); c.fill(); c.stroke(); c.restore();
+    for (let k = 0; k < 5; k += 1) {
+      const lado = k / 4 - .5, a = x + r.width * (k + .5) / 5 + lado * 190 * desde, b = r.y - 260 * desde * (.6 + azar(k)) + 620 * desde * desde;
+      c.save(); c.translate(a, b); c.rotate(desde * (k % 2 ? 7 : -6)); c.globalAlpha = 1 - desde / .9; pintarMar(c, "trozos", -28, -23, 56, 46); c.restore();
     }
     return;
   }
-  c.save(); c.globalAlpha = .82; c.fillStyle = "#c8f2ff"; c.beginPath(); c.roundRect(x, r.y, r.width, r.height, 7); c.fill(); c.globalAlpha = 1;
-  c.strokeStyle = "#4aa3d0"; c.lineWidth = 3;
-  for (let a = 18; a < r.width - 14; a += 42) { c.beginPath(); c.moveTo(x + a, r.y + 2); c.lineTo(x + a + 10, r.y + r.height * .45); c.lineTo(x + a - 5, r.y + r.height * .6); c.lineTo(x + a + 7, r.y + r.height - 2); c.moveTo(x + a + 10, r.y + r.height * .45); c.lineTo(x + a + 24, r.y + r.height * .35); c.stroke(); }
-  c.strokeStyle = TINTA; c.lineWidth = 4; c.beginPath(); c.roundRect(x, r.y, r.width, r.height, 7); c.stroke(); c.restore();
+  c.save(); c.beginPath(); c.rect(x, r.y - 2, r.width, r.height + 4); c.clip();
+  const e = (r.height + 4) / MAR_ARTE.fino[3]; repite(c, "fino", { ...r, x, y: r.y - 2 }, camaraX, e, false); c.restore();
 }
 
 /** Detrás de Noa. */
@@ -120,6 +131,10 @@ export function drawSuperficie(c: C, mar: MarIsla, estado: EstadoMar, camaraX: n
     if (tapa(x + 6)) continue;
     const ola = quieto ? 0 : Math.sin(t * 2.4 + (x + camaraX) / 26) * 2.5;
     c.fillStyle = "rgba(88,196,232,.45)"; c.fillRect(x, mar.y + ola, 12, 20); c.fillStyle = "#eafcff"; c.fillRect(x, mar.y + ola - 2, 12, 4);
+  }
+  for (const { x, y, fuerza, edad } of estado.salpica) if (edad < .45) {
+    const e = Math.min(1, .45 + fuerza / 1500) * (.6 + edad * 1.4);
+    c.save(); c.globalAlpha = 1 - edad / .45; pintarMar(c, "chapuzon", x - camaraX - 54 * e, y - 62 * e, 108 * e, 74 * e); c.restore();
   }
   for (const { x, y, fuerza, edad } of estado.salpica) for (let k = 0; k < 11; k += 1) {
     const lado = k / 10 - .5, v = fuerza * (.35 + azar(k) * .35), b = y - v * edad + 700 * edad * edad;
@@ -142,18 +157,8 @@ export function drawBuceadora(c: C, lamina: HTMLImageElement, mar: MarIsla, play
 }
 
 /** Un pescadito, del tamaño de las manzanas. */
-export function drawPescadito(c: C, x: number, y: number) {
-  c.save(); c.translate(x + 20, y + 20); c.lineJoin = "round"; c.strokeStyle = TINTA; c.lineWidth = 3;
-  c.fillStyle = "#ff9d4d"; c.beginPath(); c.moveTo(-8, 0); c.lineTo(-20, -11); c.lineTo(-17, 0); c.lineTo(-20, 11); c.closePath(); c.fill(); c.stroke();
-  c.fillStyle = "#ffb765"; c.beginPath(); c.ellipse(3, 0, 16, 11, 0, 0, 7); c.fill(); c.stroke();
-  c.fillStyle = "#fff0cf"; c.beginPath(); c.ellipse(3, 5, 10, 4, 0, 0, 7); c.fill(); c.fillStyle = TINTA; c.beginPath(); c.arc(10, -3, 2.6, 0, 7); c.fill(); c.restore();
-}
+export const drawPescadito = (c: C, x: number, y: number) => pintarMar(c, "pez", x - 3, y + 2, 47, 34);
 
 /** El erizo de mar: los pinchos dicen que no se toca. */
-export function drawPinchon(c: C, r: Rect, camaraX: number, t: number, quieto: boolean) {
-  const x = r.x + r.width / 2 - camaraX, y = r.y + r.height / 2, radio = r.width / 2;
-  c.save(); c.translate(x, y + (quieto ? 0 : Math.sin(t * 2 + r.x) * 3)); c.fillStyle = "#8b3f9e"; c.strokeStyle = TINTA; c.lineWidth = 3; c.lineJoin = "round";
-  c.beginPath(); for (let k = 0; k < 24; k += 1) { const a = k * Math.PI / 12, d = k % 2 ? radio * .66 : radio * 1.14; c.lineTo(Math.cos(a) * d, Math.sin(a) * d); } c.closePath(); c.fill(); c.stroke();
-  for (const ojo of [-8, 8]) { c.fillStyle = "#fff"; c.beginPath(); c.arc(ojo, -2, 6, 0, 7); c.fill(); c.fillStyle = TINTA; c.beginPath(); c.arc(ojo, -1, 3, 0, 7); c.fill(); }
-  c.beginPath(); c.arc(0, 11, 5, Math.PI, 0); c.stroke(); c.restore();
-}
+export const drawPinchon = (c: C, r: Rect, camaraX: number, t: number, quieto: boolean) =>
+  pintarMar(c, "erizo", r.x - camaraX - 6, r.y - 6 + (quieto ? 0 : Math.sin(t * 2 + r.x) * 3), r.width + 12, r.height + 12);

@@ -1,12 +1,22 @@
-/** La foca de la pelota, con dibujos provisionales por código: la foca en su témpano, la pelota, la diana del agujero, la flecha que dice qué hacer y la cuenta. */
+/** La Foca Pelotera, de la lámina `isla-foca-v1` (docs/art/isla-pinguina-v1.md): la foca en su témpano, la pelota, la diana del agujero, la flecha que dice qué hacer y la cuenta. */
 import "../../textos/zonas/minijuegos.foca";
 import { textoLienzo } from "../../textos";
+import { getImage } from "../comun/assets";
 import { AGUA, AGUJEROS, cabezazosDe, enElAire, FOCA, guia, radio, type EstadoFoca, type Pelota } from "./focaPelota.ts";
 
 type C = CanvasRenderingContext2D;
 type Vista = { x: number; ancho: number; camara: number };
 const TINTA = "#2f1d33";
-const bola = (c: C, x: number, y: number, rx: number, ry: number, color: string, giro = 0) => { c.fillStyle = color; c.beginPath(); c.ellipse(x, y, rx, ry, giro, 0, 7); c.fill(); c.stroke(); };
+export const ARTE_FOCA = "./assets/sprites/isla-foca-v1.webp";
+/** Recortes de la lámina: x, y, ancho y alto. */
+const FOCA_ARTE = {
+  cuerpo: [0, 0, 415, 247], contenta: [419, 0, 294, 242], risa: [717, 0, 294, 242], sopla: [0, 251, 294, 242], pena: [298, 251, 294, 242], pelota: [596, 251, 242, 241], aro: [842, 251, 294, 130],
+} as const;
+/** Centrada en `x`, con el pie en `y`. */
+function pieza(c: C, cual: keyof typeof FOCA_ARTE, x: number, y: number, e: number) {
+  const hoja = getImage(ARTE_FOCA), [sx, sy, sw, sh] = FOCA_ARTE[cual];
+  if (hoja.complete && hoja.naturalWidth) c.drawImage(hoja, sx, sy, sw, sh, x - sw * e / 2, y - sh * e, sw * e, sh * e);
+}
 
 function cartel(c: C, texto: string, x: number, y: number, letra: number) {
   c.font = `${letra}px "Press Start 2P", monospace`; c.textAlign = "center"; c.textBaseline = "middle";
@@ -16,33 +26,25 @@ function cartel(c: C, texto: string, x: number, y: number, letra: number) {
 }
 
 function pelota(c: C, p: Pelota, t: number, quieto: boolean) {
-  const r = radio(p), gira = quieto || p.fase === "apunta" ? 0 : t * 2;
-  c.save(); c.translate(p.x, p.y + (p.fase === "apunta" && !quieto ? -Math.abs(Math.sin(t * 7)) * 12 : p.fase === "agua" ? Math.sin(t * 5) * 4 : 0)); c.rotate(gira); c.strokeStyle = TINTA; c.lineWidth = 4;
-  ["#ff6b8b", "#fff8e9", "#ffd45f", "#fff8e9", "#4fb8e8", "#fff8e9"].forEach((color, k) => { c.fillStyle = color; c.beginPath(); c.moveTo(0, 0); c.arc(0, 0, r, k * Math.PI / 3, (k + 1) * Math.PI / 3); c.fill(); });
-  c.beginPath(); c.arc(0, 0, r, 0, 7); c.stroke(); c.fillStyle = "#fff8e9"; c.beginPath(); c.arc(0, 0, r * .24, 0, 7); c.fill(); c.stroke(); c.restore();
+  const r = radio(p), bota = p.fase === "apunta" && !quieto ? -Math.abs(Math.sin(t * 7)) * 12 : p.fase === "agua" ? Math.sin(t * 5) * 4 : 0;
+  c.save(); c.translate(p.x, p.y + bota); c.rotate(quieto || p.fase === "apunta" ? 0 : t * 2); pieza(c, "pelota", 0, r, r * 2 / 241); c.restore();
 }
 
+const CUERPO = .46, CABEZA = .36;
 function foca(c: C, estado: EstadoFoca, t: number, quieto: boolean) {
   const { pelotas, fase } = estado, mira = pelotas.find(enElAire) ?? pelotas.find((p) => p.fase === "apunta"), feliz = fase !== "juega" || pelotas.some((p) => p.fase === "vuelve"), sopla = pelotas.some((p) => p.fase === "sopla"), pena = pelotas.some((p) => p.fase === "agua");
   const bota = quieto ? 0 : feliz ? Math.abs(Math.sin(t * 10)) * 10 : Math.sin(t * 2.2) * 2, lado = mira ? Math.sign(AGUJEROS[mira.agujero] - FOCA.x) : 0;
-  c.save(); c.translate(FOCA.x, FOCA.y + 4); c.strokeStyle = TINTA; c.lineWidth = 5; c.lineJoin = "round";
-  // La cola y el cuerpo, sentada.
-  c.fillStyle = "#6f86a8"; c.beginPath(); c.moveTo(40, -18); c.quadraticCurveTo(92, -6, 104, -40); c.quadraticCurveTo(118, -18, 108, 0); c.lineTo(30, 0); c.closePath(); c.fill(); c.stroke();
-  c.fillStyle = "#8fa6c8"; c.beginPath(); c.moveTo(-58, 0); c.bezierCurveTo(-66, -70, -44, -110 - bota, 0, -112 - bota); c.bezierCurveTo(44, -110 - bota, 66, -70, 58, 0); c.closePath(); c.fill(); c.stroke();
-  c.lineWidth = 3; bola(c, 0, -38, 36, 36, "#e3edf8"); c.lineWidth = 5;
-  for (const s of [-1, 1]) { const aplaude = feliz && !quieto ? Math.sin(t * 20) * .5 : 0; c.save(); c.translate(s * 50, -58 - bota * .6); c.rotate(s * (feliz ? -1.9 + aplaude : -.35)); bola(c, 0, 20, 13, 30, "#6f86a8"); c.restore(); }
-  c.save(); c.translate(lado * 5, -128 - bota);
-  bola(c, 0, 0, 47, 41, "#8fa6c8");
-  c.fillStyle = "#ff8b9d"; c.beginPath(); c.roundRect(-40, 30, 80, 17, 8); c.fill(); c.stroke(); // La bufanda.
-  for (const s of [-1, 1]) {
-    if (feliz) { c.beginPath(); c.arc(s * 20, -4, 9, Math.PI, 0); c.stroke(); }
-    else { bola(c, s * 20, -6, 11, 13, "#fff"); c.fillStyle = TINTA; c.beginPath(); c.arc(s * 20 + lado * 4, -6 - (mira && mira.y < 150 ? 4 : -3), 6.5, 0, 7); c.fill(); }
-    c.lineWidth = 2; for (const k of [-1, 0, 1]) { c.beginPath(); c.moveTo(s * 20, 16 + k * 3); c.lineTo(s * 46, 14 + k * 8); c.stroke(); } c.lineWidth = 5;
+  c.save(); c.translate(FOCA.x, FOCA.y + 4);
+  // El pecho, y no la cola, va en el centro del témpano.
+  pieza(c, "cuerpo", 50 * CUERPO, 0, CUERPO);
+  c.save(); c.translate(lado * 4, -247 * CUERPO + 18 - bota); c.rotate(!quieto && feliz ? Math.sin(t * 14) * .06 : 0);
+  pieza(c, sopla ? "sopla" : feliz ? "risa" : pena ? "pena" : "contenta", 0, 0, CABEZA);
+  // Las pupilas van a la pelota.
+  if (!sopla && !feliz && !pena) for (const s of [-1, 1]) {
+    const x = s * 59 * CABEZA + lado * 2.5, y = -138 * CABEZA + (mira && mira.y < 150 ? -2.5 : 2.5);
+    c.fillStyle = TINTA; c.beginPath(); c.ellipse(x, y, 4.6, 5.4, 0, 0, 7); c.fill(); c.fillStyle = "#fff"; c.fillRect(x - 3, y - 3.5, 2.4, 2.4);
   }
-  c.lineWidth = 4; bola(c, -10, 14, 13, 10, "#e3edf8"); bola(c, 10, 14, 13, 10, "#e3edf8"); bola(c, 0, 5, 8, 6, TINTA);
-  if (sopla) { bola(c, lado * 6, 25, 7, 8, "#b8405e"); c.strokeStyle = "#eafcff"; for (const k of [0, 1, 2]) { c.beginPath(); c.moveTo(lado * (50 + k * 8), 10 - k * 16); c.lineTo(lado * (96 + k * 14 + Math.sin(t * 20) * 8), -8 - k * 26); c.stroke(); } }
-  else if (feliz) { c.fillStyle = "#b8405e"; c.beginPath(); c.arc(0, 21, 10, 0, Math.PI); c.fill(); c.stroke(); }
-  else if (pena) bola(c, 0, 27, 6, 6, "#b8405e");
+  if (sopla) { c.strokeStyle = "#eafcff"; c.lineWidth = 4; c.lineCap = "round"; for (const k of [0, 1, 2]) { c.beginPath(); c.moveTo(lado * (58 + k * 8), -26 - k * 16); c.lineTo(lado * (104 + k * 14 + (quieto ? 0 : Math.sin(t * 20) * 8)), -44 - k * 26); c.stroke(); } }
   c.restore(); c.restore();
 }
 
@@ -70,7 +72,8 @@ export function drawAvisosFoca(c: C, estado: EstadoFoca, vista: Vista, t: number
     if (enElAire(p) || p.fase === "apunta") {
       // La diana: se cierra según baja la pelota.
       const x = AGUJEROS[p.agujero], r = 24 + Math.max(0, AGUA - p.y) * .16 * (p.fase === "apunta" ? 0 : 1);
-      for (const [grosor, color] of [[9, TINTA], [5, p.tiro.grande ? "#ff6b8b" : "#ffd45f"]] as const) { c.strokeStyle = color; c.lineWidth = grosor; for (const e of [1, .45]) { c.beginPath(); c.ellipse(x, AGUA + 2, r * e, r * e * .32, 0, 0, 7); c.stroke(); } }
+      if (p.tiro.grande) { c.strokeStyle = "#ff6b8b"; c.lineWidth = 5; c.beginPath(); c.ellipse(x, AGUA + 2, r * 1.3, r * .46, 0, 0, 7); c.stroke(); }
+      pieza(c, "aro", x, AGUA + 2 + r * .46, r * 2.3 / 294);
       if (enElAire(p)) { c.setLineDash([6, 12]); c.strokeStyle = "rgba(255,248,233,.65)"; c.lineWidth = 4; c.beginPath(); c.moveTo(p.x, p.y + radio(p) + 6); c.lineTo(x, AGUA - 8); c.stroke(); c.setLineDash([]); }
     }
     if (p.fase !== "espera" && p.fase !== "hecha") pelota(c, p, t, quieto);

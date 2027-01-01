@@ -14,6 +14,9 @@ import { drawEnemy } from "./enemyRendering.ts";
 import { drawAmbientForeground, drawBackground } from "./backgroundRendering.ts";
 import { drawPlatform, drawAdventurePrecipices } from "./terrainRendering.ts";
 import { drawBloomBridge, drawCannon, drawCannonball, drawDeadlyWater, drawLavaJet, drawSkyLift, drawUpdraft, drawWaterEntrance, drawWaterJumper, drawWindZone } from "./hazardRendering.ts";
+import { alcance, avanzarRoer, crearRoer, hacerRatoncita, quesosEnteros, volverSiCabe } from "./roer";
+import { drawBordes, drawCabezaRaton, drawDespensa, drawFondue, drawHormiga, drawLetreros, drawMuebleDespensa, drawQuesito, drawQuesos } from "./despensaRendering";
+import { LAMINAS_TALLER } from "../taller/tallerArte";
 import { drawApple, drawBossGate, drawCatPower, drawCaveEntrance, drawCheckpoint, drawGoalCat, drawRewardBlock, drawSecretBlock, drawSecretVine, drawSticker } from "./pickupRendering.ts";
 import { drawChainGuardian, drawSecretShopDoor, drawStarAura } from "./playerFxRendering.ts";
 import { useGameInput } from "../comun/input";
@@ -227,7 +230,10 @@ export function GameCanvas({ level, hud, running, onLoseLife, onComplete, onBoss
     const puzzle = level.puzzleRooms ? createPuzzleState(level) : null;
     const sparks: SparkTrail[] = [];
     const transformacion = level.transformacion ? crearTransformacion(level.transformacion) : null;
-    const laminasForma = level.transformacion ? laminasTransformacion(level.transformacion) : null;
+    const isla = level.isla, roer = isla ? crearRoer() : null;
+    const laminasForma = level.transformacion ? laminasTransformacion(level.transformacion)
+      : isla ? { forma: getImage(LAMINAS_TALLER.raton), calderos: getImage(LAMINAS_TALLER.calderos), piezas: getImage(LAMINAS_TALLER.piezas) } : null;
+    let cajasUsadas = 0;
     const chase = level.chase ? createChaseState(level.chase) : null;
     let chaseSay: { text: string; life: number } | null = level.chase ? { text: level.chase.stops[0].talk, life: 2.6 } : null;
     let chaseCaughtAge = 0;
@@ -456,7 +462,7 @@ export function GameCanvas({ level, hud, running, onLoseLife, onComplete, onBoss
       }
       const platforms = [...getMechanicPlatforms(level, levelAge), ...supports, ...liftPlatforms];
       if (explore) platforms.push(...shortcutWalls(level, explore));
-      const delTramo = level.transformacion && transformacion ? solidosDelTramo(level.transformacion, transformacion) : [];
+      const delTramo = level.transformacion && transformacion ? solidosDelTramo(level.transformacion, transformacion) : isla && roer ? quesosEnteros(isla.quesos, roer) : [];
       platforms.push(...delTramo);
       if (puzzle) {
         if (slideCrates(puzzle, delta, player).length) callbacksRef.current.playSound("block");
@@ -505,6 +511,7 @@ export function GameCanvas({ level, hud, running, onLoseLife, onComplete, onBoss
         player.shootFx = 0.24;
         callbacksRef.current.playSound("yarn");
       }
+      const pulsaRoer = Boolean(input.shootQueued) || (shoot && !previousShoot);
       input.shootQueued = false;
       previousShoot = shoot;
 
@@ -594,10 +601,20 @@ export function GameCanvas({ level, hud, running, onLoseLife, onComplete, onBoss
         }
       }
 
+      if (isla && roer) {
+        if (avanzarRoer(player, isla.quesos, roer, pulsaRoer, shoot, delta) >= 0) callbacksRef.current.playSound("block");
+        if (volverSiCabe(player, isla.quesos, [...level.platforms, ...delTramo])) efectos.lanzar("fuente", player.x + player.width / 2, player.y + player.height - 20);
+        // Las cajas del ratón se vuelven a llenar cuando Noa se ha quedado sin él.
+        if (!player.forma) for (const block of level.rewardBlocks) {
+          if (block.reward === "cat" && hitBlocks.has(block.id) && !items.some((item) => item.id.startsWith(`${block.id}-`) && !collected.has(item.id))) hitBlocks.delete(block.id);
+        }
+        (globalThis as unknown as { __noa?: unknown }).__noa = { player, roer, hitBlocks, completed, items: items.filter((item) => !collected.has(item.id)) };
+      }
+
       for (const block of golpearCajas(player, level.rewardBlocks, hitBlocks, { y: previousY, bottom: previousBottom })) {
         callbacksRef.current.playSound("block");
         if (block.reward === "secret-vine") vineStartedFrame = frame;
-        else items.push({ id: `${block.id}-reward`, kind: block.reward, x: block.x + 4, y: block.y - 42, age: 0, rise: 0, fromBlock: true });
+        else items.push({ id: `${block.id}-reward${isla ? cajasUsadas++ : ""}`, kind: block.reward, x: block.x + 4, y: block.y - 42, age: 0, rise: 0, fromBlock: true });
       }
 
       // Pinchos y agua mortal terminan el paso; la lava hace daño y caerse reaparece sin terminarlo.
@@ -634,6 +651,7 @@ export function GameCanvas({ level, hud, running, onLoseLife, onComplete, onBoss
           if (statusRef.current) statusRef.current.textContent = t("partida.avisos.manzana.oculto");
           palabras.recoger("apple");
         } else if (item.kind === "cat") {
+          if (isla) hacerRatoncita(player);
           player.power = "cat";
           callbacksRef.current.playSound("cat");
           if (statusRef.current) statusRef.current.textContent = t("partida.avisos.gata.oculto");
@@ -1078,7 +1096,8 @@ export function GameCanvas({ level, hud, running, onLoseLife, onComplete, onBoss
       moverVista();
       const desplazaY = level.orientation === "vertical" || explore ? cameraY : 0;
       // Con «reducir movimiento» el fondo no hace paralaje: se queda quieto detrás del juego (issue 336).
-      drawBackground(context, level, motionRef.current ? 0 : cameraX, frame, raster, cameraY);
+      if (isla) drawDespensa(context, motionRef.current ? 0 : cameraX);
+      else drawBackground(context, level, motionRef.current ? 0 : cameraX, frame, raster, cameraY);
       drawDetourScenery(context, level, cameraX);
       // Velo del color oscuro del mundo entre el fondo y el juego: el decorado baja y lo que se pisa destaca (issue 325).
       drawVelo(context, acentoMundo(level.world).oscuro, VIEW_WIDTH, VIEW_HEIGHT);
@@ -1088,11 +1107,18 @@ export function GameCanvas({ level, hud, running, onLoseLife, onComplete, onBoss
       level.windZones?.forEach((zone) => drawWindZone(context, zone, cameraX, levelAge, raster));
       if (level.world === 7) level.updrafts?.forEach((zone) => drawUpdraft(context, zone, cameraX, levelAge, raster));
       if (level.world === 14) level.sandGeysers?.forEach((zone) => drawUpdraft(context, zone, cameraX, levelAge, raster));
-      level.deadlyWater?.forEach((zone) => drawDeadlyWater(context, zone, cameraX, frame, raster, level.theme));
+      level.deadlyWater?.forEach((zone) => isla ? drawFondue(context, zone, cameraX, levelAge) : drawDeadlyWater(context, zone, cameraX, frame, raster, level.theme));
       level.lavaJets?.forEach((jet) => drawLavaJet(context, jet, cameraX, levelAge, raster, level.world === 15));
       drawAdventurePrecipices(context, level, cameraX, raster.adventurePrecipices);
-      level.platforms.forEach((platform) => drawPlatform(context, platform, cameraX, level.world, player.x, frame, raster, platform.x === lastSpringX && frame - lastSpringFrame < 9));
-      drawContornos(context, level.platforms, cameraX, VIEW_WIDTH);
+      if (isla && roer) {
+        drawQuesos(context, isla.quesos, roer, player.forma ? alcance(player, isla.quesos, roer, false) : -1, cameraX, levelAge);
+        level.platforms.forEach((platform) => drawMuebleDespensa(context, platform, cameraX, platform.x === lastSpringX && frame - lastSpringFrame < 9));
+        drawBordes(context, level.platforms.filter(({ kind }) => kind === "castle-wall"), cameraX);
+        drawLetreros(context, isla.letreros, cameraX);
+      } else {
+        level.platforms.forEach((platform) => drawPlatform(context, platform, cameraX, level.world, player.x, frame, raster, platform.x === lastSpringX && frame - lastSpringFrame < 9));
+        drawContornos(context, level.platforms, cameraX, VIEW_WIDTH);
+      }
       if (level.transformacion && transformacion) solidosDelTramo(level.transformacion, transformacion).filter(({ kind }) => kind !== "puzzle-block")
         .forEach((piedra) => drawPlatform(context, piedra, cameraX, level.world, player.x, frame, raster));
       if (level.transformacion && transformacion && laminasForma) drawTransformacion(context, level.transformacion, transformacion, laminasForma, player, cameraX, levelAge, motionRef.current);
@@ -1138,6 +1164,7 @@ export function GameCanvas({ level, hud, running, onLoseLife, onComplete, onBoss
           if (hitBlocks.has(block.id)) drawSecretVine(context, x, block.y, Math.min(1, (frame - vineStartedFrame) / 70), raster.secret);
         } else {
           drawRewardBlock(context, x, block.y, hitBlocks.has(block.id), raster.collectibles);
+          if (isla && laminasForma && block.reward === "cat" && !hitBlocks.has(block.id)) drawCabezaRaton(context, laminasForma.calderos, x + 2, block.y + 8);
         }
         // Los carteles de las cajas se dibujan al final, encima de objetos y decorado (issue 317).
         if (!hitBlocks.has(block.id) && Math.abs(player.x - block.x) < 230) {
@@ -1153,7 +1180,9 @@ export function GameCanvas({ level, hud, running, onLoseLife, onComplete, onBoss
         if (x < -60 || x > VIEW_WIDTH + 20) return;
         const y = item.y + (1 - item.rise) * 48;
         const bob = Math.round(Math.sin(frame * 0.08 + item.x) * 4);
-        if (item.kind === "apple") drawApple(context, x + 4, y + bob, raster.collectibles);
+        if (isla && item.kind === "apple") drawQuesito(context, x, y + bob);
+        else if (isla && laminasForma && item.kind === "cat") drawCabezaRaton(context, laminasForma.calderos, x, y + bob);
+        else if (item.kind === "apple") drawApple(context, x + 4, y + bob, raster.collectibles);
         else if (item.kind === "cat") drawCatPower(context, x, y + bob, raster.collectibles);
         else {
           const sticker = getStickerSprite(item.id);
@@ -1166,7 +1195,8 @@ export function GameCanvas({ level, hud, running, onLoseLife, onComplete, onBoss
         // Halo rojizo en lo que hace daño (issue 325); en el paseo de los amigos nadie muerde.
         const pantallaX = enemy.x - cameraX;
         if (!restStop && enemy.active && pantallaX > -120 && pantallaX < VIEW_WIDTH + 120) drawHalo(context, pantallaX, enemy.y, enemy.width, enemy.height);
-        drawEnemy(context, hop ? { ...enemy, y: enemy.y - hop } : enemy, cameraX, !restStop && (enemy.kind === "wolf" || enemy.kind === "boar") && Math.abs(player.x - enemy.x) < 360, raster, level.world === 3 && !restStop ? wolfSleepState(enemy, levelAge) : "awake", levelAge);
+        if (isla) drawHormiga(context, enemy, cameraX, levelAge);
+        else drawEnemy(context, hop ? { ...enemy, y: enemy.y - hop } : enemy, cameraX, !restStop && (enemy.kind === "wolf" || enemy.kind === "boar") && Math.abs(player.x - enemy.x) < 360, raster, level.world === 3 && !restStop ? wolfSleepState(enemy, levelAge) : "awake", levelAge);
       });
       chainGuardians.forEach((guardian) => {
         drawHalo(context, guardian.x - cameraX, guardian.y, guardian.width, guardian.height);

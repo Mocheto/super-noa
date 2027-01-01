@@ -36,10 +36,10 @@ export const crearTransformacion = (tramo: TramoTransformacion): EstadoTransform
   bloque: tramo.bloque ? { x: tramo.bloque.x, y: tramo.bloque.y, width: tramo.bloque.width, height: tramo.bloque.height, vx: 0, vy: 0, fase: "quieto" } : null,
 });
 
-const esPared = ({ kind }: Platform) => Boolean(kind?.endsWith("wall")) || kind === "puzzle-block";
+export const esPared = ({ kind }: Platform) => Boolean(kind?.endsWith("wall")) || kind === "puzzle-block";
 
 /** Cambia de tamaño sin mover los pies; si choca con una pared, se aparta lo justo y, si ni así cabe, se queda como está. */
-function medir(player: Player, [width, height]: readonly [number, number], solidos: readonly Platform[]): boolean {
+export function medir(player: Player, [width, height]: readonly [number, number], solidos: readonly Platform[]): boolean {
   const centrada = { x: player.x + (player.width - width) / 2, y: player.y + player.height - height, width, height };
   const sobra = Math.abs(width - player.width) / 2;
   const nueva = [0, -sobra, sobra].map((aparta) => ({ ...centrada, x: centrada.x + aparta }))

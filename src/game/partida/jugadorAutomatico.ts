@@ -5,7 +5,7 @@ import type { DueloEnPartida } from "./dueloEnPartida.ts";
 import { mountEngine } from "./engineTestHarness.ts";
 import { esErizo } from "./roer.ts";
 
-export type Paso = { a?: number; /** Hasta tener los pies a esta altura o más arriba. */ sube?: number; /** Y, ya por encima, aterriza hacia aquí. */ luego?: number; roe?: boolean; salta?: boolean; /** Mantiene el salto: la abeja planea. */ vuela?: boolean; /** En el mar: se hunde, o mantiene el salto para subir. */ nada?: "baja" | "sube"; /** Parada, roe el suelo hasta esta altura. */ cava?: number; /** Espera a que el erizo vaya por aquí: `true`, puede salir. */ /** Se da por hecho en cuanto se cumple. */ hasta?: (donde: { x: number; pies: number }) => boolean; si?: (erizos: { x: number; vx: number }[]) => boolean };
+export type Paso = { a?: number; /** Hasta tener los pies a esta altura o más arriba. */ sube?: number; /** Y, ya por encima, aterriza hacia aquí. */ luego?: number; roe?: boolean; salta?: boolean; /** Mantiene el salto: la abeja planea. */ vuela?: boolean; /** En el mar: se hunde, o mantiene el salto para subir. */ nada?: "baja" | "sube"; /** Parada, roe el suelo hasta esta altura. */ cava?: number; /** Espera a que el erizo vaya por aquí: `true`, puede salir. */ /** Se da por hecho en cuanto se cumple. */ hasta?: (donde: { x: number; pies: number; /** Cuántas veces ha sonado, y pasos desde que empezó este. */ suena: (sonido: string) => number; tics: number }) => boolean; /** Entra por la ratonera en la que está. */ entra?: boolean; si?: (erizos: { x: number; vx: number }[]) => boolean };
 const TIC = 1000 / 60;
 
 export function recorrer(nivel: Level, pasos: Iterable<Paso>, { limite = 900, duelo }: { limite?: number; duelo?: DueloEnPartida } = {}) {
@@ -19,6 +19,7 @@ export function recorrer(nivel: Level, pasos: Iterable<Paso>, { limite = 900, du
     for (const paso of pasos) {
       n += 1;
       let tics = 0;
+      const suena = (sonido: string) => motor.events.filter((evento) => evento === sonido).length;
       for (; tics < limite && motor.pending.size && !acabada(); tics++) {
         const { x, pies } = donde(), firme = Math.abs(pies - antes.pies) < .01;
         enElAire = firme ? 0 : enElAire + 1;
@@ -27,7 +28,7 @@ export function recorrer(nivel: Level, pasos: Iterable<Paso>, { limite = 900, du
         const llega = Math.abs(lejos) < 14, frenada = (x - antes.x) * 5, dir = llega || Math.abs(lejos) < Math.abs(frenada) && lejos * frenada > 0 ? 0 : Math.sign(lejos);
         quieto = dir && Math.abs(x - antes.x) < .01 ? quieto + 1 : 0;
         antes = { x, pies };
-        const listo = paso.hasta && paso.a === undefined ? paso.hasta({ x, pies }) : paso.hasta?.({ x, pies }) || (paso.si ? paso.si(motor.drawnEnemies.map(({ enemy }) => enemy).filter(esErizo)) : paso.sube !== undefined ? pies <= paso.sube + 1 && pisa > 1 : paso.cava ? pies >= paso.cava - 1 && pisa > 1 : llega && pisa > 1);
+        const listo = paso.hasta && paso.a === undefined ? paso.hasta({ x, pies, suena, tics }) : paso.hasta?.({ x, pies, suena, tics }) || (paso.si ? paso.si(motor.drawnEnemies.map(({ enemy }) => enemy).filter(esErizo)) : paso.sube !== undefined ? pies <= paso.sube + 1 && pisa > 1 : paso.cava ? pies >= paso.cava - 1 && pisa > 1 : llega && pisa > 1);
         if (listo && tics > 2) break;
         input.left = dir < 0; input.right = dir > 0;
         // Una hormiga delante se salta, como haría Noa.
@@ -38,6 +39,7 @@ export function recorrer(nivel: Level, pasos: Iterable<Paso>, { limite = 900, du
         if (empuja && enElAire === 24 && (paso.sube === undefined ? !llega : pies > paso.sube)) input.jumpQueued = true;
         input.jump = paso.vuela && pisa < 1 || empuja && (pisa > 2 || enElAire > 0 && enElAire < 40) && !(paso.sube !== undefined && pies <= paso.sube + 1);
         input.shoot = Boolean(paso.roe);
+        if (paso.entra && tics === 1) input.enterQueued = true;
         if (paso.nada) { input.jump = paso.nada === "sube"; input.jumpQueued = false; }
         if (paso.cava && tics % 14 === 0) input.shootQueued = true;
         ahora += TIC;

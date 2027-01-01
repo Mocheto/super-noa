@@ -12,6 +12,7 @@ export type Camara = { x: number; y: number };
 
 /** Altura del suelo de la meta: la plataforma bajo `goalX` (la más alta en el mundo 8 y en vertical). */
 export function superficieMeta(level: Level): number {
+  if (level.isla?.libre) return level.goalY!;
   if (level.isla?.mar) return level.goalY ?? level.isla.mar.y - 20;
   const debajo = level.platforms.filter((platform) => level.goalX >= platform.x && level.goalX <= platform.x + platform.width);
   return level.world === 8 || level.orientation === "vertical"
@@ -31,6 +32,7 @@ export const encuadreVertical = (level: Level, y: number) => Math.max(0, Math.mi
 
 /** Cámara al empezar: abajo del todo en vertical, sobre Noa en exploración y arriba en el resto. */
 export function camaraInicial(level: Level, player: Player): Camara {
+  if (level.isla?.libre) return exploreCameraTarget(level, player, { width: VIEW_WIDTH, height: VIEW_HEIGHT });
   return {
     x: 0,
     y: level.isla?.mar ? encuadreVertical(level, level.start.y) : level.orientation === "vertical" ? Math.max(0, (level.height ?? VIEW_HEIGHT) - VIEW_HEIGHT)
@@ -49,7 +51,8 @@ export function seguirCamara(level: Level, player: Player, camara: Camara, delta
     x += (target.x - x) * Math.min(1, delta * 9);
     y += (target.y - y) * Math.min(1, delta * 7);
   } else {
-    const objetivo = opciones.salaX ?? player.x - 330;
+    // En los toboganes que bajan hacia la izquierda, lo que hay que ver está a ese lado.
+    const objetivo = opciones.salaX ?? player.x - (level.isla?.extra?.tipo === "tobogan" && player.facing < 0 ? 590 : 330);
     x += (Math.max(0, Math.min(level.width - VIEW_WIDTH, objetivo)) - x) * Math.min(1, delta * (opciones.salaX !== null ? 9 : 5));
   }
   // En el mar de la pingüina sube y baja con ella.

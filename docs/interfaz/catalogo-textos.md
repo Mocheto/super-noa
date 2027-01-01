@@ -21,7 +21,7 @@ Zonas actuales: `partida`, `ventanas`, `inicio`, `mapa`, `coleccion`, `duelos`, 
 Para que el bloque principal no cargue los textos de pantallas que aún no se han abierto (issue [Cargar los textos por zona sin que Noa vea nunca una clave](https://github.com/Mocheto/super-noa/issues/301)), las zonas se reparten así:
 
 - **Base** (`es/base.ts`, siempre cargadas): `partida`, `ventanas`, `inicio`, `mapa`, `coleccion`, `adultos`, `pantallas`, `temas`, `mundos`, `caminos`, `pegatinas`, `guardianes` (los leen el álbum y el mapa) y `minijuegos.tienda`.
-- **Diferidas** (`src/textos/zonas/`): `duelos`, `amigos`, `casa`, `trajes` y cada minijuego: `minijuegos.comun`, `.abeja`, `.tambor`, `.merienda`, `.vuelo`, `.nido`, `.ruta` (y los demás duelos de lienzo), `.gatitos` y `.avioneta`.
+- **Diferidas** (`src/textos/zonas/`): `duelos`, `amigos`, `casa`, `trajes`, `letras`, las de las páginas aparte (`adultos.revision`, `adultos.sonidos`) y cada minijuego: `minijuegos.comun`, `.abeja`, `.tambor`, `.merienda`, `.vuelo`, `.nido`, `.ruta` (y los demás duelos de lienzo), `.gatitos` y `.avioneta`.
 
 Una zona diferida se registra cuando se evalúa el módulo que la usa, porque ese módulo la importa con un `import` estático de efecto, por ejemplo `import "../textos/zonas/duelos";`. En ESM las dependencias se evalúan antes, así que la zona está registrada antes de cualquier `t()` y viaja en el mismo bloque que su pantalla, y `t()` sigue siendo síncrono. Si aun así se pide una clave de una zona sin cargar, en desarrollo y en las pruebas `t()` falla en el acto; en producción devuelve una cadena vacía y lo avisa en la consola. Noa ve un hueco, nunca la clave.
 

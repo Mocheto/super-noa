@@ -98,10 +98,10 @@ export function textosSueltos(archivo: string, codigo: string): TextoSuelto[] {
   return encontrados;
 }
 
-/** Recorre `src/App.tsx` y los archivos de `src/game/` y `src/revision/` que no son pruebas, y agrupa los textos sueltos por archivo. */
+/** Recorre `src/App.tsx` y los archivos de `src/game/`, `src/revision/` y `src/sonidos/` que no son pruebas, y agrupa los textos sueltos por archivo. */
 export function textosSueltosPorArchivo(raiz: URL): Map<string, TextoSuelto[]> {
   const de = (carpeta: string) => readdirSync(new URL(`${carpeta}/`, raiz), { recursive: true, encoding: "utf8" }).filter((nombre) => /\.tsx?$/.test(nombre) && !/\.test\./.test(nombre)).map((nombre) => `${carpeta}/${nombre}`);
-  const archivos = ["App.tsx", ...de("game"), ...de("revision")];
+  const archivos = ["App.tsx", ...de("game"), ...de("revision"), ...de("sonidos")];
   const resultado = new Map<string, TextoSuelto[]>();
   for (const archivo of archivos) {
     const nombre = archivo.split("/").pop() ?? archivo;

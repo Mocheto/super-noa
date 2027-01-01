@@ -5,6 +5,7 @@ import { nivelesCampana } from "../niveles/nivelesIndice.ts";
 import { accionesProgreso as a, completarPantalla } from "./progressAcciones.ts";
 import { emptyProgress, parseProgress, serializeProgress, type Progress } from "./progress.ts";
 import { campaignUnlockIndex } from "../niveles/routes.ts";
+import { calderoDe } from "./calderos.ts";
 
 const nivel = (id: string) => nivelesCampana.find((level) => level.id === id)!;
 const ejemplo: Progress = { ...emptyProgress, unlocked: 2, stickers: ["sticker-1-1"], levelStats: { "1-1": { completed: true, bestApples: 4, flawless: false } } };
@@ -97,4 +98,14 @@ test("ninguna acción toca el progreso que recibe", () => {
   a.terminarVuelo(ejemplo, 2);
   a.amistad(ejemplo, "wolf");
   assert.equal(JSON.stringify(ejemplo), copia);
+});
+
+test("el caldero de una pantalla burbujea hasta superarla transformada, aunque se superara antes", () => {
+  const level = nivel("6-1"), final = { stickers: [], apples: 0 };
+  const antes = completarPantalla(emptyProgress, level, final, { sinCaer: false, reto: false });
+  assert.deepEqual(calderoDe("6-1", true, antes.transformadas), { forma: "raton", burbujea: true });
+  const ahora = completarPantalla(antes, level, final, { sinCaer: false, reto: false, transformada: true });
+  assert.equal(calderoDe("6-1", true, parseProgress(serializeProgress(ahora)).transformadas)!.burbujea, false);
+  assert.deepEqual([calderoDe("6-1", false), calderoDe("6-2", true)], [null, null]);
+  assert.equal(parseProgress(serializeProgress({ ...ahora, transformadas: ["9-9", 3] as unknown as string[] })).transformadas, undefined);
 });

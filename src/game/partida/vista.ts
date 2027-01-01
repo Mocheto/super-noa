@@ -8,8 +8,8 @@ import { VIEW_WIDTH } from "./constants.ts";
 export const ANCHO_VERTICAL = 720;
 export const vista = { izquierda: 0, derecha: VIEW_WIDTH };
 
-/** Dónde empieza la ventana para que Noa quede a un 40 % de su ancho, sin salirse del lienzo. */
-export const recorteObjetivo = (noaX: number, ancho = ANCHO_VERTICAL) => Math.max(0, Math.min(VIEW_WIDTH - ancho, noaX - ancho * .4));
+/** Dónde empieza la ventana para que Noa quede a un 40 % de su ancho (o a `sitio`), sin salirse del lienzo. */
+export const recorteObjetivo = (noaX: number, ancho = ANCHO_VERTICAL, sitio = .4) => Math.max(0, Math.min(VIEW_WIDTH - ancho, noaX - ancho * sitio));
 
 export function ponerVista(izquierda: number, ancho: number) {
   vista.izquierda = izquierda;

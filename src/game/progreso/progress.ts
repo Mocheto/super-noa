@@ -3,8 +3,6 @@ import { campaignLevels, campaignUnlockIndex } from "../niveles/routes.ts";
 import { readStorage, writeStorage } from "./storage.ts";
 import { normalizeSecretShops, type SecretShopVisits } from "../minijuegos/secretShopProgress.ts";
 import { normalizeDetours, type DetourProgress } from "../niveles/detourProgress.ts";
-import { normalizeRestStops, type RestStopProgress } from "../niveles/restStopProgress.ts";
-import { normalizeFriends, type FriendProgress } from "./friendProgress.ts";
 import { normalizeAvioneta, type AvionetaProgress } from "../minijuegos/avioneta.ts";
 import { DECORACION_DE_SIEMPRE, normalizeCasa, type CasaProgress } from "../casa/casaProgreso.ts";
 import { normalizeRegalos, regalosAtrasados, type RegalosProgress } from "./regalos.ts";
@@ -20,9 +18,9 @@ export const SAVE_VERSION = 2;
 const campaignLevelCount = campaignLevels.length;
 
 export type LevelStats = Record<string, { completed: boolean; bestApples: number; flawless?: boolean }>;
-export type Progress = { unlocked: number; levelStats: LevelStats; stickers: string[]; secretUnlocked: boolean; waterUnlocked: boolean; bossChallenges: Record<string, boolean>; totalApples?: number; achievedAt?: string | null; secretShops?: SecretShopVisits; detours?: DetourProgress; restStops?: RestStopProgress; friends?: FriendProgress; avioneta?: AvionetaProgress; casa?: CasaProgress; regalos?: RegalosProgress; puesto?: PuestoProgress; encargos?: EncargosProgress; traje?: TrajeId; transformadas?: string[] };
+export type Progress = { unlocked: number; levelStats: LevelStats; stickers: string[]; secretUnlocked: boolean; waterUnlocked: boolean; bossChallenges: Record<string, boolean>; totalApples?: number; achievedAt?: string | null; secretShops?: SecretShopVisits; detours?: DetourProgress; avioneta?: AvionetaProgress; casa?: CasaProgress; regalos?: RegalosProgress; puesto?: PuestoProgress; encargos?: EncargosProgress; traje?: TrajeId; transformadas?: string[] };
 
-export const emptyProgress: Progress = { unlocked: 0, levelStats: {}, stickers: [], secretUnlocked: false, waterUnlocked: false, bossChallenges: {}, totalApples: 0, achievedAt: null, secretShops: {}, detours: {}, restStops: {}, friends: {} };
+export const emptyProgress: Progress = { unlocked: 0, levelStats: {}, stickers: [], secretUnlocked: false, waterUnlocked: false, bossChallenges: {}, totalApples: 0, achievedAt: null, secretShops: {}, detours: {} };
 
 export function normalizeProgressDate(value: unknown): string | null {
   if (typeof value !== "string") return null;
@@ -51,7 +49,7 @@ export function lifetimeApples(progress: Progress): number {
 }
 
 export function resetCampaignProgress(current: Progress): Progress {
-  return { ...emptyProgress, levelStats: {}, stickers: [], bossChallenges: {}, secretShops: {}, detours: {}, restStops: {}, friends: {}, totalApples: lifetimeApples(current), achievedAt: normalizeProgressDate(current.achievedAt) };
+  return { ...emptyProgress, levelStats: {}, stickers: [], bossChallenges: {}, secretShops: {}, detours: {}, totalApples: lifetimeApples(current), achievedAt: normalizeProgressDate(current.achievedAt) };
 }
 
 export function progressMilestone(current: Progress, next: Progress, now = new Date().toISOString()): Progress {
@@ -136,8 +134,6 @@ export function parseProgress(raw: string | null): Progress {
       achievedAt: normalizeProgressDate(saved.achievedAt),
       secretShops: normalizeSecretShops(saved.secretShops),
       detours: normalizeDetours(saved.detours),
-      restStops: normalizeRestStops(saved.restStops),
-      friends: normalizeFriends(saved.friends),
       ...(normalizeAvioneta(saved.avioneta) ? { avioneta: normalizeAvioneta(saved.avioneta) } : {}),
       ...(normalizeCasa(saved.casa) ? { casa: normalizeCasa(saved.casa) } : {}),
       ...regalosGuardados(saved, levelStats),
@@ -151,7 +147,7 @@ export function parseProgress(raw: string | null): Progress {
   }
 }
 
-export const serializeProgress = (progress: Progress) => JSON.stringify({ version: SAVE_VERSION, regalosDesde: MARCA_REGALOS, ...progress, totalApples: lifetimeApples(progress), achievedAt: normalizeProgressDate(progress.achievedAt), secretShops: normalizeSecretShops(progress.secretShops), detours: normalizeDetours(progress.detours), restStops: normalizeRestStops(progress.restStops), friends: normalizeFriends(progress.friends), casa: normalizeCasa(progress.casa), regalos: normalizeRegalos(progress.regalos), puesto: normalizePuesto(progress.puesto), encargos: normalizeEncargos(progress.encargos), traje: normalizeTraje(progress.traje) });
+export const serializeProgress = (progress: Progress) => JSON.stringify({ version: SAVE_VERSION, regalosDesde: MARCA_REGALOS, ...progress, totalApples: lifetimeApples(progress), achievedAt: normalizeProgressDate(progress.achievedAt), secretShops: normalizeSecretShops(progress.secretShops), detours: normalizeDetours(progress.detours), casa: normalizeCasa(progress.casa), regalos: normalizeRegalos(progress.regalos), puesto: normalizePuesto(progress.puesto), encargos: normalizeEncargos(progress.encargos), traje: normalizeTraje(progress.traje) });
 
 export function readProgress(): Progress {
   return parseProgress(readStorage(STORAGE_KEY));
@@ -185,7 +181,7 @@ const instante = (fecha: string | null | undefined) => {
 
 /**
  * Junta lo de esta pestaña con lo que acaba de guardar otra, sin perder nada de ninguna: la campaña nunca retrocede
- * (pantallas, manzanas, pegatinas, duelos, tiendas, desvíos, paseos, amigos y avioneta) y la casa es la de
+ * (pantallas, manzanas, pegatinas, duelos, tiendas, desvíos y avioneta) y la casa es la de
  * `calculadoEn` más reciente. Solo para cuando esta pestaña tiene cambios sin guardar; si no, se adopta lo de la otra
  * tal cual (así «Borrar progreso» en una pestaña también borra en la otra).
  */

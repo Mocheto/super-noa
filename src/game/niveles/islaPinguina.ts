@@ -2,7 +2,7 @@
 import type { Enemy, Level, Rect } from "../comun/types";
 import { conTextos } from "../../textos/index.ts";
 
-// Van con la H de hielo: la P es de los paseos.
+// Van con la H de hielo.
 /** El agua y lo alto del hielo por el que se anda. */
 const MAR = 560, HIELO = 540, ALTO = 1100;
 const de = (x: number, hasta: number, y: number, abajo: number): Rect => ({ x, y, width: hasta - x, height: abajo - y });

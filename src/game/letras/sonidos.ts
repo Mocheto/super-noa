@@ -22,10 +22,15 @@ export const GRUPOS_DE_SONIDOS = {
     "silaba-pe", "silaba-pi", "silaba-po", "silaba-pu", "silaba-la", "silaba-le",
     "silaba-li", "silaba-lo", "silaba-lu", "silaba-sa", "silaba-se", "silaba-si",
     "silaba-so", "silaba-su",
+    "silaba-be", "silaba-ja", "silaba-ri", "silaba-zo", "silaba-gua", "silaba-na",
+    "silaba-va", "silaba-ta", "silaba-bo", "silaba-pul", "silaba-lan", "silaba-cha",
+    "silaba-re",
   ],
   palabras: [
     "palabra-oso", "palabra-sol", "palabra-mapa", "palabra-mama", "palabra-papa", "palabra-mesa",
     "palabra-sala", "palabra-pala", "palabra-sopa", "palabra-paloma",
+    "palabra-abeja", "palabra-erizo", "palabra-iguana", "palabra-uva", "palabra-seta", "palabra-lobo",
+    "palabra-mar", "palabra-pez", "palabra-pulpo", "palabra-lancha", "palabra-sirena",
   ],
 } as const;
 

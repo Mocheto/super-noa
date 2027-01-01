@@ -20,12 +20,12 @@ Super Noa es un juego React/Vite de plataformas dibujado sobre Canvas 2D. `src/A
 | Avioneta, fiesta de los gatitos, tienda secreta, juegos de ritmo y salas-rompecabezas | `src/game/minijuegos/` | [minijuegos](docs/arquitectura/minijuegos.md) |
 | Habitación, cuidados, decoración, vestidor, fotos, jardín, madriguera, pecera y jaula | `src/game/casa/` | [casa](docs/arquitectura/casa.md) |
 | Claro, animales, copas y estanque | `src/game/bosque/` | [bosque](docs/arquitectura/bosque.md) |
-| Guardado y copia, regalos, trajes, pegatinas, amigos y tablón con su servidor | `src/game/progreso/` | [progreso](docs/arquitectura/progreso.md) |
+| Guardado y copia, regalos, trajes, pegatinas, amigos y tablón con su servidor | `src/game/progreso/`, `server/` | [progreso](docs/arquitectura/progreso.md) y [tablón](docs/arquitectura/tablon.md) |
 | Ventanas, HUD, ajustes, pausa e iconos | `src/game/interfaz/` | [interfaz](docs/arquitectura/interfaz.md) |
 | Cuentos para aprender a leer: sonidos de las letras y su voz | `src/game/letras/`, `src/sonidos/` | [letras](docs/arquitectura/letras.md) |
 | Carga de recursos, audio, música, entrada, mando, temporizadores y tipos | `src/game/comun/` | [comun](docs/arquitectura/comun.md) |
 
-Un módulo nuevo va a la carpeta de su zona y se explica en su documento, en una o dos frases: qué decide y lo que no se ve leyendo el código. Las especificaciones de la casa están en `docs/casa/`, el arte en `docs/art/` y el vocabulario en `GLOSSARY.md`.
+Un módulo nuevo va a la carpeta de su zona y se explica en su documento, en una o dos frases: qué decide y lo que no se ve leyendo el código. El `README.md` es solo la portada: no lleva cifras del juego (mundos, pantallas, pegatinas) ni cómo funciona una zona; eso va en su documento, y las cifras, en los datos. Las especificaciones de la casa están en `docs/casa/`, el arte en `docs/art/` y el vocabulario en `GLOSSARY.md`.
 
 ## Reglas
 

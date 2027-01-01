@@ -6,3 +6,12 @@
 - `src/game/interfaz/ventanasDiferidas.ts`: las ventanas que no hacen falta para arrancar (álbum, ajustes, ayuda, créditos, tablón y las de resultado, en `VentanasDeResultado.tsx`), cada una en su trozo. `PRECARGAS` dice cuáles se adelantan en cada pantalla con el navegador en reposo. Una ventana nueva se añade aquí y no se importa directamente desde `App.tsx`.
 - `public/assets/`: ilustraciones por mundo, atlas, sprites, hojas de animación, música y arte de la tienda.
 - `src/game/comun/arteDeMundo.ts`: qué fondo, losetas, terreno, personajes y láminas propias usa cada mundo, con lo que cambian el decorado (`ARTE_DE_TEMA`) y la isla. `assets.ts` los carga; un mundo nuevo se añade en la tabla, no con otra condición por su número.
+
+## Arte y música que salen de un programa
+
+Cada generador de `scripts/` reescribe sus archivos de `public/assets/`; casi todos, con `--check`, solo comprueban que coinciden. Los de dibujos necesitan `cwebp`/`dwebp` (libwebp), y los de música, FFmpeg.
+
+- `build-mechanic-sprites.mjs`: las piezas de las mecánicas (flores, puentes, aire, barcos, niebla); `--contact-sheet` las junta en una imagen para verlas. Los recortes conservan la superficie que se pisa.
+- `build-castle-hound.mjs` y `build-flying-dragon.mjs`: el perrito del castillo y el dragón volador.
+- `build-secret-shop-art.mjs` y `build-shop-world-cats.mjs`: la tienda secreta y los gatitos de cada tienda (el segundo, con `node --experimental-strip-types`).
+- `build-adventure-music.mjs` (`--only=<nombre>` para una sola pista) y `build-star-music.mjs`: las canciones de las aventuras y la de las estrellas. `build-castle-music.mjs`, `build-dinosaur-music.mjs` y `build-water-music.mjs` hacen las del castillo, los dinosaurios y la laguna, sin `--check`.

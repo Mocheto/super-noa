@@ -941,6 +941,17 @@ _Avoid_: Fichero de traducciones, strings, literales
 Nombre estable con el que se pide un texto al catálogo; no cambia aunque cambie la redacción ni el idioma.
 _Avoid_: ID de texto, etiqueta
 
+## Libros de letras
+
+**Libro de letras**:
+Un cuento de una temática (bosque, mar…) para aprender a leer y escribir, con sus letras, sus palabras y una estrella por cada juego acabado. Se llega desde el botón LETRAS del mapa. No es el cuento que Noa lee a los gatitos en la casa.
+
+**Juego del libro**:
+Uno de los que practican las letras de ese libro: dibujarla, tocar la que suena, buscar su dibujo y juntar sílabas.
+
+**Juego común**:
+Uno de los que se repiten en todos los libros con las palabras de cada uno: lee y toca, por cuál empieza y el sonido perdido.
+
 ## Tablón mundial
 
 **Tablón mundial**:

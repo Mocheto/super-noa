@@ -16,7 +16,7 @@ import type { Temporizadores } from "../comun/temporizadores";
 import { useEfimero } from "../comun/useTemporizadores";
 
 export function useVisitante({
-  temporizadores, sonidoRef, casaRef, guardar, ajustes, levelStats, activo, enJardin, noche, reduceMotion, onAmistad, cerrarPlato, alEntrar,
+  temporizadores, sonidoRef, casaRef, guardar, ajustes, levelStats, activo, enJardin, noche, reduceMotion, cerrarPlato, alEntrar,
 }: {
   temporizadores: Temporizadores;
   sonidoRef: RefObject<SonidoCasa | null>;
@@ -29,7 +29,6 @@ export function useVisitante({
   enJardin: boolean;
   noche: boolean;
   reduceMotion: boolean;
-  onAmistad?: (animal: string) => void;
   /** Cierra el abanico de comidas del plato. */
   cerrarPlato: () => void;
   /** Ya ha entrado en el jardín: los gatitos de allí van a olerlo. */
@@ -111,7 +110,6 @@ export function useVisitante({
     cerrarPlato();
     if (!visita || visita.fase !== "dentro") return;
     const resultado = darDeComerAlVisitante(visita.animal, comida, Boolean(visita.corazon));
-    if (resultado.corazon) onAmistad?.(visita.animal);
     if (resultado.favorita) sonidoRef.current?.golpeBano("campanita");
     else sonidoRef.current?.bote();
     setVisita(haComido(visita, resultado.corazon));

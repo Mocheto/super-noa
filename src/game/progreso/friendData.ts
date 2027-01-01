@@ -4,9 +4,7 @@ import type { Enemy } from "../comun/types";
 export type FriendFood = "apple" | "acorn" | "flower";
 export type FriendDatos = { kind: Enemy["kind"]; world: number; favoriteFood: FriendFood };
 
-export const MAX_HEARTS = 5;
-
-/** Amigos tal como se declaran: sin textos. Nombre, si muerde y consejo salen del catálogo (`amigos.<tipo>.nombre.rotulo`, `.muerde.juntos`, `.consejo.juntos`). */
+/** Amigos tal como se declaran: sin textos. El nombre sale del catálogo (`amigos.<tipo>.nombre.rotulo`). */
 export const friendData: FriendDatos[] = [
   { kind: "slime", world: 1, favoriteFood: "apple" },
   { kind: "beetle", world: 1, favoriteFood: "flower" },

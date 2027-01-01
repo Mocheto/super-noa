@@ -11,7 +11,7 @@ import type { IslaId, Level } from "../comun/types";
  * `nivelesIndiceDatos.ts` se genera desde `levels.ts` con `npm run niveles:indice` y no se edita a mano;
  * `nivelesIndice.test.ts` falla si se queda desfasado.
  */
-export type NivelResumen = Pick<Level, "id" | "world" | "screen" | "title" | "subtitle" | "theme" | "orientation" | "boss" | "detour" | "restStop" | "checkpoints" | "verticalCheckpoints"> & {
+export type NivelResumen = Pick<Level, "id" | "world" | "screen" | "title" | "subtitle" | "theme" | "orientation" | "boss" | "detour" | "checkpoints" | "verticalCheckpoints"> & {
   /** Solo cuántas salas tiene (para el HUD), no cómo son. */
   puzzleRooms?: object[];
   /** La juega `SueloLavaGame`, no el lienzo de la campaña. */
@@ -44,7 +44,6 @@ export function resumenDeNivel(level: Level): NivelResumenDatos {
     resumen.route = { ...route };
   }
   if (level.detour) resumen.detour = level.detour;
-  if (level.restStop !== undefined) resumen.restStop = level.restStop;
   if (level.isla) resumen.isla = { id: level.isla.id };
   if (level.secretShop) resumen.secretShop = { id: level.secretShop.id };
   if (level.detourEntrance) resumen.detourEntrance = { id: level.detourEntrance.id };

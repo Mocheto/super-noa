@@ -22,7 +22,17 @@ body {
   min-width: 320px;
   min-height: 100vh;
   overflow-x: hidden;
+  /* Es un juego: al dejar el dedo puesto, el iPhone no elige textos ni abre menús (Safari solo entiende el prefijo). */
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
 }
+
+/* Tocar deprisa dos veces no amplía la página; con dos dedos sí se puede. */
+html, button { touch-action: manipulation; }
+
+/* Donde se escribe, el texto sí se elige: sin esto, en el iPhone no se podría escribir. */
+input, textarea { -webkit-user-select: text; user-select: text; }
 
 button, a { font: inherit; }
 

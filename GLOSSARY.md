@@ -23,24 +23,12 @@ Lo contrario de la repetición que nota la jugadora: que pantallas seguidas se j
 Forma en que se recorre una pantalla. La horizontal clásica (avanzar hasta la bandera) es la forma por defecto; los formatos nuevos son vertical, exploración, sala-rompecabezas y persecución amable. La regla de no repetir formato seguido solo se aplica a los formatos nuevos. Un mundo cuya mecánica ya es la forma de la pantalla (subir en el cielo, nadar) no cuenta para esa regla.
 _Avoid_: Tipo de nivel, modo
 
-**Paseo de los amigos**:
-Pantalla de descanso corta y opcional tras el guardián de un mundo, sin peligros, en la que los animales y enemigos de ese mundo aparecen como amigos y se dejan saludar.
-_Avoid_: Pantalla de bonus, nivel de descanso, desvío (son los caminos secretos)
-
-**Amigo saludado**:
-Animal o enemigo de un mundo al que Noa se ha acercado en su paseo de los amigos; queda apuntado para el álbum.
-_Avoid_: Amigo del cielo (es de la avioneta), mascota
-
-**Visita**:
-Vista de un amigo en la pestaña Amigos de la colección, donde Noa puede acariciarlo, darle de comer o preguntarle si muerde.
-_Avoid_: Tamagochi, ficha, mascota
-
 **Corazón de amistad**:
-Lo que gana un amigo o un gatito de la casa cuando Noa lo cuida. Nunca se pierde.
+Lo que gana un gatito de la casa cuando Noa lo cuida. Nunca se pierde.
 _Avoid_: Nivel de amistad, puntos
 
 **Mejor amigo**:
-Amigo o gatito de la casa que ha reunido cinco corazones de amistad.
+Gatito de la casa que ha reunido cinco corazones de amistad.
 
 **Tramo**:
 Cada una de las cuatro partes en que se ordena una pantalla: presentación, desarrollo, giro y remate.
@@ -146,7 +134,7 @@ Gatito de la casa que está en la habitación, a la vista. Como mucho cinco a la
 
 **De paseo**:
 Gatito de la casa que Noa ha sacado de la habitación para dejar sitio a otro. No se pierde: sus necesidades se quedan como estaban y sus corazones siguen ahí hasta que vuelve.
-_Avoid_: Oculto, guardado, fuera; no confundir con el «Paseo de los amigos», que es una pantalla
+_Avoid_: Oculto, guardado, fuera
 
 **Llegada**:
 Escena corta en que un gatito recién rescatado entra en la casa por primera vez.
@@ -179,7 +167,7 @@ _Avoid_: Tiempo (se confunde con el reloj)
 
 **Deambular**:
 Lo que hace un gatito de la casa por su cuenta: andar por todo el suelo de la habitación, en cualquier dirección y con profundidad, hacia un sitio cualquiera o hacia un sitio de interés (cama, rascador, ventana).
-_Avoid_: Pasear (reservado al «Paseo de los amigos»), patrullar
+_Avoid_: Pasear, patrullar
 
 **Foto de la casa**:
 Lo que guarda Noa al pulsar el marco de la bandeja: la habitación tal como se ve en ese momento, con sus gatitos. Se mira en la pestaña «FOTOS» del álbum; se guardan las doce últimas.
@@ -290,8 +278,8 @@ Sitio del jardín donde crece una flor que Noa riega con la regadera, una vez al
 _Avoid_: Maceta, jardinera
 
 **Visitante**:
-Animal amigo, de una pantalla que Noa ya ha completado, que llama a la puerta de la casa y pasa un rato en el jardín. Noa lo saluda y le da de comer; con su comida favorita gana un corazón de amistad. Como mucho uno al día.
-_Avoid_: Visita (es la vista de la pestaña Amigos), invitado, mascota
+Animal amigo, de una pantalla que Noa ya ha completado, que llama a la puerta de la casa y pasa un rato en el jardín. Noa lo saluda y le da de comer; con su comida favorita sale un corazón. Como mucho uno al día.
+_Avoid_: Visita, invitado, mascota
 
 **Ampliación**:
 Trozo añadido a un lado de una estancia, al que se llega deslizando la vista y que sigue siendo parte de ella. La habitación tiene a la izquierda la pecera y la jaula de hámsters (los gatitos andan por parte de ella) y a la derecha la alcoba de Noa; el jardín tiene la madriguera a la izquierda y el portillo del bosque a la derecha.

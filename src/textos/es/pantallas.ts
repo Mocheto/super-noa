@@ -315,6 +315,18 @@ export const pantallas = {
     titulo: { rotulo: "LA MESA", juntos: "La mesa del gran banquete" },
     pista: { rotulo: "{pictograma:erizo} DOS ERIZOS", juntos: "No te comas las balsas de queso de la fondue. Después, escóndete de los dos erizos y busca la salida del queso laberinto." },
   },
+  "D-1": {
+    titulo: { rotulo: "LOS GLOBOS", juntos: "Los globos del volcán" },
+    pista: { rotulo: "{pictograma:aire} SOPLA Y SUBE", juntos: "Sube a un globo y mantén el botón del fuego: avanza mientras soplas y, al soltar, se enfría y vuelve." },
+  },
+  "D-2": {
+    titulo: { rotulo: "LA TORRE ROJA", juntos: "La torre roja del volcán" },
+    pista: { rotulo: "{pictograma:aire} SUELTA Y ESPERA", juntos: "Sube de piso en piso. Si pasa un dragón, suelta el botón y espera. Para abrir la trampilla hay que encender el fuego." },
+  },
+  "D-3": {
+    titulo: { rotulo: "LA CALDERA", juntos: "La caldera del volcán" },
+    pista: { rotulo: "{pictograma:aire} DE GLOBO A GLOBO", juntos: "Salta de un globo a otro. Los del aro dorado se llaman soplando desde lejos. Al final espera un dragón muy resfriado." },
+  },
   "S-1": {
     titulo: { rotulo: "NUBES", juntos: "El reino secreto de las nubes" },
     pista: { rotulo: "{pictograma:aire} SUBE POR EL AIRE", juntos: "Entra en las columnas de aire: suben suave. Sal a un lado para bajar." },

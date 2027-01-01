@@ -59,6 +59,14 @@ test("las pantallas de las islas se abren desde su mapa", async ({ page }) => {
   await boton(page, "Pausa").click();
   await boton(page, "MAPA").click();
   await expect(boton(page, "Isla de la ratoncita")).toBeVisible();
+  await boton(page, "Isla de la dragoncita").click();
+  await page.getByRole("button", { name: /^Jugar / }).first().click();
+  await expect(page.locator("canvas").first()).toBeVisible();
+  await page.keyboard.down("ArrowRight");
+  await page.waitForTimeout(1_500);
+  await page.keyboard.up("ArrowRight");
+  await boton(page, "Pausa").click();
+  await boton(page, "MAPA").click();
   await boton(page, "MAPA").click();
   await expect(boton(page, "CASA")).toBeVisible();
 });

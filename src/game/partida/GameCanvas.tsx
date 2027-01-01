@@ -15,8 +15,7 @@ import { drawAmbientForeground, drawBackground } from "./backgroundRendering.ts"
 import { drawPlatform, drawAdventurePrecipices } from "./terrainRendering.ts";
 import { drawBloomBridge, drawCannon, drawCannonball, drawDeadlyWater, drawLavaJet, drawSkyLift, drawUpdraft, drawWaterEntrance, drawWaterJumper, drawWindZone } from "./hazardRendering.ts";
 import type { DueloEnPartida } from "./dueloEnPartida";
-import { avanzarLlamas, crearGlobos, moverGlobos, solidosDelVolcan, soplarEnElVolcan } from "./globos";
-import { drawGuindilla, drawVolcan } from "./globosRendering";
+import { avanzarLlamas, crearGlobos, moverGlobos, rejasCerradas, solidosDelVolcan, soplarEnElVolcan } from "./globos";
 import { alcance, avanzarRoer, crearRoer, esErizo, hacerRatoncita, quesosEnteros } from "./roer";
 import { ARTE_ISLA, drawBordes, drawDespensa, drawErizo, drawFondue, drawHormiga, drawLetreros, drawMuebleDespensa, drawQuesito, drawQuesos } from "./despensaRendering";
 import { LAMINAS_TALLER } from "../taller/tallerArte";
@@ -241,6 +240,9 @@ export function GameCanvas({ level, hud, running, onLoseLife, onComplete, onBoss
     const isla = level.isla?.id === "ratoncita" ? level.isla : undefined, volcan = level.isla?.id === "dragoncita" ? level.isla : undefined, roer = isla ? crearRoer() : null;
     if (isla) hacerRatoncita(player);
     const braseros = volcan?.braseros ?? [], caminosGlobo = volcan?.globos ?? [], globos = volcan ? crearGlobos(caminosGlobo, braseros) : null;
+    // Sus dibujos se descargan solo en la isla de la dragoncita.
+    let pintaVolcan: typeof import("./globosRendering") | null = null;
+    if (volcan) void import("./globosRendering").then((modulo) => { pintaVolcan = modulo; }, () => {});
     if (volcan) player.forma = "dragona";
     const laminasForma = level.transformacion ? laminasTransformacion(level.transformacion)
       // En la isla es ratoncita siempre: la misma lámina que en los tramos con caldero.
@@ -471,7 +473,7 @@ export function GameCanvas({ level, hud, running, onLoseLife, onComplete, onBoss
         const index = level.skyLifts?.findIndex((lift) => lift.id === standingOnSkyLift) ?? -1;
         if (index >= 0) player.y += liftPlatforms[index].y - previousLiftPlatforms[index].y;
       }
-      if (globos) moverGlobos(caminosGlobo, globos, player, input.shoot || pad.shoot, delta);
+      if (globos) moverGlobos(caminosGlobo, globos, player, input.shoot || pad.shoot, delta, rejasCerradas(braseros, globos));
       const platforms = [...getMechanicPlatforms(level, levelAge), ...supports, ...liftPlatforms];
       if (explore) platforms.push(...shortcutWalls(level, explore));
       const delTramo = level.transformacion && transformacion ? solidosDelTramo(level.transformacion, transformacion) : isla && roer ? quesosEnteros(isla.quesos, roer) : globos ? solidosDelVolcan(braseros, globos) : [];
@@ -1151,7 +1153,7 @@ export function GameCanvas({ level, hud, running, onLoseLife, onComplete, onBoss
         drawContornos(context, level.platforms, cameraX, VIEW_WIDTH);
       }
       if (globos) {
-        drawVolcan(context, caminosGlobo, braseros, globos, cameraX, levelAge, motionRef.current);
+        pintaVolcan?.drawVolcan(context, caminosGlobo, braseros, globos, cameraX, levelAge, motionRef.current);
         drawLetreros(context, volcan!.letreros, [], cameraX);
       }
       if (level.transformacion && transformacion) solidosDelTramo(level.transformacion, transformacion).filter(({ kind }) => kind !== "puzzle-block")
@@ -1215,7 +1217,7 @@ export function GameCanvas({ level, hud, running, onLoseLife, onComplete, onBoss
         const y = item.y + (1 - item.rise) * 48;
         const bob = Math.round(Math.sin(frame * 0.08 + item.x) * 4);
         if (isla && item.kind === "apple") drawQuesito(context, x, y + bob);
-        else if (volcan && item.kind === "apple") drawGuindilla(context, x, y + bob);
+        else if (volcan && item.kind === "apple") pintaVolcan?.drawGuindilla(context, x, y + bob);
         else if (item.kind === "apple") drawApple(context, x + 4, y + bob, raster.collectibles);
         else if (item.kind === "cat") drawCatPower(context, x, y + bob, raster.collectibles);
         else {

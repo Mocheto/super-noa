@@ -63,6 +63,11 @@ function carambano(c: C, x: number, y: number) {
   c.fillStyle = "#fff"; c.fillRect(x - 6, y - 50, 4, 22);
 }
 
+const AVISOS = {
+  a: "minijuegos.dragon.aviso.a.rotulo", aa: "minijuegos.dragon.aviso.aa.rotulo", achis: "minijuegos.dragon.aviso.achis.rotulo",
+  nam: "minijuegos.dragon.aviso.nam.rotulo", calentito: "minijuegos.dragon.aviso.calentito.rotulo",
+} as const;
+
 /** Delante de todo: la guindilla, los carámbanos, las ráfagas, el aviso y la cuenta. */
 export function drawAvisosDragon(c: C, dragon: EstadoDragon, vista: Vista, t: number) {
   const { fase, reloj, guindilla: g, lado } = dragon, feliz = fase === "fiesta" || fase === "fin", achis = fase === "achis", boca = puntaDeBoca(dragon);
@@ -89,7 +94,7 @@ export function drawAvisosDragon(c: C, dragon: EstadoDragon, vista: Vista, t: nu
   if (feliz) for (let k = 0; k < 6; k += 1) { const a = k * 1.05 + t, hx = X + Math.cos(a) * 250, hy = 190 + Math.sin(a) * 90; c.fillStyle = "#ff6f8e"; c.beginPath(); c.arc(hx - 7, hy, 9, 0, 7); c.arc(hx + 7, hy, 9, 0, 7); c.moveTo(hx - 15, hy + 4); c.lineTo(hx, hy + 22); c.lineTo(hx + 15, hy + 4); c.fill(); }
   c.restore();
   const texto = fase === "aviso" ? reloj > AVISO * .5 ? "aa" : "a" : achis ? "achis" : fase === "traga" && reloj > .5 ? "nam" : feliz ? "calentito" : null;
-  if (texto) cartel(c, textoLienzo(`minijuegos.dragon.aviso.${texto}.rotulo`), vista.x + vista.ancho / 2, 512, achis ? 34 : 26);
+  if (texto) cartel(c, textoLienzo(AVISOS[texto]), vista.x + vista.ancho / 2, 512, achis ? 34 : 26);
   for (let k = 0; k < dragon.bocados.length; k += 1) {
     const x = vista.x + 40 + k * 44;
     c.beginPath(); c.arc(x, 40, 18, 0, 7); c.fillStyle = k < dragon.comidos ? "#ffd45f" : "#4a2a3c"; c.fill(); c.strokeStyle = TINTA; c.lineWidth = 3; c.stroke();

@@ -11,7 +11,7 @@ const roe = (rata: EstadoRata, roer: EstadoRoer, cual: number) => { roer.comidos
 const espera = (rata: EstadoRata, roer: EstadoRoer, segundos: number) => { const sucesos = []; for (let t = 0; t < segundos; t += .05) { const suceso = paso(rata, roer); if (suceso) sucesos.push(suceso); } return sucesos; };
 
 test("es el guardián de la última pantalla de la ratoncita", () => {
-  assert.equal(islaLevels.at(-1)!.boss, "rat-queen");
+  assert.equal(islaLevels.find(({ id }) => id === "R-3")!.boss, "rat-queen");
   assert.ok(escondites.some((i) => esSuelo(quesos[i])) && escondites.some((i) => !esSuelo(quesos[i])));
 });
 

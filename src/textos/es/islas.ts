@@ -7,7 +7,7 @@ export const islas = {
   volver: { rotulo: "{pictograma:camina} MAPA" },
   isla: {
     ratoncita: { rotulo: "RATONCITA", oculto: "Isla de la ratoncita: {n} de {total} pantallas completadas" },
-    dragoncita: { rotulo: "DRAGONCITA", oculto: "Isla de la dragoncita" },
+    dragoncita: { rotulo: "DRAGONCITA", oculto: "Isla de la dragoncita: {n} de {total} pantallas completadas" },
     abeja: { rotulo: "ABEJA", oculto: "Isla de la abeja" },
     pinguina: { rotulo: "PINGUINA", oculto: "Isla de la pingüina" },
   },
@@ -26,6 +26,8 @@ export const islas = {
     sube: { rotulo: "SUBE" },
     salta: { rotulo: "SALTA" },
     sopla: { rotulo: "SOPLA" },
-    enciende: { rotulo: "SOPLA ARRIBA" },
+    enciende: { rotulo: "SUBE Y SOPLA" },
+    espera: { rotulo: "ESPERA" },
+    llama: { rotulo: "SOPLA LEJOS" },
   },
 } as const;

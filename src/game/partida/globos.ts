@@ -28,12 +28,12 @@ export const globoDe = (player: Player, estado: EstadoGlobos) => player.grounded
 const cajaDelGlobo = ({ x, y }: Globo): Rect => ({ x: x + 6, y: y - TELA - 40, width: CESTA - 12, height: TELA + 76 });
 
 /** Mueve los globos, con Noa encima si va en uno: con el botón pulsado le da calor y avanza; al soltar se enfría y vuelve. Antes de mover a Noa. */
-export function moverGlobos(caminos: readonly GloboIsla[], estado: EstadoGlobos, player: Player, pulsa: boolean, delta: number) {
+export function moverGlobos(caminos: readonly GloboIsla[], estado: EstadoGlobos, player: Player, pulsa: boolean, delta: number, trampillas: readonly Rect[] = []) {
   const montada = globoDe(player, estado);
   estado.bocanada = pulsa ? montada : -1;
   estado.globos.forEach((globo, i) => {
     const { x, y, hasta } = caminos[i], largo = Math.hypot(hasta.x - x, hasta.y - y);
-    const antes = { x: globo.x, y: globo.y };
+    const antes = { x: globo.x, y: globo.y, p: globo.p };
     const quiere = estado.bocanada === i || globo.calor > 0 ? SUBE : -(caminos[i].baja ?? BAJA);
     globo.v += Math.max(-TIRON * delta, Math.min(TIRON * delta, quiere - globo.v));
     globo.calor = Math.max(0, globo.calor - delta);
@@ -41,14 +41,20 @@ export function moverGlobos(caminos: readonly GloboIsla[], estado: EstadoGlobos,
     if (globo.p <= 0 || globo.p >= 1) { globo.p = globo.p <= 0 ? 0 : 1; globo.v = 0; }
     globo.x = x + (hasta.x - x) * globo.p;
     globo.y = y + (hasta.y - y) * globo.p;
+    // Una trampilla cerrada no la deja subir más.
+    const noa = { x: player.x + globo.x - antes.x, y: player.y + globo.y - antes.y, width: player.width, height: player.height };
+    if (montada === i && globo.y < antes.y && trampillas.some((trampilla) => rectanglesOverlap(noa, trampilla))) Object.assign(globo, antes, { v: 0 });
     if (montada === i) { player.x += globo.x - antes.x; player.y += globo.y - antes.y; }
   });
 }
 
+/** Las rejas y trampillas que siguen cerradas. */
+export const rejasCerradas = (braseros: readonly BraseroIsla[], estado: EstadoGlobos): Rect[] => braseros.flatMap(({ reja }, i) => reja && estado.encendidos[i] < 0 ? [reja] : []);
+
 /** Las cestas y las rejas de los braseros apagados. */
 export const solidosDelVolcan = (braseros: readonly BraseroIsla[], estado: EstadoGlobos): Platform[] => [
   ...estado.globos.map(({ x, y }): Platform => ({ x, y, width: CESTA, height: 20, kind: "volcano-ledge" })),
-  ...braseros.flatMap(({ reja }, i): Platform[] => reja && estado.encendidos[i] < 0 ? [{ ...reja, kind: "puzzle-block" }] : []),
+  ...rejasCerradas(braseros, estado).map((reja): Platform => ({ ...reja, kind: "puzzle-block" })),
 ];
 
 /** A pie sopla hacia delante. En un globo la bocanada va hacia arriba y la lleva `moverGlobos`. */

@@ -4,6 +4,7 @@
  */
 import { conTextos } from "../../textos/index.ts";
 import type { Level, Platform, Rect } from "../comun/types";
+import { dragoncitaLevels } from "./islaDragoncita.ts";
 const L = 48;
 const suelo = (x: number, width: number): Platform => ({ x, y: 456, width, height: 120, kind: "castle-ground" });
 const galleta = (x: number, y: number, width: number, height: number): Platform => ({ x, y, width, height, kind: "castle-wall" });
@@ -149,4 +150,4 @@ const laMesa: Omit<Level, "title" | "subtitle"> = {
 };
 
 /** Las pantallas de las islas, en orden. */
-export const islaLevels: Level[] = [alacena, torreDeGalletas, laMesa].map((nivel) => conTextos(nivel, { title: `pantallas.${nivel.id}.titulo.rotulo`, subtitle: `pantallas.${nivel.id}.pista.rotulo` }) as unknown as Level);
+export const islaLevels: Level[] = [...[alacena, torreDeGalletas, laMesa].map((nivel) => conTextos(nivel, { title: `pantallas.${nivel.id}.titulo.rotulo`, subtitle: `pantallas.${nivel.id}.pista.rotulo` }) as unknown as Level), ...dragoncitaLevels];

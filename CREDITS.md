@@ -42,6 +42,7 @@ Las siguientes composiciones se han creado específicamente para Super Noa media
 | `reino-celeste.mp3` | Puentes de estrella | 4/4, 88 BPM | Re mayor; arpa luminosa, campanas y una nube de acordes | 87,273 s | 853,6 KiB |
 | `taller-pociones.mp3` | Burbujas en el caldero | 4/4, 100 BPM | Mi menor / Sol mayor; caja de música de puntillas, madera a contratiempo y burbujas que suben | 76,800 s | 751,5 KiB |
 | `isla-ratoncita.mp3` | Ratoncita en la despensa | 4/4 con balanceo, 116 BPM | Sol mayor / Mi menor; madera pellizcada que corretea, bajo saltarín, pasitos y chilliditos, con un trozo de puntillas | 66,207 s | 648,1 KiB |
+| `isla-dragoncita.mp3` | Dragoncita en globo | 4/4, 108 BPM | Re mayor / Si menor; flauta que sube, bajo que se mece, tambores de lava y ascuas que chispean | 71,111 s | 696,0 KiB |
 
 - Composición y síntesis: originales de Super Noa, generadas localmente con Node.js; codificación con FFmpeg y `libmp3lame`. No se han empleado servicios externos ni recursos musicales ajenos.
 - Cada pieza tiene su propia melodía y progresión, 32 compases y dos vueltas con pequeñas variaciones de arreglo. Ningún mundo reutiliza una pista. Las ondas contienen pocos armónicos, con ataques y salidas suaves, sin ruido explosivo ni efectos de susto.
@@ -61,7 +62,7 @@ node scripts/build-adventure-music.mjs --only=musica
 node scripts/build-adventure-music.mjs --check --only=musica
 ```
 
-El primer comando genera las trece pistas y las verifica; el segundo solo verifica los archivos existentes. `--only=nombre` permite generar o comprobar únicamente una de ellas, sin escribir las demás. Se comprueban formato, duración musical exacta tras compensar el retardo MP3, tamaño, metadatos de título, nivel medio, margen de pico, clipping y continuidad de la unión; el bosque incluye también la comparación espectral con el archivo anterior. Los errores terminan con código distinto de cero. Todo el PCM se procesa en memoria: no se guardan WAV ni archivos intermedios. Con las mismas versiones de Node.js, FFmpeg y `libmp3lame`, la generación es determinista.
+El primer comando genera las catorce pistas y las verifica; el segundo solo verifica los archivos existentes. `--only=nombre` permite generar o comprobar únicamente una de ellas, sin escribir las demás. Se comprueban formato, duración musical exacta tras compensar el retardo MP3, tamaño, metadatos de título, nivel medio, margen de pico, clipping y continuidad de la unión; el bosque incluye también la comparación espectral con el archivo anterior. Los errores terminan con código distinto de cero. Todo el PCM se procesa en memoria: no se guardan WAV ni archivos intermedios. Con las mismas versiones de Node.js, FFmpeg y `libmp3lame`, la generación es determinista.
 
 - **«Vals de la avioneta»** (La avioneta de las nubes): composición original de Super Noa en compás de tres, generada por código en el navegador con Web Audio (`src/game/minijuegos/AvionetaGame.tsx`, melodía de ocho compases en do mayor con bajo y acompañamiento). No usa samples ni grabaciones de terceros.
 

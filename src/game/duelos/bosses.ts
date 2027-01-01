@@ -28,6 +28,7 @@ const datosGuardianes: Record<BossId, BossDatos> = {
   "mago-puf": { assetPrefix: "./assets/sprites/boss-mago-puf-v1", challenge: { id: "perfect-game" } },
   "mago-puf-2": { assetPrefix: "./assets/sprites/boss-mago-puf-v1", challenge: { id: "perfect-game" } },
   "mago-puf-3": { assetPrefix: "./assets/sprites/boss-mago-puf-v1", challenge: { id: "perfect-game" } },
+  "cold-dragon": { assetPrefix: "./assets/sprites/boss-dragon-resfriado-v1", challenge: { id: "clean-sweep" } },
   "rat-queen": { assetPrefix: "./assets/sprites/boss-rata-reina-v1", challenge: { id: "clean-sweep" } },
 };
 

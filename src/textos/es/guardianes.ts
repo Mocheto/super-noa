@@ -103,6 +103,11 @@ export const guardianes = {
     presentacion: { juntos: "El Mago Puf se esconde en su torre más alta." },
     reto: { juntos: "Píllalo en su torre alta sin tocar ningún doble de humo para conseguir su tercer marco." },
   },
+  "cold-dragon": {
+    nombre: { rotulo: "DRAGON RESFRIADO", juntos: "Dragón Resfriado" },
+    presentacion: { juntos: "El guardián del volcán está helado y no para de estornudar. Solo se cura con guindillas." },
+    reto: { juntos: "Deja que el frío te alcance dos veces como mucho para conseguir su marco de guindillas." },
+  },
   "rat-queen": {
     nombre: { rotulo: "RATA REINA", juntos: "Rata Reina" },
     presentacion: { juntos: "La guardiana de la despensa quiere jugar al escondite en su queso gigante." },

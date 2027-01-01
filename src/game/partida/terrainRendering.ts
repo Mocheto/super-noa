@@ -52,8 +52,8 @@ const drawNewWorldTerrain = (context: CanvasRenderingContext2D, image: HTMLImage
   if (part === "wall") {
     // Un risco ancho del volcán repite las rocas del suelo, sin estirarlas.
     if (world === 10 && width > height) {
-      const pasos = Math.round(width / height / 1.18), ancho = width / pasos;
-      for (let i = 0; i < pasos; i++) context.drawImage(image, 82, 118, 618, 526, x + i * ancho, y, ancho, height);
+      const pasos = Math.max(1, Math.round(width / Math.max(150, height * 1.18))), ancho = width / pasos, alto = Math.min(526, 618 * height / ancho);
+      for (let i = 0; i < pasos; i++) context.drawImage(image, 82, 118, 618, alto, x + i * ancho, y, ancho, height);
     } else context.drawImage(image, sx, sy, sw, sh, x, y, width, height);
     return true;
   }

@@ -11,14 +11,14 @@
  * - `taller`: el mundo 18, el Taller de las Pociones, con las transformaciones. Encendido desde que tiene su arte.
  * - `puesto`: el puesto de manzanas del jardín de la casa y lo que se compra en él. Encendido desde que tiene su arte.
  * - `encargos`: un amigo pide en el mapa algo que ha perdido, y sus recuerdos en la casa. Encendido desde que tiene su arte.
- * - `transformaciones`: los tramos con caldero en pantallas de los demás mundos (`niveles/transformaciones.ts`). Apagados mientras se montan.
+ * - `transformaciones`: los tramos con caldero en pantallas de los demás mundos (`niveles/transformaciones.ts`). Encendidos.
  *
  * Los amigos y los paseos están apagados mientras se rehace la parte de amigos. Para probarlos, también en la web
  * publicada, se encienden a petición con `?funciones=amigos,paseos` en la dirección.
  */
 export type Funcion = "amigos" | "paseos" | "casa" | "regalos" | "trajes" | "taller" | "puesto" | "encargos" | "transformaciones";
 
-export const FUNCIONES_POR_DEFECTO: Readonly<Record<Funcion, boolean>> = { amigos: false, paseos: false, casa: true, regalos: true, trajes: true, taller: true, puesto: true, encargos: true, transformaciones: false };
+export const FUNCIONES_POR_DEFECTO: Readonly<Record<Funcion, boolean>> = { amigos: false, paseos: false, casa: true, regalos: true, trajes: true, taller: true, puesto: true, encargos: true, transformaciones: true };
 
 /** Funciones activas: las de por defecto más las que pide `?funciones=`. */
 export function leerFunciones(busqueda: string | null, base: Readonly<Record<Funcion, boolean>> = FUNCIONES_POR_DEFECTO): Record<Funcion, boolean> {

@@ -200,9 +200,17 @@ export type TramoTransformacion = {
   /** Por dónde se entra; si vuelve atrás de aquí, también deja de estar transformada. */
   desde: number;
   caldero: { x: number; y: number };
-  /** El botón abre la puerta. */
-  boton: { x: number; y: number };
-  puerta: Rect;
+  /** Corta el paso hasta pisar el botón (reja) o dar el polen a la flor (zarzas). */
+  puerta?: Rect;
+  /** Ratoncita. */
+  boton?: { x: number; y: number };
+  /** Abeja. */
+  polen?: { x: number; y: number };
+  flor?: { x: number; y: number };
+  /** Dragoncita: `y` es el fuego y `pie`, donde se apoya. Al encenderla sale su piedra. */
+  antorchas?: { x: number; y: number; pie: number; piedra: Platform }[];
+  /** Pingüina: bloque de hielo que se empuja hacia la derecha, cae en la `orilla` y se queda en `flota`. */
+  bloque?: Rect & { orilla: number; flota: { x: number; y: number } };
   arco: { x: number; y: number };
   /** Medallones con la cara del animal junto a los sitios por los que solo cabe él. */
   carteles: { x: number; y: number }[];

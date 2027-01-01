@@ -52,7 +52,7 @@ import { crearEfectos, drawEfectos } from "../comun/efectos";
 import { avanzarEncargo, crearEncargo, pistaDelEncargo, type EncargoEnPartida } from "./encargoPartida";
 import { drawEncargo, drawPistaEncargo } from "./encargoRendering";
 import { LAMINA_ENCARGOS } from "../progreso/encargos";
-import { avanzarTransformacion, crearTransformacion, puertaPuesta, volverANoa } from "./transformacion";
+import { avanzarTransformacion, cajaDeLlama, crearTransformacion, planear, solidosDelTramo, soplar, volverANoa, type SucesoTransformacion } from "./transformacion";
 import { drawNoaTransformada, drawTransformacion, laminasTransformacion } from "./transformacionRendering";
 import {
   createInitialPlayer, enemyY, positiveModulo, waterJumperState, type LiveEnemy, type LiveItem, type LiveWaterJumper,
@@ -97,6 +97,10 @@ type GameCanvasProps = {
 const intersects = rectanglesOverlap;
 
 
+
+const SONIDO_TRANSFORMACION: Record<SucesoTransformacion, SoundKind> = {
+  forma: "cat", noa: "sticker", boton: "checkpoint", antorcha: "checkpoint", polen: "apple", flor: "checkpoint", hielo: "block", flota: "checkpoint",
+};
 
 type Interaccion = "entrar" | "explorar" | "subir" | "activar";
 
@@ -168,6 +172,7 @@ export function GameCanvas({ level, hud, running, onLoseLife, onComplete, onBoss
   const [excursion, setExcursion] = useState<DetourId | null>(null);
   const [interaction, setInteraction] = useState<Interaccion>("entrar");
   const [roomHint, setRoomHint] = useState(false);
+  const [soplaFuego, setSoplaFuego] = useState(false);
   const restartRoomRef = useRef<(() => void) | null>(null);
   const interactionRef = useRef<Interaccion | "">("");
   const returnFromDetourRef = useRef<(() => void) | null>(null);
@@ -221,7 +226,7 @@ export function GameCanvas({ level, hud, running, onLoseLife, onComplete, onBoss
     const chainGuardians = (level.chainGuardians ?? []).map(createChainGuardian);
     const puzzle = level.puzzleRooms ? createPuzzleState(level) : null;
     const sparks: SparkTrail[] = [];
-    const transformacion = level.transformacion ? crearTransformacion() : null;
+    const transformacion = level.transformacion ? crearTransformacion(level.transformacion) : null;
     const laminasForma = level.transformacion ? laminasTransformacion(level.transformacion) : null;
     const chase = level.chase ? createChaseState(level.chase) : null;
     let chaseSay: { text: string; life: number } | null = level.chase ? { text: level.chase.stops[0].talk, life: 2.6 } : null;
@@ -319,7 +324,7 @@ export function GameCanvas({ level, hud, running, onLoseLife, onComplete, onBoss
     restartRoomRef.current = () => restartRoom(false);
 
     const respawn = () => {
-      volverANoa(player);
+      if (volverANoa(player)) setSoplaFuego(false);
       // En las salas caer o tocar un peligro no cuesta vidas: se vuelve a la entrada.
       if (puzzle) {
         restartRoom(true);
@@ -451,8 +456,8 @@ export function GameCanvas({ level, hud, running, onLoseLife, onComplete, onBoss
       }
       const platforms = [...getMechanicPlatforms(level, levelAge), ...supports, ...liftPlatforms];
       if (explore) platforms.push(...shortcutWalls(level, explore));
-      const puerta = level.transformacion && transformacion ? puertaPuesta(level.transformacion, transformacion) : [];
-      platforms.push(...puerta);
+      const delTramo = level.transformacion && transformacion ? solidosDelTramo(level.transformacion, transformacion) : [];
+      platforms.push(...delTramo);
       if (puzzle) {
         if (slideCrates(puzzle, delta, player).length) callbacksRef.current.playSound("block");
         platforms.push(...puzzlePlatforms(level, puzzle, levelAge));
@@ -494,6 +499,12 @@ export function GameCanvas({ level, hud, running, onLoseLife, onComplete, onBoss
         player.shootFx = 0.24;
         callbacksRef.current.playSound("yarn");
       }
+      if (transformacion && player.forma === "dragona" && (input.shootQueued || (shoot && !previousShoot)) && shootCooldown === 0) {
+        soplar(transformacion, player);
+        shootCooldown = 0.35;
+        player.shootFx = 0.24;
+        callbacksRef.current.playSound("yarn");
+      }
       input.shootQueued = false;
       previousShoot = shoot;
 
@@ -504,7 +515,7 @@ export function GameCanvas({ level, hud, running, onLoseLife, onComplete, onBoss
         ? wrapHorizontalPosition(player.x, player.width, level.width)
         : Math.max(0, Math.min(level.width - player.width, player.x));
       if (puzzle && player.grounded) player.x = pushCrates(puzzle, player, previousX, player.x, delta, levelAge);
-      for (const platform of puzzle ? [...level.platforms, ...puzzlePlatforms(level, puzzle, levelAge)] : explore ? [...level.platforms, ...shortcutWalls(level, explore)] : [...level.platforms, ...puerta]) {
+      for (const platform of puzzle ? [...level.platforms, ...puzzlePlatforms(level, puzzle, levelAge)] : explore ? [...level.platforms, ...shortcutWalls(level, explore)] : [...level.platforms, ...delTramo]) {
         const resolvedX = resolveHorizontalWallCollision(previousX, player.x, player.y, player.width, player.height, platform);
         if (resolvedX === player.x) continue;
         player.x = resolvedX;
@@ -515,6 +526,7 @@ export function GameCanvas({ level, hud, running, onLoseLife, onComplete, onBoss
       const wasGrounded = player.grounded;
       const caida = player.vy;
       if (!swimming) player.vy += GRAVITY * delta;
+      planear(player, jump);
       if (!swimming && liftZones?.length) {
         player.vy = updraftVelocity(player.vy, liftZones.filter((zone) => intersects(player, zone)), delta);
       }
@@ -565,10 +577,20 @@ export function GameCanvas({ level, hud, running, onLoseLife, onComplete, onBoss
       }
 
       if (level.transformacion && transformacion) {
-        for (const suceso of avanzarTransformacion(level.transformacion, transformacion, player, delta)) {
-          callbacksRef.current.playSound(suceso === "boton" ? "checkpoint" : suceso === "forma" ? "cat" : "sticker");
-          if (statusRef.current) statusRef.current.textContent = t(suceso === "boton" ? "partida.avisos.puertaAbre.oculto" : suceso === "forma" ? "partida.avisos.caldero.oculto" : "partida.avisos.arco.oculto");
-          if (suceso !== "boton") efectos.lanzar("fuente", player.x + player.width / 2, player.y + player.height - 20);
+        for (const suceso of avanzarTransformacion(level.transformacion, transformacion, player, { izquierda: left, derecha: right }, [...level.platforms, ...delTramo], delta)) {
+          callbacksRef.current.playSound(SONIDO_TRANSFORMACION[suceso]);
+          if (statusRef.current) statusRef.current.textContent = t(suceso === "forma" ? `partida.avisos.caldero.${level.transformacion.forma}.oculto` : `partida.avisos.tramo.${suceso}.oculto`);
+          if (suceso === "forma" || suceso === "noa") {
+            efectos.lanzar("fuente", player.x + player.width / 2, player.y + player.height - 20);
+            setSoplaFuego(player.forma === "dragona");
+          }
+        }
+        for (const llama of transformacion.llamas) for (const enemy of enemies) {
+          if (!enemy.active || llama.vida <= 0 || !intersects(cajaDeLlama(llama), { ...enemy, y: enemyY(enemy) })) continue;
+          enemy.active = false;
+          llama.vida = 0;
+          bursts.push({ x: enemy.x + enemy.width / 2, y: enemyY(enemy) + 10, life: 0.5, color: "#ffb15c", kind: "stars" });
+          callbacksRef.current.playSound("stomp");
         }
       }
 
@@ -897,7 +919,7 @@ export function GameCanvas({ level, hud, running, onLoseLife, onComplete, onBoss
       if (player.forma && laminasForma) {
         context.save();
         context.globalAlpha = starRemaining <= 0 ? opacidadInvencible(player.invincible, motionRef.current) : 1;
-        drawNoaTransformada(context, laminasForma, player, x, walkCycleTime, level.platforms);
+        drawNoaTransformada(context, laminasForma, player, { x, paso: walkCycleTime, t: levelAge, polen: Boolean(transformacion?.polen && transformacion.abierta === null) }, level.platforms);
         context.restore();
         return;
       }
@@ -1041,7 +1063,8 @@ export function GameCanvas({ level, hud, running, onLoseLife, onComplete, onBoss
         }
         return;
       }
-      const objetivo = recorteObjetivo(player.x + player.width / 2 - cameraX);
+      // La dragoncita dispara de lejos: se ve más de lo que tiene delante.
+      const objetivo = recorteObjetivo(player.x + player.width / 2 - cameraX, undefined, player.forma === "dragona" ? .14 : undefined);
       recorte = recorteAplicado < 0 ? objetivo : recorte + (objetivo - recorte) * .15;
       const redondo = Math.round(recorte);
       if (redondo !== recorteAplicado) {
@@ -1070,6 +1093,8 @@ export function GameCanvas({ level, hud, running, onLoseLife, onComplete, onBoss
       drawAdventurePrecipices(context, level, cameraX, raster.adventurePrecipices);
       level.platforms.forEach((platform) => drawPlatform(context, platform, cameraX, level.world, player.x, frame, raster, platform.x === lastSpringX && frame - lastSpringFrame < 9));
       drawContornos(context, level.platforms, cameraX, VIEW_WIDTH);
+      if (level.transformacion && transformacion) solidosDelTramo(level.transformacion, transformacion).filter(({ kind }) => kind !== "puzzle-block")
+        .forEach((piedra) => drawPlatform(context, piedra, cameraX, level.world, player.x, frame, raster));
       if (level.transformacion && transformacion && laminasForma) drawTransformacion(context, level.transformacion, transformacion, laminasForma, player, cameraX, levelAge, motionRef.current);
       if (puzzle) drawPuzzleRooms(context, level, puzzle, cameraX, sparks, frame, levelAge);
       if (explore) drawExploreWorld(context, level, explore, cameraX, frame);
@@ -1354,7 +1379,7 @@ export function GameCanvas({ level, hud, running, onLoseLife, onComplete, onBoss
         // También se puede salir desde la pantalla previa, sin jugar: entonces no hay estrellas.
         returnFromShopRef.current?.();
       }} />}
-      <TouchControls onPress={handleTouchStart} onRelease={handleTouchEnd} onCancel={handleTouchCancel} />
+      <TouchControls fuego={soplaFuego} onPress={handleTouchStart} onRelease={handleTouchEnd} onCancel={handleTouchCancel} />
     </div>
     {excursion && <GameCanvas traje={trajePartida} level={detourLevel(excursion)} hud={hud} running={running} reduceMotion={reduceMotion}
       onLoseLife={onLoseLife} onSnapshot={onSnapshot} onAppleCollected={onAppleCollected} playSound={playSound}

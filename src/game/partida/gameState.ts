@@ -7,6 +7,8 @@ export type Player = Rect & {
   springLaunch: boolean; doubleJumpFx: number; shootFx: number;
   /** Transformada en un tramo con caldero (`transformacion.ts`); sin ella, es Noa. */
   forma?: FormaCaldero;
+  /** La pingüina, deslizándose sobre la barriga. */
+  tumbada?: boolean;
 };
 export type LiveEnemy = Level["enemies"][number] & { vx: number; active: boolean; phase: number };
 export type LiveItem = LevelItem & { age: number; rise: number; fromBlock: boolean };

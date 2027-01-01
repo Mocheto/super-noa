@@ -32,6 +32,10 @@ export const mapa = {
   },
   casa: { rotulo: "{pictograma:inicio} CASA" },
   paseo: { rotulo: "{pictograma:amigos} PASEO", oculto: "Paseo de los amigos de {mundo}", visitado: "Paseo de los amigos de {mundo}: visitado, volver a pasear" },
+  caldero: {
+    nuevo: { oculto: "Aquí Noa se transforma" },
+    hecho: { oculto: "Aquí Noa ya se ha transformado" },
+  },
   mundos: { oculto: "Mundos de Noa" },
   mundo: {
     secreto: { rotulo: "{pictograma:secreto} SECRETO" },

@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
+import { conTransformacion, PANTALLAS_CON_TRANSFORMACION } from "./transformaciones.ts";
 import { codigoIndice, codigoMuestras } from "../../../scripts/niveles-indice.ts";
 import { datosMuestras } from "../progreso/amigosMuestraDatos.ts";
 import { friendCatalog } from "../progreso/friends.ts";
@@ -28,7 +29,9 @@ test("cada resumen corresponde a su pantalla, en el mismo orden y con los mismos
       assert.equal(resumen.title, completa.title);
       assert.equal(resumen.subtitle, completa.subtitle);
       assert.equal(resumen.route?.nextLabel, completa.route?.nextLabel);
-      assert.equal(nivelCompleto(resumen), completa);
+      // Con su tramo de transformación, si lo tiene; si no, la misma.
+      if (PANTALLAS_CON_TRANSFORMACION.includes(completa.id)) assert.deepEqual(nivelCompleto(resumen), conTransformacion(completa));
+      else assert.equal(nivelCompleto(resumen), completa);
     });
   }
 });

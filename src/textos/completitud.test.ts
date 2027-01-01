@@ -3,15 +3,13 @@ import { readdirSync, readFileSync } from "node:fs";
 import test from "node:test";
 import { detourCatalog, detourLevels } from "../game/niveles/detours.ts";
 import { bossCatalog } from "../game/duelos/bosses.ts";
-import { friendCatalog, foodNames } from "../game/progreso/friends.ts";
+import { friendCatalog } from "../game/progreso/friends.ts";
 import { islaLevels } from "../game/niveles/islaRatoncita.ts";
 import { levels as campana, themeNames } from "../game/niveles/levels.ts";
-import { restStopCatalog } from "../game/niveles/restStops.ts";
-import { restStopLevels, restStopTextos } from "../game/niveles/restStopNiveles.ts";
 import { todasLasPegatinas as stickerCatalog } from "../game/progreso/stickers.ts";
 import { tallerLevels } from "../game/taller/tallerNiveles.ts";
 import { todosLosMundos as worldCatalog } from "../game/mapa/worldMapData.ts";
-import { es } from "./todo.ts";
+import "./todo.ts";
 import { existeClave, hojas } from "./index.ts";
 
 const levels = [...campana, ...tallerLevels, ...islaLevels];
@@ -47,7 +45,7 @@ test("cada pantalla de la campaña tiene título, pista y lo que dicen en la per
   sinSobrantes("pantallas", levels.map((nivel) => nivel.id));
 });
 
-test("cada decorado, mundo, camino y paseo tiene sus textos y no sobra ninguno", () => {
+test("cada decorado, mundo y camino tiene sus textos y no sobra ninguno", () => {
   for (const tema of Object.keys(themeNames)) assert.ok(existeClave(`temas.${tema}.rotulo`), `Falta temas.${tema}.rotulo`);
   sinSobrantes("temas", Object.keys(themeNames));
   for (const mundo of worldCatalog) for (const hoja of ["nombre.rotulo", "nombre.juntos", "gato.rotulo"]) assert.ok(existeClave(`mundos.${mundo.id}.${hoja}`), `Falta mundos.${mundo.id}.${hoja}`);
@@ -55,32 +53,22 @@ test("cada decorado, mundo, camino y paseo tiene sus textos y no sobra ninguno",
   sinSobrantes("mundos", [...worldCatalog.map((mundo) => String(mundo.id)), "19", "20", "21", "22"]);
   for (const camino of detourCatalog) for (const hoja of ["titulo.rotulo", "titulo.juntos", "pista.juntos"]) assert.ok(existeClave(`caminos.${camino.id}.${hoja}`), `Falta caminos.${camino.id}.${hoja}`);
   sinSobrantes("caminos", detourCatalog.map((camino) => camino.id));
-  for (const paseo of restStopCatalog) {
-    assert.ok(existeClave(`paseos.${paseo.world}.despedida.rotulo`), `Falta la despedida del paseo ${paseo.world}`);
-    for (const amigo of paseo.friends) for (const hoja of ["rotulo", "juntos"]) assert.ok(existeClave(`paseos.${paseo.world}.amigos.${amigo.kind}.${hoja}`), `Falta paseos.${paseo.world}.amigos.${amigo.kind}.${hoja}`);
-    const esperados = new Set(paseo.friends.map((amigo) => amigo.kind));
-    const sobran = Object.keys((es.paseos as unknown as Record<string, { amigos: Record<string, unknown> }>)[String(paseo.world)].amigos).filter((tipo) => !esperados.has(tipo as never));
-    assert.deepEqual(sobran, [], `Amigos del paseo ${paseo.world} sin dato: quítalos de paseos.ts`);
-  }
-  sinSobrantes("paseos", restStopCatalog.map((paseo) => String(paseo.world)));
 });
 
 test("los datos leen sus textos del catálogo y no llevan texto propio", () => {
-  for (const nivel of [...levels, ...detourLevels, ...restStopLevels]) {
+  for (const nivel of [...levels, ...detourLevels]) {
     assert.ok(nivel.title.length > 0, `${nivel.id} sin título`);
     assert.ok(nivel.subtitle.length > 0, `${nivel.id} sin pista`);
   }
   for (const mundo of worldCatalog) assert.ok(mundo.name && mundo.shortName && mundo.description && mundo.cat, `Mundo ${mundo.id} sin textos`);
-  for (const paseo of restStopTextos) assert.ok(paseo.farewell && paseo.friends.every((amigo) => amigo.line), `Paseo ${paseo.world} sin textos`);
 });
 
 test("cada pegatina y cada amigo tiene sus textos y no sobra ninguno", () => {
   for (const pegatina of stickerCatalog) for (const hoja of ["nombre.rotulo", "nombre.juntos", "pista.juntos"]) assert.ok(existeClave(`pegatinas.${pegatina.id}.${hoja}`), `Falta pegatinas.${pegatina.id}.${hoja}`);
   sinSobrantes("pegatinas", stickerCatalog.map((pegatina) => pegatina.id));
-  for (const amigo of friendCatalog) for (const hoja of ["nombre.rotulo", "nombre.juntos", "muerde.juntos", "consejo.juntos"]) assert.ok(existeClave(`amigos.${amigo.kind}.${hoja}`), `Falta amigos.${amigo.kind}.${hoja}`);
-  for (const comida of Object.keys(foodNames)) assert.ok(existeClave(`amigos.comida.${comida}.rotulo`), `Falta la comida ${comida}`);
-  sinSobrantes("amigos", friendCatalog.map((amigo) => amigo.kind), ["comida"]);
-  assert.ok(stickerCatalog.every((pegatina) => pegatina.name && pegatina.hint) && friendCatalog.every((amigo) => amigo.name && amigo.biteLine && amigo.tip));
+  for (const amigo of friendCatalog) for (const hoja of ["nombre.rotulo", "nombre.juntos"]) assert.ok(existeClave(`amigos.${amigo.kind}.${hoja}`), `Falta amigos.${amigo.kind}.${hoja}`);
+  sinSobrantes("amigos", friendCatalog.map((amigo) => amigo.kind));
+  assert.ok(stickerCatalog.every((pegatina) => pegatina.name && pegatina.hint) && friendCatalog.every((amigo) => amigo.name));
 });
 
 test("cada guardián y cada batalla de saltos tiene sus textos y no sobra ninguno", () => {

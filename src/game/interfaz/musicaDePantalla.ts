@@ -11,7 +11,7 @@ export type Pista = { source: string; volume: number; playing: boolean };
 
 export function musicaDePantalla(
   screen: string,
-  level: Pick<Level, "world" | "boss" | "restStop"> & { isla?: Pick<NonNullable<Level["isla"]>, "id"> },
+  level: Pick<Level, "world" | "boss"> & { isla?: Pick<NonNullable<Level["isla"]>, "id"> },
   estado: { shopActive: boolean; paused: boolean; muted: boolean; musicVolume: number; starActive: boolean },
 ): { mundo: Pista; estrella: Pista } {
   const cancionPropia = screen === "boss" && level.boss !== undefined && duelosConCancion.includes(level.boss);
@@ -20,7 +20,7 @@ export function musicaDePantalla(
     mundo: {
       source: (level.isla && musicaDeIsla[level.isla.id]) ?? musicTracks[level.world],
       // En el paseo de los amigos la música del mundo suena más suave.
-      volume: level.restStop ? estado.musicVolume * .6 : estado.musicVolume,
+      volume: estado.musicVolume,
       playing: suena && !estado.starActive,
     },
     estrella: { source: PISTA_ESTRELLA, volume: estado.musicVolume, playing: suena && estado.starActive },

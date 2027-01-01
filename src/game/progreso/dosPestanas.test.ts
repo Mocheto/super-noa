@@ -16,7 +16,7 @@ const conCasa = (progress: Progress, ahora: Date): Progress => ({ ...progress, c
 
 test("la fusión nunca hace retroceder la campaña", () => {
   const a = { ...conPantalla(conPantalla(emptyProgress, "1-1", 3), "1-2", 2), stickers: ["sticker-1-1"], bossChallenges: { "bramble-king": true } };
-  const b = { ...conPantalla(conPantalla(emptyProgress, "1-1", 5, true), "1-3", 1), stickers: ["sticker-1-3"], secretUnlocked: true, friends: { wolf: { hearts: 2 } } };
+  const b = { ...conPantalla(conPantalla(emptyProgress, "1-1", 5, true), "1-3", 1), stickers: ["sticker-1-3"], secretUnlocked: true };
   const fusion = fusionarProgreso(a, b);
   assert.deepEqual(fusion.levelStats["1-1"], { completed: true, bestApples: 5, flawless: true });
   assert.equal(fusion.levelStats["1-2"].completed, true);
@@ -24,7 +24,6 @@ test("la fusión nunca hace retroceder la campaña", () => {
   assert.deepEqual([...fusion.stickers].sort(), ["sticker-1-1", "sticker-1-3"]);
   assert.equal(fusion.bossChallenges["bramble-king"], true);
   assert.equal(fusion.secretUnlocked, true);
-  assert.equal(fusion.friends?.wolf?.hearts, 2);
   assert.equal(fusion.totalApples, Math.max(a.totalApples ?? 0, b.totalApples ?? 0, fusion.totalApples ?? 0));
   // Igual en los dos sentidos, y estable al guardar y volver a leer.
   assert.deepEqual(fusionarProgreso(b, a).levelStats, fusion.levelStats);

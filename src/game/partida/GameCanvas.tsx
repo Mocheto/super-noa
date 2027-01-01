@@ -43,10 +43,7 @@ import "../minijuegos/puzzleRooms.css";
 import { advanceRoom, createPuzzleState, pushCrates, puzzlePlatforms, resetRoom, restartHintActive, slideCrates, stepTriggers } from "../minijuegos/puzzleRooms";
 import { drawPuzzleRooms, type SparkTrail } from "./puzzleRoomsRendering";
 import { createChaseState, stepChase } from "./chase";
-import { ARTE_PERSECUCION, drawChase, speech } from "./chaseRendering";
-import { GREET_DISTANCE, guardianOf } from "../niveles/restStops";
-import { restStopConTextos } from "../niveles/restStopNiveles";
-import { bossCatalog } from "../duelos/bosses";
+import { ARTE_PERSECUCION, drawChase } from "./chaseRendering";
 import { createExploreState, hintTarget, reachedGate, shortcutWalls, stepExplore } from "./explore";
 import { drawExploreOverlay, drawExploreWorld, prepararExploracion } from "./exploreRendering";
 import { VIEW_WIDTH, VIEW_HEIGHT } from "./constants";
@@ -92,7 +89,6 @@ type GameCanvasProps = {
   onDetourVisit?: (id: DetourId) => void;
   onDetourComplete?: (id: DetourId) => void;
   onDetourActiveChange?: (id: DetourId | null) => void;
-  onFriendGreeted?: (world: number, kind: string) => void;
   /** Lo que ha perdido un amigo en esta pantalla; se toma al montar la partida. */
   encargo?: EncargoEnPartida | null;
   onEncargo?: (id: string) => void;
@@ -174,7 +170,7 @@ function drawTransitionLayer(context: CanvasRenderingContext2D, capa: CapaTransi
   context.restore();
 }
 
-export function GameCanvas({ level, hud, running, onLoseLife, onComplete, onBossEncounter, onSecretExit, onWaterExit, onSnapshot, onAppleCollected, onShopVisit, onShopWin, onShopActiveChange, onDetourVisit, onDetourComplete, onDetourActiveChange, onFriendGreeted, encargo = null, onEncargo, onReturn, reduceMotion = false, playSound, traje = TRAJE_DE_SIEMPRE, duelo }: GameCanvasProps) {
+export function GameCanvas({ level, hud, running, onLoseLife, onComplete, onBossEncounter, onSecretExit, onWaterExit, onSnapshot, onAppleCollected, onShopVisit, onShopWin, onShopActiveChange, onDetourVisit, onDetourComplete, onDetourActiveChange, encargo = null, onEncargo, onReturn, reduceMotion = false, playSound, traje = TRAJE_DE_SIEMPRE, duelo }: GameCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   // Fijo mientras dure la partida: si otra pestaña cambia de traje, no se reinicia la pantalla.
   const [trajePartida] = useState(traje);
@@ -199,12 +195,12 @@ export function GameCanvas({ level, hud, running, onLoseLife, onComplete, onBoss
   const { inputRef, handleTouchStart, handleTouchEnd, handleTouchCancel } = useGameInput(activeRunning);
   const runningRef = useRef(running);
   const gameLoopRef = useRef<GameLoop | null>(null);
-  const callbacksRef = useRef({ onLoseLife, onComplete, onBossEncounter, onSecretExit, onWaterExit, onSnapshot, onAppleCollected, onShopVisit, onShopWin, onShopActiveChange, onDetourVisit, onDetourActiveChange, onFriendGreeted, onEncargo, playSound });
+  const callbacksRef = useRef({ onLoseLife, onComplete, onBossEncounter, onSecretExit, onWaterExit, onSnapshot, onAppleCollected, onShopVisit, onShopWin, onShopActiveChange, onDetourVisit, onDetourActiveChange, onEncargo, playSound });
 
   useEffect(() => {
-    callbacksRef.current = { onLoseLife, onComplete, onBossEncounter, onSecretExit, onWaterExit, onSnapshot, onAppleCollected, onShopVisit, onShopWin, onShopActiveChange, onDetourVisit, onDetourActiveChange, onFriendGreeted, onEncargo, playSound };
+    callbacksRef.current = { onLoseLife, onComplete, onBossEncounter, onSecretExit, onWaterExit, onSnapshot, onAppleCollected, onShopVisit, onShopWin, onShopActiveChange, onDetourVisit, onDetourActiveChange, onEncargo, playSound };
     motionRef.current = reduceMotion;
-  }, [onLoseLife, onComplete, onBossEncounter, onSecretExit, onWaterExit, onSnapshot, onAppleCollected, onShopVisit, onShopWin, onShopActiveChange, onDetourVisit, onDetourActiveChange, onFriendGreeted, onEncargo, reduceMotion, playSound]);
+  }, [onLoseLife, onComplete, onBossEncounter, onSecretExit, onWaterExit, onSnapshot, onAppleCollected, onShopVisit, onShopWin, onShopActiveChange, onDetourVisit, onDetourActiveChange, onEncargo, reduceMotion, playSound]);
 
   useEffect(() => {
     runningRef.current = activeRunning;
@@ -265,10 +261,6 @@ export function GameCanvas({ level, hud, running, onLoseLife, onComplete, onBoss
     let chaseSay: { text: string; life: number } | null = level.chase ? { text: level.chase.stops[0].talk, life: 2.6 } : null;
     let chaseCaughtAge = 0;
     const explore = level.orientation === "explore" ? createExploreState() : null;
-    const restStop = level.restStop ? restStopConTextos(level.restStop) : undefined;
-    const greetedFriends = new Set<string>();
-    const friendHops = new Map<string, number>();
-    let friendSay: { text: string; life: number; id: string } | null = null;
     let roomHintShown = false;
     const goalSurfaceY = superficieMeta(level);
     let { x: cameraX, y: cameraY } = camaraInicial(level, player);
@@ -724,28 +716,8 @@ export function GameCanvas({ level, hud, running, onLoseLife, onComplete, onBoss
         callbacksRef.current.onEncargo?.(perdido.id);
       }
 
-      if (restStop) {
-        // Paseo de los amigos: nadie hace daño. Miran a Noa, saludan una vez al acercarse y saltan con ella.
-        const jumpedNow = player.vy < -500 && player.jumpsUsed > 0;
-        enemies.forEach((enemy, index) => {
-          enemy.vx = player.x + player.width / 2 >= enemy.x + enemy.width / 2 ? 1 : -1;
-          enemy.phase += delta * 2.4;
-          friendHops.set(enemy.id, Math.max(0, (friendHops.get(enemy.id) ?? 0) - delta));
-          const close = Math.abs(player.x + player.width / 2 - enemy.x - enemy.width / 2) < GREET_DISTANCE;
-          if (jumpedNow && Math.abs(player.x - enemy.x) < 320 && (friendHops.get(enemy.id) ?? 0) === 0) friendHops.set(enemy.id, .5);
-          if (!close || greetedFriends.has(enemy.id)) return;
-          greetedFriends.add(enemy.id);
-          friendHops.set(enemy.id, .5);
-          const friend = restStop.friends[index];
-          friendSay = { text: `${textoLienzo("partida.lienzo.noMuerde.rotulo")} ${friend?.line ?? ""}`.trim(), life: 3.2, id: enemy.id };
-          callbacksRef.current.playSound("cat");
-          if (friend) callbacksRef.current.onFriendGreeted?.(restStop.world, friend.kind);
-          if (statusRef.current) statusRef.current.textContent = t("partida.avisos.amigoSaludado.oculto", { linea: friend?.line ?? "" });
-        });
-      }
-      if (friendSay) friendSay.life -= delta;
       enemies.forEach((enemy) => {
-        if (!enemy.active || restStop) return;
+        if (!enemy.active) return;
         if (level.world === 3 && wolfSleepState(enemy, levelAge) !== "awake") return;
         enemy.phase += delta * 2.4;
         enemy.x += enemy.vx * delta;
@@ -1270,14 +1242,13 @@ export function GameCanvas({ level, hud, running, onLoseLife, onComplete, onBoss
       });
       if (perdido && laminaEncargos) drawEncargo(context, perdido, laminaEncargos, cameraX, frame, motionRef.current);
       enemies.forEach((enemy) => {
-        const hop = restStop ? Math.sin(Math.min(1, (friendHops.get(enemy.id) ?? 0) / .5) * Math.PI) * 26 : 0;
-        // Halo rojizo en lo que hace daño (issue 325); en el paseo de los amigos nadie muerde.
+        // Halo rojizo en lo que hace daño (issue 325).
         const pantallaX = enemy.x - cameraX;
-        if (!restStop && enemy.active && pantallaX > -120 && pantallaX < VIEW_WIDTH + 120) drawHalo(context, pantallaX, enemy.y, enemy.width, enemy.height);
+        if (enemy.active && pantallaX > -120 && pantallaX < VIEW_WIDTH + 120) drawHalo(context, pantallaX, enemy.y, enemy.width, enemy.height);
         if (isla && esErizo(enemy)) { if (enemy.active) drawErizo(context, enemy, cameraX, levelAge, player.y >= enemy.y + enemy.height && player.y < enemy.y + 200 && Math.abs(player.x - enemy.x - 60) < 170); }
         else if (mar && enemy.kind === "urchin") { if (enemy.active) pintaMar?.drawPinchon(context, enemy, cameraX, levelAge, motionRef.current); }
         else if (isla) drawHormiga(context, enemy, cameraX, levelAge);
-        else drawEnemy(context, hop ? { ...enemy, y: enemy.y - hop } : enemy, cameraX, !restStop && (enemy.kind === "wolf" || enemy.kind === "boar") && Math.abs(player.x - enemy.x) < 360, raster, level.world === 3 && !restStop ? wolfSleepState(enemy, levelAge) : "awake", levelAge);
+        else drawEnemy(context, enemy, cameraX, (enemy.kind === "wolf" || enemy.kind === "boar") && Math.abs(player.x - enemy.x) < 360, raster, level.world === 3 ? wolfSleepState(enemy, levelAge) : "awake", levelAge);
       });
       chainGuardians.forEach((guardian) => {
         drawHalo(context, guardian.x - cameraX, guardian.y, guardian.width, guardian.height);
@@ -1319,24 +1290,7 @@ export function GameCanvas({ level, hud, running, onLoseLife, onComplete, onBoss
         }
         context.restore();
       });
-      if (restStop && level.goalX - cameraX > -280 && level.goalX - cameraX < VIEW_WIDTH + 100) {
-        // Al final del paseo espera el guardián del mundo para despedirse.
-        const boss = guardianOf(restStop.world);
-        const definition = boss ? bossCatalog[boss] : undefined;
-        // Retrato suelto (-0.webp) o, en los guardianes nuevos, la primera pose de su atlas (fila de abajo de una
-        // cuadrícula de 5 × 2) o de su hoja de poses (cinco en fila).
-        const image = definition ? getImage(definition.assetPrefix ? `${definition.assetPrefix}-0.webp` : definition.assetAtlas ?? "") : null;
-        if (definition && image?.complete && image.naturalWidth) {
-          const atlas = !definition.assetPrefix;
-          const grid = atlas && (definition.assetAtlas ?? "").includes("characters");
-          const sw = atlas ? image.naturalWidth / 5 : image.naturalWidth;
-          const sh = grid ? image.naturalHeight / 2 : image.naturalHeight;
-          const sy = grid ? image.naturalHeight / 2 : 0;
-          const height = 150;
-          const width = height * sw / sh;
-          context.drawImage(image, 0, sy, sw, sh, Math.round(level.goalX - cameraX), 456 - height, Math.round(width), height);
-        }
-      } else if (!level.chase && !explore && level.goalX - cameraX > -280 && level.goalX - cameraX < VIEW_WIDTH + 100) {
+      if (!level.chase && !explore && level.goalX - cameraX > -280 && level.goalX - cameraX < VIEW_WIDTH + 100) {
         if (level.world === 8 && level.boss) {
           const image = raster.waterTerrain;
           if (image.complete && image.naturalWidth) context.drawImage(image, 845, 500, 680, 500, level.goalX - cameraX - 10, goalSurfaceY - 200, 185, 200);
@@ -1374,14 +1328,6 @@ export function GameCanvas({ level, hud, running, onLoseLife, onComplete, onBoss
         }
       }
       drawAmbientForeground(context, level, cameraX, frame);
-      if (restStop) {
-        const talking = friendSay;
-        if (talking && talking.life > 0) {
-          const friend = enemies.find((enemy) => enemy.id === talking.id);
-          if (friend) speech(context, talking.text, Math.round(friend.x + friend.width / 2 - cameraX), friend.y - 8);
-        }
-        if (level.goalX - player.x < 420) speech(context, restStop.farewell, Math.round(level.goalX + 60 - cameraX), 300);
-      }
       // La persecución va por encima del primer plano para que el rastro y la frase se vean siempre.
       if (chase && level.chase) drawChase(context, level.chase, chase, cameraX, frame, raster, chaseSay, chaseCaughtAge);
       context.restore();

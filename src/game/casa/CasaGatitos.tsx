@@ -111,8 +111,6 @@ type Props = {
   recuerdos?: readonly string[];
   /** Entra a dejar un recuerdo: la estantería se abre sola. */
   abrirRecuerdos?: boolean;
-  /** Un visitante gana un corazón de amistad (en el progreso de amigos). */
-  onAmistad?: (animal: string) => void;
   onSalir: () => void;
 };
 
@@ -182,7 +180,7 @@ const ANIMACION_DE_VIDA: Record<EstadoVida, AnimacionGato> = { andar: "andar", s
  * acariciar desde el menú del gatito, lanzar la pelota y barrer las huellas) en una habitación de 1280 × 540 que se
  * desliza con el dedo. La habitación, los objetos y los gatitos son provisionales hasta que llegue su arte.
  */
-export function CasaGatitos({ casa: guardada, levelStats, reduceMotion, muted, effectsVolume, musicVolume, onGuardar, regalos: regalosGuardados, onGuardarRegalos, puesto: puestoGuardado, manzanas = 0, onComprar, onDarEspecial, recuerdos, abrirRecuerdos = false, onAmistad, onSalir, traje = TRAJE_DE_SIEMPRE }: Props) {
+export function CasaGatitos({ casa: guardada, levelStats, reduceMotion, muted, effectsVolume, musicVolume, onGuardar, regalos: regalosGuardados, onGuardarRegalos, puesto: puestoGuardado, manzanas = 0, onComprar, onDarEspecial, recuerdos, abrirRecuerdos = false, onSalir, traje = TRAJE_DE_SIEMPRE }: Props) {
   const inicial = useMemo(() => conNecesidadesDePrueba(prepararCasa(guardada, levelStats, new Date()), pruebas), [guardada, levelStats]);
   const [casa, setCasa] = useState(inicial);
   const [llegan] = useState(() => llegadasPendientes(inicial));
@@ -414,7 +412,7 @@ export function CasaGatitos({ casa: guardada, levelStats, reduceMotion, muted, e
 
   // Los visitantes (mapa «Visitas de los amigos a la casa»): al entrar, los gatitos del jardín van a olerlo.
   const { visita, reaccion, llamando, pies: piesVisitante, sobreVisitante, abrir: abrirAlVisitante, tocarVisitante, darleDeComer, platoConTeclado } = useVisitante({
-    temporizadores, sonidoRef, casaRef, guardar, ajustes, levelStats, activo: fase === "casa", enJardin, noche, reduceMotion, onAmistad,
+    temporizadores, sonidoRef, casaRef, guardar, ajustes, levelStats, activo: fase === "casa", enJardin, noche, reduceMotion,
     cerrarPlato: () => setAbanicoAmigos(false),
     alEntrar: () => acercar((actuales) => gatitos.filter((mundo, indice) => actuales[mundo] && cogidoRef.current?.indice !== indice && !botandoRef.current.includes(mundo)),
       SITIOS_PARA_OLER, OLER_S, performance.now()),

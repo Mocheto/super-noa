@@ -11,7 +11,7 @@ const HEART = "./assets/sprites/ui-heart-v1.webp";
 export const ARTE_PERSECUCION = [YARN, HEART];
 
 /** Bocadillo de diálogo centrado en `centerX` con la punta en `bottomY` (coordenadas de pantalla). */
-export function speech(context: CanvasRenderingContext2D, text: string, centerX: number, bottomY: number) {
+function speech(context: CanvasRenderingContext2D, text: string, centerX: number, bottomY: number) {
   context.save();
   const letra = tamanoLegible(13);
   const paso = Math.round(letra * 19 / 13);

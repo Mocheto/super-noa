@@ -1,11 +1,10 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useReducer, useRef, useState, type ComponentProps } from "react";
 import { CAT_PARTY_LEVEL_ID } from "./game/minijuegos/catPartyNivel";
 import { vigilarAudio } from "./game/comun/audio";
-import { Dialog } from "./game/interfaz/Dialog";
 import { bossCatalog } from "./game/duelos/bosses";
 import { GameAssetIcon } from "./game/interfaz/GameAssetIcon";
 import { PixelIcon } from "./game/interfaz/PixelIcon";
-import { MUNDO_DE_ISLA, nivelesCampana as levels, nivelesIslas, type NivelResumen } from "./game/niveles/nivelesIndice";
+import { nivelesCampana as levels, nivelesIslas, type NivelResumen } from "./game/niveles/nivelesIndice";
 import { campaignLevels, levelIndex, nextLevelIndex } from "./game/niveles/routes";
 import { testScreens } from "./game/niveles/testScreens";
 
@@ -30,27 +29,25 @@ import { detourLevel, detourLevels } from "./game/niveles/detours";
 import { hayIslaAbierta, pantallaDeIslaAbierta, siguienteDeIsla } from "./game/niveles/islas";
 import { funciones } from "./game/comun/funciones";
 import { trajePuesto } from "./game/progreso/trajes";
-import { casaAbierta, conMundosCompletos, llegadasPorVer, mundoCompleto } from "./game/casa/casaRescate";
+import { casaAbierta, conMundosCompletos, mundoCompleto } from "./game/casa/casaRescate";
 import { completarPantalla, ganarRegaloDePantalla } from "./game/progreso/progressAcciones";
 import { pantallaConCaldero } from "./game/progreso/calderos";
 import { encargoDeHoy, sitioDelEncargo } from "./game/progreso/encargos";
 import { regaloEsperando } from "./game/progreso/regalos";
 import "./game/casa/regaloArte";
 import { t } from "./textos";
-import { Boton, BotonControl, Pictograma, Texto } from "./textos/Texto";
-import { Medalla, Ventana } from "./game/interfaz/Ventana";
+import { Boton, BotonControl, Texto } from "./textos/Texto";
+import { Ventana } from "./game/interfaz/Ventana";
 import { Avisos } from "./game/interfaz/Avisos";
 import { HudEsquinas } from "./game/interfaz/HudEsquinas";
 import { PantallaInicio } from "./game/interfaz/PantallaInicio";
 import { DueloDelGuardian } from "./game/duelos/DueloDelGuardian";
-import { VentanaAjustes } from "./game/interfaz/VentanaAjustes";
 import type { Progress } from "./game/progreso/progress";
 import { useAjustes } from "./game/interfaz/useAjustes";
 import { useProgreso } from "./game/progreso/useProgreso";
 import { conReloj, partidaInicial, pasoDePartida, VIDAS, type AccionPartida } from "./game/partida/partidaEstado";
 import { useVentanas } from "./game/interfaz/useVentanas";
-import { precargarAlbum, VentanaAlbum } from "./game/interfaz/VentanaAlbum";
-import { VentanaTablon } from "./game/interfaz/VentanaTablon";
+import { PRECARGAS, VentanaAjustes, VentanaAlbum, VentanaAyuda, VentanaCompletada, VentanaCreditos, VentanaFinal, VentanaOtraOportunidad, VentanaTablon } from "./game/interfaz/ventanasDiferidas";
 const AvionetaGame = lazy(() => import("./game/minijuegos/AvionetaGame").then((module) => ({ default: module.AvionetaGame })));
 
 const WorldMap = lazy(() => import("./game/mapa/WorldMap").then((module) => ({ default: module.WorldMap })));
@@ -144,10 +141,10 @@ export default function App() {
   const audioMessage = useMusicaDeFondo(musicaDePantalla(screen, activeLevel, { shopActive: partida.enTienda, paused, muted, musicVolume, starActive }));
 
   useEffect(() => { screenRef.current = screen; }, [screen]);
-  // En el mapa, cuando el navegador está libre, se descargan la pestaña Amigos y las fotos para que el álbum no espere.
+  // Con el navegador en reposo se adelantan las ventanas que se pueden abrir desde aquí, para que no esperen.
   useEffect(() => {
-    if (screen !== "map") return;
-    const precargar = precargarAlbum;
+    const precargar = PRECARGAS[screen];
+    if (!precargar) return;
     if (typeof window.requestIdleCallback === "function") {
       const id = window.requestIdleCallback(precargar, { timeout: 4000 });
       return () => window.cancelIdleCallback(id);
@@ -405,55 +402,13 @@ export default function App() {
             apples={snapshot.apples} power={snapshot.power} bossReplay={bossReplay} onSpendApple={spendBossApple} onRestartLevel={restartBossLevel}
             onAbandon={volverAlMapa} onFinishReplay={finishBossReplay} onWin={handleComplete} playSound={playSound} />}
 
-          {screen === "complete" && (
-            <Ventana id="complete-title" titulo="ventanas.completada.titulo.rotulo" celebracion esperaMs={500} onClose={volverAlMapa}
-              botones={<>
-                {partida.invitacionFiesta && <Boton tipo="seguir" clave="ventanas.completada.fiesta.rotulo" data-gamepad-default onClick={openCatParty} />}
-                {!partida.invitacionFiesta && activeLevel.world !== 7 && (!enIsla || siguienteIsla >= 0) && <Boton tipo="seguir" clave="ventanas.completada.siguiente.rotulo" data-gamepad-default onClick={nextLevel} />}
-                {funciones.casa && (partida.regaloNuevo || llegadasPorVer(progress.casa, progress.levelStats).includes(activeLevel.world)) && <Boton clave="ventanas.completada.casa.rotulo" onClick={() => irA("casa")} />}
-                <Boton tipo={activeLevel.world === 7 || (enIsla && siguienteIsla < 0) ? "seguir" : "secundario"} clave="ventanas.completada.mapa.rotulo" data-gamepad-back onClick={volverAlMapa} />
-              </>}>
-              <div className="ventana-dibujo">{activeLevel.boss ? <img className="completion-trophy" src="./assets/sprites/completion-trophy-v1.webp" alt={t("ventanas.completada.trofeo.oculto")} /> : <img className="completion-cat" src={(activeLevel.isla ? `./assets/sprites/world-cat-${MUNDO_DE_ISLA[activeLevel.isla.id]}-v1.webp` : worldCatalog.find((world) => world.id === activeLevel.world)?.catAsset) ?? "./assets/sprites/completion-cat-v1.webp"} alt={t("ventanas.completada.gatito.oculto")} />}</div>
-              <div className="medallas" role="group" aria-label={t("ventanas.completada.medallas.oculto")}>
-                <Medalla clave="ventanas.completada.meta.rotulo" conseguida />
-                {activeLevel.items.some(({ kind }) => kind === "sticker") && <Medalla clave="ventanas.completada.pegatina.rotulo" conseguida={snapshot.stickers.length > 0 || progress.stickers.includes(activeLevel.items.find((item) => item.kind === "sticker")?.id ?? "")} />}
-                <Medalla clave="ventanas.completada.sinCaer.rotulo" conseguida={lives === VIDAS} />
-              </div>
-              {snapshot.stickers.length > 0 && <div className="rotulo-con-frase"><p className="texto-noa"><Texto clave="ventanas.completada.insignia.rotulo" /></p><p className="juntos">{t("ventanas.completada.insignia.juntos", { n: snapshot.stickers.length })}</p></div>}
-              <p className="juntos">{t("ventanas.completada.manzanas.juntos", { n: snapshot.apples })} {t(activeLevel.world === 7 ? "ventanas.completada.reina.juntos" : activeLevel.boss ? "ventanas.completada.guardian.juntos" : enIsla ? "ventanas.completada.isla.juntos" : "ventanas.completada.siguienteAventura.juntos")}</p>
-              {partida.regaloNuevo && <div className="rotulo-con-frase aviso-regalo"><i className="dibujo-regalo" aria-hidden="true" /><p className="texto-noa"><Texto clave="ventanas.completada.regalo.rotulo" /></p><p className="juntos">{t("ventanas.completada.regalo.juntos")}</p></div>}
-              {partida.invitacionFiesta && <p className="juntos">{t("ventanas.completada.fiesta.juntos")}</p>}
-              {!partida.invitacionFiesta && activeLevel.world !== 7 && activeLevel.route?.nextLabel && <p className="juntos">{activeLevel.route.nextLabel}</p>}
-            </Ventana>
-          )}
+          {screen === "complete" && <Suspense fallback={null}><VentanaCompletada level={activeLevel} marcador={snapshot} progress={progress} sinCaer={lives === VIDAS}
+            invitacionFiesta={partida.invitacionFiesta} regaloNuevo={partida.regaloNuevo} haySiguienteDeIsla={siguienteIsla >= 0}
+            onSiguiente={nextLevel} onFiesta={openCatParty} onCasa={() => irA("casa")} onMapa={volverAlMapa} /></Suspense>}
 
-          {screen === "gameover" && (
-            <Ventana id="gameover-title" titulo="ventanas.otraOportunidad.titulo.rotulo" esperaMs={500} onClose={volverAlMapa}
-              botones={<>
-                <Boton tipo="seguir" clave="ventanas.otraOportunidad.otraVez.rotulo" data-gamepad-default onClick={() => beginLevel(activeIndex)} />
-                <Boton clave="ventanas.otraOportunidad.mapa.rotulo" data-gamepad-back onClick={volverAlMapa} />
-              </>}>
-              <div className="ventana-dibujo corazones" aria-hidden="true">{Array.from({ length: VIDAS }, (_, vida) => <GameAssetIcon key={vida} kind="heart" />)}</div>
-              <p className="juntos">{t("ventanas.otraOportunidad.vidas.juntos")}</p>
-            </Ventana>
-          )}
+          {screen === "gameover" && <Suspense fallback={null}><VentanaOtraOportunidad onOtraVez={() => beginLevel(activeIndex)} onMapa={volverAlMapa} /></Suspense>}
 
-          {screen === "finished" && (
-            <Ventana id="finished-title" titulo="ventanas.final.titulo.rotulo" className="finale" celebracion esperaMs={500} onClose={() => irA("map")}
-              botones={<>
-                <Boton tipo="seguir" clave="ventanas.final.mapa.rotulo" data-gamepad-default onClick={() => irA("map")} />
-                <Boton clave="ventanas.final.inicio.rotulo" data-gamepad-back onClick={() => irA("home")} />
-              </>}>
-              <div className="ventana-dibujo cat-party" aria-hidden="true">
-                <img src="./assets/sprites/world-cat-1-v1.webp" alt="" />
-                <GameAssetIcon kind="apple" />
-                <img src="./assets/sprites/world-cat-2-v1.webp" alt="" />
-                <img className="party-yarn" src={"./assets/sprites/yarn-ball-v1.webp"} alt="" />
-                <img src="./assets/sprites/world-cat-6-v1.webp" alt="" />
-              </div>
-              <p className="juntos">{t("ventanas.final.amigos.juntos")}</p>
-            </Ventana>
-          )}
+          {screen === "finished" && <Suspense fallback={null}><VentanaFinal onMapa={() => irA("map")} onInicio={() => irA("home")} /></Suspense>}
         </section>
       )}
 
@@ -470,45 +425,19 @@ export default function App() {
           </>} />
       )}
 
-      {ventanas.ajustes && <VentanaAjustes musicVolume={musicVolume} effectsVolume={effectsVolume} reduceMotion={reduceMotionAjuste} touchControls={touchControls}
+      {ventanas.ajustes && <Suspense fallback={null}><VentanaAjustes musicVolume={musicVolume} effectsVolume={effectsVolume} reduceMotion={reduceMotionAjuste} touchControls={touchControls}
         tablonActivo={tablon.activo} onTablonActivo={(activo) => { if (activo) cerrar("ajustes"); tablon.activar(activo); }}
         onMusicVolume={(volumen) => ajustarVolumen("musica", volumen)} onEffectsVolume={(volumen) => ajustarVolumen("efectos", volumen)}
-        onReduceMotion={setReduceMotion} onTouchControls={setTouchControls} progress={progress} onSustituirProgreso={sustituirProgreso} onClose={() => cerrar("ajustes")} />}
+        onReduceMotion={setReduceMotion} onTouchControls={setTouchControls} progress={progress} onSustituirProgreso={sustituirProgreso} onClose={() => cerrar("ajustes")} /></Suspense>}
 
-      {ventanas.ayuda && (
-        <Ventana id="help-title" titulo="inicio.ayuda.titulo.rotulo" className="ventana-ayuda" onClose={() => cerrar("ayuda")}
-          botones={<Boton tipo="seguir" clave="inicio.ayuda.lista.rotulo" data-gamepad-default onClick={() => { cerrar("ayuda"); irA("map"); }} />}>
-          <BotonControl className="ventana-cerrar" pictograma="cerrar" etiqueta="inicio.ayuda.cerrar.oculto" data-gamepad-back onClick={() => cerrar("ayuda")} />
-          <div className="ayuda-tarjetas">
-              <div className="ayuda-tarjeta"><Pictograma nombre="camina" doble /><div className="rotulo-con-frase"><p className="texto-noa"><Texto clave="inicio.ayuda.camina.rotulo" /></p><p className="juntos">{t("inicio.ayuda.camina.juntos")}</p></div></div>
-              <div className="ayuda-tarjeta"><Pictograma nombre="salta" doble /><div className="rotulo-con-frase"><p className="texto-noa"><Texto clave="inicio.ayuda.dobleSalto.rotulo" /></p><p className="juntos">{t("inicio.ayuda.dobleSalto.juntos")}</p></div></div>
-              <div className="ayuda-tarjeta"><Pictograma nombre="caja" doble /><div className="rotulo-con-frase"><p className="texto-noa"><Texto clave="inicio.ayuda.caja.rotulo" /></p><p className="juntos">{t("inicio.ayuda.caja.juntos")}</p></div></div>
-              <div className="ayuda-tarjeta"><Pictograma nombre="lana" doble /><div className="rotulo-con-frase"><p className="texto-noa"><Texto clave="inicio.ayuda.lana.rotulo" /></p><p className="juntos">{t("inicio.ayuda.lana.juntos")}</p></div></div>
-              <div className="ayuda-tarjeta"><Pictograma nombre="manzana" doble /><div className="rotulo-con-frase"><p className="texto-noa"><Texto clave="inicio.ayuda.manzana.rotulo" /></p><p className="juntos">{t("inicio.ayuda.manzana.juntos")}</p></div></div>
-              <div className="ayuda-tarjeta"><Pictograma nombre="reto" doble /><div className="rotulo-con-frase"><p className="texto-noa"><Texto clave="inicio.ayuda.reto.rotulo" /></p><p className="juntos">{t("inicio.ayuda.reto.juntos")}</p></div></div>
-              <div className="ayuda-tarjeta"><Pictograma nombre="pegatina" doble /><div className="rotulo-con-frase"><p className="texto-noa"><Texto clave="inicio.ayuda.arriba.rotulo" /></p><p className="juntos">{t("inicio.ayuda.arriba.juntos")}</p></div></div>
-          </div>
-          <p className="juntos">{t("inicio.ayuda.movil.juntos")}</p>
-          <p className="texto-adultos">{t("inicio.ayuda.teclado")}</p>
-        </Ventana>
-      )}
+      {ventanas.ayuda && <Suspense fallback={null}><VentanaAyuda onJugar={() => { cerrar("ayuda"); irA("map"); }} onClose={() => cerrar("ayuda")} /></Suspense>}
 
-      {ventanas.creditos && (
-        <Dialog labelledBy="credits-title" className="game-modal credits-modal" onClose={() => cerrar("creditos")}>
-          <button className="modal-close" type="button" data-gamepad-back onClick={() => cerrar("creditos")} aria-label={t("adultos.app.cerrar.oculto")}>×</button>
-          <p className="eyebrow">{t("adultos.app.hecho-con-carino")}</p><h2 id="credits-title">{t("adultos.app.creditos")}</h2>
-          <p><strong>{t("adultos.app.super-noa")}</strong> {t("adultos.app.es-un-juego-original")}</p>
-          <p>{t("adultos.app.personaje-creado-para-este")}</p>
-          <p>{t("adultos.app.todas-las-aventuras-tienen")} <a href="https://opengameart.org/content/platformer-chiptunes" target="_blank" rel="noreferrer">{t("adultos.app.platformer-chiptunes")}</a>{t("adultos.app.de-guy-g-gamerson")}</p>
-          <p>{t("adultos.app.los-guardianes-finales-y")}</p>
-          <button className="pixel-button primary" type="button" onClick={() => cerrar("creditos")}>{t("adultos.app.cerrar-2")}</button>
-        </Dialog>
-      )}
+      {ventanas.creditos && <Suspense fallback={null}><VentanaCreditos onClose={() => cerrar("creditos")} /></Suspense>}
 
-      {ventanas.album && <VentanaAlbum progress={progress} collectionTab={ventanas.pestana} albumStickers={albumStickers} albumHints={ventanas.pistas} setAlbumHints={ventanas.setPistas}
+      {ventanas.album && <Suspense fallback={null}><VentanaAlbum progress={progress} collectionTab={ventanas.pestana} albumStickers={albumStickers} albumHints={ventanas.pistas} setAlbumHints={ventanas.setPistas}
         bossLevels={bossLevels} knownBosses={knownBosses} worldProgress={worldProgress} onTab={ventanas.setPestana} onReplayBoss={replayBoss}
-        onClose={() => cerrar("album")} />}
-      {ventanas.tablon && <VentanaTablon tablon={tablon} campaignLevelCount={campaignLevelCount} />}
+        onClose={() => cerrar("album")} /></Suspense>}
+      {ventanas.tablon && <Suspense fallback={null}><VentanaTablon tablon={tablon} campaignLevelCount={campaignLevelCount} /></Suspense>}
     </main>
   );
 }

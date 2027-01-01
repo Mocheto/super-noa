@@ -1,0 +1,14 @@
+/* Isla final (boceto #825): las cuatro caras, entre las flechas y el salto. */
+.botones-forma { position: absolute; z-index: 6; left: 50%; bottom: max(16px, env(safe-area-inset-bottom)); display: flex; gap: 8px; translate: -50% 0; }
+.boton-forma { display: grid; place-items: center; width: 72px; height: 72px; padding: 0; background: #fff8e9; border: 4px solid #2f1d33; border-radius: 50%; box-shadow: 0 4px 0 #2f1d33; cursor: pointer; touch-action: none; }
+.boton-forma i { display: block; width: 66px; aspect-ratio: 62 / 52; background-size: 400% 200%; background-repeat: no-repeat; pointer-events: none; }
+.boton-forma.is-puesta { background: #ffd45f; border-color: #fff; outline: 4px solid #2f1d33; translate: 0 -6px; }
+.boton-forma.is-pide { animation: forma-pide .7s ease-in-out infinite alternate; }
+.boton-forma.is-no { animation: forma-no .12s linear 4 alternate; }
+@keyframes forma-pide { to { scale: 1.18; box-shadow: 0 4px 0 #2f1d33, 0 0 0 8px #ffd45fcc; } }
+@keyframes forma-no { from { translate: -6px 0; } to { translate: 6px 0; } }
+/* En vertical, sobre la tierra de la escena, encima de la barra de mandos. */
+@media (orientation: portrait) { .botones-forma { bottom: 172px; gap: 16px; } .boton-forma { width: 96px; height: 96px; } .boton-forma i { width: 86px; } }
+@media (orientation: portrait) and (max-width: 600px) { .botones-forma { bottom: 122px; gap: 10px; } .boton-forma { width: 58px; height: 58px; } .boton-forma i { width: 51px; } }
+@media (orientation: landscape) and (max-height: 420px) { .botones-forma { bottom: 8px; gap: 6px; } .boton-forma { width: 52px; height: 52px; } .boton-forma i { width: 46px; } }
+@media (prefers-reduced-motion: reduce) { .boton-forma { animation: none !important; } .boton-forma.is-pide { outline: 6px solid #ffd45f; } }

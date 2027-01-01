@@ -37,6 +37,10 @@ export type JardinIsla = { polenes: PolenIsla[]; flores: FlorIsla[]; /** Paredes
 /** El mar de la isla de la pingüina: todo es agua por debajo de `y` menos el hielo, el `fondo` y los hielos `finos`, que se rompen de un golpe. */
 export type MarIsla = { y: number; hielos: Rect[]; finos: Rect[]; fondo: Rect[]; /** Los finos empiezan rotos: los hiela la foca. */ abiertos?: boolean; /** Tanques de la torre: si los hay, solo ellos tienen agua. */ lagos?: Rect[]; /** Empujan a los lados por segundo; más de 300 no se remonta. */ corrientes?: (Rect & { empuja: number })[] };
 
+export type FormaIsla = "raton" | "abeja" | "pinguina" | "dragona";
+/** Cartel con la cara del animal que resuelve un reto: el botón late entre `desde` y `hasta` (y con los pies entre `arriba` y `abajo`). Con `tarda`, no sale hasta que Noa se atasca. */
+export type PistaForma = { x: number; y: number; desde: number; hasta: number; arriba?: number; abajo?: number; forma: FormaIsla; tarda?: boolean };
+
 /** Símbolo que comparten un activador y la puerta que abre. */
 export type PuzzleSymbol = "paw" | "star" | "moon";
 export type PuzzleColor = "pink" | "blue";
@@ -285,7 +289,7 @@ export type Level = {
   /** Tramo que solo se pasa transformada (`partida/transformacion.ts`). */
   transformacion?: TramoTransformacion;
   /** Pantalla de una isla: Noa juega transformada de principio a fin. Los bloques que se roen y los letreros (`islas.letrero.<letrero>`). */
-  isla?: { id: IslaId; quesos: Rect[]; globos?: GloboIsla[]; braseros?: BraseroIsla[]; jardin?: JardinIsla; mar?: MarIsla; letreros: { x: number; y: number; letrero: LetreroIsla }[] };
+  isla?: { id: IslaId; quesos: Rect[]; globos?: GloboIsla[]; braseros?: BraseroIsla[]; jardin?: JardinIsla; mar?: MarIsla; letreros: { x: number; y: number; letrero: LetreroIsla }[]; /** La isla final: todo a la vez, y Noa cambia de animal con sus botones. */ formas?: { primera: FormaIsla; pistas: PistaForma[] } };
   /** Pantalla de persecución amable. */
   chase?: Chase;
   /** Paseo de los amigos de este mundo: pantalla de descanso sin peligros, fuera de la campaña. */

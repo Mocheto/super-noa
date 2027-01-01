@@ -51,7 +51,7 @@ export function drawVolcan(c: C, caminos: readonly GloboIsla[], braseros: readon
   braseros.forEach(({ x, y, pie, reja }, i) => {
     if (!seVe(x)) return;
     const desde = estado.encendidos[i];
-    dibujarReja(c, reja, desde < 0 ? 0 : Math.min(1, desde / .7));
+    if (reja) dibujarReja(c, reja, desde < 0 ? 0 : Math.min(1, desde / .7));
     pintarAntorcha(c, getImage(LAMINAS_TALLER.piezas), x, y, pie);
     if (desde >= 0) dibujarFuego(c, x, y - 8, 17, t, quieto);
     else drawAro(c, x, y, 30, t);

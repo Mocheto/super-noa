@@ -42,7 +42,7 @@ export function moverGlobos(caminos: readonly GloboIsla[], estado: EstadoGlobos,
 /** Las cestas y las rejas de los braseros apagados. */
 export const solidosDelVolcan = (braseros: readonly BraseroIsla[], estado: EstadoGlobos): Platform[] => [
   ...estado.globos.map(({ x, y }): Platform => ({ x, y, width: CESTA, height: 20, kind: "volcano-ledge" })),
-  ...braseros.filter((_, i) => estado.encendidos[i] < 0).map(({ reja }): Platform => ({ ...reja, kind: "puzzle-block" })),
+  ...braseros.flatMap(({ reja }, i): Platform[] => reja && estado.encendidos[i] < 0 ? [{ ...reja, kind: "puzzle-block" }] : []),
 ];
 
 /** Sopla hacia delante; si va en un globo, además lo calienta. */

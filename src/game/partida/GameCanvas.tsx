@@ -114,6 +114,7 @@ type Interaccion = "entrar" | "explorar" | "subir" | "activar";
 
 
 const CLAVE_PALABRA = { apple: "partida.lienzo.recoger.manzana.rotulo", sticker: "partida.lienzo.recoger.pegatina.rotulo", cat: "partida.lienzo.recoger.gato.rotulo", flag: "partida.lienzo.recoger.bandera.rotulo" } as const;
+const SIN_ROER = crearRoer();
 const CLAVE_FRUTA = { ratoncita: "partida.lienzo.recoger.queso.rotulo", dragoncita: "partida.lienzo.recoger.guindilla.rotulo" } as const satisfies Partial<Record<IslaId, string>>;
 
 /** Etiqueta crema con el dibujo y la palabra del objeto recogido, sobre la cabeza de Noa sin salirse de la pantalla. */
@@ -614,6 +615,7 @@ export function GameCanvas({ level, hud, running, onLoseLife, onComplete, onBoss
       if (globos) for (const suceso of avanzarLlamas(caminosGlobo, braseros, globos, player, [...level.platforms, ...delTramo], delta)) {
         callbacksRef.current.playSound(suceso === "brasero" ? "checkpoint" : "block");
       }
+      if (globos) dueloPartida?.avanzar({ player, enemies, roer: SIN_ROER, comido: -1, volcan: globos, delta, lanzar: (x, y) => efectos.lanzar("fuente", x, y) });
       if (transformacion || globos) {
         for (const llama of (transformacion ?? globos)!.llamas) for (const enemy of enemies) {
           if (!enemy.active || llama.vida <= 0 || !intersects(cajaDeLlama(llama), { ...enemy, y: enemyY(enemy) })) continue;
@@ -1141,8 +1143,9 @@ export function GameCanvas({ level, hud, running, onLoseLife, onComplete, onBoss
         level.platforms.forEach((platform) => drawMuebleDespensa(context, platform, cameraX, platform.x === lastSpringX && frame - lastSpringFrame < 9));
         drawBordes(context, level.platforms.filter(({ kind }) => kind === "castle-wall"), cameraX);
         drawLetreros(context, isla.letreros, level.platforms, cameraX);
-        dueloPartida?.dibujar(context, { x: vista.izquierda, ancho: vista.derecha - vista.izquierda }, levelAge);
+        dueloPartida?.dibujar(context, { x: vista.izquierda, ancho: vista.derecha - vista.izquierda, camara: cameraX }, levelAge);
       } else {
+        dueloPartida?.dibujar(context, { x: vista.izquierda, ancho: vista.derecha - vista.izquierda, camara: cameraX }, levelAge);
         level.platforms.forEach((platform) => drawPlatform(context, platform, cameraX, level.world, player.x, frame, raster, platform.x === lastSpringX && frame - lastSpringFrame < 9));
         drawContornos(context, level.platforms, cameraX, VIEW_WIDTH);
       }
@@ -1372,6 +1375,7 @@ export function GameCanvas({ level, hud, running, onLoseLife, onComplete, onBoss
         cartelesDeCaja.length = 0;
       }
 
+      dueloPartida?.rotular?.(context, { x: vista.izquierda, ancho: vista.derecha - vista.izquierda, camara: cameraX }, levelAge);
       const palabra = palabras.capa(motionRef.current);
       if (palabra) drawPalabraRecogida(context, palabra, player.x + player.width / 2 - cameraX, player.y - cameraY, techoCartel, level.isla?.id);
       const radioMaximo = Math.hypot(VIEW_WIDTH, VIEW_HEIGHT);

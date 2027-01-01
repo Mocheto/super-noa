@@ -24,7 +24,7 @@ export type LetreroIsla = "escondete" | "roe" | "roeYEscondete" | "sube" | "salt
 /** Globo de la isla de la dragoncita: la cesta fría está en `x`, `y`; con calor va a `hasta` y vuelve a `baja` píxeles por segundo. */
 export type GloboIsla = { x: number; y: number; hasta: { x: number; y: number }; baja?: number; /** Se calienta también de lejos: lleva un aro dorado, como los braseros. */ lejos?: boolean };
 /** Brasero de esa isla: una llama lo enciende y su reja se abre para siempre. */
-export type BraseroIsla = { x: number; y: number; pie: number; reja: Rect };
+export type BraseroIsla = { x: number; y: number; pie: number; reja?: Rect };
 
 /** Símbolo que comparten un activador y la puerta que abre. */
 export type PuzzleSymbol = "paw" | "star" | "moon";

@@ -6,6 +6,7 @@ import type { GameSnapshot, Level } from "../comun/types";
 import { Emblema } from "../interfaz/Emblema";
 import type { SoundKind } from "../partida/GameCanvas";
 import { marcoMundo } from "../partida/marcoMundo";
+import { sinGestosTactiles } from "../comun/sinGestos";
 import { variablesTactiles } from "../partida/TouchControls";
 import { LAMINAS_TALLER } from "../taller/tallerArte";
 import { azulesDe, empezarSuelo, PASO, pasoSuelo, type Direccion, type EstadoSuelo, type SucesoSuelo } from "./suelo";
@@ -173,13 +174,13 @@ export function SueloLavaGame({ level, hud, running, reduceMotion, onLoseLife, o
   return <div className="game-frame" style={marcoMundo(level)}>
     <span className="marco-emblema" aria-hidden="true"><Emblema world={level.world} /></span>
     <div className="game-stage">
-      <div className="suelo-vista"><canvas ref={lienzoRef} tabIndex={0} aria-label={t("partida.lienzo.pantalla.oculto", { id: level.id, titulo: level.title })}
+      <div className="suelo-vista" ref={sinGestosTactiles}><canvas ref={lienzoRef} tabIndex={0} aria-label={t("partida.lienzo.pantalla.oculto", { id: level.id, titulo: level.title })}
         onPointerDown={(event) => conDedo(event, true)} onPointerMove={(event) => conDedo(event, false)} onPointerUp={sinDedo} onPointerCancel={sinDedo} onLostPointerCapture={sinDedo} onContextMenu={(event) => event.preventDefault()} /></div>
       {hud}
       <p key={salaDelRotulo} className="suelo-rotulo texto-noa" style={{ animationPlayState: running ? "running" : "paused" }}><Texto clave={TRUCOS[salas[salaDelRotulo].truco]} /></p>
       <p className="sr-only" ref={avisoRef} aria-live="polite" aria-atomic="true" />
     </div>
-    <div className="touch-controls suelo-mandos" style={variablesTactiles} aria-label={t("partida.controles.grupo.oculto")}>
+    <div ref={sinGestosTactiles} className="touch-controls suelo-mandos" style={variablesTactiles} aria-label={t("partida.controles.grupo.oculto")}>
       <div className="touch-group suelo-cruz">{BOTONES.map((hacia) => <button key={hacia} type="button" className={`touch-button es-${hacia}`} aria-label={t(ROTULOS[hacia][1])}
         onPointerDown={(event) => { event.preventDefault(); try { event.currentTarget.setPointerCapture(event.pointerId); } catch { /* Algunos móviles no dejan capturar dos botones a la vez. */ } pulsar(hacia); }}
         onPointerUp={() => soltar(hacia)} onPointerCancel={() => soltar(hacia)} onLostPointerCapture={() => soltar(hacia)} onContextMenu={(event) => event.preventDefault()}><Texto clave={ROTULOS[hacia][0]} /></button>)}</div>

@@ -264,7 +264,7 @@ export type Level = {
   /** Tramo que solo se pasa transformada (`partida/transformacion.ts`). */
   transformacion?: TramoTransformacion;
   /** BOCETO (#783): isla de la ratoncita. Los bloques de queso que se roen y los letreros. */
-  isla?: { quesos: Rect[]; letreros: { x: number; y: number; texto: string }[] };
+  isla?: { quesos: Rect[]; letreros: { x: number; y: number; texto: string }[]; /** Con guardián: los bloques donde se esconde la Rata Reina (#785). */ escondites?: number[] };
   /** Pantalla de persecución amable. */
   chase?: Chase;
   /** Paseo de los amigos de este mundo: pantalla de descanso sin peligros, fuera de la campaña. */

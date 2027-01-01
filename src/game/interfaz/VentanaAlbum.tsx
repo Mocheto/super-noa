@@ -12,14 +12,9 @@ import { worldArtwork, worldCatalog } from "../mapa/worldMapData";
 import { puntos, sinPictogramas, t } from "../../textos";
 import { Boton, BotonControl, PalabraConDibujo, Texto } from "../../textos/Texto";
 
-// Las fotos de la casa van en su propio bloque; se precargan en reposo desde el mapa (`precargarAlbum`) para que el álbum las abra sin espera.
-const cargarFotosCasa = () => import("../casa/FotosCasa");
+/** Las fotos de la casa van en su propio trozo; se adelantan desde el mapa (`ventanasDiferidas.ts`). */
+export const cargarFotosCasa = () => import("../casa/FotosCasa");
 const FotosCasa = lazy(() => cargarFotosCasa().then((module) => ({ default: module.FotosCasa })));
-
-/** Pide en segundo plano el bloque de las fotos. */
-export function precargarAlbum() {
-  void cargarFotosCasa().catch(() => {});
-}
 
 export type CollectionTab = "stickers" | "bosses" | "memories" | "photos";
 export type JefeDelAlbum = { level: NivelResumen; index: number; boss: BossDefinition };

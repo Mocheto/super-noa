@@ -10,7 +10,8 @@ export default defineConfig({
     emptyOutDir: true,
     rolldownOptions: {
       // `revision.html`: revisión de alias del tablón para la persona adulta; no se enlaza desde el juego.
-      input: { main: resolve(process.cwd(), "index.html"), revision: resolve(process.cwd(), "revision.html") },
+      // `sonidos.html`: escuchar los sonidos de los cuentos y marcar o grabar los que haya que cambiar; tampoco se enlaza.
+      input: { main: resolve(process.cwd(), "index.html"), revision: resolve(process.cwd(), "revision.html"), sonidos: resolve(process.cwd(), "sonidos.html") },
       output: {
         // React en su propio trozo: su nombre solo cambia al actualizar React, y la tableta no lo vuelve a bajar.
         // Los paquetes van listados a propósito, para no meter en el arranque una biblioteca que solo use algo diferido.

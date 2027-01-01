@@ -1,0 +1,39 @@
+/**
+ * Los sonidos de los cuentos para aprender a leer: cada letra, sílaba y palabra con su identificador estable. Lo que se
+ * ve y lo que lee la voz de la tableta está en la zona de textos `letras`.
+ */
+export const GRUPOS_DE_SONIDOS = {
+  vocales: [
+    "vocal-a", "vocal-e", "vocal-i", "vocal-o", "vocal-u",
+  ],
+  sonidos: [
+    "sonido-m", "sonido-p", "sonido-l", "sonido-s", "sonido-n", "sonido-t",
+    "sonido-d", "sonido-f", "sonido-r", "sonido-c", "sonido-b", "sonido-g",
+    "sonido-j", "sonido-z", "sonido-enye", "sonido-ch", "sonido-ll",
+  ],
+  nombres: [
+    "nombre-b", "nombre-c", "nombre-d", "nombre-f", "nombre-g", "nombre-h",
+    "nombre-j", "nombre-k", "nombre-l", "nombre-m", "nombre-n", "nombre-enye",
+    "nombre-p", "nombre-q", "nombre-r", "nombre-s", "nombre-t", "nombre-v",
+    "nombre-w", "nombre-x", "nombre-y", "nombre-z",
+  ],
+  silabas: [
+    "silaba-ma", "silaba-me", "silaba-mi", "silaba-mo", "silaba-mu", "silaba-pa",
+    "silaba-pe", "silaba-pi", "silaba-po", "silaba-pu", "silaba-la", "silaba-le",
+    "silaba-li", "silaba-lo", "silaba-lu", "silaba-sa", "silaba-se", "silaba-si",
+    "silaba-so", "silaba-su",
+  ],
+  palabras: [
+    "palabra-oso", "palabra-sol", "palabra-mapa", "palabra-mama", "palabra-papa", "palabra-mesa",
+    "palabra-sala", "palabra-pala", "palabra-sopa", "palabra-paloma",
+  ],
+} as const;
+
+export type GrupoDeSonidos = keyof typeof GRUPOS_DE_SONIDOS;
+export type SonidoId = (typeof GRUPOS_DE_SONIDOS)[GrupoDeSonidos][number];
+
+export const gruposDeSonidos = Object.keys(GRUPOS_DE_SONIDOS) as GrupoDeSonidos[];
+export const todosLosSonidos: readonly SonidoId[] = gruposDeSonidos.flatMap((grupo) => [...GRUPOS_DE_SONIDOS[grupo]]);
+
+/** Sonidos con una grabación propia en `public/assets/audio/letras/`: suena ella y no la voz de la tableta. */
+export const GRABADOS: Partial<Record<SonidoId, `./assets/audio/letras/${string}.${"mp3" | "wav"}`>> = {};

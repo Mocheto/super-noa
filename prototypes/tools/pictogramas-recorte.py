@@ -3,7 +3,7 @@
 Entrada: una o varias láminas, cada una con una fila de dibujos en orden de izquierda a derecha, y el nombre del
 pictograma de cada dibujo (o «-» para saltarlo). Las láminas a color tienen fondo blanco (con o sin marcos finos
 alrededor de cada dibujo); las de controles, fondo negro y dibujos en blanco.
-Salida: public/assets/sprites/pictogramas-v1.webp (6 × 6 celdas de 96 px) y pictogramas-controles-v1.webp
+Salida: public/assets/sprites/pictogramas-v2.webp (6 × 7 celdas de 96 px) y pictogramas-controles-v1.webp
 (5 × 3 celdas), y src/textos/pictogramasDibujados.ts con los nombres que ya tienen dibujo. Si los atlas existen,
 solo se sustituyen las celdas indicadas: el atlas se completa poco a poco.
 
@@ -24,7 +24,7 @@ from PIL import Image
 from scipy import ndimage
 
 RAIZ = pathlib.Path(__file__).resolve().parents[2]
-ATLAS_COLOR = RAIZ / "public/assets/sprites/pictogramas-v1.webp"
+ATLAS_COLOR = RAIZ / "public/assets/sprites/pictogramas-v2.webp"
 ATLAS_CONTROLES = RAIZ / "public/assets/sprites/pictogramas-controles-v1.webp"
 DIBUJADOS = RAIZ / "src/textos/pictogramasDibujados.ts"
 
@@ -36,6 +36,7 @@ COLOR = [
     "flor", "nube", "erizo", "perrito", "musica", "regalo",
     "enredadera", "tren", "mapa", "inicio", "album", "amigos",
     "postal", "fiesta", "secreto", "no-muerde", "pista", "cerrado",
+    "isla",
 ]
 CONTROLES = [
     "jugar", "pausa", "sonido", "sin-sonido", "otra-vez",
@@ -133,7 +134,7 @@ def main() -> None:
     args = parser.parse_args()
     nuevos = []
     if args.color:
-        nuevos += montar(ATLAS_COLOR, COLOR, 6, 6, args.color, False)
+        nuevos += montar(ATLAS_COLOR, COLOR, 6, 7, args.color, False)
     if args.controles:
         nuevos += montar(ATLAS_CONTROLES, CONTROLES, 5, 3, args.controles, True)
     previos = re.findall(r'"([\w-]+)"', DIBUJADOS.read_text()) if DIBUJADOS.exists() else []

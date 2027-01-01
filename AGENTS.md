@@ -22,6 +22,7 @@ Super Noa es un juego React/Vite de plataformas dibujado sobre Canvas 2D. `src/A
 | Claro, animales, copas y estanque | `src/game/bosque/` | [bosque](docs/arquitectura/bosque.md) |
 | Guardado y copia, regalos, trajes, pegatinas, amigos y tablón con su servidor | `src/game/progreso/` | [progreso](docs/arquitectura/progreso.md) |
 | Ventanas, HUD, ajustes, pausa e iconos | `src/game/interfaz/` | [interfaz](docs/arquitectura/interfaz.md) |
+| Cuentos para aprender a leer: sonidos de las letras y su voz | `src/game/letras/`, `src/sonidos/` | [letras](docs/arquitectura/letras.md) |
 | Carga de recursos, audio, música, entrada, mando, temporizadores y tipos | `src/game/comun/` | [comun](docs/arquitectura/comun.md) |
 
 Un módulo nuevo va a la carpeta de su zona y se explica en su documento, en una o dos frases: qué decide y lo que no se ve leyendo el código. Las especificaciones de la casa están en `docs/casa/`, el arte en `docs/art/` y el vocabulario en `GLOSSARY.md`.

@@ -108,6 +108,11 @@ export const guardianes = {
     presentacion: { juntos: "El guardián del volcán está helado y no para de estornudar. Solo se cura con guindillas." },
     reto: { juntos: "Deja que el frío te alcance dos veces como mucho para conseguir su marco de guindillas." },
   },
+  "ball-seal": {
+    nombre: { rotulo: "FOCA PELOTERA", juntos: "Foca Pelotera" },
+    presentacion: { juntos: "La guardiana del mar helado quiere que alguien le devuelva la pelota. Solo se llega saliendo disparada del agua." },
+    reto: { juntos: "Deja que la pelota se caiga dos veces como mucho para conseguir su marco de hielo." },
+  },
   "honey-bear": {
     nombre: { rotulo: "OSO GOLOSO", juntos: "Oso Goloso" },
     presentacion: { juntos: "El guardián del jardín quiere llevarse toda la miel. Solo lo para un buen ataque de cosquillas." },

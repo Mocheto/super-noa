@@ -30,7 +30,7 @@ test("cada isla la abre la pantalla de la campaña donde Noa ya usa su forma", (
   assert.ok(hayIslaAbierta({ "6-1": hecha }));
   assert.equal(estadoDeIsla(dragoncita, { "10-1": hecha }), "abierta");
   assert.equal(estadoDeIsla(islaCatalog[2], { "11-1": hecha }), "abierta");
-  assert.equal(estadoDeIsla(islaCatalog[3], { "12-1": hecha }), "pronto");
+  assert.equal(estadoDeIsla(islaCatalog[3], { "12-1": hecha }), "abierta");
   assert.equal(pantallaDeIslaAbierta("R-1", {}), false);
   assert.ok(pantallaDeIslaAbierta("R-1", { "6-1": hecha }));
   assert.equal(pantallaDeIslaAbierta("R-2", { "6-1": hecha }), false, "en orden");
@@ -55,7 +55,7 @@ test("el resumen y la geometría van juntos, y los objetos no se repiten", () =>
   assert.deepEqual(nivelesIslas.map(({ id }) => id), islaLevels.map(({ id }) => id));
   for (const nivel of nivelesIslas) {
     const completa = nivelCompleto(nivel);
-    assert.ok(completa.isla?.quesos.length || completa.isla?.globos?.length || completa.suelo?.length || completa.isla?.jardin);
+    assert.ok(completa.isla?.quesos.length || completa.isla?.globos?.length || completa.suelo?.length || completa.isla?.jardin || completa.isla?.mar);
     assert.equal(new Set(completa.items.map(({ id }) => id)).size, completa.items.length);
   }
 });

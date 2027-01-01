@@ -43,6 +43,7 @@ export const partida = {
       queso: { rotulo: "QUESO" },
       guindilla: { rotulo: "GUINDILLA" },
       miel: { rotulo: "MIEL" },
+      pez: { rotulo: "PEZ" },
       pegatina: { rotulo: "{pictograma:pegatina} PEGATINA" },
       gato: { rotulo: "{pictograma:gato} GATO" },
       bandera: { rotulo: "{pictograma:bandera} BANDERA" },

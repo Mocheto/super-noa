@@ -18,6 +18,7 @@ import type { DueloEnPartida } from "./dueloEnPartida";
 import { avanzarLlamas, crearGlobos, moverGlobos, rejasCerradas, solidosDelVolcan, soplarEnElVolcan } from "./globos";
 import { alcance, avanzarRoer, crearRoer, esErizo, hacerRatoncita, quesosEnteros } from "./roer";
 import { avanzarPolen, crearPolen, PLANEAR_ISLA, solidosDelJardin } from "./polen";
+import { avanzarMar, bajoElAgua, bucear, crearMar, romperHielo, solidosDelMar, type SucesoMar } from "./bucear";
 import { ARTE_ISLA, drawBordes, drawDespensa, drawErizo, drawFondue, drawHormiga, drawLetreros, drawMuebleDespensa, drawQuesito, drawQuesos } from "./despensaRendering";
 import { LAMINAS_TALLER } from "../taller/tallerArte";
 import { drawApple, drawBossGate, drawCatPower, drawCaveEntrance, drawCheckpoint, drawGoalCat, drawRewardBlock, drawSecretBlock, drawSecretVine, drawSticker } from "./pickupRendering.ts";
@@ -110,12 +111,14 @@ const SONIDO_TRANSFORMACION: Record<SucesoTransformacion, SoundKind> = {
   forma: "cat", noa: "sticker", boton: "checkpoint", antorcha: "checkpoint", polen: "apple", flor: "checkpoint", hielo: "block", flota: "checkpoint",
 };
 
+const SONIDO_MAR: Record<SucesoMar, SoundKind | null> = { entra: null, sale: null, disparo: "cannon", rompe: "stomp", toc: "block" };
+
 type Interaccion = "entrar" | "explorar" | "subir" | "activar";
 
 
 const CLAVE_PALABRA = { apple: "partida.lienzo.recoger.manzana.rotulo", sticker: "partida.lienzo.recoger.pegatina.rotulo", cat: "partida.lienzo.recoger.gato.rotulo", flag: "partida.lienzo.recoger.bandera.rotulo" } as const;
 const SIN_ROER = crearRoer();
-const CLAVE_FRUTA = { ratoncita: "partida.lienzo.recoger.queso.rotulo", dragoncita: "partida.lienzo.recoger.guindilla.rotulo", abeja: "partida.lienzo.recoger.miel.rotulo" } as const satisfies Partial<Record<IslaId, string>>;
+const CLAVE_FRUTA = { ratoncita: "partida.lienzo.recoger.queso.rotulo", dragoncita: "partida.lienzo.recoger.guindilla.rotulo", abeja: "partida.lienzo.recoger.miel.rotulo", pinguina: "partida.lienzo.recoger.pez.rotulo" } as const satisfies Record<IslaId, string>;
 
 /** Etiqueta crema con el dibujo y la palabra del objeto recogido, sobre la cabeza de Noa sin salirse de la pantalla. */
 function drawPalabraRecogida(context: CanvasRenderingContext2D, capa: CapaPalabra, x: number, cabeza: number, techo = CARTEL_ARRIBA, isla?: IslaId) {
@@ -123,7 +126,7 @@ function drawPalabraRecogida(context: CanvasRenderingContext2D, capa: CapaPalabr
   context.globalAlpha = capa.alfa;
   const letra = tamanoLegible(24) * capa.escala;
   context.font = `${Math.round(letra)}px "Press Start 2P", monospace`;
-  const texto = textoLienzo(capa.objeto === "apple" && isla && isla !== "pinguina" ? CLAVE_FRUTA[isla] : CLAVE_PALABRA[capa.objeto]);
+  const texto = textoLienzo(capa.objeto === "apple" && isla ? CLAVE_FRUTA[isla] : CLAVE_PALABRA[capa.objeto]);
   const ancho = medirTexto(context, texto, letra) + 32;
   const alto = letra * 2;
   const centro = Math.max(vista.izquierda + ancho / 2 + 8, Math.min(vista.derecha - ancho / 2 - 8, x));
@@ -249,9 +252,15 @@ export function GameCanvas({ level, hud, running, onLoseLife, onComplete, onBoss
     let pintaJardin: typeof import("./jardinRendering") | null = null;
     if (jardin) void import("./jardinRendering").then((modulo) => { pintaJardin = modulo; }, () => {});
     if (jardin) player.forma = "abeja";
+    const mar = level.isla?.mar, hielo = mar ? crearMar(mar) : null;
+    let pintaMar: typeof import("./marRendering") | null = null;
+    if (mar) void import("./marRendering").then((modulo) => { pintaMar = modulo; }, () => {});
+    if (mar) player.forma = "pinguina";
+    /** La cámara también sube y baja. */
+    const sigueY = level.orientation === "vertical" || level.orientation === "explore" || Boolean(mar);
     const laminasForma = level.transformacion ? laminasTransformacion(level.transformacion)
       // En la isla es ratoncita siempre: la misma lámina que en los tramos con caldero.
-      : level.isla ? { forma: getImage(isla ? LAMINAS_TALLER.raton : jardin ? LAMINAS_TALLER.abeja : LAMINAS_TALLER.dragona), calderos: getImage(LAMINAS_TALLER.calderos), piezas: getImage(LAMINAS_TALLER.piezas) } : null;
+      : level.isla ? { forma: getImage(isla ? LAMINAS_TALLER.raton : jardin ? LAMINAS_TALLER.abeja : mar ? LAMINAS_TALLER.pinguina : LAMINAS_TALLER.dragona), calderos: getImage(LAMINAS_TALLER.calderos), piezas: getImage(LAMINAS_TALLER.piezas) } : null;
     const chase = level.chase ? createChaseState(level.chase) : null;
     let chaseSay: { text: string; life: number } | null = level.chase ? { text: level.chase.stops[0].talk, life: 2.6 } : null;
     let chaseCaughtAge = 0;
@@ -354,9 +363,10 @@ export function GameCanvas({ level, hud, running, onLoseLife, onComplete, onBoss
         restartRoom(true);
         return;
       }
-      const spawn = level.orientation === "vertical"
+      const spawn = level.orientation === "vertical" && !mar
         ? visibleSkyRespawn(level, cameraY, VIEW_HEIGHT, player.width, player.height) ?? { x: respawnX, y: respawnY }
-        : explore ? { x: respawnX, y: respawnY }
+        : explore || mar?.lagos ? { x: respawnX, y: respawnY }
+        : mar ? { x: respawnX, y: mar.y - 20 - player.height }
         : mechanicRespawn(level, respawnX, player.width, player.height);
       player.x = spawn.x;
       player.y = spawn.y;
@@ -481,7 +491,9 @@ export function GameCanvas({ level, hud, running, onLoseLife, onComplete, onBoss
       if (globos) moverGlobos(caminosGlobo, globos, player, input.shoot || pad.shoot, delta, rejasCerradas(braseros, globos));
       const platforms = [...getMechanicPlatforms(level, levelAge), ...supports, ...liftPlatforms];
       if (explore) platforms.push(...shortcutWalls(level, explore));
-      const delTramo = level.transformacion && transformacion ? solidosDelTramo(level.transformacion, transformacion) : isla && roer ? quesosEnteros(isla.quesos, roer) : globos ? solidosDelVolcan(braseros, globos) : jardin && polen ? solidosDelJardin(jardin, polen) : [];
+      const sueneMar = (sucesos: SucesoMar[]) => { for (const suceso of sucesos) { const sonido = SONIDO_MAR[suceso]; if (sonido) callbacksRef.current.playSound(sonido); } };
+      if (mar && hielo) sueneMar(romperHielo(mar, hielo, player, delta));
+      const delTramo = level.transformacion && transformacion ? solidosDelTramo(level.transformacion, transformacion) : isla && roer ? quesosEnteros(isla.quesos, roer) : globos ? solidosDelVolcan(braseros, globos) : jardin && polen ? solidosDelJardin(jardin, polen) : mar && hielo ? solidosDelMar(mar, hielo) : [];
       platforms.push(...delTramo);
       if (puzzle) {
         if (slideCrates(puzzle, delta, player).length) callbacksRef.current.playSound("block");
@@ -495,13 +507,14 @@ export function GameCanvas({ level, hud, running, onLoseLife, onComplete, onBoss
       const jump = input.jump || pad.jump;
       const shoot = input.shoot || pad.shoot;
       const swimming = waterAt(player, level.waterZones);
+      const buceando = Boolean(mar && bajoElAgua(mar, player));
       const liftZones = level.world === 7 ? level.updrafts : level.sandGeysers;
       const inUpdraft = !swimming && liftZones?.some((zone) => intersects(player, zone));
       const newStroke = input.jumpQueued || (jump && !previousJump);
       skyBounceSteerLock = Math.max(0, skyBounceSteerLock - delta);
 
       // La nube que rebota elige el primer tramo (`skyBounceSteerLock`); enseguida se recupera el control.
-      ({ vx: player.vx, facing: player.facing } = velocidadHorizontal(player, {
+      if (!buceando) ({ vx: player.vx, facing: player.facing } = velocidadHorizontal(player, {
         left, right, swimming: Boolean(swimming), ice: pisaHielo(player, level.platforms), steerLock: skyBounceSteerLock,
       }, delta));
       player.vx = empujeViento(player.vx, level.windZones?.find((zone) => intersects(player, zone)), Boolean(swimming), delta);
@@ -509,7 +522,8 @@ export function GameCanvas({ level, hud, running, onLoseLife, onComplete, onBoss
       // La entrada consume la pulsación: el paso pone `jumpQueued` a cero.
       input.jumpQueued = false;
       previousJump = jump;
-      if (resolverSalto(player, { jump, pulsado: newStroke, swimming: Boolean(swimming), inUpdraft: Boolean(inUpdraft) }, delta)) callbacksRef.current.playSound("jump");
+      if (buceando) bucear(mar!, player, { left, right, jump, pulsado: newStroke }, level.width, delta);
+      else if (resolverSalto(player, { jump, pulsado: newStroke, swimming: Boolean(swimming), inUpdraft: Boolean(inUpdraft) }, delta)) callbacksRef.current.playSound("jump");
 
       shootCooldown = Math.max(0, shootCooldown - delta);
       if ((input.shootQueued || (shoot && !previousShoot)) && player.power === "cat" && !player.forma && shootCooldown === 0) {
@@ -559,7 +573,7 @@ export function GameCanvas({ level, hud, running, onLoseLife, onComplete, onBoss
       const previousBottom = previousY + player.height;
       const wasGrounded = player.grounded;
       const caida = player.vy;
-      if (!swimming) player.vy += GRAVITY * delta;
+      if (!swimming && !buceando) player.vy += GRAVITY * delta;
       planear(player, jump, jardin ? PLANEAR_ISLA : undefined);
       if (!swimming && liftZones?.length) {
         player.vy = updraftVelocity(player.vy, liftZones.filter((zone) => intersects(player, zone)), delta);
@@ -630,6 +644,10 @@ export function GameCanvas({ level, hud, running, onLoseLife, onComplete, onBoss
           if (suceso === "flor") efectos.lanzar("fuente", player.x + player.width / 2, player.y);
         }
         dueloPartida?.avanzar({ player, enemies, roer: SIN_ROER, comido: -1, polen, delta, lanzar: (x, y) => efectos.lanzar("fuente", x, y) });
+      }
+      if (mar && hielo) {
+        sueneMar(avanzarMar(mar, hielo, player, delta));
+        dueloPartida?.avanzar({ player, enemies, roer: SIN_ROER, comido: -1, mar: hielo, delta, lanzar: (x, y) => efectos.lanzar("fuente", x, y) });
       }
       if (transformacion || globos) {
         for (const llama of (transformacion ?? globos)!.llamas) for (const enemy of enemies) {
@@ -981,7 +999,7 @@ export function GameCanvas({ level, hud, running, onLoseLife, onComplete, onBoss
         context.save();
         context.globalAlpha = starRemaining <= 0 ? opacidadInvencible(player.invincible, motionRef.current) : 1;
         if (globos && globos.bocanada >= 0 && pintaVolcan) pintaVolcan.drawNoaSopla(context, player, x);
-        else drawNoaTransformada(context, laminasForma, player, { x, paso: walkCycleTime, t: levelAge, polen: Boolean(transformacion?.polen && transformacion.abierta === null) }, level.platforms);
+        else if (!mar || !pintaMar?.drawBuceadora(context, laminasForma.forma, mar, player, x, levelAge, motionRef.current)) drawNoaTransformada(context, laminasForma, player, { x, paso: walkCycleTime, t: levelAge, polen: Boolean(transformacion?.polen && transformacion.abierta === null) }, level.platforms);
         context.restore();
         if (polen?.lleva) pintaJardin?.drawCarga(context, polen.lleva, x + player.width / 2, player.y, levelAge, motionRef.current);
         return;
@@ -1139,7 +1157,7 @@ export function GameCanvas({ level, hud, running, onLoseLife, onComplete, onBoss
 
     const render = () => {
       moverVista();
-      const desplazaY = level.orientation === "vertical" || explore ? cameraY : 0;
+      const desplazaY = sigueY ? cameraY : 0;
       // Con «reducir movimiento» el fondo no hace paralaje: se queda quieto detrás del juego (issue 336).
       if (isla) drawDespensa(context, motionRef.current ? 0 : cameraX);
       else drawBackground(context, level, motionRef.current ? 0 : cameraX, frame, raster, cameraY);
@@ -1147,7 +1165,8 @@ export function GameCanvas({ level, hud, running, onLoseLife, onComplete, onBoss
       // Velo del color oscuro del mundo entre el fondo y el juego: el decorado baja y lo que se pisa destaca (issue 325).
       drawVelo(context, acentoMundo(level.world).oscuro, VIEW_WIDTH, VIEW_HEIGHT);
       context.save();
-      if (level.orientation === "vertical" || explore) context.translate(0, -cameraY);
+      if (sigueY) context.translate(0, -cameraY);
+      if (mar) pintaMar?.drawAgua(context, mar, { x: cameraX, y: cameraY }, levelAge, motionRef.current);
       // Ráfagas y géiseres van con el mundo: en subidas y exploraciones se mueven con la cámara vertical.
       level.windZones?.forEach((zone) => drawWindZone(context, zone, cameraX, levelAge, raster));
       if (level.world === 7) level.updrafts?.forEach((zone) => drawUpdraft(context, zone, cameraX, levelAge, raster));
@@ -1173,6 +1192,10 @@ export function GameCanvas({ level, hud, running, onLoseLife, onComplete, onBoss
       if (jardin && polen) {
         pintaJardin?.drawJardin(context, jardin, polen, cameraX, levelAge, motionRef.current);
         drawLetreros(context, level.isla!.letreros, jardin.panales, cameraX);
+      }
+      if (mar && hielo) {
+        pintaMar?.drawMar(context, mar, hielo, cameraX);
+        drawLetreros(context, level.isla!.letreros, [], cameraX);
       }
       if (level.transformacion && transformacion) solidosDelTramo(level.transformacion, transformacion).filter(({ kind }) => kind !== "puzzle-block")
         .forEach((piedra) => drawPlatform(context, piedra, cameraX, level.world, player.x, frame, raster));
@@ -1208,7 +1231,7 @@ export function GameCanvas({ level, hud, running, onLoseLife, onComplete, onBoss
       level.checkpoints.forEach((checkpoint, index) => {
         if (checkpoint - cameraX < -90 || checkpoint - cameraX > VIEW_WIDTH + 30) return;
         context.save();
-        if (level.world === 8) context.translate(0, 34);
+        if (level.world === 8 || mar) context.translate(0, mar ? mar.y - 20 - 456 : 34);
         drawCheckpoint(context, checkpoint, cameraX, index <= checkpointIndex, raster.checkpoint);
         context.restore();
       });
@@ -1237,6 +1260,7 @@ export function GameCanvas({ level, hud, running, onLoseLife, onComplete, onBoss
         if (isla && item.kind === "apple") drawQuesito(context, x, y + bob);
         else if (volcan && item.kind === "apple") pintaVolcan?.drawGuindilla(context, x, y + bob);
         else if (jardin && item.kind === "apple") pintaJardin?.drawGota(context, x, y + bob);
+        else if (mar && item.kind === "apple") pintaMar?.drawPescadito(context, x, y + bob);
         else if (item.kind === "apple") drawApple(context, x + 4, y + bob, raster.collectibles);
         else if (item.kind === "cat") drawCatPower(context, x, y + bob, raster.collectibles);
         else {
@@ -1251,6 +1275,7 @@ export function GameCanvas({ level, hud, running, onLoseLife, onComplete, onBoss
         const pantallaX = enemy.x - cameraX;
         if (!restStop && enemy.active && pantallaX > -120 && pantallaX < VIEW_WIDTH + 120) drawHalo(context, pantallaX, enemy.y, enemy.width, enemy.height);
         if (isla && esErizo(enemy)) { if (enemy.active) drawErizo(context, enemy, cameraX, levelAge, player.y >= enemy.y + enemy.height && player.y < enemy.y + 200 && Math.abs(player.x - enemy.x - 60) < 170); }
+        else if (mar && enemy.kind === "urchin") { if (enemy.active) pintaMar?.drawPinchon(context, enemy, cameraX, levelAge, motionRef.current); }
         else if (isla) drawHormiga(context, enemy, cameraX, levelAge);
         else drawEnemy(context, hop ? { ...enemy, y: enemy.y - hop } : enemy, cameraX, !restStop && (enemy.kind === "wolf" || enemy.kind === "boar") && Math.abs(player.x - enemy.x) < 360, raster, level.world === 3 && !restStop ? wolfSleepState(enemy, levelAge) : "awake", levelAge);
       });
@@ -1330,6 +1355,7 @@ export function GameCanvas({ level, hud, running, onLoseLife, onComplete, onBoss
       }
       drawPlayer();
       context.restore();
+      if (mar && hielo) pintaMar?.drawSuperficie(context, mar, hielo, cameraX, levelAge, motionRef.current);
       // Encima de Noa: las estrellas salen de donde estaba lo recogido, que es donde está ella.
       drawEfectos(context, efectos.lista, cameraX, motionRef.current);
       if (starRemaining > 0) drawStarAura(context, player, cameraX, starRemaining, starDuration, levelAge, motionRef.current, raster);
@@ -1372,7 +1398,7 @@ export function GameCanvas({ level, hud, running, onLoseLife, onComplete, onBoss
       const ocupadas: Caja[] = [];
       const pista = pistaDeLaPartida({
         levelId: level.id, world: level.world, screen: level.screen, vertical: level.orientation === "vertical", detour: Boolean(level.detour),
-        bloomBridges: Boolean(level.bloomBridges?.length), mecanicas: hasWorldMechanics(level), cameraX, levelAge, playerX: player.x, playerY: player.y, completed,
+        bloomBridges: Boolean(level.bloomBridges?.length), mecanicas: !mar && hasWorldMechanics(level), cameraX, levelAge, playerX: player.x, playerY: player.y, completed,
       });
       if (pista) {
         const lineas = pista.claves.map((clave) => textoLienzo(clave));

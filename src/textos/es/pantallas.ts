@@ -347,6 +347,18 @@ export const pantallas = {
     titulo: { rotulo: "LA PRADERA", juntos: "La pradera de la miel" },
     pista: { rotulo: "PIENSA EL CAMINO", juntos: "Piensa qué flor abre el camino y de dónde sacas su polen. Al final, alguien quiere robar la miel." },
   },
+  "H-1": {
+    titulo: { rotulo: "LOS AGUJEROS", juntos: "Los agujeros del hielo" },
+    pista: { rotulo: "BAJA Y SAL DISPARADA", juntos: "Húndete y mantén saltar: cuanto más hondo cojas impulso, más alto sales." },
+  },
+  "H-2": {
+    titulo: { rotulo: "LA TORRE HELADA", juntos: "La torre de hielo" },
+    pista: { rotulo: "DE TANQUE EN TANQUE", juntos: "Baja hasta el fondo de cada tanque y sal disparada a la repisa de al lado. El hielo fino se rompe con impulso." },
+  },
+  "H-3": {
+    titulo: { rotulo: "LAS CORRIENTES", juntos: "Las corrientes del mar helado" },
+    pista: { rotulo: "MIRA LAS FLECHAS", juntos: "Las flechas del agua dicen hacia dónde empuja. Si te empuja para atrás, busca otro camino. Al final, alguien quiere jugar a la pelota." },
+  },
   "S-1": {
     titulo: { rotulo: "NUBES", juntos: "El reino secreto de las nubes" },
     pista: { rotulo: "{pictograma:aire} SUBE POR EL AIRE", juntos: "Entra en las columnas de aire: suben suave. Sal a un lado para bajar." },

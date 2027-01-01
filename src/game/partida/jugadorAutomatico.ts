@@ -5,7 +5,7 @@ import type { DueloEnPartida } from "./dueloEnPartida.ts";
 import { mountEngine } from "./engineTestHarness.ts";
 import { esErizo } from "./roer.ts";
 
-export type Paso = { a?: number; /** Hasta tener los pies a esta altura o más arriba. */ sube?: number; /** Y, ya por encima, aterriza hacia aquí. */ luego?: number; roe?: boolean; salta?: boolean; /** Mantiene el salto: la abeja planea. */ vuela?: boolean; /** Parada, roe el suelo hasta esta altura. */ cava?: number; /** Espera a que el erizo vaya por aquí: `true`, puede salir. */ /** Se da por hecho en cuanto se cumple. */ hasta?: (donde: { x: number; pies: number }) => boolean; si?: (erizos: { x: number; vx: number }[]) => boolean };
+export type Paso = { a?: number; /** Hasta tener los pies a esta altura o más arriba. */ sube?: number; /** Y, ya por encima, aterriza hacia aquí. */ luego?: number; roe?: boolean; salta?: boolean; /** Mantiene el salto: la abeja planea. */ vuela?: boolean; /** En el mar: se hunde, o mantiene el salto para subir. */ nada?: "baja" | "sube"; /** Parada, roe el suelo hasta esta altura. */ cava?: number; /** Espera a que el erizo vaya por aquí: `true`, puede salir. */ /** Se da por hecho en cuanto se cumple. */ hasta?: (donde: { x: number; pies: number }) => boolean; si?: (erizos: { x: number; vx: number }[]) => boolean };
 const TIC = 1000 / 60;
 
 export function recorrer(nivel: Level, pasos: Iterable<Paso>, { limite = 900, duelo }: { limite?: number; duelo?: DueloEnPartida } = {}) {
@@ -38,6 +38,7 @@ export function recorrer(nivel: Level, pasos: Iterable<Paso>, { limite = 900, du
         if (empuja && enElAire === 24 && (paso.sube === undefined ? !llega : pies > paso.sube)) input.jumpQueued = true;
         input.jump = paso.vuela && pisa < 1 || empuja && (pisa > 2 || enElAire > 0 && enElAire < 40) && !(paso.sube !== undefined && pies <= paso.sube + 1);
         input.shoot = Boolean(paso.roe);
+        if (paso.nada) { input.jump = paso.nada === "sube"; input.jumpQueued = false; }
         if (paso.cava && tics % 14 === 0) input.shootQueued = true;
         ahora += TIC;
         motor.tick(ahora);

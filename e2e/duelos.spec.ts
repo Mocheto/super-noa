@@ -4,7 +4,7 @@
  */
 import { boton, expect, irAlMapa, test } from "./comun.ts";
 
-const DUELOS = 18;
+const DUELOS = 19;
 
 for (let duelo = 0; duelo < DUELOS; duelo++) {
   test(`el duelo ${duelo + 1} empieza y se sale al mapa`, async ({ page }) => {

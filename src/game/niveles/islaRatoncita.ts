@@ -9,14 +9,15 @@ const suelo = (x: number, width: number): Platform => ({ x, y: 456, width, heigh
 const galleta = (x: number, y: number, width: number, height: number): Platform => ({ x, y, width, height, kind: "castle-wall" });
 const cuchara = (x: number, y: number, width: number): Platform => ({ x, y, width, height: 20, kind: "castle-ledge" });
 
-// Q queso, G galleta (no se roe), . hueco, o quesito. La última fila se apoya en `pie`.
-const plano = (x: number, pie: number, filas: string[]) => {
+// Q queso, G galleta (no se roe), . hueco, o quesito, s la pegatina. La última fila se apoya en `pie`.
+const plano = (x: number, pie: number, filas: string[], pegatina = "") => {
   const quesos: Rect[] = [], galletas: Platform[] = [], objetos: Level["items"] = [];
   filas.forEach((fila, f) => [...fila].forEach((letra, c) => {
     const celda = { x: x + c * L, y: pie - (filas.length - f) * L, width: L, height: L };
     if (letra === "Q") quesos.push(celda);
     if (letra === "G") galletas.push(galleta(celda.x, celda.y, L, L));
     if (letra === "o") objetos.push({ id: `r1q${x}-${f}-${c}`, kind: "apple", x: celda.x + 4, y: celda.y + 6 });
+    if (letra === "s") objetos.push({ id: pegatina, kind: "sticker", x: celda.x + 2, y: celda.y + 4 });
   }));
   return { quesos, galletas, objetos };
 };
@@ -29,10 +30,10 @@ const grande = plano(3930, 456, [
   "Q.QQGQ...GQQ..Q",
   "GGQQG..ooGQQQQQ",
   "Qo.QG....GQQQQQ",
-  "Q.GGG.oo.GQoQQQ",
+  "Q.GGG.oo.GQsQQQ",
   "QQQQG....QQQQQQ",
   "QQ.oG....QQQQoQ",
-]);
+], "sticker-r-1");
 const tapon = plano(5298, 216, ["Q"]);
 /** Suelo del segundo pasillo: Noa tiene que roerse su propio escondite. */
 const roible = plano(2846, 504, ["GGGQQGGGQQQGGGQQGG"]);
@@ -88,14 +89,14 @@ const torre = plano(0, BASE, [
   // Piso 4: erizo, y el escondite se roe.
   "....................", "................GGGG", "...............GGGGG", "GQQGGGQQGGQQGGGGGGGG", "GQQGGGGGGGGGGGGGGGGG",
   // Piso 3: una sala llena de queso.
-  ".....QoQGQQQoQQQ....", "GGGG.QQQGQQGQQQQ....", "GGGGGQQQQQQGQoQQ....", "GGGGGGGGGGGGGGGGGQQG", "GGGGGGGGGGGGGGGGGQQG",
+  ".....QoQGQQQoQQQ....", "GGGG.QQQGQQGQQQQ....", "GGGGGQQQQQQGQsQQ....", "GGGGGGGGGGGGGGGGGQQG", "GGGGGGGGGGGGGGGGGQQG",
   // Piso 2: erizo, con rendijas.
   "....................", "................GGGG", "...............GGGGG", "GQQGGGoGGG.GGoGGGGGG", "GQQGGGGGGGGGGGGGGGGG",
   // Piso 1: paredes de queso.
   ".......Q...QQ.......", "GGGG...Q...QQ.......", "GGGGG..Q.o.QQ.......", "GGGGGGGGGGGGGGGGGQQG", "GGGGGGGGGGGGGGGGGQQG",
   // Abajo: la primera escalera.
   "....................", "......o...o.....GGGG", "...............GGGGG",
-]);
+], "sticker-r-2");
 const piso = (n: number) => BASE - n * PISO;
 const torreDeGalletas: Omit<Level, "title" | "subtitle"> = {
   id: "R-2", world: 6, screen: 2, orientation: "vertical", height: BASE + 72,
@@ -120,8 +121,8 @@ const laberinto = plano(4050, 456, [
   "QQQQQGo.oGQQQGQQ",
   "QGGGQGQQQGQGQGQQ",
   "QQQQQGQGQGQGQQQQ",
-  "GQoQQQQGQQQGGGoQ",
-]);
+  "GQoQQQQGQQQGGGsQ",
+], "sticker-r-3");
 const balsas = [...plano(1130, 456, ["QQ"]).quesos, ...plano(1470, 456, ["QQ"]).quesos];
 const pasilloDoble = plano(2086, 504, ["GGGG.GGGGQQGGG.GGGGGQQGGGG.GGG"]);
 /** El remate: balsas de queso sobre la fondue (si se las come, se cae), un pasillo con dos erizos y el queso laberinto. */

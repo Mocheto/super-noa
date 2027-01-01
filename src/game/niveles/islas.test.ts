@@ -1,7 +1,10 @@
 import assert from "node:assert/strict";
+import { existsSync } from "node:fs";
 import test from "node:test";
 import { leerFunciones } from "../comun/funciones.ts";
 import { calderoDe } from "../progreso/calderos.ts";
+import { ARTE_ISLA } from "../partida/despensaRendering.ts";
+import { getStickerSprite } from "../progreso/stickers.ts";
 import { completarPantalla } from "../progreso/progressAcciones.ts";
 import { emptyProgress, parseProgress } from "../progreso/progress.ts";
 import { estadoDeIsla, hayIslaAbierta, islaCatalog, pantallaDeIslaAbierta, siguienteDeIsla } from "./islas.ts";
@@ -51,4 +54,12 @@ test("el resumen y la geometría van juntos, y los objetos no se repiten", () =>
     assert.ok(completa.isla?.quesos.length);
     assert.equal(new Set(completa.items.map(({ id }) => id)).size, completa.items.length);
   }
+});
+
+test("cada pantalla de la ratoncita tiene su pegatina, con su lámina, y el arte de la isla existe", () => {
+  const existe = (ruta: string) => assert.ok(existsSync(new URL(`../../../public/${ruta.slice(2)}`, import.meta.url)), ruta);
+  const suyas = islaLevels.map((nivel) => nivel.items.filter(({ kind }) => kind === "sticker").map(({ id }) => id));
+  assert.deepEqual(suyas, [["sticker-r-1"], ["sticker-r-2"], ["sticker-r-3"]]);
+  assert.deepEqual(suyas.flat().map((id) => getStickerSprite(id)), [0, 1, 2].map((column) => ({ src: "./assets/stickers/world-19-v1.webp", column })));
+  for (const ruta of [...ARTE_ISLA, "./assets/sprites/isla-islas-v1.webp", "./assets/sprites/world-cat-19-v1.webp"]) existe(ruta);
 });

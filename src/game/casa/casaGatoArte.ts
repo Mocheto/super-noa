@@ -72,6 +72,8 @@ export const PALETAS_GATITOS: Readonly<Record<number, PaletaGatito>> = {
   17: paleta({ pelo: "#F1ECFF", peloClaro: "#FFFFFF", peloOscuro: "#C9BCEE", rayas: "#E2D8FA", barriga: "#FFFFFF", orejas: "#F7A9D4", ojos: "#2A3F9E", collar: "#F2C14E", collarSombra: "#C99A2E" }),
   // Burbuja, del Taller de las Pociones: gris lila con rayas y la cola blanca.
   18: paleta({ pelo: "#A39DB8", peloClaro: "#C9C4D8", peloOscuro: "#746D8C", rayas: "#7F7896", barriga: "#FFFFFF", orejas: "#F2A3A3", ojos: "#1FA3A8", collar: "#8A4FC4", collarSombra: "#5E3391" }),
+  // Miga, de la isla de la ratoncita: miel claro con rayas, barriga y cola blancas y ojos de miel.
+  19: paleta({ pelo: "#E3B98A", peloClaro: "#F6DDBB", peloOscuro: "#B98655", rayas: "#C4935E", barriga: "#FFFBF4", orejas: "#F4A9A0", ojos: "#B8741A", collar: "#D6454F", collarSombra: "#9C2C38" }),
 };
 
 /** Los cuatro colores del helado arcoíris: cambian el pelo; los ojos y el collar siguen siendo los suyos. */
@@ -92,7 +94,7 @@ export type ModeloGatito = (typeof MODELOS_GATITO)[number];
 export const MODELO_DE_GATITO: Readonly<Record<number, ModeloGatito>> = {
   1: "atigrado", 3: "atigrado", 4: "atigrado", 10: "atigrado", 14: "atigrado",
   5: "esmoquin", 11: "esmoquin", 13: "esmoquin", 15: "esmoquin",
-  2: "melena", 6: "melena", 8: "melena", 9: "melena", 12: "melena", 18: "melena",
+  2: "melena", 6: "melena", 8: "melena", 9: "melena", 12: "melena", 18: "melena", 19: "melena",
   7: "nube", 16: "nube", 17: "nube",
 };
 
@@ -106,6 +108,7 @@ export const MARCAS_GATITOS: Readonly<Record<number, MarcasGatito>> = {
   16: { puntas: hex("#B9A0E0") },
   17: { puntas: hex("#B79BE8") },
   18: { puntas: hex("#FFFFFF") },
+  19: { puntas: hex("#FFFFFF") },
 };
 
 export const LAZO_DORADO: Rgb = hex("#F5C542");

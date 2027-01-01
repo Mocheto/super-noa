@@ -248,6 +248,18 @@ export const pegatinas = {
     nombre: { rotulo: "RISA", juntos: "La risa del Mago Puf" },
     pista: { juntos: "Está abajo, al fondo a la derecha." },
   },
+  "sticker-r-1": {
+    nombre: { rotulo: "QUESITO FELIZ", juntos: "Quesito feliz" },
+    pista: { juntos: "Está dentro del queso grande. Róelo para llegar." },
+  },
+  "sticker-r-2": {
+    nombre: { rotulo: "TORRE DE GALLETAS", juntos: "Torre de galletas" },
+    pista: { juntos: "Está en el piso lleno de queso. Roe por la derecha." },
+  },
+  "sticker-r-3": {
+    nombre: { rotulo: "CORONA DE QUESO", juntos: "Corona de queso" },
+    pista: { juntos: "Está en el queso laberinto. Róelo para encontrarla." },
+  },
   "sticker-s-1": {
     nombre: { rotulo: "PLUMA CELESTE", juntos: "Pluma celeste" },
     pista: { juntos: "Sube con la primera columna de aire y salta a la nube de la derecha." },

@@ -1,65 +1,75 @@
-/** La despensa gigante de la isla de la ratoncita, dibujada por código mientras no hay láminas. */
+/** La despensa gigante de la isla de la ratoncita: láminas de docs/art/isla-ratoncita-v1.md, recortadas con `prototypes/tools/isla-ratoncita-recorte.py`. El contorno, las migas y la fondue, por código. */
 import "../../textos/zonas/islas.ts";
 import { textoLienzo } from "../../textos/index.ts";
 import type { Level, Platform, Rect } from "../comun/types";
 import { VIEW_HEIGHT, VIEW_WIDTH } from "./constants.ts";
+import { getImage } from "../comun/assets.ts";
 import type { EstadoRoer } from "./roer.ts";
 
 type C = CanvasRenderingContext2D;
 const TINTA = "#3d1430";
-const caja = (c: C, x: number, y: number, w: number, h: number, r: number, relleno: string, borde = 4) => {
-  c.beginPath(); c.roundRect(x, y, w, h, r); c.fillStyle = relleno; c.fill();
-  if (borde) { c.strokeStyle = TINTA; c.lineWidth = borde; c.stroke(); }
-};
+const FONDO = "./assets/worlds/isla-despensa-fondo-v1.webp";
+const COSAS = "./assets/atlases/isla-despensa-v1.webp";
+const PERSONAJES = "./assets/sprites/isla-personajes-v1.webp";
+/** Lo que la isla dibuja fuera de `RasterAssets`, para pedirlo antes de que entre en escena. */
+export const ARTE_ISLA = [FONDO, COSAS, PERSONAJES, "./assets/stickers/world-19-v1.webp"];
+/** Recortes de la lámina de cosas: x, y, ancho y alto. */
+const DESPENSA = {
+  queso: [0, 0, 156, 156], galleta: [160, 0, 156, 156], madera: [320, 0, 184, 192], quesito: [520, 0, 180, 144],
+  cuchara: [0, 200, 296, 72], ratonera: [310, 200, 220, 152], pisada: [540, 200, 220, 148], letrero: [0, 300, 256, 138], cuerda: [280, 360, 24, 52],
+} as const;
+const pinta = (c: C, [x, y, w, h]: readonly [number, number, number, number], a: number, b: number, ancho: number, alto: number) => c.drawImage(getImage(COSAS), x, y, w, h, a, b, ancho, alto);
 
-/** Baldas con tarros enormes, más lentos que el juego: se nota que Noa es pequeña. */
-export function drawDespensa(c: C, cameraX: number) {
-  const pared = c.createLinearGradient(0, 0, 0, VIEW_HEIGHT);
-  pared.addColorStop(0, "#8a5a3c"); pared.addColorStop(1, "#c58a58");
-  c.fillStyle = pared; c.fillRect(0, 0, VIEW_WIDTH, VIEW_HEIGHT);
-  c.fillStyle = "#00000014";
-  for (let x = -((cameraX * .2) % 120); x < VIEW_WIDTH; x += 120) c.fillRect(x, 0, 5, VIEW_HEIGHT);
-  const colores = ["#d9583f", "#e8b13c", "#7fae52", "#a86fb5", "#e88a3c"];
-  const paso = 330, corrido = cameraX * .35;
-  for (let n = Math.floor(corrido / paso) - 1; n * paso - corrido < VIEW_WIDTH; n += 1) {
-    const x = n * paso - corrido, color = colores[((n % 5) + 5) % 5];
-    c.globalAlpha = .75;
-    caja(c, x + 40, 110, 210, 330, 34, "#e9f4f0", 5);
-    caja(c, x + 52, 200, 186, 228, 26, color, 0);
-    caja(c, x + 30, 70, 230, 52, 12, "#b9793f", 5);
-    caja(c, x + 85, 250, 120, 84, 10, "#fff3dc", 4);
-    c.fillStyle = "#ffffff88"; c.fillRect(x + 62, 150, 14, 250);
-    c.globalAlpha = 1;
+/** Rellena un hueco con un trozo que se repite cada `ancho` × `alto`, sujeto al mundo: dos piezas que se tocan casan. */
+function rellena(c: C, [sx, sy, sw, sh]: readonly [number, number, number, number], ancho: number, alto: number, r: Rect, cameraX: number, origenY = 0) {
+  const fin = Math.min(r.x + r.width, cameraX + VIEW_WIDTH + 4), bajo = r.y + r.height, hoja = getImage(COSAS);
+  for (let x = Math.max(r.x, cameraX - 4); x < fin;) {
+    const u = ((x % ancho) + ancho) % ancho, w = Math.min(ancho - u, fin - x);
+    for (let y = r.y; y < bajo;) {
+      const v = (((y - origenY) % alto) + alto) % alto, h = Math.min(alto - v, bajo - y);
+      c.drawImage(hoja, sx + u / ancho * sw, sy + v / alto * sh, w / ancho * sw, h / alto * sh, Math.round(x - cameraX), y, Math.round(x + w - cameraX) - Math.round(x - cameraX), h);
+      y += h;
+    }
+    x += w;
   }
-  c.fillStyle = "#7a4a2c"; c.fillRect(0, 440, VIEW_WIDTH, 20);
+}
+
+/** Una casilla de la lámina de personajes: fila 0, la Rata Reina; fila 1, el erizo y la hormiga. `pie` es donde apoya. */
+export function drawPersonajeIsla(c: C, columna: number, fila: 0 | 1, x: number, pie: number, escala: number, izquierda = false) {
+  c.save(); c.translate(Math.round(x), Math.round(pie)); if (izquierda) c.scale(-1, 1);
+  c.drawImage(getImage(PERSONAJES), columna * 272, fila * 296, 272, 296, -136 * escala, -296 * escala, 272 * escala, 296 * escala);
+  c.restore();
+}
+
+/** La alacena, más lenta que el juego: con esos tarros se nota que Noa es pequeña. */
+export function drawDespensa(c: C, cameraX: number) {
+  const ancho = 823, x0 = -Math.round((cameraX * .3) % ancho);
+  c.fillStyle = "#6b4630"; c.fillRect(0, 0, VIEW_WIDTH, VIEW_HEIGHT);
+  for (let x = x0; x < VIEW_WIDTH; x += ancho) c.drawImage(getImage(FONDO), x, 0, ancho, VIEW_HEIGHT);
+}
+
+/** Las baldas de madera: tablones, con el canto de arriba más claro. */
+function drawBalda(c: C, p: Platform, x: number, cameraX: number) {
+  c.fillStyle = "#b5763f"; c.fillRect(x, p.y, p.width, p.height);
+  rellena(c, DESPENSA.madera, 184, 120, p, cameraX, p.y + 16);
+  c.fillStyle = "#e3a968"; c.fillRect(x, p.y, p.width, 12);
+  c.fillStyle = "#f4c98c"; c.fillRect(x, p.y + 4, p.width, 3);
+  c.fillStyle = "#7f4b28"; c.fillRect(x, p.y + 12, p.width, 4);
+  c.fillStyle = TINTA; c.fillRect(x, p.y, p.width, 4);
 }
 
 export function drawMuebleDespensa(c: C, p: Platform, cameraX: number, hundido: boolean) {
   const x = Math.round(p.x - cameraX);
   if (x + p.width < -20 || x > VIEW_WIDTH + 20) return;
-  if (p.kind === "castle-ground") {
-    c.fillStyle = "#a5683a"; c.fillRect(x, p.y, p.width, p.height);
-    c.fillStyle = "#d79a5b"; c.fillRect(x, p.y, p.width, 16);
-    c.fillStyle = "#7f4b28"; for (let t = 90; t < p.width; t += 190) c.fillRect(x + t, p.y + 16, 4, p.height);
-    c.fillStyle = TINTA; c.fillRect(x, p.y, p.width, 4);
-  } else if (p.kind === "castle-wall") {
-    if (p.y === 456 && p.height === 48) { c.fillStyle = "#a5683a"; c.fillRect(x, 456, p.width, 48); c.fillStyle = "#d79a5b"; c.fillRect(x, 456, p.width, 14); return; }
+  if (p.kind === "castle-ground") drawBalda(c, p, x, cameraX);
+  else if (p.kind === "castle-wall") {
     // Galleta: no se roe.
     const alto = Math.max(0, p.y), h = p.y + p.height - alto;
     c.fillStyle = "#c98646"; c.fillRect(x, alto, p.width, h);
-    c.fillStyle = "#8a5428";
-    for (let fy = Math.ceil(alto / 48) * 48; fy < alto + h - 12; fy += 48) for (let fx = 24; fx < p.width; fx += 48) { c.beginPath(); c.arc(x + fx, fy + 24, 5, 0, 7); c.fill(); }
-  } else if (p.kind === "castle-ledge") {
-    // El mango, hacia el lado de la pared: junto al queso de la Rata Reina, a la derecha.
-    caja(c, p.x > 800 && p.x < 960 ? x : x - 90, p.y + 4, p.width + 90, 11, 6, "#aab4c4");
-    caja(c, x, p.y, p.width, 20, 10, "#dfe6ee");
-  } else if (p.kind === "spring") {
-    // La ratonera, que aquí es un trampolín.
-    caja(c, x - 8, p.y + 14, p.width + 16, 14, 4, "#a5683a");
-    const y = hundido ? p.y - 20 : p.y;
-    c.strokeStyle = "#8c96a8"; c.lineWidth = 6; c.beginPath(); c.moveTo(x + 4, p.y + 14); c.lineTo(x + 20, y + 4); c.lineTo(x + p.width - 20, y + 4); c.lineTo(x + p.width - 4, p.y + 14); c.stroke();
-    caja(c, x + 8, y - 4, p.width - 16, 11, 5, "#e0526a", 3);
-  }
+    rellena(c, DESPENSA.galleta, 96, 96, { x: p.x, y: alto, width: p.width, height: h }, cameraX);
+  } else if (p.kind === "castle-ledge") pinta(c, DESPENSA.cuchara, x - 8, p.y - 4, p.width + 16, (p.width + 16) * .25);
+  // La ratonera, que aquí es un trampolín: el cojín asoma por encima de donde se pisa y se hunde al saltar.
+  else if (p.kind === "spring") pinta(c, hundido ? DESPENSA.pisada : DESPENSA.ratonera, x - 13, p.y + p.height - (hundido ? 36 : 50), p.width + 26, hundido ? 40 : 54);
 }
 
 /** Contorno de cada mole de galleta, sin rayas entre las que se tocan. */
@@ -86,12 +96,8 @@ export function drawQuesos(c: C, quesos: readonly Rect[], estado: EstadoRoer, di
   c.fillStyle = "#6b3f1f99";
   quesos.forEach((q, i) => { if (estado.comidos.has(i)) c.fillRect(Math.round(q.x - cameraX), q.y, 48, 48); });
   for (const q of enteros) {
-    const x = Math.round(q.x - cameraX), n = (q.x / 48 * 7 + q.y / 48 * 3) | 0;
-    c.fillStyle = "#ffcf3f"; c.fillRect(x, q.y, 48, 48);
-    c.fillStyle = "#ffe07a"; c.fillRect(x, q.y, 48, 5);
-    c.fillStyle = "#e29d20";
-    c.beginPath(); c.arc(x + 12 + n % 3 * 9, q.y + 17 + n % 2 * 10, 5 + n % 3, 0, 7); c.fill();
-    c.beginPath(); c.arc(x + 36 - n % 2 * 8, q.y + 37 - n % 3 * 4, 3, 0, 7); c.fill();
+    c.fillStyle = "#ffcf45"; c.fillRect(Math.round(q.x - cameraX), q.y, 48, 48);
+    rellena(c, DESPENSA.queso, 96, 96, q, cameraX);
   }
   drawBordes(c, enteros, cameraX);
   if (diana >= 0) {
@@ -115,53 +121,35 @@ export function drawFondue(c: C, z: Rect, cameraX: number, t: number) {
 }
 
 export function drawHormiga(c: C, e: Rect & { vx: number; active: boolean }, cameraX: number, t: number) {
-  if (!e.active) return;
-  c.save(); c.translate(Math.round(e.x + e.width / 2 - cameraX), e.y + e.height); c.scale(e.vx < 0 ? -1 : 1, 1);
-  c.strokeStyle = TINTA; c.lineWidth = 4;
-  for (const [i, a] of [-10, 0, 10].entries()) { const p = Math.sin(t * 12 + i * 2) * 4; c.beginPath(); c.moveTo(a, -12); c.lineTo(a + p, 0); c.stroke(); }
-  for (const [a, r] of [[-15, 11], [0, 8], [15, 10]]) { c.beginPath(); c.arc(a, -15, r, 0, 7); c.fillStyle = "#a8432f"; c.fill(); c.stroke(); }
-  c.fillStyle = "#fff"; c.beginPath(); c.arc(18, -17, 4, 0, 7); c.fill(); c.fillStyle = TINTA; c.beginPath(); c.arc(19, -17, 2, 0, 7); c.fill();
-  c.fillStyle = "#ffe07a"; c.fillRect(-12, -40, 18, 13); c.lineWidth = 3; c.strokeRect(-12, -40, 18, 13);
-  c.restore();
+  if (e.active) drawPersonajeIsla(c, 3 + Math.floor(t * 7) % 2, 1, e.x + e.width / 2 - cameraX, e.y + e.height + 1, .36, e.vx < 0);
 }
 
 /** El erizo gigante: los pinchos dicen que no se pisa. Si Noa está escondida cerca, olisquea y no la ve. */
 export function drawErizo(c: C, e: Rect & { vx: number }, cameraX: number, t: number, duda: boolean) {
-  const x = Math.round(e.x + e.width / 2 - cameraX), pie = e.y + e.height, paso = Math.sin(t * 9);
+  const x = Math.round(e.x + e.width / 2 - cameraX), pie = e.y + e.height;
   if (x < -120 || x > VIEW_WIDTH + 120) return;
-  c.save(); c.translate(x, pie); c.scale(e.vx < 0 ? -1 : 1, 1);
-  c.strokeStyle = TINTA; c.lineWidth = 4; c.lineJoin = "round";
-  for (const [a, s] of [[-26, 1], [22, -1]]) { c.beginPath(); c.ellipse(a + paso * 6 * s, -6, 14, 8, 0, 0, 7); c.fillStyle = "#c98d5e"; c.fill(); c.stroke(); }
-  c.translate(0, Math.abs(paso) * -2);
-  c.beginPath(); c.moveTo(44, -14);
-  for (let k = 0; k <= 11; k += 1) { const a = -.35 - k * .245, r = k % 2 ? 72 : 52; c.lineTo(Math.cos(a) * r * .86 - 6, Math.sin(a) * r * 1.34 - 8); }
-  c.lineTo(-52, -14); c.closePath(); c.fillStyle = "#6b4630"; c.fill(); c.stroke();
-  c.beginPath(); c.ellipse(26, -34, 32, 26, 0, 0, 7); c.fillStyle = "#e9bd8c"; c.fill(); c.stroke();
-  c.beginPath(); c.arc(56, -32, 8, 0, 7); c.fillStyle = TINTA; c.fill();
-  c.fillStyle = "#fff"; c.beginPath(); c.arc(32, -44, 9, 0, 7); c.fill(); c.stroke();
-  c.fillStyle = TINTA; c.beginPath(); c.arc(duda ? 30 + Math.sin(t * 6) * 4 : 35, -43, 4, 0, 7); c.fill();
-  c.beginPath(); c.moveTo(20, -58); c.lineTo(42, -52); c.stroke();
-  c.beginPath(); c.arc(36, -24, 8, .2, 2.4); c.stroke();
-  c.restore();
+  drawPersonajeIsla(c, duda ? 2 : Math.floor(t * 6) % 2, 1, x, pie + 2 - (duda ? 0 : Math.abs(Math.sin(t * 9)) * 2), .54, e.vx < 0);
   if (duda) { c.font = '28px "Press Start 2P", monospace'; c.textAlign = "center"; c.textBaseline = "alphabetic"; c.lineWidth = 7; c.strokeStyle = TINTA; c.strokeText("?", x, e.y - 10); c.fillStyle = "#ffd45f"; c.fillText("?", x, e.y - 10); }
 }
 
-export function drawQuesito(c: C, x: number, y: number) {
-  c.beginPath(); c.moveTo(x, y + 18); c.lineTo(x + 26, y + 2); c.quadraticCurveTo(x + 38, y + 6, x + 38, y + 18); c.lineTo(x + 38, y + 33); c.lineTo(x, y + 33); c.closePath();
-  c.fillStyle = "#ffcf3f"; c.fill(); c.strokeStyle = TINTA; c.lineWidth = 4; c.lineJoin = "round"; c.stroke();
-  c.beginPath(); c.moveTo(x, y + 18); c.lineTo(x + 38, y + 18); c.stroke();
-  c.fillStyle = "#d98f18"; for (const [a, b] of [[10, 26], [25, 27]]) { c.beginPath(); c.arc(x + a, y + b, 3.5, 0, 7); c.fill(); }
-}
+export const drawQuesito = (c: C, x: number, y: number) => pinta(c, DESPENSA.quesito, x - 3, y, 44, 35);
 
-/** Letreros de madera con lo que hay que hacer. */
-export function drawLetreros(c: C, letreros: NonNullable<Level["isla"]>["letreros"], cameraX: number) {
+/** Letreros de madera con lo que hay que hacer, colgados del techo que tengan encima. */
+export function drawLetreros(c: C, letreros: NonNullable<Level["isla"]>["letreros"], techos: readonly Rect[], cameraX: number) {
   for (const { x, y, letrero } of letreros) {
     const texto = textoLienzo(`islas.letrero.${letrero}.rotulo`);
     const a = Math.round(x - cameraX);
-    if (a < -160 || a > VIEW_WIDTH + 60) continue;
+    if (a < -240 || a > VIEW_WIDTH + 240) continue;
     c.font = '20px "Press Start 2P", monospace'; c.textAlign = "left"; c.textBaseline = "middle";
-    const w = c.measureText(texto).width + 30;
-    caja(c, a - w / 2, y, w, 46, 10, "#fff3dc");
-    c.fillStyle = TINTA; c.fillText(texto, a - w / 2 + 15, y + 25);
+    const w = Math.max(96, c.measureText(texto).width + 46), izq = Math.round(a - w / 2), [sx, sy, sw, sh] = DESPENSA.letrero, hoja = getImage(COSAS);
+    for (const lado of [izq + 20, izq + w - 30]) {
+      const techo = Math.max(-40, ...techos.filter((p) => x - w / 2 < p.x + p.width && x + w / 2 > p.x && p.y + p.height <= y).map((p) => p.y + p.height));
+      for (let b = y - 8; b > techo; b -= 22) { const alto = Math.min(22, b - techo); pinta(c, [280, 360, 24, alto * 52 / 22], lado, b - alto, 10, alto); }
+    }
+    // Los dos cantos con su dibujo y el centro, estirado.
+    c.drawImage(hoja, sx, sy, 32, sh, izq, y - 10, 15, 66);
+    c.drawImage(hoja, sx + 32, sy, sw - 64, sh, izq + 15, y - 10, w - 30, 66);
+    c.drawImage(hoja, sx + sw - 32, sy, 32, sh, izq + w - 15, y - 10, 15, 66);
+    c.fillStyle = TINTA; c.fillText(texto, Math.round(a - c.measureText(texto).width / 2), y + 25);
   }
 }

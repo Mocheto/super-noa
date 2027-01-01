@@ -10,12 +10,16 @@ import { t } from "../../textos/index.ts";
 const completo = (...mundos: number[]) => Object.fromEntries(levels.filter((level) => mundos.includes(level.world)).map((level) => [level.id, { completed: true }]));
 const ahora = new Date(2026, 10, 19, 10);
 
-test("un gatito está rescatado con su mundo completo, como la postal, y se mudan los de los dieciocho mundos", () => {
-  assert.equal(MUNDOS_CASA.length, 18);
+test("un gatito está rescatado con su mundo completo, como la postal, y se mudan los de los dieciocho mundos y el de la isla", () => {
+  assert.equal(MUNDOS_CASA.length, 19);
   const casi = { ...completo(1), [levels.find((level) => level.world === 1)!.id]: { completed: false } };
   assert.equal(mundoCompleto(casi, 1), false);
   assert.deepEqual(gatitosRescatados(completo(1, 2, 3, 4, 8, 17)), [1, 2, 3, 4, 8, 17]);
-  for (const mundo of MUNDOS_CASA) assert.ok(worldCatalog.some((world) => world.id === mundo && world.catAsset), `el mundo ${mundo} tiene gatito`);
+  for (const mundo of MUNDOS_CASA.slice(0, 18)) assert.ok(worldCatalog.some((world) => world.id === mundo && world.catAsset), `el mundo ${mundo} tiene gatito`);
+  // Miga llega con las tres pantallas de la isla de la ratoncita.
+  const isla = (...ids: string[]) => Object.fromEntries(ids.map((id) => [id, { completed: true }]));
+  assert.deepEqual(gatitosRescatados(isla("R-1", "R-2")), []);
+  assert.deepEqual(gatitosRescatados(isla("R-1", "R-2", "R-3")), [19]);
 });
 
 test("el botón CASA aparece al rescatar al gatito del mundo 1", () => {

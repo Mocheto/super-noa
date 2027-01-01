@@ -16,7 +16,7 @@ import { drawPlatform, drawAdventurePrecipices } from "./terrainRendering.ts";
 import { drawBloomBridge, drawCannon, drawCannonball, drawDeadlyWater, drawLavaJet, drawSkyLift, drawUpdraft, drawWaterEntrance, drawWaterJumper, drawWindZone } from "./hazardRendering.ts";
 import type { DueloEnPartida } from "./dueloEnPartida";
 import { alcance, avanzarRoer, crearRoer, esErizo, hacerRatoncita, quesosEnteros } from "./roer";
-import { drawBordes, drawDespensa, drawErizo, drawFondue, drawHormiga, drawLetreros, drawMuebleDespensa, drawQuesito, drawQuesos } from "./despensaRendering";
+import { ARTE_ISLA, drawBordes, drawDespensa, drawErizo, drawFondue, drawHormiga, drawLetreros, drawMuebleDespensa, drawQuesito, drawQuesos } from "./despensaRendering";
 import { LAMINAS_TALLER } from "../taller/tallerArte";
 import { drawApple, drawBossGate, drawCatPower, drawCaveEntrance, drawCheckpoint, drawGoalCat, drawRewardBlock, drawSecretBlock, drawSecretVine, drawSticker } from "./pickupRendering.ts";
 import { drawChainGuardian, drawSecretShopDoor, drawStarAura } from "./playerFxRendering.ts";
@@ -1122,7 +1122,7 @@ export function GameCanvas({ level, hud, running, onLoseLife, onComplete, onBoss
         drawQuesos(context, isla.quesos, roer, alcance(player, isla.quesos, roer, true), cameraX, levelAge);
         level.platforms.forEach((platform) => drawMuebleDespensa(context, platform, cameraX, platform.x === lastSpringX && frame - lastSpringFrame < 9));
         drawBordes(context, level.platforms.filter(({ kind }) => kind === "castle-wall"), cameraX);
-        drawLetreros(context, isla.letreros, cameraX);
+        drawLetreros(context, isla.letreros, level.platforms, cameraX);
         dueloPartida?.dibujar(context, { x: vista.izquierda, ancho: vista.derecha - vista.izquierda }, levelAge);
       } else {
         level.platforms.forEach((platform) => drawPlatform(context, platform, cameraX, level.world, player.x, frame, raster, platform.x === lastSpringX && frame - lastSpringFrame < 9));
@@ -1193,7 +1193,7 @@ export function GameCanvas({ level, hud, running, onLoseLife, onComplete, onBoss
         else if (item.kind === "cat") drawCatPower(context, x, y + bob, raster.collectibles);
         else {
           const sticker = getStickerSprite(item.id);
-          drawSticker(context, x, y + bob, Math.floor(frame / 12) % 2, raster.collectibles, sticker ? raster.stickerSheets[level.world] : undefined, sticker?.column);
+          drawSticker(context, x, y + bob, Math.floor(frame / 12) % 2, raster.collectibles, sticker ? isla ? getImage(sticker.src) : raster.stickerSheets[level.world] : undefined, sticker?.column);
         }
       });
       if (perdido && laminaEncargos) drawEncargo(context, perdido, laminaEncargos, cameraX, frame, motionRef.current);
@@ -1378,7 +1378,7 @@ export function GameCanvas({ level, hud, running, onLoseLife, onComplete, onBoss
     gameLoopRef.current = gameLoop;
     gameLoop.setRunning(runningRef.current);
     // Tras el primer cuadro, el resto del arte de la pantalla se pide y se descodifica ya (issue 322).
-    const precarga = typeof setTimeout === "function" ? setTimeout(() => precargarPantalla(raster, [...(level.orientation === "explore" ? prepararExploracion(level) : []), ...(level.chase ? ARTE_PERSECUCION : [])], trajePartida), 400) : undefined;
+    const precarga = typeof setTimeout === "function" ? setTimeout(() => precargarPantalla(raster, [...(level.orientation === "explore" ? prepararExploracion(level) : []), ...(level.chase ? ARTE_PERSECUCION : []), ...(isla ? ARTE_ISLA : [])], trajePartida), 400) : undefined;
     return () => {
       if (precarga !== undefined) clearTimeout(precarga);
       soltarMapas();

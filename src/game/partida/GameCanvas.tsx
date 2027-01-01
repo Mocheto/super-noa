@@ -14,8 +14,8 @@ import { drawEnemy } from "./enemyRendering.ts";
 import { drawAmbientForeground, drawBackground } from "./backgroundRendering.ts";
 import { drawPlatform, drawAdventurePrecipices } from "./terrainRendering.ts";
 import { drawBloomBridge, drawCannon, drawCannonball, drawDeadlyWater, drawLavaJet, drawSkyLift, drawUpdraft, drawWaterEntrance, drawWaterJumper, drawWindZone } from "./hazardRendering.ts";
-import { alcance, avanzarRoer, crearRoer, hacerRatoncita, quesosEnteros, volverSiCabe } from "./roer";
-import { drawBordes, drawCabezaRaton, drawDespensa, drawFondue, drawHormiga, drawLetreros, drawMuebleDespensa, drawQuesito, drawQuesos } from "./despensaRendering";
+import { alcance, avanzarRoer, crearRoer, hacerRatoncita, quesosEnteros } from "./roer";
+import { drawBordes, drawCabezaRaton, drawDespensa, drawErizo, drawFondue, drawHormiga, drawLetreros, drawMuebleDespensa, drawQuesito, drawQuesos } from "./despensaRendering";
 import { LAMINAS_TALLER } from "../taller/tallerArte";
 import { drawApple, drawBossGate, drawCatPower, drawCaveEntrance, drawCheckpoint, drawGoalCat, drawRewardBlock, drawSecretBlock, drawSecretVine, drawSticker } from "./pickupRendering.ts";
 import { drawChainGuardian, drawSecretShopDoor, drawStarAura } from "./playerFxRendering.ts";
@@ -231,9 +231,9 @@ export function GameCanvas({ level, hud, running, onLoseLife, onComplete, onBoss
     const sparks: SparkTrail[] = [];
     const transformacion = level.transformacion ? crearTransformacion(level.transformacion) : null;
     const isla = level.isla, roer = isla ? crearRoer() : null;
+    if (isla) hacerRatoncita(player);
     const laminasForma = level.transformacion ? laminasTransformacion(level.transformacion)
       : isla ? { forma: getImage(LAMINAS_TALLER.raton), calderos: getImage(LAMINAS_TALLER.calderos), piezas: getImage(LAMINAS_TALLER.piezas) } : null;
-    let cajasUsadas = 0;
     const chase = level.chase ? createChaseState(level.chase) : null;
     let chaseSay: { text: string; life: number } | null = level.chase ? { text: level.chase.stops[0].talk, life: 2.6 } : null;
     let chaseCaughtAge = 0;
@@ -330,7 +330,7 @@ export function GameCanvas({ level, hud, running, onLoseLife, onComplete, onBoss
     restartRoomRef.current = () => restartRoom(false);
 
     const respawn = () => {
-      if (volverANoa(player)) setSoplaFuego(false);
+      if (!isla && volverANoa(player)) setSoplaFuego(false);
       // En las salas caer o tocar un peligro no cuesta vidas: se vuelve a la entrada.
       if (puzzle) {
         restartRoom(true);
@@ -603,18 +603,13 @@ export function GameCanvas({ level, hud, running, onLoseLife, onComplete, onBoss
 
       if (isla && roer) {
         if (avanzarRoer(player, isla.quesos, roer, pulsaRoer, shoot, delta) >= 0) callbacksRef.current.playSound("block");
-        if (volverSiCabe(player, isla.quesos, [...level.platforms, ...delTramo])) efectos.lanzar("fuente", player.x + player.width / 2, player.y + player.height - 20);
-        // Las cajas del ratón se vuelven a llenar cuando Noa se ha quedado sin él.
-        if (!player.forma) for (const block of level.rewardBlocks) {
-          if (block.reward === "cat" && hitBlocks.has(block.id) && !items.some((item) => item.id.startsWith(`${block.id}-`) && !collected.has(item.id))) hitBlocks.delete(block.id);
-        }
-        (globalThis as unknown as { __noa?: unknown }).__noa = { player, roer, hitBlocks, completed, items: items.filter((item) => !collected.has(item.id)) };
+        (globalThis as unknown as { __noa?: unknown }).__noa = { player, roer, enemies };
       }
 
       for (const block of golpearCajas(player, level.rewardBlocks, hitBlocks, { y: previousY, bottom: previousBottom })) {
         callbacksRef.current.playSound("block");
         if (block.reward === "secret-vine") vineStartedFrame = frame;
-        else items.push({ id: `${block.id}-reward${isla ? cajasUsadas++ : ""}`, kind: block.reward, x: block.x + 4, y: block.y - 42, age: 0, rise: 0, fromBlock: true });
+        else items.push({ id: `${block.id}-reward`, kind: block.reward, x: block.x + 4, y: block.y - 42, age: 0, rise: 0, fromBlock: true });
       }
 
       // Pinchos y agua mortal terminan el paso; la lava hace daño y caerse reaparece sin terminarlo.
@@ -651,7 +646,6 @@ export function GameCanvas({ level, hud, running, onLoseLife, onComplete, onBoss
           if (statusRef.current) statusRef.current.textContent = t("partida.avisos.manzana.oculto");
           palabras.recoger("apple");
         } else if (item.kind === "cat") {
-          if (isla) hacerRatoncita(player);
           player.power = "cat";
           callbacksRef.current.playSound("cat");
           if (statusRef.current) statusRef.current.textContent = t("partida.avisos.gata.oculto");
@@ -716,7 +710,7 @@ export function GameCanvas({ level, hud, running, onLoseLife, onComplete, onBoss
           height: enemy.height,
         };
         if (!intersects(player, hitbox)) return;
-        if (enemy.kind !== "urchin" && enemy.kind !== "fish" && player.vy > 60 && previousBottom <= hitbox.y + 15) {
+        if (!(isla && enemy.width > 100) && enemy.kind !== "urchin" && enemy.kind !== "fish" && player.vy > 60 && previousBottom <= hitbox.y + 15) {
           enemy.active = false;
           player.vy = -390;
           player.jumpsUsed = 1;
@@ -1111,7 +1105,7 @@ export function GameCanvas({ level, hud, running, onLoseLife, onComplete, onBoss
       level.lavaJets?.forEach((jet) => drawLavaJet(context, jet, cameraX, levelAge, raster, level.world === 15));
       drawAdventurePrecipices(context, level, cameraX, raster.adventurePrecipices);
       if (isla && roer) {
-        drawQuesos(context, isla.quesos, roer, player.forma ? alcance(player, isla.quesos, roer, false) : -1, cameraX, levelAge);
+        drawQuesos(context, isla.quesos, roer, alcance(player, isla.quesos, roer, true), cameraX, levelAge);
         level.platforms.forEach((platform) => drawMuebleDespensa(context, platform, cameraX, platform.x === lastSpringX && frame - lastSpringFrame < 9));
         drawBordes(context, level.platforms.filter(({ kind }) => kind === "castle-wall"), cameraX);
         drawLetreros(context, isla.letreros, cameraX);
@@ -1195,7 +1189,8 @@ export function GameCanvas({ level, hud, running, onLoseLife, onComplete, onBoss
         // Halo rojizo en lo que hace daño (issue 325); en el paseo de los amigos nadie muerde.
         const pantallaX = enemy.x - cameraX;
         if (!restStop && enemy.active && pantallaX > -120 && pantallaX < VIEW_WIDTH + 120) drawHalo(context, pantallaX, enemy.y, enemy.width, enemy.height);
-        if (isla) drawHormiga(context, enemy, cameraX, levelAge);
+        if (isla && enemy.width > 100) drawErizo(context, enemy, cameraX, levelAge, player.y > 456 && Math.abs(player.x - enemy.x - 60) < 170);
+        else if (isla) drawHormiga(context, enemy, cameraX, levelAge);
         else drawEnemy(context, hop ? { ...enemy, y: enemy.y - hop } : enemy, cameraX, !restStop && (enemy.kind === "wolf" || enemy.kind === "boar") && Math.abs(player.x - enemy.x) < 360, raster, level.world === 3 && !restStop ? wolfSleepState(enemy, levelAge) : "awake", levelAge);
       });
       chainGuardians.forEach((guardian) => {

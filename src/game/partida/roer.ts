@@ -1,9 +1,7 @@
 /**
- * BOCETO (#783): la ratoncita de las islas. Sale de las cajas como la gata, un golpe la quita y, con el botón de la
- * lana, roe los bloques de queso. Reglas puras; `GameCanvas` las dibuja y las hace sonar.
+ * BOCETO (#783): la ratoncita de las islas. Lo es siempre y, con el botón de la lana, roe los bloques de queso. Reglas puras; `GameCanvas` las dibuja y las hace sonar.
  */
 import type { Platform, Rect } from "../comun/types";
-import { rectanglesOverlap } from "./gameplay.ts";
 import type { Player } from "./gameState.ts";
 import { medir } from "./transformacion.ts";
 
@@ -16,20 +14,10 @@ export const crearRoer = (): EstadoRoer => ({ comidos: new Set(), espera: 0, gan
 export const quesosEnteros = (quesos: readonly Rect[], estado: EstadoRoer): Platform[] =>
   quesos.filter((_, i) => !estado.comidos.has(i)).map((queso) => ({ ...queso, kind: "cheese-wall" as const }));
 
+/** En la isla es ratoncita de principio a fin, también al reaparecer. */
 export function hacerRatoncita(player: Player) {
-  player.power = "cat";
   player.forma = "raton";
   medir(player, [28, 26], []);
-}
-
-/** Tras un golpe vuelve a ser Noa, pero solo donde cabe y fuera del queso: dentro sigue pequeña hasta salir. */
-export function volverSiCabe(player: Player, quesos: readonly Rect[], solidos: readonly Platform[]): boolean {
-  if (!player.forma || player.power === "cat") return false;
-  const grande = { x: player.x - 8, y: player.y - 34, width: 44, height: 59 };
-  if (quesos.some((queso) => rectanglesOverlap(grande, queso))) return false;
-  if (!medir(player, [42, 58], solidos)) return false;
-  player.forma = undefined;
-  return true;
 }
 
 /** Qué bloque alcanza: saltando, el de encima; si no, el de delante; y parada sin nada delante, el de debajo. */
@@ -45,7 +33,7 @@ export function alcance(player: Player, quesos: readonly Rect[], estado: EstadoR
     const hueco = player.facing === 1 ? q.x - (player.x + player.width) : player.x - (q.x + q.width);
     return cy >= q.y && cy < q.y + q.height && hueco > -4 && hueco < 16;
   });
-  if (delante >= 0 || !abajo || !player.grounded || Math.abs(player.vx) > 25) return delante;
+  if (delante >= 0 || !abajo || !player.grounded || Math.abs(player.vx) > 70) return delante;
   return busca((q) => enColumna(q) && Math.abs(q.y - pies) < 4);
 }
 

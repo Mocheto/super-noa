@@ -10,3 +10,5 @@
 /* El botón de la lana, con un queso mordido. */
 .despensa .touch-yarn .pixel-icon { visibility: hidden; }
 .despensa .touch-yarn { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 5h12a3 3 0 0 0 3 4 3 3 0 0 0 0 5 3 3 0 0 0-1 5H3z' fill='%23ffce3d' stroke='%233d1430' stroke-width='2' stroke-linejoin='round'/%3E%3Ccircle cx='8' cy='10' r='1.700' fill='%23d98f18'/%3E%3Ccircle cx='11' cy='15' r='1.300' fill='%23d98f18'/%3E%3C/svg%3E"); background-size: 56%; background-position: center; background-repeat: no-repeat; }
+.despensa .power-chip.power-apple > * { visibility: hidden; }
+.despensa .power-chip.power-apple { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M2 13 16 4q6 2 6 9v7H2z' fill='%23ffce3d' stroke='%233d1430' stroke-width='2'/%3E%3Cpath d='M2 13h20' stroke='%233d1430' stroke-width='2'/%3E%3C/svg%3E"); background-position: center; background-size: 22px; background-repeat: no-repeat; }

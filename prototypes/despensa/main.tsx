@@ -11,6 +11,9 @@ import "../../src/interfaz.css";
 import "./boceto.css";
 
 const VACIO: GameSnapshot = { apples: 0, stickers: [], power: "normal", checkpoint: 0, paused: false };
+// Para probar un tramo: ?x=2620 empieza ahí.
+const desde = Number(new URLSearchParams(location.search).get("x"));
+if (desde) alacena.start.x = desde;
 const nada = () => undefined;
 
 function Boceto() {
@@ -32,7 +35,7 @@ function Boceto() {
         {pausa && <button className="boton" onClick={() => setPausa(false)}>SEGUIR</button>}
         <button className="boton" onClick={otra}>OTRA VEZ</button></div>}
     </section>
-    <p className="ayuda">Flechas para andar, espacio para saltar (dos veces, más alto) y X para roer. Mantén X y Noa sigue royendo; salta mientras roes para abrir camino hacia arriba.</p>
+    <p className="ayuda">Flechas para andar, espacio para saltar (dos veces, más alto) y X para roer. Parada, X roe el suelo; saltando, el techo. Cuando venga el erizo, métete en un hueco.</p>
   </main>;
 }
 createRoot(document.getElementById("root")!).render(<Boceto />);

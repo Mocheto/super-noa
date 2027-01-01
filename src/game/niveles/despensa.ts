@@ -19,9 +19,9 @@ const plano = (x: number, pie: number, filas: string[]) => {
   return { quesos, galletas, objetos };
 };
 
-const primero = plano(1200, 456, ["QQQ", "QoQ", "QQQ", "QQQ"]);
+const primero = plano(1976, 456, ["QQQ", "QoQ", "QQQ", "QQQ"]);
 /** El queso grande: se entra por abajo, se sube, se pasa por arriba, se baja por el hueco y se sale por abajo. */
-const grande = plano(2400, 456, [
+const grande = plano(3930, 456, [
   "QQQQQQ...GQQQQQ",
   "QQQoQQo..GQQsoQ",
   "Q.QQGQ...GQQ..Q",
@@ -31,37 +31,46 @@ const grande = plano(2400, 456, [
   "QQQQG....QQQQQQ",
   "QQ.oG....QQQQoQ",
 ]);
-const tapon = plano(3768, 216, ["Q"]);
+const tapon = plano(5298, 216, ["Q"]);
+/** Suelo del segundo pasillo: Noa tiene que roerse su propio escondite. */
+const roible = plano(2846, 504, ["GGGQQGGGQQQGGGQQGG"]);
 const quesito = (n: number, x: number, y: number) => ({ id: `r1a${n}`, kind: "apple" as const, x, y });
-const caja = (n: number, x: number, reward: "cat" | "apple" = "cat") => ({ id: `r1r${n}`, x, y: 300, reward });
+const caja = (n: number, x: number) => ({ id: `r1r${n}`, x, y: 340, reward: "apple" as const });
+/** Más de 100 de ancho: no se le puede pisar y no cabe por los huecos. */
+const erizo = (n: number, x: number, minX: number, maxX: number) => ({ id: `erizo${n}`, kind: "ant" as const, x, y: 346, width: 120, height: 110, minX, maxX, speed: 165 });
+const hormiga = (n: number, x: number, minX: number, maxX: number) => ({ id: `h${n}`, kind: "ant" as const, x, y: 424, width: 46, height: 32, minX, maxX, speed: 42 });
 
 export const alacena: Level = {
   id: "R-1", world: 6, screen: 1, title: "La alacena", subtitle: "",
-  theme: "haunted-castle", width: 4700, start: { x: 80, y: 380 }, goalX: 4450,
-  beats: { development: 1100, twist: 2300, finale: 3150, twistKind: "shape" },
+  theme: "haunted-castle", width: 6250, start: { x: 80, y: 380 }, goalX: 6000,
+  beats: { development: 1832, twist: 3820, finale: 4680, twistKind: "shape" },
   platforms: [
-    suelo(0, 1660), suelo(2030, 2670),
-    galleta(680, -200, 96, 608), galleta(1200, -200, 144, 464),
-    cuchara(1700, 400, 130), cuchara(1860, 340, 130),
-    galleta(2400, -200, 720, 272), ...grande.galletas,
-    { x: 3585, y: 430, width: 70, height: 26, kind: "spring" },
-    galleta(3696, 216, 192, 240), galleta(3696, -200, 192, 368),
+    suelo(0, 776), galleta(680, -200, 96, 608),
+    // Primer pasillo, con rendijas en el suelo. El techo es bajo: por encima del erizo no se pasa.
+    { x: 776, y: 504, width: 960, height: 72, kind: "castle-ground" }, galleta(776, -200, 960, 536),
+    galleta(776, 456, 230, 48), galleta(1066, 456, 200, 48), galleta(1326, 456, 200, 48), galleta(1586, 456, 150, 48),
+    galleta(1736, -200, 96, 608),
+    suelo(1736, 484), galleta(1976, -200, 144, 464),
+    cuchara(2270, 400, 120), cuchara(2420, 345, 120), suelo(2570, 276),
+    galleta(2750, -200, 96, 608),
+    { x: 2846, y: 504, width: 864, height: 72, kind: "castle-ground" }, galleta(2846, -200, 864, 536), ...roible.galletas,
+    galleta(3710, -200, 96, 608), suelo(3710, 2540),
+    galleta(3930, -200, 720, 272), ...grande.galletas,
+    { x: 5115, y: 430, width: 70, height: 26, kind: "spring" },
+    galleta(5226, 216, 192, 240), galleta(5226, -200, 192, 368),
   ],
-  deadlyWater: [{ x: 1660, y: 470, width: 370, height: 120 }],
-  enemies: [
-    { id: "h1", kind: "ant", x: 980, y: 424, width: 46, height: 32, minX: 830, maxX: 1150, speed: 40 },
-    { id: "h2", kind: "ant", x: 2200, y: 424, width: 46, height: 32, minX: 2150, maxX: 2370, speed: 45 },
-    { id: "h3", kind: "ant", x: 4060, y: 424, width: 46, height: 32, minX: 3960, maxX: 4300, speed: 50 },
-  ],
+  deadlyWater: [{ x: 2220, y: 470, width: 350, height: 120 }],
+  enemies: [erizo(1, 1500, 790, 1726), hormiga(1, 2060, 1860, 1960), erizo(2, 3400, 2860, 3700), hormiga(2, 4900, 4780, 5060), hormiga(3, 5700, 5500, 5900)],
   items: [
-    quesito(1, 200, 380), quesito(2, 560, 380), quesito(3, 706, 412), quesito(4, 1740, 340), quesito(5, 1900, 280),
-    quesito(6, 3600, 250), quesito(7, 3600, 170), quesito(8, 4200, 330), quesito(9, 4260, 330),
+    quesito(1, 220, 390), quesito(2, 560, 390), quesito(3, 706, 412), quesito(4, 1016, 458), quesito(5, 1276, 458), quesito(6, 1536, 458),
+    quesito(7, 2310, 340), quesito(8, 2460, 285), quesito(9, 2776, 412), quesito(10, 3736, 412),
+    quesito(11, 5130, 250), quesito(12, 5130, 170), quesito(13, 5720, 340), quesito(14, 5780, 340),
     ...primero.objetos, ...grande.objetos,
   ],
-  rewardBlocks: [caja(1, 360), caja(2, 860), caja(3, 1500), caja(4, 2110), caja(5, 3300), caja(6, 4060, "apple")],
-  checkpoints: [800, 1420, 2050, 3180, 3940],
+  rewardBlocks: [caja(1, 380), caja(2, 2640), caja(3, 4720), caja(4, 5560)],
+  checkpoints: [1860, 2610, 3830, 4690, 5470],
   isla: {
-    quesos: [...primero.quesos, ...grande.quesos, ...tapon.quesos],
-    letreros: [{ x: 590, y: 300, texto: "CABE" }, { x: 1120, y: 300, texto: "ROE" }, { x: 2330, y: 250, texto: "SUBE" }, { x: 3620, y: 120, texto: "SALTA" }],
+    quesos: [...primero.quesos, ...roible.quesos, ...grande.quesos, ...tapon.quesos],
+    letreros: [{ x: 590, y: 250, texto: "ESCONDETE" }, { x: 1900, y: 250, texto: "ROE" }, { x: 2660, y: 200, texto: "ROE Y ESCONDETE" }, { x: 3860, y: 250, texto: "SUBE" }, { x: 5150, y: 100, texto: "SALTA" }],
   },
 };

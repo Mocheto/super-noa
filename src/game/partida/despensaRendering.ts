@@ -41,6 +41,7 @@ export function drawMuebleDespensa(c: C, p: Platform, cameraX: number, hundido: 
     c.fillStyle = "#7f4b28"; for (let t = 90; t < p.width; t += 190) c.fillRect(x + t, p.y + 16, 4, p.height);
     c.fillStyle = TINTA; c.fillRect(x, p.y, p.width, 4);
   } else if (p.kind === "castle-wall") {
+    if (p.y === 456 && p.height === 48) { c.fillStyle = "#a5683a"; c.fillRect(x, 456, p.width, 48); c.fillStyle = "#d79a5b"; c.fillRect(x, 456, p.width, 14); return; }
     // Galleta: no se roe.
     const alto = Math.max(0, p.y), h = p.y + p.height - alto;
     c.fillStyle = "#c98646"; c.fillRect(x, alto, p.width, h);
@@ -119,6 +120,27 @@ export function drawHormiga(c: C, e: Rect & { vx: number; active: boolean }, cam
   c.fillStyle = "#fff"; c.beginPath(); c.arc(18, -17, 4, 0, 7); c.fill(); c.fillStyle = TINTA; c.beginPath(); c.arc(19, -17, 2, 0, 7); c.fill();
   c.fillStyle = "#ffe07a"; c.fillRect(-12, -40, 18, 13); c.lineWidth = 3; c.strokeRect(-12, -40, 18, 13);
   c.restore();
+}
+
+/** El erizo gigante: los pinchos dicen que no se pisa. Si Noa está escondida cerca, olisquea y no la ve. */
+export function drawErizo(c: C, e: Rect & { vx: number }, cameraX: number, t: number, duda: boolean) {
+  const x = Math.round(e.x + e.width / 2 - cameraX), pie = e.y + e.height, paso = Math.sin(t * 9);
+  if (x < -120 || x > VIEW_WIDTH + 120) return;
+  c.save(); c.translate(x, pie); c.scale(e.vx < 0 ? -1 : 1, 1);
+  c.strokeStyle = TINTA; c.lineWidth = 4; c.lineJoin = "round";
+  for (const [a, s] of [[-26, 1], [22, -1]]) { c.beginPath(); c.ellipse(a + paso * 6 * s, -6, 14, 8, 0, 0, 7); c.fillStyle = "#c98d5e"; c.fill(); c.stroke(); }
+  c.translate(0, Math.abs(paso) * -2);
+  c.beginPath(); c.moveTo(44, -14);
+  for (let k = 0; k <= 11; k += 1) { const a = -.35 - k * .245, r = k % 2 ? 72 : 52; c.lineTo(Math.cos(a) * r * .86 - 6, Math.sin(a) * r * 1.34 - 8); }
+  c.lineTo(-52, -14); c.closePath(); c.fillStyle = "#6b4630"; c.fill(); c.stroke();
+  c.beginPath(); c.ellipse(26, -34, 32, 26, 0, 0, 7); c.fillStyle = "#e9bd8c"; c.fill(); c.stroke();
+  c.beginPath(); c.arc(56, -32, 8, 0, 7); c.fillStyle = TINTA; c.fill();
+  c.fillStyle = "#fff"; c.beginPath(); c.arc(32, -44, 9, 0, 7); c.fill(); c.stroke();
+  c.fillStyle = TINTA; c.beginPath(); c.arc(duda ? 30 + Math.sin(t * 6) * 4 : 35, -43, 4, 0, 7); c.fill();
+  c.beginPath(); c.moveTo(20, -58); c.lineTo(42, -52); c.stroke();
+  c.beginPath(); c.arc(36, -24, 8, .2, 2.4); c.stroke();
+  c.restore();
+  if (duda) { c.font = '28px "Press Start 2P", monospace'; c.textAlign = "center"; c.textBaseline = "alphabetic"; c.lineWidth = 7; c.strokeStyle = TINTA; c.strokeText("?", x, e.y - 10); c.fillStyle = "#ffd45f"; c.fillText("?", x, e.y - 10); }
 }
 
 export function drawQuesito(c: C, x: number, y: number) {

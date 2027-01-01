@@ -1,5 +1,5 @@
-/** Qué música de fondo suena en cada momento: la del mundo, la de la estrella o ninguna. */
-import { musicTracks } from "../comun/music.ts";
+/** Qué música de fondo suena en cada momento: la del mundo o la isla, la de la estrella o ninguna. */
+import { musicaDeIsla, musicTracks } from "../comun/music.ts";
 import type { BossId, Level } from "../comun/types";
 
 export const PISTA_ESTRELLA = "./assets/music/noa-estelar.mp3";
@@ -11,14 +11,14 @@ export type Pista = { source: string; volume: number; playing: boolean };
 
 export function musicaDePantalla(
   screen: string,
-  level: Pick<Level, "world" | "boss" | "restStop">,
+  level: Pick<Level, "world" | "boss" | "restStop"> & { isla?: Pick<NonNullable<Level["isla"]>, "id"> },
   estado: { shopActive: boolean; paused: boolean; muted: boolean; musicVolume: number; starActive: boolean },
 ): { mundo: Pista; estrella: Pista } {
   const cancionPropia = screen === "boss" && level.boss !== undefined && duelosConCancion.includes(level.boss);
   const suena = (screen === "game" || screen === "boss") && !cancionPropia && !estado.shopActive && !estado.paused && !estado.muted && estado.musicVolume > 0;
   return {
     mundo: {
-      source: musicTracks[level.world],
+      source: (level.isla && musicaDeIsla[level.isla.id]) ?? musicTracks[level.world],
       // En el paseo de los amigos la música del mundo suena más suave.
       volume: level.restStop ? estado.musicVolume * .6 : estado.musicVolume,
       playing: suena && !estado.starActive,

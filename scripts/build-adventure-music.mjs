@@ -218,6 +218,41 @@ const songs = [
       "E5:1 B4:.5 G4:.5 E5:1 R:1",
     ],
   },
+  {
+    file: "isla-ratoncita",
+    title: "Ratoncita en la despensa",
+    bpm: 116,
+    meter: 4,
+    swing: true,
+    key: "Sol mayor / Mi menor",
+    style: "Correteo con balanceo; madera pellizcada, bajo saltarín, pasitos, chilliditos y un trozo de puntillas",
+    lead: "wood",
+    roots: [43, 43, 48, 50, 43, 40, 45, 50, 40, 47, 48, 43, 45, 48, 50, 43],
+    chords: [
+      [59, 62, 67, 71], [59, 62, 67, 71], [60, 64, 67, 72], [57, 62, 66, 69],
+      [59, 62, 67, 71], [59, 64, 67, 71], [60, 64, 69, 72], [57, 62, 66, 69],
+      [59, 64, 67, 71], [59, 62, 66, 71], [60, 64, 67, 72], [59, 62, 67, 71],
+      [60, 64, 69, 72], [60, 64, 67, 72], [57, 62, 66, 72], [59, 62, 67, 71],
+    ],
+    melody: [
+      "G5:.5 B5:.5 D5:.5 G5:.5 B5:1 R:.5 D5:.5",
+      "E5:.5 D5:.5 E5:.5 F#5:.5 G5:1 R:1",
+      "E5:.5 G5:.5 C6:.5 G5:.5 E5:1 R:.5 G5:.5",
+      "F#5:.5 E5:.5 F#5:.5 G5:.5 A5:1 R:1",
+      "G5:.5 B5:.5 D5:.5 G5:.5 B5:1 R:.5 D5:.5",
+      "G5:.5 F#5:.5 E5:.5 F#5:.5 G5:.5 B5:.5 E5:1",
+      "C6:.5 B5:.5 A5:.5 G5:.5 E5:1 A5:1",
+      "F#5:.5 A5:.5 D5:.5 F#5:.5 D5:1 R:1",
+      "E5:.5 R:.5 G5:.5 R:.5 B5:1 A5:.5 G5:.5",
+      "F#5:.5 R:.5 D5:.5 R:.5 B4:1 R:1",
+      "E5:.5 R:.5 G5:.5 R:.5 C6:1 B5:.5 A5:.5",
+      "B5:.5 R:.5 G5:.5 R:.5 D5:1 R:1",
+      "A5:.5 B5:.5 C6:.5 A5:.5 E5:1 C6:1",
+      "E5:.5 G5:.5 C6:.5 B5:.5 A5:.5 G5:.5 E5:1",
+      "D5:.5 F#5:.5 A5:.5 C6:.5 B5:.5 A5:.5 F#5:1",
+      "G5:1 D5:.5 B4:.5 G4:1 R:.5 D5:.5",
+    ],
+  },
 ];
 
 // Cada mundo que antes compartía pista tiene ahora su propia partitura. Las
@@ -323,6 +358,12 @@ function render(song) {
   const beat = 60 / song.bpm;
   const sampleCount = Math.round(32 * song.meter * beat * sampleRate);
   const audio = new Float32Array(sampleCount * channels);
+  // Con balanceo, la primera corchea de cada pulso dura el doble que la segunda.
+  const swung = (time) => {
+    const whole = Math.floor(time);
+    const part = time - whole;
+    return whole + (part < .5 ? part * 4 / 3 : 2 / 3 + (part - .5) * 2 / 3);
+  };
 
   function note(start, length, pitch, gain, kind, pan = 0, echo = false) {
     const seconds = length * beat;
@@ -331,7 +372,7 @@ function render(song) {
     const release = Math.min(seconds * .45,
       kind === "forest-pad" ? .4 : forest ? .18 : kind === "pad" ? .3 : .09);
     const frequency = 440 * 2 ** ((pitch - 69) / 12);
-    const first = Math.round(start * beat * sampleRate);
+    const first = Math.round((song.swing ? swung(start) : start) * beat * sampleRate);
     const count = Math.round(seconds * sampleRate);
     const left = Math.cos((pan + 1) * Math.PI / 4) * gain;
     const right = Math.sin((pan + 1) * Math.PI / 4) * gain;
@@ -444,6 +485,36 @@ function render(song) {
       if (bar % 2) note(start + 1.75, .12, 86, .016, "seed", .5);
       note(start, .2, 40, .045, "tom");
       note(start + 2, .16, 47, .03, "tom", .2);
+    } else if (song.file === "isla-ratoncita") {
+      // Lo grande (la despensa) va en el bajo; lo pequeño (la ratoncita), en pasitos y chilliditos agudos.
+      const tiptoe = phrase >= 8 && phrase < 12;
+      note(start, .5, root, .13, "bass");
+      note(start, .4, root + 12, .035, "reed");
+      if (!tiptoe) {
+        note(start + 2, .5, root + 7, .10, "bass");
+        note(start + 2, .4, root + 19, .028, "reed");
+        for (const offset of [1, 3]) {
+          chord.slice(0, 3).forEach((pitch) => note(start + offset, .3, pitch, .045, "wood", .3));
+        }
+      } else {
+        note(start + 2, .4, chord[1], .05, "wood", -.3);
+        // De puntillas, alguien roe a lo lejos.
+        for (const offset of [3, 3.25, 3.5, 3.75]) note(start + offset, .1, 84, .016, "seed", .5);
+      }
+      // Pasitos: corren en cada pulso, más seguidos en la segunda vuelta.
+      for (let step = 0; step < 8; step += 1) {
+        if (tiptoe && step % 4) continue;
+        note(start + step * .5, .12, step % 2 ? 79 : 74, bar >= 16 ? .022 : .016, "seed", step % 2 ? -.35 : .35);
+      }
+      note(start, .2, 40, .05, "tom");
+      if (!tiptoe) note(start + 2, .16, 45, .035, "tom", .2);
+      // Chillidito en los silencios de la melodía.
+      if ([1, 3, 7, 9, 11].includes(phrase)) {
+        note(start + 3, .25, chord[2] + 24, .032, "bell", .45);
+        note(start + 3.25, .3, chord[3] + 24, .038, "bell", .45, true);
+      }
+      // En la segunda vuelta, una flauta larga acompaña por debajo.
+      if (bar >= 16) note(start, 3.6, chord[bar % 2 ? 1 : 2], .035, "reed", .4);
     } else {
       note(start, 1.8, root, .10, "bass");
       note(start + 2, 1.7, root + 7, .065, "bass");

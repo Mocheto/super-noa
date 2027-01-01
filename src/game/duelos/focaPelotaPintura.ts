@@ -53,7 +53,7 @@ export function drawFoca(c: C, estado: EstadoFoca, vista: Vista, t: number, quie
   c.restore();
 }
 
-const AVISOS = { agua: "minijuegos.foca.aviso.agua.rotulo", hondo: "minijuegos.foca.aviso.hondo.rotulo", sopla: "minijuegos.foca.aviso.sopla.rotulo", cae: "minijuegos.foca.aviso.cae.rotulo", bien: "minijuegos.foca.aviso.bien.rotulo", fiesta: "minijuegos.foca.aviso.fiesta.rotulo", grande: "minijuegos.foca.aviso.grande.rotulo" } as const;
+const AVISOS = { pincha: "minijuegos.foca.aviso.pincha.rotulo", agua: "minijuegos.foca.aviso.agua.rotulo", hondo: "minijuegos.foca.aviso.hondo.rotulo", sopla: "minijuegos.foca.aviso.sopla.rotulo", cae: "minijuegos.foca.aviso.cae.rotulo", bien: "minijuegos.foca.aviso.bien.rotulo", fiesta: "minijuegos.foca.aviso.fiesta.rotulo", grande: "minijuegos.foca.aviso.grande.rotulo" } as const;
 const GUIA = { agujero: "minijuegos.foca.guia.agujero.rotulo", baja: "minijuegos.foca.guia.baja.rotulo", espera: "minijuegos.foca.guia.espera.rotulo", sube: "minijuegos.foca.guia.sube.rotulo" } as const;
 
 /** Delante de todo: la pelota, su diana, la flecha, el aviso y la cuenta. */
@@ -82,6 +82,8 @@ export function drawAvisosFoca(c: C, estado: EstadoFoca, vista: Vista, t: number
     const x = lado < 0 ? izquierda : derecha, y = Math.max(100, p.y);
     c.strokeStyle = TINTA; c.lineWidth = 4; c.fillStyle = "#ff6b8b"; c.beginPath(); c.moveTo(x + lado * 28, y); c.lineTo(x - lado * 18, y - 26); c.lineTo(x - lado * 18, y + 26); c.closePath(); c.fill(); c.stroke();
   }
+  // Estrellas de mareo.
+  if (estado.mareada > 0) for (let k = 0; k < 4; k += 1) { const g = (quieto ? 0 : t * 5) + k * Math.PI / 2; c.fillStyle = "#ffd45f"; c.strokeStyle = TINTA; c.lineWidth = 3; c.beginPath(); c.arc(estado.noa.x - vista.camara + Math.cos(g) * 34, estado.noa.y - 34 + Math.sin(g) * 10, 7, 0, 7); c.fill(); c.stroke(); }
   const toca = guia(estado), dice = pelotas.find((p) => p.dice > 0);
   if (toca) {
     const real = toca.x - vista.camara, x = Math.max(vista.x + 46, Math.min(vista.x + vista.ancho - 46, real)), salta = quieto ? 0 : Math.sin(t * 7) * 7;
@@ -89,6 +91,6 @@ export function drawAvisosFoca(c: C, estado: EstadoFoca, vista: Vista, t: number
     c.fillStyle = toca.que === "sube" ? "#7ee08a" : "#ffd45f"; c.strokeStyle = TINTA; c.lineWidth = 5; c.beginPath(); c.moveTo(0, 0); c.lineTo(-27, -28); c.lineTo(-11, -28); c.lineTo(-11, -54); c.lineTo(11, -54); c.lineTo(11, -28); c.lineTo(27, -28); c.closePath(); c.fill(); c.stroke(); c.restore();
   }
   const hay = (fase: Pelota["fase"]) => pelotas.some((p) => p.fase === fase), grande = pelotas.some((p) => p.tiro.grande && p.fase === "apunta");
-  const clave = estado.fase !== "juega" ? AVISOS.fiesta : dice ? AVISOS[dice.porque] : hay("vuelve") ? AVISOS.bien : hay("agua") ? AVISOS.cae : hay("sopla") ? AVISOS.sopla : grande ? AVISOS.grande : toca ? GUIA[toca.que] : null;
+  const clave = estado.fase !== "juega" ? AVISOS.fiesta : estado.mareada > 0 ? AVISOS.pincha : dice ? AVISOS[dice.porque] : hay("vuelve") ? AVISOS.bien : hay("agua") ? AVISOS.cae : hay("sopla") ? AVISOS.sopla : grande ? AVISOS.grande : toca ? GUIA[toca.que] : null;
   if (clave) cartel(c, textoLienzo(clave), vista.x + vista.ancho / 2, 514, 20);
 }

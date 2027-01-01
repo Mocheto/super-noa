@@ -19,9 +19,9 @@ export type Platform = Rect & {
   kind?: "ground" | "branch" | "stone" | "spring" | "mist" | "canopy" | "ship" | "air-plank" | "cloud-floor" | "sky-cloud" | "sky-bounce" | "sky-lift-station" | "sky-wall" | "cave-ground" | "cave-ledge" | "cave-wall" | "castle-ground" | "castle-ledge" | "castle-wall" | "cheese-wall" | "sea-ground" | "sea-ledge" | "sea-wall" | "dino-ground" | "dino-ledge" | "dino-wall" | "volcano-ground" | "volcano-ledge" | "volcano-wall" | "garden-ground" | "garden-ledge" | "dew" | "ice-ground" | "ice-ledge" | "ice-wall" | "factory-ground" | "factory-ledge" | "factory-wall" | "warehouse-ground" | "warehouse-ledge" | "warehouse-wall" | "gift-spring" | "snow-ground" | "snow-ledge" | "desert-ground" | "desert-ledge" | "train-ground" | "train-roof" | "music-ground" | "music-stage" | "puzzle-block" | "puzzle-color";
 };
 
-/** Las islas de transformaciones (`niveles/islas.ts`); de momento, solo la de la ratoncita tiene pantallas. */
+/** Las islas de transformaciones (`niveles/islas.ts`). */
 export type IslaId = "ratoncita" | "dragoncita" | "abeja" | "pinguina";
-export type LetreroIsla = "escondete" | "roe" | "roeYEscondete" | "sube" | "salta" | "sopla" | "enciende" | "espera" | "llama" | "polen" | "lleva" | "vuela" | "vuelve" | "tirate" | "pulsa" | "hondo" | "rompe";
+export type LetreroIsla = "escondete" | "roe" | "roeYEscondete" | "sube" | "salta" | "sopla" | "enciende" | "espera" | "llama" | "polen" | "lleva" | "vuela" | "vuelve" | "tirate" | "pulsa" | "hondo" | "rompe" | "cae" | "debajo";
 /** Globo de la isla de la dragoncita: la cesta fría está en `x`, `y`; con calor va a `hasta` y vuelve a `baja` píxeles por segundo. */
 export type GloboIsla = { x: number; y: number; hasta: { x: number; y: number }; baja?: number; /** Se calienta también de lejos: lleva un aro dorado, como los braseros. */ lejos?: boolean };
 /** Brasero de esa isla: una llama lo enciende y su reja se abre para siempre. */
@@ -35,7 +35,7 @@ export type FlorIsla = { x: number; y: number; color: ColorPolen; da: "escalon" 
 export type JardinIsla = { polenes: PolenIsla[]; flores: FlorIsla[]; /** Paredes de panal: no se atraviesan. */ panales: Rect[] };
 
 /** El mar de la isla de la pingüina: todo es agua por debajo de `y` menos el hielo, el `fondo` y los hielos `finos`, que se rompen de un golpe. */
-export type MarIsla = { y: number; hielos: Rect[]; finos: Rect[]; fondo: Rect[]; /** Los finos empiezan rotos: los hiela la foca. */ abiertos?: boolean };
+export type MarIsla = { y: number; hielos: Rect[]; finos: Rect[]; fondo: Rect[]; /** Los finos empiezan rotos: los hiela la foca. */ abiertos?: boolean; /** Tanques de la torre: si los hay, solo ellos tienen agua. */ lagos?: Rect[]; /** Empujan a los lados por segundo; más de 300 no se remonta. */ corrientes?: (Rect & { empuja: number })[] };
 
 /** Símbolo que comparten un activador y la puerta que abre. */
 export type PuzzleSymbol = "paw" | "star" | "moon";
@@ -173,7 +173,7 @@ export type ChainGuardian = {
   delay: number;
 };
 
-export type BossId = "bramble-king" | "mist-countess" | "great-wolf" | "great-boar" | "sky-captain" | "vampire-count" | "rainbow-queen" | "shark-captain" | "triceratops-queen" | "ruby-dragon" | "queen-bee" | "polar-bear" | "santa-claus" | "siroco" | "don-silbato" | "maestra-armonia" | "aurora-celeste" | "mago-puf" | "mago-puf-2" | "mago-puf-3" | "rat-queen" | "cold-dragon" | "honey-bear";
+export type BossId = "bramble-king" | "mist-countess" | "great-wolf" | "great-boar" | "sky-captain" | "vampire-count" | "rainbow-queen" | "shark-captain" | "triceratops-queen" | "ruby-dragon" | "queen-bee" | "polar-bear" | "santa-claus" | "siroco" | "don-silbato" | "maestra-armonia" | "aurora-celeste" | "mago-puf" | "mago-puf-2" | "mago-puf-3" | "rat-queen" | "cold-dragon" | "honey-bear" | "ball-seal";
 
 export type ShopMatchCount = 0 | 1 | 2 | 3;
 export type SecretShop = Rect & { id: string };

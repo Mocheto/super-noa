@@ -1,5 +1,6 @@
 /** La pingüina de su isla: se hunde al soltar, sube cada vez más deprisa al mantener el salto y sale disparada tan alto como hondo estaba. Reglas puras; `GameCanvas` las dibuja y las hace sonar. */
 import type { MarIsla, Platform, Rect } from "../comun/types";
+import { rectanglesOverlap } from "./gameplay.ts";
 import type { Player } from "./gameState.ts";
 
 /** Lo que acelera hacia arriba por segundo: casi la gravedad, y por eso sale más o menos tan alto como hondo cogió impulso. */
@@ -16,20 +17,26 @@ export type EstadoMar = {
   /** Segundos desde que se rompió cada hielo fino, o -1. */ rotos: number[];
   dentro: boolean;
   /** El hielo fino que ha aguantado el golpe, y cuánto le queda diciéndolo. */ toc: { fino: number; queda: number };
-  salpica: { x: number; fuerza: number; edad: number }[];
+  salpica: { x: number; y: number; fuerza: number; edad: number }[];
 };
 export type SucesoMar = "entra" | "sale" | "disparo" | "rompe" | "toc";
 
 export const crearMar = (mar: MarIsla): EstadoMar => ({ rotos: mar.finos.map(() => mar.abiertos ? 99 : -1), dentro: false, toc: { fino: -1, queda: 0 }, salpica: [] });
-export const bajoElAgua = (mar: MarIsla, { y, height }: Rect) => y + height * .6 >= mar.y;
+/** Dónde está la superficie del agua en la que tiene medio cuerpo, o null si está fuera. */
+export function superficieEn(mar: MarIsla, { x, y, width, height }: Rect): number | null {
+  const cx = x + width / 2, medio = y + height * .6;
+  if (!mar.lagos) return medio >= mar.y ? mar.y : null;
+  return mar.lagos.find((lago) => cx >= lago.x && cx <= lago.x + lago.width && medio >= lago.y && medio <= lago.y + lago.height + 20)?.y ?? null;
+}
+export const bajoElAgua = (mar: MarIsla, noa: Rect) => superficieEn(mar, noa) !== null;
 const enteros = (mar: MarIsla, estado: EstadoMar) => mar.finos.filter((_, i) => estado.rotos[i] < 0);
 export const solidosDelMar = (mar: MarIsla, estado: EstadoMar): Platform[] => [...mar.hielos, ...mar.fondo, ...enteros(mar, estado)].map((rect): Platform => ({ ...rect, kind: "puzzle-block" }));
 
 /** El hueco de la superficie que queda encima de `x`; los hielos finos no lo tapan. */
-export function huecoEn(mar: MarIsla, x: number, ancho: number): { x: number; width: number } | null {
+export function huecoEn(mar: MarIsla, x: number, ancho: number, agua = mar.y): { x: number; width: number } | null {
   let desde = 0, hasta = ancho;
   for (const r of [...mar.hielos, ...mar.fondo]) {
-    if (r.y > mar.y || r.y + r.height < mar.y) continue;
+    if (r.y > agua || r.y + r.height < agua) continue;
     if (x >= r.x && x <= r.x + r.width) return null;
     if (r.x + r.width < x) desde = Math.max(desde, r.x + r.width); else hasta = Math.min(hasta, r.x);
   }
@@ -38,15 +45,16 @@ export function huecoEn(mar: MarIsla, x: number, ancho: number): { x: number; wi
 
 /** La velocidad de este paso bajo el agua. */
 export function bucear(mar: MarIsla, player: Player, mando: { left: boolean; right: boolean; jump: boolean; pulsado: boolean }, ancho: number, delta: number) {
-  const { left, right, jump, pulsado } = mando, lado = Number(right) - Number(left);
+  const agua = superficieEn(mar, player) ?? mar.y, { left, right, jump, pulsado } = mando, lado = Number(right) - Number(left);
   const hacia = (v: number, meta: number, paso: number) => v + Math.max(-paso, Math.min(paso, meta - v));
-  player.vx = hacia(player.vx, lado * NADA, VIRA * delta);
+  const lleva = mar.corrientes?.find((r) => rectanglesOverlap({ x: player.x + player.width / 2, y: player.y + player.height / 2, width: 1, height: 1 }, r))?.empuja ?? 0;
+  player.vx = hacia(player.vx, lado * NADA + lleva, VIRA * delta);
   if (lado) player.facing = lado as 1 | -1;
   player.vy = jump ? Math.max(-TOPE_SUBIDA, player.vy - IMPULSO * (player.vy > 0 ? 3 : 1) * delta) : hacia(player.vy, HUNDE, FRENA * delta);
   const centro = player.x + player.width / 2;
-  if (pulsado && player.y + player.height * .6 - mar.y < SOMERO) player.vy = Math.min(player.vy, -BROTE);
+  if (pulsado && player.y + player.height * .6 - agua < SOMERO) player.vy = Math.min(player.vy, -BROTE);
   // Al subir por un agujero se mete sola: no hay que afinar con el borde.
-  const hueco = player.vy < -60 ? huecoEn(mar, centro, ancho) : null;
+  const hueco = player.vy < -60 ? huecoEn(mar, centro, ancho, agua) : null;
   if (hueco && hueco.width < 260) {
     const a = Math.max(hueco.x + 3, Math.min(hueco.x + hueco.width - player.width - 3, player.x)), paso = 420 * delta;
     player.x += Math.max(-paso, Math.min(paso, a - player.x));
@@ -76,7 +84,8 @@ export function avanzarMar(mar: MarIsla, estado: EstadoMar, player: Player, delt
   const dentro = bajoElAgua(mar, player);
   if (dentro === estado.dentro) return [];
   estado.dentro = dentro;
+  const y = mar.lagos?.find((lago) => player.x + player.width / 2 >= lago.x && player.x + player.width / 2 <= lago.x + lago.width && Math.abs(player.y + player.height / 2 - lago.y) < 80)?.y ?? mar.y;
   const fuerza = Math.abs(player.vy);
-  if (fuerza > 150) estado.salpica.push({ x: player.x + player.width / 2, fuerza, edad: 0 });
+  if (fuerza > 150) estado.salpica.push({ x: player.x + player.width / 2, y, fuerza, edad: 0 });
   return [dentro ? "entra" : fuerza > 650 ? "disparo" : "sale"];
 }

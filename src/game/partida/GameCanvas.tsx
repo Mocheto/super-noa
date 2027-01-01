@@ -118,7 +118,7 @@ type Interaccion = "entrar" | "explorar" | "subir" | "activar";
 
 const CLAVE_PALABRA = { apple: "partida.lienzo.recoger.manzana.rotulo", sticker: "partida.lienzo.recoger.pegatina.rotulo", cat: "partida.lienzo.recoger.gato.rotulo", flag: "partida.lienzo.recoger.bandera.rotulo" } as const;
 const SIN_ROER = crearRoer();
-const CLAVE_FRUTA = { ratoncita: "partida.lienzo.recoger.queso.rotulo", dragoncita: "partida.lienzo.recoger.guindilla.rotulo", abeja: "partida.lienzo.recoger.miel.rotulo" } as const satisfies Partial<Record<IslaId, string>>;
+const CLAVE_FRUTA = { ratoncita: "partida.lienzo.recoger.queso.rotulo", dragoncita: "partida.lienzo.recoger.guindilla.rotulo", abeja: "partida.lienzo.recoger.miel.rotulo", pinguina: "partida.lienzo.recoger.pez.rotulo" } as const satisfies Record<IslaId, string>;
 
 /** Etiqueta crema con el dibujo y la palabra del objeto recogido, sobre la cabeza de Noa sin salirse de la pantalla. */
 function drawPalabraRecogida(context: CanvasRenderingContext2D, capa: CapaPalabra, x: number, cabeza: number, techo = CARTEL_ARRIBA, isla?: IslaId) {
@@ -126,7 +126,7 @@ function drawPalabraRecogida(context: CanvasRenderingContext2D, capa: CapaPalabr
   context.globalAlpha = capa.alfa;
   const letra = tamanoLegible(24) * capa.escala;
   context.font = `${Math.round(letra)}px "Press Start 2P", monospace`;
-  const texto = textoLienzo(capa.objeto === "apple" && isla && isla !== "pinguina" ? CLAVE_FRUTA[isla] : CLAVE_PALABRA[capa.objeto]);
+  const texto = textoLienzo(capa.objeto === "apple" && isla ? CLAVE_FRUTA[isla] : CLAVE_PALABRA[capa.objeto]);
   const ancho = medirTexto(context, texto, letra) + 32;
   const alto = letra * 2;
   const centro = Math.max(vista.izquierda + ancho / 2 + 8, Math.min(vista.derecha - ancho / 2 - 8, x));
@@ -363,9 +363,9 @@ export function GameCanvas({ level, hud, running, onLoseLife, onComplete, onBoss
         restartRoom(true);
         return;
       }
-      const spawn = level.orientation === "vertical"
+      const spawn = level.orientation === "vertical" && !mar
         ? visibleSkyRespawn(level, cameraY, VIEW_HEIGHT, player.width, player.height) ?? { x: respawnX, y: respawnY }
-        : explore ? { x: respawnX, y: respawnY }
+        : explore || mar?.lagos ? { x: respawnX, y: respawnY }
         : mar ? { x: respawnX, y: mar.y - 20 - player.height }
         : mechanicRespawn(level, respawnX, player.width, player.height);
       player.x = spawn.x;

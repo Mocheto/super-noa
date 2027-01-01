@@ -1,13 +1,12 @@
-/** Un jugador automático acaba la pantalla de la pingüina con los mandos de Noa, y las pozas piden lo que dicen. */
+/** Un jugador automático acaba cada pantalla de la pingüina con los mandos de Noa, y las pozas piden lo que dicen. */
 import assert from "node:assert/strict";
 import test from "node:test";
 import { recorrer, type Paso } from "../partida/jugadorAutomatico.ts";
-import type { Level } from "../comun/types.ts";
 import { createInitialPlayer } from "../partida/gameState.ts";
 import { bajoElAgua, bucear, crearMar, romperHielo, solidosDelMar } from "../partida/bucear.ts";
-import { losAgujeros } from "./islaPinguina.ts";
+import { pinguinaLevels } from "./islaPinguina.ts";
 
-const nivel = { ...losAgujeros, title: "", subtitle: "" } as Level;
+const [nivel, laTorre, lasCorrientes] = pinguinaLevels;
 /** Se hunde en `x` hasta tener los pies a `pies`. */
 const baja = (x: number, hondo: number): Paso => ({ a: x, nada: "baja", hasta: ({ x: a, pies }) => Math.abs(a - x) < 16 && pies >= hondo });
 /** Sube desde ahí hasta tener los pies por encima de `alto`. */
@@ -47,4 +46,31 @@ test("se sale tan alto como hondo se coge impulso", () => {
     return noa.vy ** 2 / 3300;
   };
   assert.ok(salto(150) > 120 && salto(150) < 210); assert.ok(salto(300) > salto(150) + 110); assert.ok(salto(430) > 360);
+});
+
+/** Sube del fondo del tanque en `x` y cae en la repisa de `y`. */
+const aLaRepisa = (x: number, hondo: number, repisa: number, y: number): Paso[] => [baja(x, hondo), { a: x, nada: "sube", hasta: ({ pies }) => pies < y + 200 }, { a: repisa, nada: "sube", hasta: ({ pies }) => pies < y }, pisa(repisa, y)];
+const TORRE: Paso[] = [
+  { a: 670 }, ...aLaRepisa(795, 2515, 595, 1820), { a: 560 }, { a: 560, sube: 1645, luego: 420 }, { a: 420 }, { a: 300 },
+  ...aLaRepisa(165, 2090, 365, 1395), { a: 400 }, { a: 400, sube: 1220, luego: 540 }, { a: 540 }, { a: 650 },
+  ...aLaRepisa(795, 1665, 595, 970), { a: 560 }, { a: 560, sube: 795, luego: 420 }, { a: 420 }, { a: 320 },
+];
+test("la torre se acaba tanque a tanque, y el último se abre dejándose caer desde el escalón", () => {
+  const r = recorrer(laTorre, [...TORRE, { a: 100 }, { a: 18, sube: 705 }, { a: 165, salta: true, hasta: ({ pies }) => pies > 865 }, ...aLaRepisa(165, 1280, 365, 475), { a: 400 }, { a: 400, sube: 300, luego: 540 }, { a: 540 }, { a: 800 }], { limite: 700 });
+  assert.ok(r.acabada); assert.equal(r.vidas, 0);
+});
+test("desde el suelo, el hielo de encima del último tanque no se rompe ni con doble salto", () => {
+  assert.throws(() => recorrer(laTorre, [...TORRE, { a: 230 }, { sube: -999, a: 165, hasta: ({ pies }) => pies > 840 }], { limite: 400 }), new RegExp(`atascada en el paso ${TORRE.length + 1}`));
+});
+
+test("las corrientes se acaban: llevan, cierran el paso y se rompe hielo cayendo y subiendo", () => {
+  const r = recorrer(lasCorrientes, [
+    baja(800, 780), { a: 1060, nada: "baja", hasta: ({ x }) => x > 1040 }, { a: 1800, nada: "baja", hasta: ({ x }) => x > 1780 }, dispara(1810, 535), pisa(1950, 540),
+    { a: 2050, nada: "baja", hasta: ({ pies }) => pies > 900 }, { a: 2170, nada: "baja", hasta: ({ x }) => x > 2150 }, { a: 2340, nada: "sube", hasta: ({ x }) => x > 2300 }, { a: 2420, nada: "baja", hasta: ({ x }) => x > 2400 },
+    { a: 2700, nada: "sube", hasta: ({ pies }) => pies < 940 }, baja(2800, 1035), dispara(2800, 400), pisa(2980, 540),
+    baja(3220, 1035), dispara(3220, 245), pisa(3390, 250), { a: 3550, salta: true, hasta: ({ pies }) => pies > 620 }, baja(3590, 860), { a: 3830, nada: "baja", hasta: ({ x }) => x > 3810 }, baja(3830, 1035), dispara(3830, 400), pisa(4000, 540),
+    baja(4380, 1035), { a: 4440, nada: "sube", hasta: ({ pies }) => pies < 290 }, { a: 4640, nada: "baja", hasta: ({ x }) => x > 4560 }, baja(4760, 1030), { a: 4830, nada: "sube", hasta: ({ pies }) => pies < 250 }, { a: 5060, nada: "baja", hasta: ({ x }) => x > 4960 },
+    baja(5000, 1000), { a: 5330, nada: "baja", hasta: ({ x }) => x > 5300 }, dispara(5330, 400), pisa(5500, 540), { a: 5980 },
+  ], { limite: 700 });
+  assert.ok(r.acabada); assert.equal(r.vidas, 0);
 });

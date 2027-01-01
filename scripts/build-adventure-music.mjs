@@ -321,6 +321,40 @@ const songs = [
       "A5:1 F5:1 R:1",
     ],
   },
+  {
+    file: "isla-pinguina",
+    title: "Pingüina bajo el hielo",
+    bpm: 104,
+    meter: 4,
+    key: "La mayor / Fa# menor",
+    style: "Patinada bajo el hielo; caja de música, burbujas que suben, bajo que se hunde y cascabeles de escarcha",
+    lead: "music-box",
+    roots: [45, 45, 50, 52, 45, 42, 47, 52, 42, 49, 50, 45, 47, 50, 52, 45],
+    chords: [
+      [57, 61, 64, 69], [57, 61, 64, 68], [57, 62, 66, 69], [56, 59, 64, 68],
+      [57, 61, 64, 69], [57, 61, 66, 69], [59, 62, 66, 71], [56, 59, 64, 68],
+      [57, 61, 66, 69], [56, 61, 64, 68], [57, 62, 66, 69], [57, 61, 64, 69],
+      [59, 62, 66, 69], [57, 62, 66, 69], [56, 59, 62, 64], [57, 61, 64, 69],
+    ],
+    melody: [
+      "A5:.5 E5:.5 C#5:.5 E5:.5 A5:1 C#6:1",
+      "B5:.5 A5:.5 G#5:.5 E5:.5 C#5:1 R:1",
+      "D5:.5 F#5:.5 A5:.5 D6:.5 C#6:1 B5:1",
+      "G#5:.5 B5:.5 E6:1 B5:1 R:1",
+      "A5:.5 E5:.5 C#5:.5 E5:.5 A5:1 E6:1",
+      "C#6:.5 B5:.5 A5:.5 F#5:.5 C#5:1 R:1",
+      "B4:.5 D5:.5 F#5:.5 B5:.5 A5:.5 F#5:.5 D5:1",
+      "E5:.5 G#5:.5 B5:1 E5:1 R:1",
+      "C#5:2 F#5:1 A5:1",
+      "G#5:2 E5:1 C#5:1",
+      "D5:1 F#5:1 A5:1 D6:1",
+      "C#6:3 R:1",
+      "D6:.5 C#6:.5 B5:.5 A5:.5 F#5:1 B5:1",
+      "A5:.5 B5:.5 D6:.5 F#6:.5 D6:1 A5:1",
+      "G#5:.5 B5:.5 D6:.5 B5:.5 E6:1 D6:1",
+      "C#6:.5 A5:.5 E5:.5 C#5:.5 A5:1 R:1",
+    ],
+  },
 ];
 
 // Cada mundo que antes compartía pista tiene ahora su propia partitura. Las
@@ -567,6 +601,24 @@ function render(song) {
       if (phrase % 4 === 1 || phrase % 4 === 3) for (let step = 0; step < 6; step += 1) note(start + 2 + step / 6, .16, step % 2 ? 74 : 73, .018, "reed", step * .25 - .6);
       if ([3, 7, 11, 15].includes(phrase)) [0, 1, 2].forEach((tone) => note(start + 2 + tone / 3, .5, chord[tone + 1] + 24, .026, "bell", .4 - tone * .4, true));
       if (bar >= 16) note(start, 2.7, chord[bar % 2 ? 2 : 1], .03, "reed", .45);
+    } else if (song.file === "isla-pinguina") {
+      // Patina arriba y se hunde en la parte tranquila: allí quedan el bajo largo, los acordes lejanos y las burbujas.
+      const hundida = phrase >= 8 && phrase < 12;
+      note(start, hundida ? 3.6 : 1.2, root, .12, "bass");
+      if (!hundida) {
+        note(start + 1.5, .5, root + 7, .08, "bass");
+        note(start + 2.5, 1, root + 12, .075, "bass");
+        for (const offset of [1, 3]) chord.slice(0, 3).forEach((pitch) => note(start + offset, .35, pitch, .034, "wood", offset === 1 ? -.3 : .3));
+        // Cascabeles de trineo.
+        for (let step = 0; step < 8; step += 1) note(start + step * .5, .08, 94, step % 4 === 2 ? .02 : .011, "seed", step % 2 ? .45 : -.45);
+        note(start, .2, 40, .05, "tom");
+        note(start + 2.5, .16, 47, .028, "tom", .2);
+      } else chord.forEach((pitch, index) => note(start + index * .5, 2.4, pitch + 12, .032, "bell", index * .3 - .45, true));
+      // Burbujas: tres notas cortas que suben cada dos compases, y cada compás bajo el agua.
+      if (hundida || bar % 2) [0, 1, 2].forEach((tone) => note(start + 2.75 + tone * .25, .16, chord[tone + 1] + 24, .024, "wood", tone * .35 - .35, true));
+      // Y el chapuzón al salir de cada frase: sube de golpe.
+      if (phrase % 8 === 7 || phrase === 11) [0, 1, 2, 3].forEach((tone) => note(start + 3 + tone * .2, .5, chord[tone] + 24, .03, "bell", .2 * tone - .3, true));
+      if (bar >= 16) note(start, 3.6, chord[bar % 2 ? 2 : 1], .03, "reed", .45);
     } else if (song.file === "isla-dragoncita") {
       // El globo se mece: bajo en vaivén y acordes que suben flotando; en la parte tranquila el fuego se apaga y solo queda el aire.
       const planea = phrase >= 8 && phrase < 12;

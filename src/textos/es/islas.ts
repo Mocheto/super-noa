@@ -9,7 +9,7 @@ export const islas = {
     ratoncita: { rotulo: "RATONCITA", oculto: "Isla de la ratoncita: {n} de {total} pantallas completadas" },
     dragoncita: { rotulo: "DRAGONCITA", oculto: "Isla de la dragoncita: {n} de {total} pantallas completadas" },
     abeja: { rotulo: "ABEJA", oculto: "Isla de la abeja: {n} de {total} pantallas completadas" },
-    pinguina: { rotulo: "PINGUINA", oculto: "Isla de la pingüina" },
+    pinguina: { rotulo: "PINGUINA", oculto: "Isla de la pingüina: {n} de {total} pantallas completadas" },
   },
   cerrada: { oculto: "Isla en la bruma: todavía cerrada" },
   ventana: {
@@ -36,6 +36,8 @@ export const islas = {
     pulsa: { rotulo: "MANTEN Y SUBE" },
     hondo: { rotulo: "MAS HONDO, MAS ALTO" },
     rompe: { rotulo: "ROMPE EL HIELO" },
+    cae: { rotulo: "DEJATE CAER" },
+    debajo: { rotulo: "PASA POR DEBAJO" },
     vuela: { rotulo: "MANTEN Y VUELA" },
   },
 } as const;

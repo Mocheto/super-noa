@@ -12,7 +12,7 @@ export type Camara = { x: number; y: number };
 
 /** Altura del suelo de la meta: la plataforma bajo `goalX` (la más alta en el mundo 8 y en vertical). */
 export function superficieMeta(level: Level): number {
-  if (level.isla?.mar) return level.isla.mar.y - 20;
+  if (level.isla?.mar) return level.goalY ?? level.isla.mar.y - 20;
   const debajo = level.platforms.filter((platform) => level.goalX >= platform.x && level.goalX <= platform.x + platform.width);
   return level.world === 8 || level.orientation === "vertical"
     ? Math.min(...debajo.map((platform) => platform.y))

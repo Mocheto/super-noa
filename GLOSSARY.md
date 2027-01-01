@@ -88,6 +88,10 @@ Mundo de las transformaciones, después del Reino Celeste. Es ampliable: cada pa
 Lugar del mapa de las islas, aparte de la campaña, donde Noa juega transformada de principio a fin, con una sola forma. Se abre al superar la primera pantalla de la campaña con esa transformación. En la de la ratoncita los **quesos** hacen de manzanas: suman, protegen y se gastan igual.
 _Avoid_: Mundo (son los de la campaña), nivel
 
+**Suelo**:
+Sala vista desde arriba de las pantallas de «El suelo es lava», en la isla de la dragoncita: una cuadrícula de **losas** que pasan de tierra a lava. Se acaba al pisar todas las losas azules. La que tiembla va a ser lava; la roca gris nunca quema.
+_Avoid_: Baldosa, casilla, tablero (es el de los amigos)
+
 **Roer**:
 Quitar bloques de queso a mordiscos, con el botón de la lana, para abrir camino o hacerse un escondite. Solo la ratoncita, en su isla.
 _Avoid_: Cavar, romper

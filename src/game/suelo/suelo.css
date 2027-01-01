@@ -1,0 +1,23 @@
+/* «El suelo es lava»: el lienzo llena su hueco y la sala se ajusta a él (`vistaSuelo`). Debajo, las cuatro flechas en cruz. */
+.suelo-vista { position: relative; overflow: hidden; background: #4a1f33; }
+.game-stage .suelo-vista canvas { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; image-rendering: auto; touch-action: none; cursor: pointer; }
+.suelo-mandos { --tactil-flecha: 62px; }
+.suelo-cruz { display: grid; gap: 4px; grid-template-areas: "izquierda arriba derecha" "izquierda abajo derecha"; align-items: center; justify-items: center; }
+.suelo-cruz .es-arriba { grid-area: arriba; }
+.suelo-cruz .es-abajo { grid-area: abajo; }
+.suelo-cruz .es-izquierda { grid-area: izquierda; }
+.suelo-cruz .es-derecha { grid-area: derecha; }
+/* Lo que se hace en este suelo: sale al empezar y se va solo. */
+.suelo-rotulo { position: absolute; z-index: 4; left: 50%; top: 14px; transform: translateX(-50%); margin: 0; padding: 8px 16px; border: 3px solid var(--ciruela, #2f1d33); border-radius: 14px; background: #fff6e3; color: var(--ciruela, #2f1d33); font-size: 22px; white-space: nowrap; pointer-events: none; animation: suelo-rotulo 4.5s ease-in forwards; }
+@keyframes suelo-rotulo { 0%, 88% { opacity: 1; } 100% { opacity: 0; visibility: hidden; } }
+@media (max-width: 600px), (max-height: 540px) { .suelo-rotulo { font-size: 14px; padding: 6px 10px; } }
+@media (orientation: landscape) and (max-height: 540px) { .suelo-mandos { --tactil-flecha: 42px; } .suelo-rotulo { top: 40px; } }
+@media (orientation: portrait) {
+  .suelo-mandos { justify-content: center; --tactil-flecha: 62px; }
+  .suelo-cruz { column-gap: 22px; }
+  .game-stage .suelo-vista canvas { height: min(135vw, calc(100dvh - 250px)); aspect-ratio: auto; }
+}
+@media (orientation: portrait) and (min-width: 600px) {
+  .suelo-mandos { --tactil-flecha: 96px; }
+  .game-stage .suelo-vista canvas { height: min(135vw, calc(100dvh - 350px)); }
+}

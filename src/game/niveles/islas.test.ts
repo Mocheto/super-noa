@@ -54,7 +54,7 @@ test("el resumen y la geometría van juntos, y los objetos no se repiten", () =>
   assert.deepEqual(nivelesIslas.map(({ id }) => id), islaLevels.map(({ id }) => id));
   for (const nivel of nivelesIslas) {
     const completa = nivelCompleto(nivel);
-    assert.ok(completa.isla?.quesos.length || completa.isla?.globos?.length);
+    assert.ok(completa.isla?.quesos.length || completa.isla?.globos?.length || completa.suelo?.length);
     assert.equal(new Set(completa.items.map(({ id }) => id)).size, completa.items.length);
   }
 });

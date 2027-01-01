@@ -12,6 +12,7 @@ import { mountEngine } from "./engineTestHarness.ts";
 import { islaLevels } from "../niveles/islaRatoncita.ts";
 import { levels, waterLevels } from "../niveles/levels.ts";
 import { testScreens } from "../niveles/testScreens.ts";
+import { sueloLevels } from "../suelo/sueloNiveles.ts";
 import type { Level } from "../comun/types";
 
 const ARCHIVO = new URL("./partidaHuella.json", import.meta.url);
@@ -44,7 +45,7 @@ const GUIONES: Record<string, Guion> = {
 };
 
 // `levels` ya trae las acuáticas; `waterLevels` se añade por si alguna dejara de estar allí.
-const PANTALLAS: Level[] = [...new Map([...levels, ...waterLevels, ...Object.values(testScreens), ...islaLevels].map((level) => [level.id, level])).values()];
+const PANTALLAS: Level[] = [...new Map([...levels, ...waterLevels, ...Object.values(testScreens), ...islaLevels.filter(({ suelo }) => !suelo)].map((level) => [level.id, level])).values()];
 
 const redondo = (valor: number) => Math.round(valor * 10) / 10;
 
@@ -82,7 +83,7 @@ const nueva: Record<string, Record<string, Huella>> = {};
 
 test("la huella cubre todas las pantallas de campaña, las acuáticas, las de prueba y las de las islas", () => {
   assert.ok(waterLevels.every((agua) => PANTALLAS.includes(agua)));
-  assert.equal(PANTALLAS.length, levels.length + Object.keys(testScreens).length + islaLevels.length);
+  assert.equal(PANTALLAS.length, levels.length + Object.keys(testScreens).length + islaLevels.length - sueloLevels.length);
   if (!ACTUALIZAR) assert.deepEqual(Object.keys(guardada).sort(), PANTALLAS.map((level) => level.id).sort(), "partidaHuella.json no tiene las mismas pantallas: npm run huella:partida");
 });
 

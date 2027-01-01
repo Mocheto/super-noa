@@ -1,4 +1,5 @@
 import type { FormaCaldero, SalaTaller } from "../taller/taller.ts";
+import type { SalaSuelo } from "../suelo/suelo.ts";
 
 export type Theme = "orchard-day" | "orchard-sunset" | "forest-dusk" | "forest-night" | "crystal-cave" | "wolf-pines" | "wolf-moon" | "boar-canopy" | "boar-storm" | "sky-pirates" | "sky-storm" | "haunted-castle" | "secret-sky" | "water-lagoon" | "dinosaur-island" | "dragon-volcano" | "giant-valley" | "ice-mountain" | "winter-snow" | "toy-factory" | "gift-warehouse" | "desert-dunes" | "desert-oasis" | "desert-ruins" | "train-station" | "train-valley" | "train-engine" | "music-garden" | "music-bells" | "music-theater" | "sky-dawn" | "sky-blue" | "sky-stars" | "potion-workshop";
 
@@ -269,6 +270,8 @@ export type Level = {
   puzzleRooms?: PuzzleRoom[];
   /** Pantalla del Taller de las Pociones: sus salas con calderos (`taller.ts`), que juega `TallerGame.tsx`. */
   salasTaller?: readonly SalaTaller[];
+  /** Pantalla de «El suelo es lava»: sus suelos vistos desde arriba (`suelo/suelo.ts`), que juega `SueloLavaGame.tsx`. */
+  suelo?: readonly SalaSuelo[];
   /** Tramo que solo se pasa transformada (`partida/transformacion.ts`). */
   transformacion?: TramoTransformacion;
   /** Pantalla de una isla: Noa juega transformada de principio a fin. Los bloques que se roen y los letreros (`islas.letrero.<letrero>`). */

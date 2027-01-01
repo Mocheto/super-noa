@@ -14,6 +14,8 @@ import type { IslaId, Level } from "../comun/types";
 export type NivelResumen = Pick<Level, "id" | "world" | "screen" | "title" | "subtitle" | "theme" | "orientation" | "boss" | "detour" | "restStop" | "checkpoints" | "verticalCheckpoints"> & {
   /** Solo cuántas salas tiene (para el HUD), no cómo son. */
   puzzleRooms?: object[];
+  /** La juega `SueloLavaGame`, no el lienzo de la campaña. */
+  suelo?: readonly object[];
   route?: Omit<NonNullable<Level["route"]>, "nextLabel"> & { nextLabel?: string };
   secretShop?: { id: string };
   /** De qué isla es, sin su queso. */
@@ -33,6 +35,7 @@ export function resumenDeNivel(level: Level): NivelResumenDatos {
   if (level.verticalCheckpoints) resumen.verticalCheckpoints = level.verticalCheckpoints.map(({ x, y }) => ({ x, y }));
   if (level.puzzleRooms) resumen.puzzleRooms = level.puzzleRooms.map(() => ({}));
   if (level.salasTaller) resumen.puzzleRooms = level.salasTaller.map(() => ({}));
+  if (level.suelo) { resumen.suelo = resumen.puzzleRooms = level.suelo.map(() => ({})); }
   if (level.orientation) resumen.orientation = level.orientation;
   if (level.boss) resumen.boss = level.boss;
   if (level.route) {

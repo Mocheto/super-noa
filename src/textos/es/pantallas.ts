@@ -327,6 +327,14 @@ export const pantallas = {
     titulo: { rotulo: "LA CALDERA", juntos: "La caldera del volcán" },
     pista: { rotulo: "{pictograma:aire} DE GLOBO A GLOBO", juntos: "Salta de un globo a otro. Los del aro dorado se llaman soplando desde lejos. Al final espera un dragón muy resfriado." },
   },
+  "D-4": {
+    titulo: { rotulo: "EL SUELO ES LAVA", juntos: "El suelo es lava" },
+    pista: { rotulo: "PISA LAS AZULES", juntos: "El suelo se ve desde arriba. Pisa todas las losas azules sin tocar la lava. Si una losa tiembla, va a ser lava: ¡salta a otra! Las rocas grises nunca queman." },
+  },
+  "D-5": {
+    titulo: { rotulo: "EL SUELO CAMBIA", juntos: "El suelo que cambia" },
+    pista: { rotulo: "RECUERDA Y PISA", juntos: "Mira bien el camino antes de que lo tape la ceniza, y recuérdalo. Después el suelo cambia cada vez más deprisa." },
+  },
   "S-1": {
     titulo: { rotulo: "NUBES", juntos: "El reino secreto de las nubes" },
     pista: { rotulo: "{pictograma:aire} SUBE POR EL AIRE", juntos: "Entra en las columnas de aire: suben suave. Sal a un lado para bajar." },

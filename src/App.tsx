@@ -17,7 +17,7 @@ const devTestName = import.meta.env.DEV ? new URLSearchParams(window.location.se
 const devMemoria = devTestName === "vuelo" ? "aurora-celeste" : devTestName === "nido" ? "triceratops-queen" : devTestName === "fruta" ? "bramble-king" : devTestName === "cofres" ? "shark-captain" : devTestName === "tiovivo" ? "vampire-count" : devTestName === "puente" ? "great-wolf" : devTestName === "nieve" ? "polar-bear" : devTestName === "rueda" ? "rainbow-queen" : devTestName === "lava" ? "ruby-dragon" : devTestName === "ruta" ? "sky-captain" : null;
 const devDuel = import.meta.env.DEV && (new URLSearchParams(window.location.search).has("duelo") || devMemoria !== null);
 const devTestLevel = devMemoria ? levels.find((level) => level.boss === devMemoria)
-  : devTestName ? testScreens[devTestName] ?? [...levels, ...detourLevels, ...restStopLevels].find((level) => level.id === devTestName) : undefined;
+  : devTestName ? testScreens[devTestName] ?? [...levels, ...detourLevels, ...restStopLevels, ...nivelesIslas].find((level) => level.id === devTestName) : undefined;
 import { stickerCatalog } from "./game/progreso/stickers";
 import { useMandoEnMenus, usePausaAutomatica } from "./game/interfaz/usePausaAutomatica";
 import { musicaDePantalla } from "./game/interfaz/musicaDePantalla";
@@ -66,6 +66,13 @@ const TallerGame = lazy(() => Promise.all([import("./game/taller/TallerGame"), i
   default: function TallerGameConNivel({ level, ...props }: Omit<ComponentProps<typeof juego.TallerGame>, "level"> & { level: NivelResumen | Level }) {
     const completa = tallerLevels.find(({ id }) => id === level.id);
     return completa ? <juego.TallerGame {...props} level={completa} /> : null;
+  },
+})));
+// Las de «El suelo es lava» se ven desde arriba y tienen su propio lienzo.
+const SueloLavaGame = lazy(() => Promise.all([import("./game/suelo/SueloLavaGame"), import("./game/suelo/sueloNiveles")]).then(([juego, { sueloLevels }]) => ({
+  default: function SueloLavaGameConNivel({ level, ...props }: Omit<ComponentProps<typeof juego.SueloLavaGame>, "level"> & { level: NivelResumen | Level }) {
+    const completa = sueloLevels.find(({ id }) => id === level.id);
+    return completa ? <juego.SueloLavaGame {...props} level={completa} /> : null;
   },
 })));
 const MapaIslas = lazy(() => import("./game/mapa/MapaIslas").then((module) => ({ default: module.MapaIslas })));
@@ -393,6 +400,8 @@ export default function App() {
           {!bossReplay && <Suspense fallback={<p className="lazy-loading lazy-loading-game" role="status"><Texto clave="partida.hud.cargando.rotulo" /></p>}>
             {activeLevel.world === 18 ? <TallerGame traje={traje} key={`taller-${activeLevel.id}-${levelRun}`} level={activeLevel} hud={screen === "boss" ? null : hudEsquinas} running={screen === "game" && !paused} reduceMotion={reduceMotion}
               onComplete={handleCanvasComplete} onBossEncounter={handleBossEncounter} onSnapshot={handleSnapshot} onAppleCollected={handleAppleCollected} playSound={playSound} />
+            : activeLevel.suelo ? <SueloLavaGame key={`suelo-${activeLevel.id}-${levelRun}`} level={activeLevel} hud={hudEsquinas} running={screen === "game" && !paused} reduceMotion={reduceMotion}
+              onLoseLife={handleLoseLife} onComplete={handleCanvasComplete} onSnapshot={handleSnapshot} onAppleCollected={handleAppleCollected} playSound={playSound} />
             : <GameCanvas traje={traje} key={`game-${activeLevel.id}-${levelRun}`} level={activeLevel} encargo={encargoAqui} onEncargo={handleEncargo} hud={hudEsquinas} running={screen === "game" && !paused && !enseñaHallado} onLoseLife={handleLoseLife} onComplete={handleCanvasComplete} onBossEncounter={handleBossEncounter} onSecretExit={handleSecretExit} onWaterExit={handleWaterExit} onSnapshot={handleSnapshot} onAppleCollected={handleAppleCollected} onShopVisit={handleShopVisit} onShopWin={handleShopWin} onShopActiveChange={handleShopActive} onDetourVisit={handleDetourVisit} onDetourComplete={handleDetourComplete} onDetourActiveChange={handleDetourActive} onFriendGreeted={handleFriendGreeted} onReturn={() => irA("map")} reduceMotion={reduceMotion} playSound={playSound} />}
           </Suspense>}
 

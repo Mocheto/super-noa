@@ -67,6 +67,14 @@ test("las pantallas de las islas se abren desde su mapa", async ({ page }) => {
   await page.keyboard.up("ArrowRight");
   await boton(page, "Pausa").click();
   await boton(page, "MAPA").click();
+  // «El suelo es lava» tiene su propio lienzo.
+  await boton(page, "Isla de la dragoncita").click();
+  await boton(page, "Jugar EL SUELO ES LAVA").click();
+  await expect(page.locator(".suelo-vista canvas")).toBeVisible();
+  await page.keyboard.press("ArrowUp");
+  await page.waitForTimeout(500);
+  await boton(page, "Pausa").click();
+  await boton(page, "MAPA").click();
   await boton(page, "MAPA").click();
   await expect(boton(page, "CASA")).toBeVisible();
 });

@@ -41,4 +41,18 @@ export const gruposDeSonidos = Object.keys(GRUPOS_DE_SONIDOS) as GrupoDeSonidos[
 export const todosLosSonidos: readonly SonidoId[] = gruposDeSonidos.flatMap((grupo) => [...GRUPOS_DE_SONIDOS[grupo]]);
 
 /** Sonidos con una grabación propia en `public/assets/audio/letras/`: suena ella y no la voz de la tableta. */
-export const GRABADOS: Partial<Record<SonidoId, `./assets/audio/letras/${string}.${"mp3" | "wav"}`>> = {};
+export const GRABADOS: Partial<Record<SonidoId, `./assets/audio/letras/${string}.${"mp3" | "wav"}`>> = {
+  "sonido-m": "./assets/audio/letras/sonido-m.mp3",
+  "sonido-l": "./assets/audio/letras/sonido-l.mp3",
+  "sonido-s": "./assets/audio/letras/sonido-s.mp3",
+  "sonido-n": "./assets/audio/letras/sonido-n.mp3",
+  "sonido-t": "./assets/audio/letras/sonido-t.mp3",
+  "sonido-f": "./assets/audio/letras/sonido-f.mp3",
+  "sonido-r": "./assets/audio/letras/sonido-r.mp3",
+  "sonido-c": "./assets/audio/letras/sonido-c.mp3",
+  "sonido-j": "./assets/audio/letras/sonido-j.mp3",
+  "sonido-z": "./assets/audio/letras/sonido-z.mp3",
+  "sonido-enye": "./assets/audio/letras/sonido-enye.mp3",
+  "sonido-ch": "./assets/audio/letras/sonido-ch.mp3",
+  "sonido-ll": "./assets/audio/letras/sonido-ll.mp3",
+};

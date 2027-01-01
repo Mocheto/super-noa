@@ -30,7 +30,7 @@ export const rankingSchema = `
     actual NUMERIC;
   BEGIN
     FOR limite IN SELECT * FROM (VALUES
-      ('world', 18::NUMERIC), ('completed_levels', 54), ('stickers', 60), ('boss_challenges', 18),
+      ('world', 18::NUMERIC), ('completed_levels', 58), ('stickers', 64), ('boss_challenges', 20),
       ('campaign_world', 16), ('total_apples', 9007199254740991)
     ) AS maximos(columna, maximo) LOOP
       SELECT (regexp_match(pg_get_constraintdef(oid), '<= [^0-9]*([0-9]+)'))[1]::NUMERIC INTO actual FROM pg_constraint

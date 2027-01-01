@@ -215,7 +215,7 @@ test("con todo el juego hecho, Taller incluido, el servidor y el tablón admiten
   const todo = rankingProgress({ ...emptyProgress, waterUnlocked: true, secretUnlocked: true,
     levelStats: Object.fromEntries(campaignLevels.map(({ id }) => [id, { completed: true, bestApples: 1 }])),
     stickers: stickerCatalog.map(({ id }) => id), bossChallenges: Object.fromEntries(Object.keys(bossCatalog).map((id) => [id, true])) });
-  assert.deepEqual([todo.world, todo.campaignWorld, todo.completedLevels, todo.stickers, todo.bossChallenges], [18, 16, 54, 60, 18]);
+  assert.deepEqual([todo.world, todo.campaignWorld, todo.completedLevels, todo.stickers, todo.bossChallenges], [18, 16, 58, 64, 20]);
   assert.ok(validateProgress(todo));
   t.mock.method(globalThis, "fetch", async () => jsonResponse({ players: [{ alias: "Noa", ...todo }] }));
   assert.equal((await loadRanking())[0].world, 18);

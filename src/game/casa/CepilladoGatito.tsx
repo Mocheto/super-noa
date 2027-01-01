@@ -61,11 +61,11 @@ const colorDe = (bichito: Bichito) => bichito.id % BICHITOS.filas;
 
 /**
  * El cepillado: la boca del gatito en grande (una para todos, teñida con sus colores),
- * el tubo de pasta y los bichitos. Se toca el tubo y se frota con el dedo, que lleva el cepillo; con teclado, Intro pone
- * la pasta y, al mantenerlo, cepilla al primer bichito.
+ * el tubo de pasta y los bichitos. Se toca el tubo (o se arrastra a la boca, como los utensilios del baño) y se frota
+ * con el dedo, que lleva el cepillo; frotar sin haber tocado el tubo también pone la pasta. Con teclado, Intro la pone y, al mantenerlo, cepilla al primer bichito.
  */
 export function CepilladoGatito({ nombre, mundo, reduceMotion, onTerminar, onSonido }: Props) {
-  const [estado, setEstado] = useState<Cepillado>(cepilladoNuevo);
+  const [estado, setEstado] = useState<Cepillado>(() => cepilladoNuevo(Math.random));
   const [cepillo, setCepillo] = useState<Punto | null>(null);
   const [adioses, setAdioses] = useState<Adios[]>([]);
   const estadoRef = useRef(estado);
@@ -85,7 +85,7 @@ export function CepilladoGatito({ nombre, mundo, reduceMotion, onTerminar, onSon
 
   const pasta = () => {
     if (estadoRef.current.fase !== "pasta") return;
-    poner(ponerPasta(estadoRef.current, opciones()));
+    poner(ponerPasta(estadoRef.current));
     avisosRef.current.onSonido?.("pasta");
   };
 
@@ -142,6 +142,12 @@ export function CepilladoGatito({ nombre, mundo, reduceMotion, onTerminar, onSon
     setCepillo(punto);
     frotar(punto);
   };
+  /** La pasta se pone al apoyar el dedo, y se suelta la captura para que el mismo gesto siga cepillando en la boca. */
+  const cogerTubo = (event: ReactPointerEvent<HTMLButtonElement>) => {
+    const tocado = event.target as Element; // con el dedo, la captura es del dibujo tocado, no del botón
+    if (tocado.hasPointerCapture(event.pointerId)) tocado.releasePointerCapture(event.pointerId);
+    pasta();
+  };
   const tecla = (event: ReactKeyboardEvent) => {
     if (event.key !== "Enter" && event.key !== " ") return;
     event.preventDefault();
@@ -155,7 +161,7 @@ export function CepilladoGatito({ nombre, mundo, reduceMotion, onTerminar, onSon
   return <div className="casa-cepillado">
     <span className="casa-cepillado-tandas" aria-hidden="true">{Array.from({ length: TANDAS }, (_, i) => <i key={i} className={i < estado.tanda ? "is-hecha" : ""} />)}</span>
     <svg ref={bocaRef} className="casa-cepillado-boca" viewBox={`0 0 ${BOCA.ancho} ${BOCA.alto}`} role="button" tabIndex={0} aria-label={t("casa.bano.cepillado.boca.oculto", { nombre })}
-      onPointerDown={(event) => { event.currentTarget.setPointerCapture(event.pointerId); const punto = enBoca(event); if (punto && estado.fase === "frotar") setCepillo(punto); }}
+      onPointerDown={(event) => { event.currentTarget.setPointerCapture(event.pointerId); pasta(); const punto = enBoca(event); if (punto && !fin) setCepillo(punto); }}
       onPointerMove={mover} onPointerUp={() => setCepillo(null)} onPointerCancel={() => setCepillo(null)} onKeyDown={tecla} onKeyUp={soltarTecla} onBlur={soltarTecla}>
       {cara && <Celda lamina={{ ...CARA, src: cara }} col={fin ? 1 : 0} x={0} y={0} ancho={BOCA.ancho} alto={BOCA.alto} />}
       {([0, 1] as const).flatMap((fila) => Array.from({ length: DIENTES_POR_FILA }, (_, hueco) => {
@@ -174,7 +180,7 @@ export function CepilladoGatito({ nombre, mundo, reduceMotion, onTerminar, onSon
       {cepillo && !fin && <g pointerEvents="none"><Celda lamina={UTENSILIOS} col={1} x={cepillo.x - 50} y={cepillo.y - 130} ancho={240} alto={240} /></g>}
     </svg>
     <div className="casa-bano-bandeja">
-      <button type="button" className={`casa-bano-boton${estado.fase === "pasta" ? " is-toca" : " is-cogido"}`} aria-label={t("casa.bano.cepillado.pasta.oculto")} onClick={pasta} disabled={estado.fase !== "pasta"}>
+      <button type="button" className={`casa-bano-boton${estado.fase === "pasta" ? " is-toca" : " is-cogido"}`} aria-label={t("casa.bano.cepillado.pasta.oculto")} onPointerDown={cogerTubo} onClick={pasta} disabled={estado.fase !== "pasta"}>
         <svg viewBox="0 0 100 100" width="64" height="64" aria-hidden="true"><Celda lamina={UTENSILIOS} col={2} x={0} y={0} ancho={100} alto={100} /></svg>
       </button>
     </div>

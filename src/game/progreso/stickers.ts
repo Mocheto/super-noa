@@ -68,6 +68,10 @@ const datosPegatinas: StickerDatos[] = [
   { id: "sticker-18-7", icon: "sparkle", world: 18 },
   { id: "sticker-18-8", icon: "gem", world: 18 },
   { id: "sticker-18-9", icon: "crown", world: 18 },
+  { id: "sticker-18-10", icon: "sparkle", world: 18 },
+  { id: "sticker-18-11", icon: "gem", world: 18 },
+  { id: "sticker-18-12", icon: "sparkle", world: 18 },
+  { id: "sticker-18-13", icon: "crown", world: 18 },
   { id: "sticker-s-1", icon: "sparkle", world: 7 },
   { id: "sticker-s-2", icon: "crown", world: 7 },
   { id: "sticker-s-3", icon: "gem", world: 7 },
@@ -80,15 +84,16 @@ export const todasLasPegatinas: StickerDefinition[] = datosPegatinas.map((pegati
 export const stickerCatalog = todasLasPegatinas.filter(({ world }) => world !== 18 || funciones.taller);
 
 export type StickerSprite = { src: string; column: 0 | 1 | 2 };
-/** Tres pegatinas por lámina: el Taller tiene una por cada tres pantallas (`world-18`, `world-18b`, `world-18c`). */
-const laminaDe = (world: number, pantalla: number) => `world-${world}${["", "b", "c"][Math.floor((pantalla - 1) / 3)]}-v1`;
+/** Tres pegatinas por lámina: el Taller tiene una por cada tres pantallas (`world-18`, `world-18b`, `world-18c`…). */
+const pantallaDe = (id: string) => Number(id.split("-").at(-1));
+const laminaDe = (world: number, pantalla: number) => `world-${world}${["", "b", "c", "d", "e"][Math.floor((pantalla - 1) / 3)]}-v1`;
 
 const stickerSprites = new Map<string, StickerSprite>(
   todasLasPegatinas.map((sticker) => [
     sticker.id,
     {
-      src: `./assets/stickers/${laminaDe(sticker.world, Number(sticker.id.at(-1)))}.webp`,
-      column: ((Number(sticker.id.at(-1)) - 1) % 3) as StickerSprite["column"],
+      src: `./assets/stickers/${laminaDe(sticker.world, pantallaDe(sticker.id))}.webp`,
+      column: ((pantallaDe(sticker.id) - 1) % 3) as StickerSprite["column"],
     },
   ]),
 );

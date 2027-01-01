@@ -1,6 +1,6 @@
 /**
  * Cepillado de dientes, el último paso del baño (mapa «El cepillado de dientes de los gatitos», decidido en «Cómo se
- * juega el cepillado»): se pone la pasta con un toque y se frota con el cepillo sobre cada bichito. Tres tandas (arriba,
+ * juega el cepillado»): los bichitos se ven desde el principio, se pone la pasta con un toque y se frota con el cepillo sobre cada bichito. Tres tandas (arriba,
  * abajo y uno gordo que pasea por la boca); los pequeños saltan de un diente a otro y lo frotado no se pierde. Sin
  * perder, sin reloj y sin fallos. Solo lógica, en el espacio de la boca (760 × 736, la de la cara: docs/art/cepillado-v1.md), con reloj y azar de fuera.
  */
@@ -56,8 +56,6 @@ export type Azar = () => number;
 /** Con movimiento tranquilo los saltos son un cambio de sitio sin arco y el gordo no pasea. */
 export type Opciones = { tranquilo: boolean; azar: Azar };
 
-export const cepilladoNuevo = (): Cepillado => ({ fase: "pasta", tanda: 0, bichitos: [], pausa: 0, ultimo: -Infinity });
-
 /** El diente del hueco: `y` es por donde sale de la encía. Abajo la boca se estrecha y las puntas suben. */
 export function diente(fila: 0 | 1, hueco: number): Diente {
   const curva = ((hueco - 3) / 3) ** 2;
@@ -80,10 +78,10 @@ function tandaDe(tanda: number, azar: Azar): Bichito[] {
   return [1, 3, 5].slice(0, BICHITOS_POR_FILA).map((hueco, indice) => ({ ...comun, ...sitio(fila, hueco), id: tanda * 10 + indice, gordo: false, fila, hueco, espera: espera(azar) + indice * 500 }));
 }
 
-export function ponerPasta(estado: Cepillado, { azar }: Opciones): Cepillado {
-  if (estado.fase !== "pasta") return estado;
-  return { ...estado, fase: "frotar", bichitos: tandaDe(0, azar) };
-}
+/** Los primeros bichitos ya están a la vista, quietos hasta que se pone la pasta. */
+export const cepilladoNuevo = (azar: Azar): Cepillado => ({ fase: "pasta", tanda: 0, bichitos: tandaDe(0, azar), pausa: 0, ultimo: -Infinity });
+
+export const ponerPasta = (estado: Cepillado): Cepillado => estado.fase === "pasta" ? { ...estado, fase: "frotar" } : estado;
 
 /** El bichito salta a un diente libre de su fila, mejor si no es el de al lado. */
 function saltar(bichito: Bichito, todos: readonly Bichito[], { tranquilo, azar }: Opciones): Bichito {

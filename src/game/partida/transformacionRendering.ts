@@ -14,7 +14,7 @@ const TINTA = "#2f1d33";
 const COLOR: Record<FormaCaldero, string> = { raton: "#c9b8ff", abeja: "#ffd23d", pinguina: "#6fd0ff", dragona: "#ff7a5c" };
 
 /** La reja sube al abrirse (`pasa`, de 0 a 1). */
-function dibujarReja(c: CanvasRenderingContext2D, { x, y, width, height }: Rect, pasa: number) {
+export function dibujarReja(c: CanvasRenderingContext2D, { x, y, width, height }: Rect, pasa: number) {
   c.save();
   c.beginPath(); c.rect(x - 6, y, width + 12, height); c.clip();
   c.translate(0, -pasa * (height - 12));
@@ -41,7 +41,7 @@ function dibujarZarzas(c: CanvasRenderingContext2D, { x, y, width, height }: Rec
   }
 }
 
-function dibujarFuego(c: CanvasRenderingContext2D, x: number, y: number, radio: number, t: number, quieto: boolean) {
+export function dibujarFuego(c: CanvasRenderingContext2D, x: number, y: number, radio: number, t: number, quieto: boolean) {
   const baila = quieto ? 0 : Math.sin(t * 14) * radio * .2;
   for (const [escala, color] of [[1.2, TINTA], [1, "#ff7a3c"], [.58, "#ffd23d"]] as const) {
     const r = radio * escala;

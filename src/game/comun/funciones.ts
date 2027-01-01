@@ -12,7 +12,7 @@
  * - `puesto`: el puesto de manzanas del jardín de la casa y lo que se compra en él. Encendido desde que tiene su arte.
  * - `encargos`: un amigo pide en el mapa algo que ha perdido, y sus recuerdos en la casa. Encendido desde que tiene su arte.
  * - `transformaciones`: los tramos con caldero en pantallas de los demás mundos (`niveles/transformaciones.ts`). Encendidos.
- * - `islas`: el mapa de las islas de transformaciones (botón ISLAS del mapa) y sus pantallas. Encendido con la isla de la ratoncita entera, aún con dibujos provisionales.
+ * - `islas`: el mapa de las islas de transformaciones (botón ISLAS del mapa) y sus pantallas. Encendido: la ratoncita y la dragoncita (esta, aún con dibujos provisionales).
  *
  * Los amigos y los paseos están apagados mientras se rehace la parte de amigos. Para probarlos, también en la web
  * publicada, se encienden a petición con `?funciones=amigos,paseos` en la dirección.

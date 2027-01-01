@@ -14,7 +14,8 @@ test("en la partida suena la música del mundo a su volumen", () => {
 
 test("una isla suena con su canción, no con la del mundo que le presta el dibujo", () => {
   assert.equal(musicaDePantalla("game", { world: 6, isla: { id: "ratoncita" } }, tranquila).mundo.source, musicaDeIsla.ratoncita);
-  assert.equal(musicaDePantalla("game", { world: 10, isla: { id: "dragoncita" } }, tranquila).mundo.source, musicTracks[10], "sin canción propia todavía");
+  assert.equal(musicaDePantalla("game", { world: 10, isla: { id: "dragoncita" } }, tranquila).mundo.source, musicaDeIsla.dragoncita);
+  assert.equal(musicaDePantalla("game", { world: 11, isla: { id: "abeja" } }, tranquila).mundo.source, musicTracks[11], "sin canción propia todavía");
 });
 
 test("con la estrella suena su pista en lugar de la del mundo", () => {

@@ -5,7 +5,7 @@ import type { DueloEnPartida } from "./dueloEnPartida.ts";
 import { mountEngine } from "./engineTestHarness.ts";
 import { esErizo } from "./roer.ts";
 
-export type Paso = { a?: number; /** Hasta tener los pies a esta altura o más arriba. */ sube?: number; /** Y, ya por encima, aterriza hacia aquí. */ luego?: number; roe?: boolean; salta?: boolean; /** Parada, roe el suelo hasta esta altura. */ cava?: number; /** Espera a que el erizo vaya por aquí: `true`, puede salir. */ /** Se da por hecho en cuanto se cumple. */ hasta?: () => boolean; si?: (erizos: { x: number; vx: number }[]) => boolean };
+export type Paso = { a?: number; /** Hasta tener los pies a esta altura o más arriba. */ sube?: number; /** Y, ya por encima, aterriza hacia aquí. */ luego?: number; roe?: boolean; salta?: boolean; /** Parada, roe el suelo hasta esta altura. */ cava?: number; /** Espera a que el erizo vaya por aquí: `true`, puede salir. */ /** Se da por hecho en cuanto se cumple. */ hasta?: (donde: { x: number; pies: number }) => boolean; si?: (erizos: { x: number; vx: number }[]) => boolean };
 const TIC = 1000 / 60;
 
 export function recorrer(nivel: Level, pasos: Iterable<Paso>, { limite = 900, duelo }: { limite?: number; duelo?: DueloEnPartida } = {}) {
@@ -27,7 +27,7 @@ export function recorrer(nivel: Level, pasos: Iterable<Paso>, { limite = 900, du
         const llega = Math.abs(lejos) < 14, frenada = (x - antes.x) * 5, dir = llega || Math.abs(lejos) < Math.abs(frenada) && lejos * frenada > 0 ? 0 : Math.sign(lejos);
         quieto = dir && Math.abs(x - antes.x) < .01 ? quieto + 1 : 0;
         antes = { x, pies };
-        const listo = paso.hasta?.() || (paso.si ? paso.si(motor.drawnEnemies.map(({ enemy }) => enemy).filter(esErizo)) : paso.sube !== undefined ? pies <= paso.sube + 1 && pisa > 1 : paso.cava ? pies >= paso.cava - 1 && pisa > 1 : llega && pisa > 1);
+        const listo = paso.hasta && paso.a === undefined ? paso.hasta({ x, pies }) : paso.hasta?.({ x, pies }) || (paso.si ? paso.si(motor.drawnEnemies.map(({ enemy }) => enemy).filter(esErizo)) : paso.sube !== undefined ? pies <= paso.sube + 1 && pisa > 1 : paso.cava ? pies >= paso.cava - 1 && pisa > 1 : llega && pisa > 1);
         if (listo && tics > 2) break;
         input.left = dir < 0; input.right = dir > 0;
         // Una hormiga delante se salta, como haría Noa.

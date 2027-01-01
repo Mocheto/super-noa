@@ -39,7 +39,7 @@ export function camaraInicial(level: Level, player: Player): Camara {
 
 /**
  * Un paso de la cámara. En exploración sigue a Noa en los dos ejes; en una sala queda fija en la sala (`salaX`) y se
- * desliza rápido al cambiar; si no, sigue a Noa 330 px por detrás. En vertical, además, solo sube.
+ * desliza rápido al cambiar; si no, sigue a Noa 330 px por detrás. En vertical, además, solo sube, menos en la torre de los globos.
  */
 export function seguirCamara(level: Level, player: Player, camara: Camara, delta: number, opciones: { salaX: number | null; exploracion: boolean }): Camara {
   let { x, y } = camara;
@@ -51,7 +51,11 @@ export function seguirCamara(level: Level, player: Player, camara: Camara, delta
     const objetivo = opciones.salaX ?? player.x - 330;
     x += (Math.max(0, Math.min(level.width - VIEW_WIDTH, objetivo)) - x) * Math.min(1, delta * (opciones.salaX !== null ? 9 : 5));
   }
-  if (level.orientation === "vertical") y = Math.min(y, y + (encuadreVertical(level, player.y) - y) * Math.min(1, delta * 5));
+  if (level.orientation === "vertical") {
+    const sigue = y + (encuadreVertical(level, player.y) - y) * Math.min(1, delta * 5);
+    // En la torre de la dragoncita los globos también bajan y cada piso es entero: la cámara baja con ella.
+    y = level.isla?.id === "dragoncita" ? sigue : Math.min(y, sigue);
+  }
   return { x, y };
 }
 

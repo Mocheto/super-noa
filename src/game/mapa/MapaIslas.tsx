@@ -41,6 +41,8 @@ export function MapaIslas({ progress, traje, onJugar, onVolver }: Props) {
   const estado = abierta && estadoDeIsla(abierta, stats);
   const pantallas = abierta ? pantallasDeIsla(abierta.id) : [];
   const siguiente = pantallas.find(({ id }) => pantallaDeIslaAbierta(id, stats) && !stats[id]?.completed) ?? pantallas[0];
+  // Noa espera en la primera isla que le queda por acabar; si no, en la última hecha.
+  const suya = islaCatalog.find((isla) => estadoDeIsla(isla, stats) === "abierta") ?? islaCatalog.findLast((isla) => estadoDeIsla(isla, stats) === "hecha");
   return <section className="map-screen mapa-islas" aria-label={t("islas.titulo.oculto")}>
     <div className="islas-cabecera"><h2 className="texto-noa titulo"><Texto clave="islas.titulo.rotulo" /></h2><span className="apple-total"><GameAssetIcon kind="apple" /> {lifetimeApples(progress)}</span></div>
     {(["v", "h"] as const).map((giro) => <svg key={giro} className={`islas-ruta es-${giro}`} viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
@@ -49,12 +51,12 @@ export function MapaIslas({ progress, traje, onJugar, onVolver }: Props) {
     {islaCatalog.map((isla) => {
       const como = estadoDeIsla(isla, stats), suyas = pantallasDeIsla(isla.id), cerrada = como === "cerrada" || como === "pronto";
       const { v, h } = SITIO[isla.id], hechas = suyas.filter(({ id }) => stats[id]?.completed).length;
-      return <button key={isla.id} type="button" className={`isla is-${como}`} data-gamepad-default={como === "abierta" || undefined}
+      return <button key={isla.id} type="button" className={`isla is-${como}`} data-gamepad-default={isla === suya || undefined}
         style={{ "--vx": `${v[0]}%`, "--vy": `${v[1]}%`, "--hx": `${h[0]}%`, "--hy": `${h[1]}%` } as CSSProperties}
         aria-label={cerrada ? t("islas.cerrada.oculto") : t(`islas.isla.${isla.id}.oculto`, { n: hechas, total: suyas.length })} onClick={() => setAbierta(isla)}>
         <span className="isla-flota"><DibujoIsla isla={isla} /><Cabeza isla={isla} /></span>
         {cerrada && <span className="isla-bruma" />}
-        {isla.id === "ratoncita" && !cerrada && <span className="isla-noa" style={{ backgroundImage: cssAssetUrl(dibujoDeNoa(traje, "hoja").src) }} />}
+        {isla === suya && <span className="isla-noa" style={{ backgroundImage: cssAssetUrl(dibujoDeNoa(traje, "hoja").src) }} />}
         <span className="isla-cartel texto-noa">{cerrada ? <Pictograma nombre="cerrado" /> : <><Texto clave={`islas.isla.${isla.id}.rotulo`} /> {puntos(hechas, suyas.length)}</>}</span>
       </button>;
     })}

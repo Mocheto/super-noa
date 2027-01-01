@@ -24,6 +24,7 @@ export const musicTracks: Record<Level["world"], string> = {
 /** Las islas con canción propia; en las demás suena la del mundo que les presta el dibujo. */
 export const musicaDeIsla: Partial<Record<IslaId, string>> = {
   ratoncita: "./assets/music/isla-ratoncita.mp3",
+  dragoncita: "./assets/music/isla-dragoncita.mp3",
 };
 
 export type MusicAudio = Pick<HTMLAudioElement, "loop" | "volume" | "paused" | "play" | "pause">;

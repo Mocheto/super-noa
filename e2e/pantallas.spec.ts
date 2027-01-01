@@ -93,6 +93,17 @@ test("las pantallas de las islas se abren desde su mapa", async ({ page }) => {
   await page.waitForTimeout(500);
   await boton(page, "Pausa").click();
   await boton(page, "MAPA").click();
+  // Las de detrás de los guardianes de la ratoncita y la pingüina.
+  for (const [isla, titulo] of [["Isla de la ratoncita", "QUESOS QUE CAEN"], ["Isla de la pingüina", "EL TOBOGAN"]] as const) {
+    await boton(page, isla).click();
+    await boton(page, `Jugar ${titulo}`).click();
+    await expect(page.locator("canvas").first()).toBeVisible();
+    await page.keyboard.down("ArrowRight");
+    await page.waitForTimeout(1_500);
+    await page.keyboard.up("ArrowRight");
+    await boton(page, "Pausa").click();
+    await boton(page, "MAPA").click();
+  }
   await boton(page, "MAPA").click();
   await expect(boton(page, "CASA")).toBeVisible();
 });

@@ -62,6 +62,7 @@ export function mountEngine(level: Level, extra: { duelo?: DueloEnPartida } = {}
   let shopProps: { paused: boolean; onResult: (matches: ShopMatchCount) => void; onLeave: () => void } | undefined;
   let cameraX = 0;
   let playerRect: Rect | undefined;
+  let camara = { x: 0, y: 0 };
   const input: InputState = { left: false, right: false, jump: false, shoot: false, jumpQueued: false, shootQueued: false };
   let nextId = 0;
   let hookIndex = 0;
@@ -147,6 +148,7 @@ export function mountEngine(level: Level, extra: { duelo?: DueloEnPartida } = {}
   envolver<typeof import("./despensaRendering"), "drawErizo">("./despensaRendering", "drawErizo", (args) => { drawnEnemies.push({ enemy: { ...args[1] } as LiveEnemy, sleepPhase: "awake" }); });
   envolver<typeof import("./enemyRendering"), "drawEnemy">("./enemyRendering", "drawEnemy", (args) => { drawnEnemies.push({ enemy: { ...args[1] }, sleepPhase: args[5] ?? "awake" }); });
   envolver<typeof import("./playerFxRendering"), "drawChainGuardian">("./playerFxRendering", "drawChainGuardian", (args) => { drawnGuardians.push({ ...args[1] }); });
+  envolver<typeof import("./camaraPartida"), "seguirCamara">("./camaraPartida", "seguirCamara", (args) => { camara = args[2]; });
   const { GameCanvas } = load("./GameCanvas") as { GameCanvas: (props: unknown) => unknown };
   const props = {
     level, running: true, ...extra,
@@ -180,6 +182,8 @@ export function mountEngine(level: Level, extra: { duelo?: DueloEnPartida } = {}
     setPadConnected(connected: boolean) { padConnected = connected; },
     get shopProps() { return shopProps; },
     get detourProps() { return detourProps; },
+    /** La cámara antes del último paso. */
+    get camara() { return camara; },
     get worldPlayerRect() { return playerRect && { ...playerRect, x: playerRect.x + cameraX }; },
     tick(time: number) {
       drawnEnemies.length = 0;

@@ -15,6 +15,7 @@ import { drawAmbientForeground, drawBackground } from "./backgroundRendering.ts"
 import { drawPlatform, drawAdventurePrecipices } from "./terrainRendering.ts";
 import { drawBloomBridge, drawCannon, drawCannonball, drawDeadlyWater, drawLavaJet, drawSkyLift, drawUpdraft, drawWaterEntrance, drawWaterJumper, drawWindZone } from "./hazardRendering.ts";
 import type { DueloEnPartida } from "./dueloEnPartida";
+import { crearExtra } from "./extra/extra";
 import { BOTON_DE_ISLA, montarIsla } from "./islas";
 import { LAMINAS_TALLER } from "../taller/tallerArte";
 import { drawApple, drawBossGate, drawCatPower, drawCaveEntrance, drawCheckpoint, drawGoalCat, drawRewardBlock, drawSecretBlock, drawSecretVine, drawSticker } from "./pickupRendering.ts";
@@ -231,12 +232,17 @@ export function GameCanvas({ level, hud, running, onLoseLife, onComplete, onBoss
     const puzzle = level.puzzleRooms ? createPuzzleState(level) : null;
     const sparks: SparkTrail[] = [];
     const transformacion = level.transformacion ? crearTransformacion(level.transformacion) : null;
-    const isla = montarIsla(level, {
+    // Las cuerdas mueven quesos: la partida juega con una copia.
+    const nivelDeIsla = level.isla?.extra ? { ...level, isla: { ...level.isla, quesos: level.isla.quesos.map((queso) => ({ ...queso })) } } : level;
+    const isla = montarIsla(nivelDeIsla, {
       player, quieto: () => motionRef.current, lanzar: (x, y) => efectos.lanzar("fuente", x, y),
       sonar: (sonido) => callbacksRef.current.playSound(sonido),
     });
+    const libre = Boolean(level.isla?.libre), extra = isla && nivelDeIsla.isla?.extra ? crearExtra(level, nivelDeIsla.isla.extra, nivelDeIsla.isla.quesos, isla.paraElDuelo().roer) : null;
+    let pintaExtra: typeof import("./extra/extraRendering") | null = null;
+    if (extra) void import("./extra/extraRendering").then((modulo) => { pintaExtra = modulo; }, () => {});
     /** La cámara también sube y baja. */
-    const sigueY = level.orientation === "vertical" || level.orientation === "explore" || Boolean(isla?.camaraLibre);
+    const sigueY = level.orientation === "vertical" || level.orientation === "explore" || Boolean(isla?.camaraLibre) || libre;
     const laminasForma = level.transformacion ? laminasTransformacion(level.transformacion)
       // En una isla lo es siempre: la misma lámina que en los tramos con caldero.
       : isla ? { forma: getImage(isla.lamina), calderos: getImage(LAMINAS_TALLER.calderos), piezas: getImage(LAMINAS_TALLER.piezas) } : null;
@@ -340,7 +346,7 @@ export function GameCanvas({ level, hud, running, onLoseLife, onComplete, onBoss
       }
       const spawn = isla?.reaparecer ? isla.reaparecer(respawnX, respawnY)
         : level.orientation === "vertical" ? visibleSkyRespawn(level, cameraY, VIEW_HEIGHT, player.width, player.height) ?? { x: respawnX, y: respawnY }
-        : explore ? { x: respawnX, y: respawnY }
+        : explore || libre ? { x: respawnX, y: respawnY }
         : mechanicRespawn(level, respawnX, player.width, player.height);
       player.x = spawn.x;
       player.y = spawn.y;
@@ -362,6 +368,7 @@ export function GameCanvas({ level, hud, running, onLoseLife, onComplete, onBoss
       skyBounceSteerLock = 0;
       projectiles.length = 0;
       cannonballs.length = 0;
+      extra?.reaparece?.(player);
       callbacksRef.current.onLoseLife();
       if (level.world === 17 && statusRef.current) statusRef.current.textContent = t("partida.avisos.nubeRecoge.oculto");
     };
@@ -402,7 +409,7 @@ export function GameCanvas({ level, hud, running, onLoseLife, onComplete, onBoss
       const detourAvailable = canEnterSecretShop(level.detourEntrance, player, false);
       const toggle = level.detourSwitches?.find((entry) => canEnterSecretShop(entry, player, false));
       const skyLift = level.skyLifts?.find((entry) => !activatedSkyLifts.has(entry.id) && canEnterSecretShop(entry.lever, player, false));
-      const interaction: Interaccion | "" = detourAvailable ? "explorar" : skyLift ? "subir" : toggle ? "activar" : available ? "entrar" : "";
+      const interaction: Interaccion | "" = detourAvailable ? "explorar" : skyLift ? "subir" : toggle ? "activar" : available || extra?.puedeEntrar?.(player) ? "entrar" : "";
       if (interaction !== interactionRef.current) {
         interactionRef.current = interaction;
         if (interaction) setInteraction(interaction);
@@ -462,10 +469,13 @@ export function GameCanvas({ level, hud, running, onLoseLife, onComplete, onBoss
         const index = level.skyLifts?.findIndex((lift) => lift.id === standingOnSkyLift) ?? -1;
         if (index >= 0) player.y += liftPlatforms[index].y - previousLiftPlatforms[index].y;
       }
+      const pasoExtra = extra ? { player, enemies, antes: { x: player.x, pies: player.y + player.height }, left: input.left || pad.left, right: input.right || pad.right, entra: enter, enElAgua: Boolean(isla?.buceando?.()), delta } : null;
+      if (pasoExtra) extra!.lleva?.({ ...pasoExtra, solidos: [] });
       isla?.antesDeMover?.({ dispara: input.shoot || pad.shoot, delta });
       const platforms = [...getMechanicPlatforms(level, levelAge), ...supports, ...liftPlatforms];
       if (explore) platforms.push(...shortcutWalls(level, explore));
       const delTramo = level.transformacion && transformacion ? solidosDelTramo(level.transformacion, transformacion) : isla?.solidos() ?? [];
+      if (extra?.solidos) delTramo.push(...extra.solidos());
       platforms.push(...delTramo);
       if (puzzle) {
         if (slideCrates(puzzle, delta, player).length) callbacksRef.current.playSound("block");
@@ -482,6 +492,7 @@ export function GameCanvas({ level, hud, running, onLoseLife, onComplete, onBoss
       const buceando = Boolean(isla?.buceando?.());
       const liftZones = level.world === 7 ? level.updrafts : level.sandGeysers;
       const inUpdraft = !swimming && liftZones?.some((zone) => intersects(player, zone));
+      if (extra?.lanzada?.()) skyBounceSteerLock = Math.max(skyBounceSteerLock, .05);
       const newStroke = input.jumpQueued || (jump && !previousJump);
       skyBounceSteerLock = Math.max(0, skyBounceSteerLock - delta);
 
@@ -569,6 +580,10 @@ export function GameCanvas({ level, hud, running, onLoseLife, onComplete, onBoss
         callbacksRef.current.playSound("jump");
       }
 
+      if (pasoExtra) for (const { suena, x, y } of extra!.avanza({ ...pasoExtra, antes: { x: previousX, pies: previousBottom }, solidos: platforms })) {
+        callbacksRef.current.playSound(suena);
+        if (x !== undefined && y !== undefined) efectos.lanzar("fuente", x, y);
+      }
       // Polvo al aterrizar tras un salto o una caída de verdad (no al pisar un escalón).
       if (player.grounded && !wasGrounded && caida > 260 && !swimming) efectos.lanzar("polvo", player.x + player.width / 2, player.y + player.height);
       if (puzzle) {
@@ -824,7 +839,7 @@ export function GameCanvas({ level, hud, running, onLoseLife, onComplete, onBoss
         if (bursts[index].life <= 0) bursts.splice(index, 1);
       }
 
-      for (const punto of puntosSegurosAlcanzados(level, player, checkpointIndex, Boolean(explore))) {
+      for (const punto of puntosSegurosAlcanzados(level, player, checkpointIndex, Boolean(explore) || libre)) {
         checkpointIndex = punto.indice;
         respawnX = punto.x;
         if (punto.tipo === "vertical") respawnY = punto.y;
@@ -885,7 +900,7 @@ export function GameCanvas({ level, hud, running, onLoseLife, onComplete, onBoss
         }
       }
 
-      const reachedGoal = !level.chase && !explore && metaAlcanzada(level, player, goalSurfaceY);
+      const reachedGoal = !level.chase && !explore && !extra?.sinMeta?.() && metaAlcanzada(level, player, goalSurfaceY);
       if (!completed && reachedGoal) {
         goalCelebrationFrame = frame;
         player.x = level.goalX - 48;
@@ -908,7 +923,7 @@ export function GameCanvas({ level, hud, running, onLoseLife, onComplete, onBoss
       player.shootFx = Math.max(0, player.shootFx - delta);
       walkCycleTime = player.grounded && Math.abs(player.vx) > 25 ? walkCycleTime + delta : 0;
       ({ x: cameraX, y: cameraY } = seguirCamara(level, player, { x: cameraX, y: cameraY }, delta, {
-        salaX: puzzle && level.puzzleRooms ? level.puzzleRooms[puzzle.room].x : null, exploracion: Boolean(explore),
+        salaX: puzzle && level.puzzleRooms ? level.puzzleRooms[puzzle.room].x : null, exploracion: Boolean(explore) || libre,
       }));
 
       if (!completed && now - lastSnapshot > 130) {
@@ -1107,6 +1122,7 @@ export function GameCanvas({ level, hud, running, onLoseLife, onComplete, onBoss
       level.deadlyWater?.forEach((zone) => isla?.pintarPozo ? isla.pintarPozo(context, zone, cameraX, levelAge) : drawDeadlyWater(context, zone, cameraX, frame, raster, level.theme));
       level.lavaJets?.forEach((jet) => drawLavaJet(context, jet, cameraX, levelAge, raster, level.world === 15));
       drawAdventurePrecipices(context, level, cameraX, raster.adventurePrecipices);
+      if (extra) pintaExtra?.drawDetras(context, extra.estado, { x: cameraX, y: cameraY }, levelAge, motionRef.current);
       const hundido = (platform: Platform) => platform.x === lastSpringX && frame - lastSpringFrame < 9;
       const alcanceDeVista = { x: vista.izquierda, ancho: vista.derecha - vista.izquierda, camara: cameraX };
       if (isla?.pintarSuelo) {
@@ -1186,6 +1202,7 @@ export function GameCanvas({ level, hud, running, onLoseLife, onComplete, onBoss
           drawSticker(context, x, y + bob, Math.floor(frame / 12) % 2, raster.collectibles, sticker ? level.isla ? getImage(sticker.src) : raster.stickerSheets[level.world] : undefined, sticker?.column);
         }
       });
+      if (extra) pintaExtra?.drawEnMedio(context, extra.estado, { x: cameraX, y: cameraY }, levelAge);
       if (perdido && laminaEncargos) drawEncargo(context, perdido, laminaEncargos, cameraX, frame, motionRef.current);
       enemies.forEach((enemy) => {
         // Halo rojizo en lo que hace daño (issue 325).
@@ -1241,7 +1258,7 @@ export function GameCanvas({ level, hud, running, onLoseLife, onComplete, onBoss
           if (raster.goalFlag.complete && raster.goalFlag.naturalWidth) context.drawImage(raster.goalFlag, level.goalX - cameraX, goalSurfaceY - 200, 130, 200);
           if (raster.waterCat.complete && raster.waterCat.naturalWidth) context.drawImage(raster.waterCat, level.goalX - cameraX + 30, goalSurfaceY - 85, 85, 85);
         } else if (level.boss) drawBossGate(context, level.goalX, cameraX, goalSurfaceY, raster.bossGate);
-        else if (level.id !== "2-1") drawGoalCat(context, level.goalX, cameraX, false, raster.collectibles, goalCelebrationFrame < 0 ? 0 : Math.min(1, (frame - goalCelebrationFrame) / 22), goalSurfaceY, raster.goalFlag, raster.goalRescue);
+        else if (level.id !== "2-1" && !extra?.sinMeta?.()) drawGoalCat(context, level.goalX, cameraX, false, raster.collectibles, goalCelebrationFrame < 0 ? 0 : Math.min(1, (frame - goalCelebrationFrame) / 22), goalSurfaceY, raster.goalFlag, raster.goalRescue);
       }
       context.save();
       if (starRemaining > 0) {
@@ -1250,8 +1267,9 @@ export function GameCanvas({ level, hud, running, onLoseLife, onComplete, onBoss
         context.shadowColor = "#fff1a1";
         context.shadowBlur = light.glow;
       }
-      drawPlayer();
+      if (!player.oculta) drawPlayer();
       context.restore();
+      if (extra) pintaExtra?.drawDelante(context, extra.estado, player, { x: cameraX, y: cameraY }, levelAge, motionRef.current);
       isla?.pintarDelante?.(context, cameraX, levelAge);
       // Encima de Noa: las estrellas salen de donde estaba lo recogido, que es donde está ella.
       drawEfectos(context, efectos.lista, cameraX, motionRef.current);
@@ -1312,6 +1330,7 @@ export function GameCanvas({ level, hud, running, onLoseLife, onComplete, onBoss
         cartelesDeCaja.length = 0;
       }
 
+      if (extra) pintaExtra?.drawAvisos(context, extra.estado, player, { x: cameraX, y: cameraY }, levelAge);
       dueloPartida?.rotular?.(context, { x: vista.izquierda, ancho: vista.derecha - vista.izquierda, camara: cameraX }, levelAge);
       const palabra = palabras.capa(motionRef.current);
       if (palabra) drawPalabraRecogida(context, palabra, player.x + player.width / 2 - cameraX, player.y - cameraY, techoCartel, level.isla?.id);

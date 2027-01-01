@@ -7,6 +7,7 @@ import type { Level, Platform, Rect } from "../comun/types";
 import { abejaLevels } from "./islaAbeja.ts";
 import { pinguinaLevels } from "./islaPinguina.ts";
 import { dragoncitaLevels } from "./islaDragoncita.ts";
+import { gatoDormilon, quesosQueCaen, ratoneras } from "./islaRatoncitaMas.ts";
 import { sueloLevels } from "../suelo/sueloNiveles.ts";
 const L = 48;
 const suelo = (x: number, width: number): Platform => ({ x, y: 456, width, height: 120, kind: "castle-ground" });
@@ -153,4 +154,4 @@ const laMesa: Omit<Level, "title" | "subtitle"> = {
 };
 
 /** Las pantallas de las islas, en orden. */
-export const islaLevels: Level[] = [...[alacena, torreDeGalletas, laMesa].map((nivel) => conTextos(nivel, { title: `pantallas.${nivel.id}.titulo.rotulo`, subtitle: `pantallas.${nivel.id}.pista.rotulo` }) as unknown as Level), ...dragoncitaLevels, ...sueloLevels, ...abejaLevels, ...pinguinaLevels];
+export const islaLevels: Level[] = [...[alacena, torreDeGalletas, laMesa, quesosQueCaen, gatoDormilon, ratoneras].map((nivel) => conTextos(nivel, { title: `pantallas.${nivel.id}.titulo.rotulo`, subtitle: `pantallas.${nivel.id}.pista.rotulo` }) as unknown as Level), ...dragoncitaLevels, ...sueloLevels, ...abejaLevels, ...pinguinaLevels];

@@ -114,6 +114,7 @@ export function drawNoaTransformada(
   }
   c.translate(x + player.width / 2, Math.round(player.y + player.height));
   c.scale(player.facing, 1);
+  if (player.giro) c.rotate(player.giro);
   pintarForma(c, laminas.forma, player.forma, poseDe(player, paso, t, platforms));
   if (polen) { c.translate(32, -36); c.scale(.7, .7); pintarPieza(c, laminas.piezas, "polen", 0, 0); }
 }

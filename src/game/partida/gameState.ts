@@ -9,6 +9,10 @@ export type Player = Rect & {
   forma?: FormaCaldero;
   /** La pingüina, deslizándose sobre la barriga. */
   tumbada?: boolean;
+  /** La cuesta por la que baja, en radianes. */
+  giro?: number;
+  /** Va por dentro de la pared: no se dibuja. */
+  oculta?: boolean;
 };
 export type LiveEnemy = Level["enemies"][number] & { vx: number; active: boolean; phase: number };
 export type LiveItem = LevelItem & { age: number; rise: number; fromBlock: boolean };

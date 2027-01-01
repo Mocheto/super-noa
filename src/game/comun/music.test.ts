@@ -1,15 +1,15 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { createMusicPlayer, musicTracks } from "./music.ts";
+import { createMusicPlayer, musicaDeIsla, musicTracks } from "./music.ts";
 import { existsSync } from "node:fs";
 
-test("cada mundo tiene una melodía propia y su archivo existe", () => {
+test("cada mundo y cada isla con música tienen una melodía propia y su archivo existe", () => {
   assert.equal(musicTracks[1], "./assets/music/bosque-manzanos.mp3");
   assert.ok(existsSync(new URL("../../../public/assets/music/bosque-manzanos.mp3", import.meta.url)));
   assert.equal(musicTracks[16], "./assets/music/musica.mp3");
   assert.ok(existsSync(new URL("../../../public/assets/music/musica.mp3", import.meta.url)));
-  const tracks = Object.values(musicTracks);
-  assert.equal(new Set(tracks).size, tracks.length, "ningún mundo puede reutilizar una melodía");
+  const tracks = [...Object.values(musicTracks), ...Object.values(musicaDeIsla)];
+  assert.equal(new Set(tracks).size, tracks.length, "ningún mundo ni isla puede reutilizar una melodía");
   for (const track of tracks) {
     assert.ok(existsSync(new URL(`../../../public/${track.replace("./", "")}`, import.meta.url)), `${track} no existe`);
   }

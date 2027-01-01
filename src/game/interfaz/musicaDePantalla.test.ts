@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { musicTracks } from "../comun/music.ts";
+import { musicaDeIsla, musicTracks } from "../comun/music.ts";
 import { duelosConCancion, musicaDePantalla, PISTA_ESTRELLA } from "./musicaDePantalla.ts";
 
 const tranquila = { shopActive: false, paused: false, muted: false, musicVolume: 80, starActive: false };
@@ -10,6 +10,11 @@ test("en la partida suena la música del mundo a su volumen", () => {
   const { mundo, estrella } = musicaDePantalla("game", bosque, tranquila);
   assert.deepEqual(mundo, { source: musicTracks[1], volume: 80, playing: true });
   assert.equal(estrella.playing, false);
+});
+
+test("una isla suena con su canción, no con la del mundo que le presta el dibujo", () => {
+  assert.equal(musicaDePantalla("game", { world: 6, isla: { id: "ratoncita" } }, tranquila).mundo.source, musicaDeIsla.ratoncita);
+  assert.equal(musicaDePantalla("game", { world: 10, isla: { id: "dragoncita" } }, tranquila).mundo.source, musicTracks[10], "sin canción propia todavía");
 });
 
 test("con la estrella suena su pista en lugar de la del mundo", () => {

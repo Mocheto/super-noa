@@ -14,9 +14,8 @@ import { drawEnemy } from "./enemyRendering.ts";
 import { drawAmbientForeground, drawBackground } from "./backgroundRendering.ts";
 import { drawPlatform, drawAdventurePrecipices } from "./terrainRendering.ts";
 import { drawBloomBridge, drawCannon, drawCannonball, drawDeadlyWater, drawLavaJet, drawSkyLift, drawUpdraft, drawWaterEntrance, drawWaterJumper, drawWindZone } from "./hazardRendering.ts";
-import { avanzarRata, crearRata, PARTES, parteDe } from "./rataReina";
-import { alcance, avanzarRoer, crearRoer, hacerRatoncita, quesosEnteros } from "./roer";
-import { drawBordes, drawCabezaRaton, drawDespensa, drawErizo, drawFondue, drawHormiga, drawLetreros, drawMuebleDespensa, drawQuesito, drawQuesos, drawReinaRata } from "./despensaRendering";
+import { alcance, avanzarRoer, crearRoer, esErizo, hacerRatoncita, quesosEnteros } from "./roer";
+import { drawBordes, drawDespensa, drawErizo, drawFondue, drawHormiga, drawLetreros, drawMuebleDespensa, drawQuesito, drawQuesos } from "./despensaRendering";
 import { LAMINAS_TALLER } from "../taller/tallerArte";
 import { drawApple, drawBossGate, drawCatPower, drawCaveEntrance, drawCheckpoint, drawGoalCat, drawRewardBlock, drawSecretBlock, drawSecretVine, drawSticker } from "./pickupRendering.ts";
 import { drawChainGuardian, drawSecretShopDoor, drawStarAura } from "./playerFxRendering.ts";
@@ -233,8 +232,8 @@ export function GameCanvas({ level, hud, running, onLoseLife, onComplete, onBoss
     const transformacion = level.transformacion ? crearTransformacion(level.transformacion) : null;
     const isla = level.isla, roer = isla ? crearRoer() : null;
     if (isla) hacerRatoncita(player);
-    const escondites = isla?.escondites, rata = isla && escondites ? crearRata(escondites[0]) : null;
     const laminasForma = level.transformacion ? laminasTransformacion(level.transformacion)
+      // En la isla es ratoncita siempre: la misma lámina que en los tramos con caldero.
       : isla ? { forma: getImage(LAMINAS_TALLER.raton), calderos: getImage(LAMINAS_TALLER.calderos), piezas: getImage(LAMINAS_TALLER.piezas) } : null;
     const chase = level.chase ? createChaseState(level.chase) : null;
     let chaseSay: { text: string; life: number } | null = level.chase ? { text: level.chase.stops[0].talk, life: 2.6 } : null;
@@ -604,23 +603,7 @@ export function GameCanvas({ level, hud, running, onLoseLife, onComplete, onBoss
       }
 
       if (isla && roer) {
-        const comido = avanzarRoer(player, isla.quesos, roer, pulsaRoer, shoot, delta);
-        if (comido >= 0) callbacksRef.current.playSound("block");
-        if (rata && escondites) {
-          const suceso = avanzarRata(rata, player, isla.quesos, escondites, roer, comido, delta), velocidad = parteDe(rata).erizo;
-          if (suceso === "pillada") {
-            callbacksRef.current.playSound("checkpoint");
-            efectos.lanzar("fuente", isla.quesos[rata.celda].x + 24, isla.quesos[rata.celda].y + 10);
-          } else if (suceso === "huye") callbacksRef.current.playSound("yarn");
-          else if (suceso === "gana") finishLevel(.6, (snapshot) => callbacksRef.current.onComplete(snapshot));
-          for (const erizo of enemies) {
-            // Entra por el lado en que no está Noa; mientras se celebra una captura, se para.
-            if (!velocidad || rata.festejo > 0 || rata.pillada >= PARTES.length) { erizo.active = false; continue; }
-            if (!erizo.active) { erizo.active = true; const lejos = player.x < 480; erizo.x = lejos ? erizo.maxX - erizo.width : erizo.minX; erizo.vx = lejos ? -1 : 1; }
-            erizo.vx = Math.sign(erizo.vx) * velocidad;
-          }
-        }
-        (globalThis as unknown as { __noa?: unknown }).__noa = { player, roer, enemies, rata, quesos: isla.quesos };
+        if (avanzarRoer(player, isla.quesos, roer, pulsaRoer, shoot, delta) >= 0) callbacksRef.current.playSound("block");
       }
 
       for (const block of golpearCajas(player, level.rewardBlocks, hitBlocks, { y: previousY, bottom: previousBottom })) {
@@ -727,22 +710,12 @@ export function GameCanvas({ level, hud, running, onLoseLife, onComplete, onBoss
           height: enemy.height,
         };
         if (!intersects(player, hitbox)) return;
-        if (!(isla && enemy.width > 100) && enemy.kind !== "urchin" && enemy.kind !== "fish" && player.vy > 60 && previousBottom <= hitbox.y + 15) {
+        if (!(isla && esErizo(enemy)) && enemy.kind !== "urchin" && enemy.kind !== "fish" && player.vy > 60 && previousBottom <= hitbox.y + 15) {
           enemy.active = false;
           player.vy = -390;
           player.jumpsUsed = 1;
           bursts.push({ x: enemy.x + enemy.width / 2, y: hitbox.y + 8, life: 0.5, color: "#ffe477", kind: "stars" });
           callbacksRef.current.playSound("stomp");
-        } else if (rata) {
-          // Con la rata no se pierden corazones: el erizo la empuja hacia su escalera.
-          if (player.invincible > 0) return;
-          callbacksRef.current.playSound("hurt");
-          rata.golpes += 1;
-          player.invincible = 2;
-          player.vy = -330;
-          player.vx = player.x < enemy.x + enemy.width / 2 ? -360 : 360;
-          skyBounceSteerLock = .4;
-          bursts.push({ x: player.x + player.width / 2, y: player.y + 10, life: .45, color: "#ff8b9d", kind: "stars" });
         } else {
           hurt();
         }
@@ -1136,7 +1109,6 @@ export function GameCanvas({ level, hud, running, onLoseLife, onComplete, onBoss
         level.platforms.forEach((platform) => drawMuebleDespensa(context, platform, cameraX, platform.x === lastSpringX && frame - lastSpringFrame < 9));
         drawBordes(context, level.platforms.filter(({ kind }) => kind === "castle-wall"), cameraX);
         drawLetreros(context, isla.letreros, cameraX);
-        if (rata) drawReinaRata(context, isla.quesos, rata, { x: recorte, ancho: enVertical?.matches ? ANCHO_VERTICAL : VIEW_WIDTH }, levelAge);
       } else {
         level.platforms.forEach((platform) => drawPlatform(context, platform, cameraX, level.world, player.x, frame, raster, platform.x === lastSpringX && frame - lastSpringFrame < 9));
         drawContornos(context, level.platforms, cameraX, VIEW_WIDTH);
@@ -1186,7 +1158,6 @@ export function GameCanvas({ level, hud, running, onLoseLife, onComplete, onBoss
           if (hitBlocks.has(block.id)) drawSecretVine(context, x, block.y, Math.min(1, (frame - vineStartedFrame) / 70), raster.secret);
         } else {
           drawRewardBlock(context, x, block.y, hitBlocks.has(block.id), raster.collectibles);
-          if (isla && laminasForma && block.reward === "cat" && !hitBlocks.has(block.id)) drawCabezaRaton(context, laminasForma.calderos, x + 2, block.y + 8);
         }
         // Los carteles de las cajas se dibujan al final, encima de objetos y decorado (issue 317).
         if (!hitBlocks.has(block.id) && Math.abs(player.x - block.x) < 230) {
@@ -1203,7 +1174,6 @@ export function GameCanvas({ level, hud, running, onLoseLife, onComplete, onBoss
         const y = item.y + (1 - item.rise) * 48;
         const bob = Math.round(Math.sin(frame * 0.08 + item.x) * 4);
         if (isla && item.kind === "apple") drawQuesito(context, x, y + bob);
-        else if (isla && laminasForma && item.kind === "cat") drawCabezaRaton(context, laminasForma.calderos, x, y + bob);
         else if (item.kind === "apple") drawApple(context, x + 4, y + bob, raster.collectibles);
         else if (item.kind === "cat") drawCatPower(context, x, y + bob, raster.collectibles);
         else {
@@ -1217,7 +1187,7 @@ export function GameCanvas({ level, hud, running, onLoseLife, onComplete, onBoss
         // Halo rojizo en lo que hace daño (issue 325); en el paseo de los amigos nadie muerde.
         const pantallaX = enemy.x - cameraX;
         if (!restStop && enemy.active && pantallaX > -120 && pantallaX < VIEW_WIDTH + 120) drawHalo(context, pantallaX, enemy.y, enemy.width, enemy.height);
-        if (isla && enemy.width > 100) { if (enemy.active) drawErizo(context, enemy, cameraX, levelAge, player.y > 456 && Math.abs(player.x - enemy.x - 60) < 170); }
+        if (isla && esErizo(enemy)) drawErizo(context, enemy, cameraX, levelAge, player.y > 456 && Math.abs(player.x - enemy.x - 60) < 170);
         else if (isla) drawHormiga(context, enemy, cameraX, levelAge);
         else drawEnemy(context, hop ? { ...enemy, y: enemy.y - hop } : enemy, cameraX, !restStop && (enemy.kind === "wolf" || enemy.kind === "boar") && Math.abs(player.x - enemy.x) < 360, raster, level.world === 3 && !restStop ? wolfSleepState(enemy, levelAge) : "awake", levelAge);
       });
@@ -1432,7 +1402,7 @@ export function GameCanvas({ level, hud, running, onLoseLife, onComplete, onBoss
         // También se puede salir desde la pantalla previa, sin jugar: entonces no hay estrellas.
         returnFromShopRef.current?.();
       }} />}
-      <TouchControls fuego={soplaFuego} onPress={handleTouchStart} onRelease={handleTouchEnd} onCancel={handleTouchCancel} />
+      <TouchControls fuego={soplaFuego} roe={Boolean(level.isla)} onPress={handleTouchStart} onRelease={handleTouchEnd} onCancel={handleTouchCancel} />
     </div>
     {excursion && <GameCanvas traje={trajePartida} level={detourLevel(excursion)} hud={hud} running={running} reduceMotion={reduceMotion}
       onLoseLife={onLoseLife} onSnapshot={onSnapshot} onAppleCollected={onAppleCollected} playSound={playSound}

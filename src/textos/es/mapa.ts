@@ -31,6 +31,7 @@ export const mapa = {
     pista: { rotulo: "{pictograma:no-muerde} ¡NO MUERDE!", juntos: "Saluda a los amigos del mundo: aquí nadie muerde." },
   },
   casa: { rotulo: "{pictograma:inicio} CASA" },
+  islas: { rotulo: "ISLAS" },
   paseo: { rotulo: "{pictograma:amigos} PASEO", oculto: "Paseo de los amigos de {mundo}", visitado: "Paseo de los amigos de {mundo}: visitado, volver a pasear" },
   caldero: {
     nuevo: { oculto: "Aquí Noa se transforma" },

@@ -12,13 +12,14 @@
  * - `puesto`: el puesto de manzanas del jardín de la casa y lo que se compra en él. Encendido desde que tiene su arte.
  * - `encargos`: un amigo pide en el mapa algo que ha perdido, y sus recuerdos en la casa. Encendido desde que tiene su arte.
  * - `transformaciones`: los tramos con caldero en pantallas de los demás mundos (`niveles/transformaciones.ts`). Encendidos.
+ * - `islas`: el mapa de las islas de transformaciones (botón ISLAS del mapa) y sus pantallas. Apagado hasta que la isla de la ratoncita esté entera.
  *
  * Los amigos y los paseos están apagados mientras se rehace la parte de amigos. Para probarlos, también en la web
  * publicada, se encienden a petición con `?funciones=amigos,paseos` en la dirección.
  */
-export type Funcion = "amigos" | "paseos" | "casa" | "regalos" | "trajes" | "taller" | "puesto" | "encargos" | "transformaciones";
+export type Funcion = "amigos" | "paseos" | "casa" | "regalos" | "trajes" | "taller" | "puesto" | "encargos" | "transformaciones" | "islas";
 
-export const FUNCIONES_POR_DEFECTO: Readonly<Record<Funcion, boolean>> = { amigos: false, paseos: false, casa: true, regalos: true, trajes: true, taller: true, puesto: true, encargos: true, transformaciones: true };
+export const FUNCIONES_POR_DEFECTO: Readonly<Record<Funcion, boolean>> = { amigos: false, paseos: false, casa: true, regalos: true, trajes: true, taller: true, puesto: true, encargos: true, transformaciones: true, islas: false };
 
 /** Funciones activas: las de por defecto más las que pide `?funciones=`. */
 export function leerFunciones(busqueda: string | null, base: Readonly<Record<Funcion, boolean>> = FUNCIONES_POR_DEFECTO): Record<Funcion, boolean> {

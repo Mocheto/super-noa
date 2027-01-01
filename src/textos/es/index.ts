@@ -16,6 +16,7 @@ import { partida } from "./partida.ts";
 import { ventanas } from "./ventanas.ts";
 import { casa } from "./casa.ts";
 import { encargos } from "./encargos.ts";
+import { islas } from "./islas.ts";
 import { trajes } from "./trajes.ts";
 import { revision } from "./revision.ts";
 
@@ -40,4 +41,5 @@ export const es = {
   casa,
   encargos,
   trajes,
+  islas,
 } as const;

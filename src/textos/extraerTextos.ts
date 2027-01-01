@@ -15,8 +15,9 @@ const llamadasTecnicas = /^(console\.|new Error|Error|querySelector|document\.|c
  * - `levelBeats.ts`: mensajes de validación para quien programa.
  * - `input.ts`: códigos de tecla («ArrowLeft», «KeyA»).
  * - `testScreens.ts`: pantallas de prueba de los motores, que solo se abren en desarrollo.
+ * - `islaRatoncita.ts`: planos dibujados con letras (Q queso, G galleta); sus textos van por clave.
  */
-export const excepcionesFijas = ["imagenTestUtils.ts", "levelBeats.ts", "input.ts", "testScreens.ts"] as const;
+export const excepcionesFijas = ["imagenTestUtils.ts", "levelBeats.ts", "input.ts", "testScreens.ts", "islaRatoncita.ts"] as const;
 
 /** Archivos de partituras: sus cadenas sin propiedad son mensajes de validación, no texto visible. */
 const archivosDePartitura = /(beeNinja|catParty|armoniaDrum|meriendaJabatos)\.ts$/;

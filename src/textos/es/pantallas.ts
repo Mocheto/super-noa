@@ -303,6 +303,10 @@ export const pantallas = {
     titulo: { rotulo: "EL ESCONDRIJO", juntos: "El escondrijo del Mago Puf" },
     pista: { rotulo: "{pictograma:reto} BUSCA AL MAGO", juntos: "Hacen falta las cuatro formas. Detrás de la puerta, el Mago Puf quiere jugar otra vez." },
   },
+  "R-1": {
+    titulo: { rotulo: "LA ALACENA", juntos: "La alacena de la despensa gigante" },
+    pista: { rotulo: "{pictograma:erizo} ESCONDETE", juntos: "Al erizo gigante no se le puede pisar. Métete en un hueco hasta que pase, y roe el queso para abrirte camino." },
+  },
   "S-1": {
     titulo: { rotulo: "NUBES", juntos: "El reino secreto de las nubes" },
     pista: { rotulo: "{pictograma:aire} SUBE POR EL AIRE", juntos: "Entra en las columnas de aire: suben suave. Sal a un lado para bajar." },

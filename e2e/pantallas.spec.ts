@@ -45,3 +45,20 @@ test("las pantallas con transformación abren sin errores", async ({ page }) => 
   await page.waitForTimeout(1_500);
   await page.keyboard.up("ArrowRight");
 });
+
+test("las pantallas de las islas se abren desde su mapa", async ({ page }) => {
+  await irAlMapa(page, "?funciones=islas");
+  await boton(page, "ISLAS").click();
+  await expect(boton(page, "Isla en la bruma")).toBeVisible();
+  await boton(page, "Isla de la ratoncita").click();
+  await page.getByRole("button", { name: /^Jugar / }).first().click();
+  await expect(page.locator("canvas").first()).toBeVisible();
+  await page.keyboard.down("ArrowRight");
+  await page.waitForTimeout(1_500);
+  await page.keyboard.up("ArrowRight");
+  await boton(page, "Pausa").click();
+  await boton(page, "MAPA").click();
+  await expect(boton(page, "Isla de la ratoncita")).toBeVisible();
+  await boton(page, "MAPA").click();
+  await expect(boton(page, "CASA")).toBeVisible();
+});

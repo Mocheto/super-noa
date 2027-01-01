@@ -1,6 +1,4 @@
-/**
- * BOCETO (#783): la ratoncita de las islas. Lo es siempre y, con el botón de la lana, roe los bloques de queso. Reglas puras; `GameCanvas` las dibuja y las hace sonar.
- */
+/** La ratoncita de su isla: lo es siempre y, con el botón de la lana, roe los bloques de queso. Reglas puras; `GameCanvas` las dibuja y las hace sonar. */
 import type { Platform, Rect } from "../comun/types";
 import type { Player } from "./gameState.ts";
 import { medir } from "./transformacion.ts";
@@ -10,6 +8,9 @@ const ENTRE_MORDISCOS = .2, PACIENCIA = .25;
 
 export type EstadoRoer = { comidos: Set<number>; espera: number; ganas: number; migas: { x: number; y: number; vida: number }[] };
 export const crearRoer = (): EstadoRoer => ({ comidos: new Set(), espera: 0, ganas: 0, migas: [] });
+
+/** Los enemigos anchos de la isla son erizos gigantes: no se pisan y no caben por los huecos; los demás, hormigas. */
+export const esErizo = ({ width }: Pick<Rect, "width">) => width > 100;
 
 export const quesosEnteros = (quesos: readonly Rect[], estado: EstadoRoer): Platform[] =>
   quesos.filter((_, i) => !estado.comidos.has(i)).map((queso) => ({ ...queso, kind: "cheese-wall" as const }));

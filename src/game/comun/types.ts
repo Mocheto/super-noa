@@ -18,6 +18,10 @@ export type Platform = Rect & {
   kind?: "ground" | "branch" | "stone" | "spring" | "mist" | "canopy" | "ship" | "air-plank" | "cloud-floor" | "sky-cloud" | "sky-bounce" | "sky-lift-station" | "sky-wall" | "cave-ground" | "cave-ledge" | "cave-wall" | "castle-ground" | "castle-ledge" | "castle-wall" | "cheese-wall" | "sea-ground" | "sea-ledge" | "sea-wall" | "dino-ground" | "dino-ledge" | "dino-wall" | "volcano-ground" | "volcano-ledge" | "volcano-wall" | "garden-ground" | "garden-ledge" | "dew" | "ice-ground" | "ice-ledge" | "ice-wall" | "factory-ground" | "factory-ledge" | "factory-wall" | "warehouse-ground" | "warehouse-ledge" | "warehouse-wall" | "gift-spring" | "snow-ground" | "snow-ledge" | "desert-ground" | "desert-ledge" | "train-ground" | "train-roof" | "music-ground" | "music-stage" | "puzzle-block" | "puzzle-color";
 };
 
+/** Las islas de transformaciones (`niveles/islas.ts`); de momento, solo la de la ratoncita tiene pantallas. */
+export type IslaId = "ratoncita" | "dragoncita" | "abeja" | "pinguina";
+export type LetreroIsla = "escondete" | "roe" | "roeYEscondete" | "sube" | "salta";
+
 /** Símbolo que comparten un activador y la puerta que abre. */
 export type PuzzleSymbol = "paw" | "star" | "moon";
 export type PuzzleColor = "pink" | "blue";
@@ -263,8 +267,8 @@ export type Level = {
   salasTaller?: readonly SalaTaller[];
   /** Tramo que solo se pasa transformada (`partida/transformacion.ts`). */
   transformacion?: TramoTransformacion;
-  /** BOCETO (#783): isla de la ratoncita. Los bloques de queso que se roen y los letreros. */
-  isla?: { quesos: Rect[]; letreros: { x: number; y: number; texto: string }[]; /** Con guardián: los bloques donde se esconde la Rata Reina (#785). */ escondites?: number[] };
+  /** Pantalla de una isla: Noa juega transformada de principio a fin. Los bloques que se roen y los letreros (`islas.letrero.<letrero>`). */
+  isla?: { id: IslaId; quesos: Rect[]; letreros: { x: number; y: number; letrero: LetreroIsla }[] };
   /** Pantalla de persecución amable. */
   chase?: Chase;
   /** Paseo de los amigos de este mundo: pantalla de descanso sin peligros, fuera de la campaña. */

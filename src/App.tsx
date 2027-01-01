@@ -72,6 +72,7 @@ const SueloLavaGame = lazy(() => Promise.all([import("./game/suelo/SueloLavaGame
   },
 })));
 const MapaIslas = lazy(() => import("./game/mapa/MapaIslas").then((module) => ({ default: module.MapaIslas })));
+const LibrosDeLetras = lazy(() => import("./game/letras/LibrosDeLetras").then((module) => ({ default: module.LibrosDeLetras })));
 const CasaGatitos = lazy(() => import("./game/casa/CasaGatitos").then((module) => ({ default: module.CasaGatitos })));
 const PruebaPaletas = lazy(() => import("./game/casa/PruebaPaletas").then((module) => ({ default: module.PruebaPaletas })));
 /** En desarrollo, `?prueba=casa&paletas` enseña los gatitos de la casa con su paleta, en vez de la casa. */
@@ -345,13 +346,17 @@ export default function App() {
               onDevolverEncargo={funciones.encargos ? () => acciones.devolverEncargo(new Date()) : undefined}
               onVerRecuerdos={funciones.casa && casaAbierta(progress.levelStats) ? () => { setAbrirRecuerdos(true); irA("casa"); } : undefined}
               onOpenCasa={funciones.casa && casaAbierta(progress.levelStats) ? () => { setAbrirRecuerdos(false); irA("casa"); } : undefined} regaloEnCasa={funciones.regalos && regaloEsperando(progress.regalos)} onPonerTraje={funciones.trajes ? acciones.ponerTraje : undefined} onComprarTraje={funciones.puesto ? acciones.comprarTraje : undefined} menuAdultos={menuMapa}
-              onOpenIslas={funciones.islas && hayIslaAbierta(progress.levelStats) ? () => irA("islas") : undefined} />
+              onOpenIslas={funciones.islas && hayIslaAbierta(progress.levelStats) ? () => irA("islas") : undefined} onOpenLetras={funciones.letras ? () => irA("letras") : undefined} />
           </Suspense>
         </section>
       )}
 
       {screen === "islas" && <Suspense fallback={<p className="lazy-loading" role="status"><Texto clave="partida.hud.cargando.rotulo" /></p>}>
         <MapaIslas progress={progress} traje={traje} onJugar={(puesto) => beginLevel(primeraIsla + puesto)} onVolver={() => irA("map")} />
+      </Suspense>}
+
+      {screen === "letras" && <Suspense fallback={<p className="lazy-loading" role="status"><Texto clave="partida.hud.cargando.rotulo" /></p>}>
+        <LibrosDeLetras hechos={progress.letras ?? []} muted={muted} playSound={playSound} onHecho={acciones.hacerJuegoDeLetras} onVolver={() => irA("map")} />
       </Suspense>}
 
       {screen === "avioneta" && <Suspense fallback={<p className="lazy-loading" role="status"><Texto clave="partida.hud.cargando.rotulo" /></p>}>

@@ -18,7 +18,12 @@ export const SAVE_VERSION = 2;
 const campaignLevelCount = campaignLevels.length;
 
 export type LevelStats = Record<string, { completed: boolean; bestApples: number; flawless?: boolean }>;
-export type Progress = { unlocked: number; levelStats: LevelStats; stickers: string[]; secretUnlocked: boolean; waterUnlocked: boolean; bossChallenges: Record<string, boolean>; totalApples?: number; achievedAt?: string | null; secretShops?: SecretShopVisits; detours?: DetourProgress; avioneta?: AvionetaProgress; casa?: CasaProgress; regalos?: RegalosProgress; puesto?: PuestoProgress; encargos?: EncargosProgress; traje?: TrajeId; transformadas?: string[] };
+/** Campo opcional `letras`: los juegos acabados de cada libro («bosque:trazar»). No mira el catálogo, que va en otro bloque. */
+const normalizeLetras = (raw: unknown): string[] | undefined => {
+  const marcas = Array.isArray(raw) ? [...new Set(raw.filter((marca): marca is string => typeof marca === "string" && /^[a-z]+:[a-z]+$/.test(marca)))] : [];
+  return marcas.length ? marcas : undefined;
+};
+export type Progress = { unlocked: number; levelStats: LevelStats; stickers: string[]; secretUnlocked: boolean; waterUnlocked: boolean; bossChallenges: Record<string, boolean>; totalApples?: number; achievedAt?: string | null; secretShops?: SecretShopVisits; detours?: DetourProgress; avioneta?: AvionetaProgress; casa?: CasaProgress; regalos?: RegalosProgress; puesto?: PuestoProgress; encargos?: EncargosProgress; traje?: TrajeId; transformadas?: string[]; letras?: string[] };
 
 export const emptyProgress: Progress = { unlocked: 0, levelStats: {}, stickers: [], secretUnlocked: false, waterUnlocked: false, bossChallenges: {}, totalApples: 0, achievedAt: null, secretShops: {}, detours: {} };
 
@@ -140,6 +145,7 @@ export function parseProgress(raw: string | null): Progress {
       ...(normalizePuesto(saved.puesto) ? { puesto: normalizePuesto(saved.puesto) } : {}),
       ...(normalizeEncargos(saved.encargos) ? { encargos: normalizeEncargos(saved.encargos) } : {}),
       ...(normalizeTransformadas(saved.transformadas) ? { transformadas: normalizeTransformadas(saved.transformadas) } : {}),
+      ...(normalizeLetras(saved.letras) ? { letras: normalizeLetras(saved.letras) } : {}),
       ...(normalizeTraje(saved.traje) ? { traje: normalizeTraje(saved.traje) } : {}),
     };
   } catch {

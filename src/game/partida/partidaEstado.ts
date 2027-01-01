@@ -6,7 +6,7 @@
 import type { DetourId, GameSnapshot } from "../comun/types";
 import type { WorldId } from "../mapa/worldMapData";
 
-export type Pantalla = "home" | "map" | "game" | "boss" | "complete" | "gameover" | "finished" | "secret-transition" | "cat-party" | "avioneta" | "casa" | "islas";
+export type Pantalla = "home" | "map" | "game" | "boss" | "complete" | "gameover" | "finished" | "secret-transition" | "cat-party" | "avioneta" | "casa" | "islas" | "letras";
 /** Las pantallas con reloj: se pueden pausar. */
 export const conReloj = (pantalla: Pantalla) => pantalla === "game" || pantalla === "boss" || pantalla === "secret-transition" || pantalla === "cat-party" || pantalla === "avioneta";
 

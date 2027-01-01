@@ -269,6 +269,8 @@ export function GameCanvas({ level, hud, running, onLoseLife, onComplete, onBoss
     if (mar) void import("./marRendering").then((modulo) => { pintaMar = modulo; }, () => {});
     if (mar) player.forma = "pinguina";
     if (mezcla) { player.forma = undefined; cambiarForma(player, mezcla.primera, []); for (const forma of FORMAS) getImage(LAMINAS_TALLER[forma]); }
+    /** La raya del agua no pasa por encima de los fosos. */
+    const marVisto = mar && mezcla && level.spikePits ? { ...mar, fondo: [...mar.fondo, ...level.spikePits] } : mar;
     /** La cámara también sube y baja. */
     const sigueY = level.orientation === "vertical" || level.orientation === "explore" || Boolean(mar);
     const laminasForma = level.transformacion ? laminasTransformacion(level.transformacion)
@@ -1255,6 +1257,7 @@ export function GameCanvas({ level, hud, running, onLoseLife, onComplete, onBoss
       if (level.secretShop) drawSecretShopDoor(context, level.secretShop, cameraX, shopUsed, doorAvailableRef.current, raster);
       if (level.world === 11) level.bloomBridges?.forEach((bridge) => drawBloomBridge(context, bridge, cameraX, levelAge, raster));
       level.spikePits?.forEach((pit) => {
+        if (mezcla) { pintaFormas?.drawPinchos(context, pit, cameraX); return; }
         const x = pit.x - cameraX;
         context.fillStyle = "#09091b";
         context.fillRect(x, pit.y, pit.width, pit.height);
@@ -1393,7 +1396,7 @@ export function GameCanvas({ level, hud, running, onLoseLife, onComplete, onBoss
       }
       drawPlayer();
       context.restore();
-      if (mar && hielo) pintaMar?.drawSuperficie(context, mar, hielo, cameraX, levelAge, motionRef.current);
+      if (marVisto && hielo) pintaMar?.drawSuperficie(context, marVisto, hielo, cameraX, levelAge, motionRef.current);
       // Encima de Noa: las estrellas salen de donde estaba lo recogido, que es donde está ella.
       drawEfectos(context, efectos.lista, cameraX, motionRef.current);
       if (starRemaining > 0) drawStarAura(context, player, cameraX, starRemaining, starDuration, levelAge, motionRef.current, raster);

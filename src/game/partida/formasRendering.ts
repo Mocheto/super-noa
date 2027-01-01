@@ -35,3 +35,16 @@ export function drawPistas(c: C, pistas: readonly PistaForma[], ahora: number, c
     c.restore();
   });
 }
+
+/** Un foso de zarzas con pinchos: dicen que no se toca. */
+export function drawPinchos(c: C, r: Rect, camaraX: number) {
+  const x = Math.round(r.x - camaraX);
+  if (x + r.width < -20 || x > VIEW_WIDTH + 20) return;
+  c.save(); c.beginPath(); c.rect(x, r.y, r.width, r.height); c.clip();
+  c.fillStyle = "#3a2145"; c.fillRect(x, r.y + 8, r.width, r.height);
+  c.strokeStyle = TINTA; c.lineWidth = 4; c.lineJoin = "round";
+  for (const [fila, color, alto] of [[0, "#8c4fa8", 78], [1, "#c77be0", 56]] as const) for (let a = fila * -20; a < r.width; a += 40) {
+    c.fillStyle = color; c.beginPath(); c.moveTo(x + a, r.y + r.height); c.lineTo(x + a + 20, r.y + r.height - alto - azar(a + r.x) * 10); c.lineTo(x + a + 40, r.y + r.height); c.closePath(); c.fill(); c.stroke();
+  }
+  c.restore();
+}

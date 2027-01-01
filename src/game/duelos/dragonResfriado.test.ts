@@ -3,55 +3,69 @@ import test from "node:test";
 import { crearGlobos } from "../partida/globos.ts";
 import type { Player } from "../partida/gameState.ts";
 import { recorrer, type Paso } from "../partida/jugadorAutomatico.ts";
-import { aCubierto, ACHIS, AVISO, avanzarDragon, crearDragon, cuevaDelDragon, FIESTA, hogueras } from "./dragonResfriado.ts";
+import { ACHIS, AVISO, avanzarDragon, BOCADOS, crearDragon, cuevaDelDragon, enLaRafaga, puntaDeBoca, SITIOS, type SucesoDragon } from "./dragonResfriado.ts";
 
-const isla = cuevaDelDragon.isla!, noa = (x: number) => ({ x, y: 398, width: 42, height: 58, vx: 0, vy: 0, grounded: true }) as Player;
-const montar = (practica = false) => ({ dragon: crearDragon(practica), volcan: crearGlobos(isla.globos!, hogueras) });
-const pasa = ({ dragon, volcan }: ReturnType<typeof montar>, quien: Player, segundos: number) => { const s: string[] = []; for (let t = 0; t < segundos; t += .05) { const r = avanzarDragon(dragon, quien, volcan, .05); if (r) s.push(r); } return s; };
+const noa = (x: number, y = 398) => ({ x, y, width: 42, height: 58, vx: 0, vy: 0, grounded: true }) as Player;
+const montar = (practica = false) => ({ dragon: crearDragon(practica), volcan: crearGlobos(cuevaDelDragon.isla!.globos!, []) });
+const pasa = ({ dragon, volcan }: ReturnType<typeof montar>, quien: Player, segundos: number) => { const s: SucesoDragon[] = []; for (let t = 0; t < segundos; t += .05) s.push(...avanzarDragon(dragon, quien, volcan, .05)); return s; };
 
-test("el estornudo empuja a Noa y apaga la última hoguera, una sola vez", () => {
-  const m = montar(), n = noa(500); m.volcan.encendidos[1] = 0; m.volcan.encendidos[0] = 0;
-  assert.deepEqual(pasa(m, n, 7 + AVISO + ACHIS), ["aviso", "achis", "pillada"]);
-  assert.equal(m.volcan.encendidos.filter((d) => d >= 0).length, 1);
-  assert.ok(n.vx < 0);
+test("tres llamas derriten el hielo y la guindilla se coge al tocarla", () => {
+  const m = montar(), lejos = noa(600);
+  for (let n = 0; n < 3; n += 1) { m.volcan.llamas = [{ x: SITIOS[0].x, y: 420, v: 0, vida: 1 }]; pasa(m, lejos, .05); }
+  assert.equal(m.dragon.guindilla.como, "suelta");
+  assert.deepEqual(pasa(m, noa(SITIOS[0].x - 20), .05), ["coge"]);
 });
-test("detrás de la roca no pasa nada, y practicando no se apaga ninguna", () => {
-  const m = montar(); m.volcan.encendidos[0] = 0;
-  assert.ok(aCubierto(noa(120)) && aCubierto(noa(1300)) && !aCubierto(noa(330)));
-  assert.deepEqual(pasa(m, noa(120), 12), ["aviso", "achis"]);
-  const p = montar(true); p.volcan.encendidos[0] = 0;
-  assert.ok(pasa(p, noa(500), 14).includes("pillada"));
-  assert.ok(p.volcan.encendidos[0] >= 0);
+test("se la come si Noa está a la altura de la boca mientras la tiene abierta", () => {
+  const m = montar(); m.dragon.guindilla.como = "lleva"; m.dragon.fase = "aviso";
+  assert.deepEqual(pasa(m, noa(370, 400), .2), []);
+  assert.deepEqual(pasa(m, noa(370, puntaDeBoca(m.dragon).y - 29), 1), ["lanza", "traga"]);
+  assert.equal(m.dragon.comidos, 1);
 });
-test("el tercer aviso es un amago; con todas encendidas, se queda contento", () => {
-  const m = montar();
-  assert.ok(pasa(m, noa(120), 36).includes("amago"));
-  m.volcan.encendidos.fill(0);
-  assert.deepEqual(pasa(m, noa(120), FIESTA + .2), ["contento", "gana"]);
+test("el estornudo sale a la altura de la boca: agachada abajo, tras la roca o por el otro lado no alcanza", () => {
+  const { dragon } = montar();
+  assert.ok(enLaRafaga(dragon, noa(370, 240)));
+  assert.ok(!enLaRafaga(dragon, noa(370, 398)) && !enLaRafaga(dragon, noa(1000, 240)));
+  dragon.boca = 390;
+  assert.ok(enLaRafaga(dragon, noa(370)) && !enLaRafaga(dragon, noa(120)));
+});
+test("si la pilla se hiela otra vez la guindilla, menos practicando", () => {
+  for (const [practica, queda] of [[false, "hielo"], [true, "lleva"]] as const) {
+    const m = montar(practica), n = noa(370, 240); m.dragon.guindilla.como = "lleva"; m.dragon.fase = "achis"; m.dragon.reloj = 0;
+    assert.ok(pasa(m, n, ACHIS / 2).includes("pillada"));
+    assert.equal(m.dragon.guindilla.como, queda);
+    assert.ok(n.vx < 0);
+  }
 });
 
 for (const practica of [true, false]) test(`${practica ? "la práctica" : "el duelo entero"} se gana con los mandos de Noa`, () => {
   const dragon = crearDragon(practica);
-  let gana = false, pilladas = 0, enc: number[] = [];
-  const peligro = () => dragon.fase === "aviso" || dragon.fase === "achis", ya = (i: number) => gana || peligro() || dragon.orden.includes(i);
+  let gana = false, pilladas = 0, pasos = 0, segundos = 0;
   function* jugar(): Generator<Paso> {
-    let donde = 400, vueltas = 0;
-    while (!gana && vueltas++ < 300) {
-      if (peligro()) { yield { a: donde < 720 ? 230 : 1210, salta: true, hasta: () => gana || !peligro() }; yield { hasta: () => gana || !peligro() }; continue; }
-      const i = [0, 1, 3, 4, 2].find((n) => !dragon.orden.includes(n));
-      if (i === undefined) { yield { hasta: () => gana }; continue; }
-      if (i === 0) { yield { a: donde = 400, hasta: () => ya(i) }; yield { a: 440, hasta: () => ya(i) }; yield { roe: true, hasta: () => ya(i) }; }
-      if (i === 1) { donde = 190; yield { a: 215, hasta: () => ya(i) }; yield { a: 190, hasta: () => ya(i) }; yield { roe: true, hasta: () => ya(i) }; }
-      if (i === 2) { donde = 1260; yield { a: 1230, hasta: () => ya(i) }; yield { a: 1260, hasta: () => ya(i) }; yield { roe: true, hasta: () => ya(i) }; }
-      if (i === 3) { donde = 398; yield { a: 430, hasta: () => ya(i) }; yield { a: 400, hasta: () => ya(i) }; yield { roe: true, hasta: () => ya(i) }; }
-      if (i === 4) { donde = 1058; yield { a: 1085, hasta: () => ya(i) }; yield { a: 1056, hasta: () => ya(i) }; yield { roe: true, hasta: () => ya(i) }; }
+    while (!gana && pasos++ < 400) {
+      const g = dragon.guindilla, cual = g.como, sitio = SITIOS[dragon.bocados[Math.min(dragon.comidos, dragon.bocados.length - 1)].donde], fuera = () => gana || g.como !== cual || dragon.guindilla !== g;
+      if (dragon.fase === "traga" || dragon.fase === "fiesta" || cual === "vuela") { yield { hasta: () => gana || dragon.fase === "calma" }; continue; }
+      const izquierda = sitio.x <= 720, globo = izquierda ? 398 : 1042, hacia = sitio.x === 720 ? 1 : izquierda ? -1 : 1;
+      if (cual !== "lleva" && sitio.y < 400) {
+        // En globo hasta el saliente.
+        yield { a: globo, hasta: fuera }; yield { roe: true, hasta: ({ pies }) => pies <= Math.max(150, sitio.y - 20) || fuera() || pasos > 400 };
+      }
+      if (cual === "hielo") { yield { a: sitio.x - hacia * 62, salta: sitio.y < 400, hasta: fuera }; yield { a: sitio.x - hacia * 45, hasta: fuera }; yield { roe: true, hasta: (() => { let n = 130; return () => fuera() || --n < 0; })() }; continue; }
+      if (cual === "suelta") { yield { a: sitio.x, hasta: fuera }; continue; }
+      // Si cae un carámbano donde espera, se aparta.
+      const cae = (x: number) => dragon.hielos.some((h) => Math.abs(h.x - x) < 60);
+      if (cae(globo)) { const libre = [-95, 95, -150, 150].map((d) => globo + d).find((x) => !cae(x)) ?? globo; yield { a: libre, hasta: fuera }; yield { hasta: () => fuera() || !dragon.hielos.length }; continue; }
+      yield { a: globo, hasta: () => fuera() || cae(globo) };
+      // Espera abajo y, con la boca abierta, calienta o suelta para ponerse a su altura.
+      yield { hasta: () => fuera() || cae(globo) || dragon.fase === "aviso" };
+      for (let n = 0; n < 500 && !fuera() && dragon.fase === "aviso"; n += 1) { yield { roe: true, hasta: ({ pies }) => fuera() || dragon.fase !== "aviso" || pies - 29 <= dragon.boca + 20 }; yield { hasta: ({ pies }) => fuera() || dragon.fase !== "aviso" || pies - 29 > dragon.boca + 20 }; }
     }
   }
   const r = recorrer(cuevaDelDragon, jugar(), { limite: 1500, duelo: {
-    avanzar: ({ player, volcan, delta }) => { const s = avanzarDragon(dragon, player, volcan!, delta); enc = volcan!.encendidos; if (s === "gana") gana = true; if (s === "pillada") pilladas += 1; },
+    avanzar: ({ player, volcan, delta }) => { segundos += delta; for (const s of avanzarDragon(dragon, player, volcan!, delta)) { if (s === "gana") gana = true; if (s === "pillada") pilladas += 1; } },
     empujon: () => {}, dibujar: () => {},
   } });
-  assert.ok(gana, JSON.stringify(enc));
+  assert.ok(gana, `${dragon.comidos} de ${dragon.bocados.length}, ${JSON.stringify(dragon.guindilla)}`);
   assert.equal(r.vidas, 0);
-  assert.ok(pilladas <= 3, `${pilladas} estornudos encima`);
+  assert.ok(segundos < 240 && pilladas <= 8, `${Math.round(segundos)} s y ${pilladas} sustos`);
+  assert.ok(AVISO > 3 && BOCADOS.length === 5);
 });

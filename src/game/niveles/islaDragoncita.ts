@@ -13,15 +13,15 @@ const RISCO = 186;
 const globos: GloboIsla[] = [
   // Subir al primer risco.
   { x: 728, y: 448, hasta: { x: 728, y: 178 } },
-  // Cruzar el lago: si deja de soplar, el globo la devuelve a la orilla.
+  // Cruzar el lago: si suelta el botón, el globo la devuelve a la orilla.
   { x: 1630, y: 446, hasta: { x: 2330, y: 236 } },
-  // Subir hasta la altura del brasero.
+  // Subir a la repisa, desde donde se enciende el brasero.
   { x: 2860, y: 448, hasta: { x: 2860, y: 176 } },
   // Está al otro lado: se llama con la llama y, al enfriarse, vuelve con Noa encima.
-  { x: 4010, y: 420, hasta: { x: 3462, y: 456 }, baja: 115, lejos: true },
+  { x: 4010, y: 420, hasta: { x: 3462, y: 456 }, lejos: true },
   // El relevo: de un globo a otro sobre la lava.
   { x: 4640, y: 446, hasta: { x: 4850, y: 250 } },
-  { x: 5080, y: 380, hasta: { x: 5080, y: 178 }, lejos: true },
+  { x: 5080, y: 380, hasta: { x: 5080, y: 178 } },
 ];
 const braseros: BraseroIsla[] = [{ x: 3130, y: 120, pie: 456, reja: { x: 3220, y: -300, width: 44, height: 756 } }];
 
@@ -30,7 +30,7 @@ export const losGlobos: Omit<Level, "title" | "subtitle"> = {
   beats: { development: 1300, twist: 3250, finale: 4600, twistKind: "shape" },
   platforms: [
     suelo(0, 1700), pared(840, RISCO, 440, 270),
-    suelo(2400, 1060), repisa(2540, 200, 170),
+    suelo(2400, 1060), repisa(2540, 200, 170), repisa(2990, 176, 90),
     suelo(4100, 580),
     suelo(5190, 1110), pared(5190, RISCO, 420, 270),
   ],

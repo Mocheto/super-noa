@@ -10,7 +10,7 @@ type C = CanvasRenderingContext2D;
 const TINTA = "#2f1d33";
 const TELAS = [["#e2463f", "#ffd45f"], ["#f08a2c", "#fff3dc"], ["#b34fc0", "#ffd45f"], ["#2f9fb5", "#fff3dc"]] as const;
 
-function drawGlobo(c: C, x: number, y: number, calor: number, colores: readonly [string, string], t: number, quieto: boolean) {
+function drawGlobo(c: C, x: number, y: number, calor: number, bocanada: boolean, colores: readonly [string, string], t: number, quieto: boolean) {
   const lleno = .86 + .14 * Math.min(1, calor * 1.5), balanceo = quieto ? 0 : Math.sin(t * 1.8 + x / 90) * 2, cx = x + CESTA / 2 + balanceo, w = 66 * lleno, cy = y - 62 - TELA * .52, alto = TELA * .56 * lleno;
   c.strokeStyle = TINTA; c.lineJoin = "round";
   c.lineWidth = 3;
@@ -27,11 +27,27 @@ function drawGlobo(c: C, x: number, y: number, calor: number, colores: readonly 
   if (calor <= 0) { c.fillStyle = "#2f1d3333"; gota(); c.fill(); }
   c.restore();
   gota(); c.lineWidth = 4; c.stroke();
-  if (calor > 0) dibujarFuego(c, cx, y - 54, 9 + Math.min(1, calor) * 5, t, quieto);
+  if (bocanada) drawBocanada(c, cx, y - 58, t, quieto);
+  else if (calor > 0) dibujarFuego(c, cx, y - 54, 12, t, quieto);
   // La cesta: el borde es lo que se pisa.
   c.fillStyle = "#a5683a"; c.beginPath(); c.roundRect(x + 4, y + 2, CESTA - 8, 32, [4, 4, 14, 14]); c.fill(); c.lineWidth = 4; c.stroke();
   c.fillStyle = "#7f4b28"; for (let k = 16; k < CESTA - 12; k += 16) c.fillRect(x + k, y + 12, 4, 18);
   c.fillStyle = "#e3a968"; c.beginPath(); c.roundRect(x, y, CESTA, 11, 5); c.fill(); c.lineWidth = 3; c.stroke();
+}
+
+/** La bocanada de dragona: un chorro de fuego hacia arriba que se abre dentro de la tela. */
+function drawBocanada(c: C, x: number, y: number, t: number, quieto: boolean) {
+  const baila = (k: number) => quieto ? 0 : Math.sin(t * 22 + k) * 5, alto = 104 + baila(0) * 1.6;
+  for (const [escala, color] of [[1.14, TINTA], [1, "#ff6a2c"], [.7, "#ffab2e"], [.4, "#fff0a0"]] as const) {
+    const w = 31 * escala, h = alto * (.42 + escala * .58);
+    c.fillStyle = color; c.beginPath(); c.moveTo(x - 5 * escala, y + 4);
+    c.bezierCurveTo(x - w * .5, y - h * .3, x - w * 1.3, y - h * .5, x - w + baila(1), y - h * .8);
+    c.quadraticCurveTo(x - w * .5, y - h * .72, x - w * .34 + baila(2), y - h);
+    c.quadraticCurveTo(x, y - h * .8, x + w * .4 + baila(3), y - h * 1.04);
+    c.quadraticCurveTo(x + w * .5, y - h * .74, x + w + baila(4), y - h * .78);
+    c.bezierCurveTo(x + w * 1.3, y - h * .5, x + w * .5, y - h * .3, x + 5 * escala, y + 4);
+    c.closePath(); c.fill();
+  }
 }
 
 /** El aro dorado: aquí se sopla de lejos. */
@@ -56,7 +72,9 @@ export function drawVolcan(c: C, caminos: readonly GloboIsla[], braseros: readon
     if (desde >= 0) dibujarFuego(c, x, y - 8, 17, t, quieto);
     else drawAro(c, x, y, 30, t);
   });
-  estado.globos.forEach(({ x, y, calor }, i) => { if (!seVe(x)) return; drawGlobo(c, x, y, calor, TELAS[i % TELAS.length], t, quieto); if (caminos[i].lejos && calor <= 0) drawAro(c, x + CESTA / 2, y - 62 - TELA * .5, 46, t); });
+  estado.globos.forEach(({ x, y, calor: deLejos }, i) => { if (!seVe(x)) return;
+    const bocanada = estado.bocanada === i, calor = bocanada ? 1 : deLejos;
+    drawGlobo(c, x, y, calor, bocanada, TELAS[i % TELAS.length], t, quieto); if (caminos[i].lejos && calor <= 0) drawAro(c, x + CESTA / 2, y - 62 - TELA * .5, 46, t); });
   for (const llama of estado.llamas) dibujarFuego(c, llama.x, llama.y, 12, t, quieto);
   c.restore();
 }

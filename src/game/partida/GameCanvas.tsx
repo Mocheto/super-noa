@@ -471,7 +471,7 @@ export function GameCanvas({ level, hud, running, onLoseLife, onComplete, onBoss
         const index = level.skyLifts?.findIndex((lift) => lift.id === standingOnSkyLift) ?? -1;
         if (index >= 0) player.y += liftPlatforms[index].y - previousLiftPlatforms[index].y;
       }
-      if (globos) moverGlobos(caminosGlobo, globos, player, delta);
+      if (globos) moverGlobos(caminosGlobo, globos, player, input.shoot || pad.shoot, delta);
       const platforms = [...getMechanicPlatforms(level, levelAge), ...supports, ...liftPlatforms];
       if (explore) platforms.push(...shortcutWalls(level, explore));
       const delTramo = level.transformacion && transformacion ? solidosDelTramo(level.transformacion, transformacion) : isla && roer ? quesosEnteros(isla.quesos, roer) : globos ? solidosDelVolcan(braseros, globos) : [];
@@ -525,11 +525,12 @@ export function GameCanvas({ level, hud, running, onLoseLife, onComplete, onBoss
       }
       // En su isla basta con mantenerlo pulsado: sopla una llama tras otra.
       if (globos && (input.shootQueued || shoot) && shootCooldown === 0) {
-        if (soplarEnElVolcan(globos, player)) callbacksRef.current.playSound("checkpoint");
+        // En un globo es una bocanada seguida hacia arriba: suena una vez al empezar.
+        if (soplarEnElVolcan(globos, player) || !previousShoot) callbacksRef.current.playSound("yarn");
         shootCooldown = 0.35;
         player.shootFx = 0.24;
-        callbacksRef.current.playSound("yarn");
       }
+      if (globos && globos.bocanada >= 0) player.shootFx = 0.24;
       const pulsaRoer = Boolean(input.shootQueued) || (shoot && !previousShoot);
       input.shootQueued = false;
       previousShoot = shoot;

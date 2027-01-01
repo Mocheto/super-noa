@@ -8,15 +8,17 @@ import { cajaDeLlama, esPared, type Llama } from "./transformacion.ts";
 export const CESTA = 96, TELA = 150;
 /** Segundos que vuela una llama: llega a la otra orilla, no más allá. */
 const VUELO = 1.6;
-/** Segundos de calor de cada llama y los que guarda como mucho; y cuánto sube y baja por segundo. */
-const SOPLO = 1.1, CALOR_MAXIMO = 2.6, SUBE = 130, BAJA = 62;
+/** Cuánto sube y baja por segundo, y lo que tarda en cambiar de idea: flota, pero responde. */
+const SUBE = 150, BAJA = 90, TIRON = 420;
+/** Lo que dura el calor de una llama que llega de lejos. */
+const DE_LEJOS = .5;
 
-export type Globo = { /** De 0, frío y en su sitio, a 1, al final de su camino. */ p: number; calor: number; x: number; y: number };
-export type EstadoGlobos = { globos: Globo[]; encendidos: number[]; llamas: Llama[] };
-export type SucesoGlobos = "sube" | "brasero" | "globo";
+export type Globo = { /** De 0, frío y en su sitio, a 1, al final de su camino. */ p: number; calor: number; /** Velocidad por su camino. */ v: number; x: number; y: number };
+export type EstadoGlobos = { globos: Globo[]; encendidos: number[]; llamas: Llama[]; /** El globo que Noa calienta ahora con su bocanada, o -1. */ bocanada: number };
+export type SucesoGlobos = "brasero" | "globo";
 
 export const crearGlobos = (globos: readonly GloboIsla[], braseros: readonly BraseroIsla[]): EstadoGlobos =>
-  ({ globos: globos.map(({ x, y }) => ({ p: 0, calor: 0, x, y })), encendidos: braseros.map(() => -1), llamas: [] });
+  ({ globos: globos.map(({ x, y }) => ({ p: 0, calor: 0, v: 0, x, y })), encendidos: braseros.map(() => -1), llamas: [], bocanada: -1 });
 
 /** En qué globo está de pie, o -1. */
 export const globoDe = (player: Player, estado: EstadoGlobos) => player.grounded
@@ -25,14 +27,18 @@ export const globoDe = (player: Player, estado: EstadoGlobos) => player.grounded
 /** Lo que calienta una llama que llega de lejos: la tela y la cesta. */
 const cajaDelGlobo = ({ x, y }: Globo): Rect => ({ x: x + 6, y: y - TELA - 40, width: CESTA - 12, height: TELA + 76 });
 
-/** Mueve los globos, con Noa encima si va en uno. Antes de mover a Noa. */
-export function moverGlobos(caminos: readonly GloboIsla[], estado: EstadoGlobos, player: Player, delta: number) {
+/** Mueve los globos, con Noa encima si va en uno: con el botón pulsado le da calor y avanza; al soltar se enfría y vuelve. Antes de mover a Noa. */
+export function moverGlobos(caminos: readonly GloboIsla[], estado: EstadoGlobos, player: Player, pulsa: boolean, delta: number) {
   const montada = globoDe(player, estado);
+  estado.bocanada = pulsa ? montada : -1;
   estado.globos.forEach((globo, i) => {
     const { x, y, hasta } = caminos[i], largo = Math.hypot(hasta.x - x, hasta.y - y);
     const antes = { x: globo.x, y: globo.y };
-    globo.p = Math.max(0, Math.min(1, globo.p + (globo.calor > 0 ? SUBE : -(caminos[i].baja ?? BAJA)) * delta / largo));
+    const quiere = estado.bocanada === i || globo.calor > 0 ? SUBE : -(caminos[i].baja ?? BAJA);
+    globo.v += Math.max(-TIRON * delta, Math.min(TIRON * delta, quiere - globo.v));
     globo.calor = Math.max(0, globo.calor - delta);
+    globo.p += globo.v * delta / largo;
+    if (globo.p <= 0 || globo.p >= 1) { globo.p = globo.p <= 0 ? 0 : 1; globo.v = 0; }
     globo.x = x + (hasta.x - x) * globo.p;
     globo.y = y + (hasta.y - y) * globo.p;
     if (montada === i) { player.x += globo.x - antes.x; player.y += globo.y - antes.y; }
@@ -45,14 +51,11 @@ export const solidosDelVolcan = (braseros: readonly BraseroIsla[], estado: Estad
   ...braseros.flatMap(({ reja }, i): Platform[] => reja && estado.encendidos[i] < 0 ? [{ ...reja, kind: "puzzle-block" }] : []),
 ];
 
-/** Sopla hacia delante; si va en un globo, además lo calienta. */
-export function soplarEnElVolcan(estado: EstadoGlobos, player: Player): SucesoGlobos | null {
+/** A pie sopla hacia delante. En un globo la bocanada va hacia arriba y la lleva `moverGlobos`. */
+export function soplarEnElVolcan(estado: EstadoGlobos, player: Player): boolean {
+  if (globoDe(player, estado) >= 0) return false;
   estado.llamas.push({ x: player.x + player.width / 2, y: player.y + 22, v: player.facing * 430, vida: VUELO });
-  const globo = estado.globos[globoDe(player, estado)];
-  if (!globo) return null;
-  const frio = globo.calor === 0;
-  globo.calor = Math.min(CALOR_MAXIMO, globo.calor + SOPLO);
-  return frio ? "sube" : null;
+  return true;
 }
 
 /** Las llamas: encienden braseros, calientan los globos del aro dorado en los que no va Noa y se apagan en las paredes. */
@@ -73,7 +76,7 @@ export function avanzarLlamas(caminos: readonly GloboIsla[], braseros: readonly 
       if (llama.vida <= 0 || i === suyo || !caminos[i].lejos || !rectanglesOverlap(caja, cajaDelGlobo(globo))) return;
       llama.vida = 0;
       if (globo.calor === 0) sucesos.push("globo");
-      globo.calor = Math.min(CALOR_MAXIMO, globo.calor + SOPLO);
+      globo.calor = DE_LEJOS;
     });
     if (solidos.some((solido) => esPared(solido) && rectanglesOverlap(caja, solido))) llama.vida = 0;
   }

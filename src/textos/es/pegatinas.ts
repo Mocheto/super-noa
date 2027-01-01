@@ -260,6 +260,18 @@ export const pegatinas = {
     nombre: { rotulo: "CORONA DE QUESO", juntos: "Corona de queso" },
     pista: { juntos: "Está en el queso laberinto. Róelo para encontrarla." },
   },
+  "sticker-d-1": {
+    nombre: { rotulo: "GLOBO FELIZ", juntos: "Globo feliz" },
+    pista: { juntos: "Está en la repisa alta. Sube en el globo y salta hacia atrás." },
+  },
+  "sticker-d-2": {
+    nombre: { rotulo: "GUINDILLA PICANTE", juntos: "Guindilla picante" },
+    pista: { juntos: "Está en la repisa del piso de los dragones voladores. Salta desde el globo." },
+  },
+  "sticker-d-3": {
+    nombre: { rotulo: "DRAGON CON MOCOS", juntos: "Dragón con mocos" },
+    pista: { juntos: "Está en una repisa, al lado del primer brasero. Sube en el globo y salta." },
+  },
   "sticker-s-1": {
     nombre: { rotulo: "PLUMA CELESTE", juntos: "Pluma celeste" },
     pista: { juntos: "Sube con la primera columna de aire y salta a la nube de la derecha." },

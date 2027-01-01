@@ -135,7 +135,7 @@ export function pintarAntorcha(c: Lienzo, lamina: HTMLImageElement, x: number, y
 export const POSES_FORMA = { quieta: 0, correr: [1, 2, 3, 2], salto: 4, propia: 5 } as const;
 export const COLUMNAS_FORMA = 6, COLUMNAS_MAGO = 5;
 /** De píxeles de la lámina a unidades de la sala. */
-const ESCALA_FORMA: Record<FormaCaldero, number> = { raton: .152, abeja: .33, pinguina: .31, dragona: .335 };
+export const ESCALA_FORMA: Record<FormaCaldero, number> = { raton: .152, abeja: .33, pinguina: .31, dragona: .335 };
 /** Con los pies en el origen, mirando a la derecha. */
 export function pintarForma(c: Lienzo, lamina: HTMLImageElement, forma: FormaCaldero, pose: number) {
   if (!lista(lamina)) return;

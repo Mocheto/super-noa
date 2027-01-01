@@ -5,7 +5,7 @@ import { conTextos } from "../../textos/index.ts";
 type StickerDatos = {
   id: string;
   icon: PixelIconKind;
-  world: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19;
+  world: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 | 20;
 };
 export type StickerDefinition = StickerDatos & { name: string; hint: string };
 
@@ -72,10 +72,13 @@ const datosPegatinas: StickerDatos[] = [
   { id: "sticker-18-11", icon: "gem", world: 18 },
   { id: "sticker-18-12", icon: "sparkle", world: 18 },
   { id: "sticker-18-13", icon: "crown", world: 18 },
-  // El 19 es la isla de la ratoncita: no cuenta en ningún mundo del mapa.
+  // El 19 y el 20 son las islas de la ratoncita y la dragoncita: no cuentan en ningún mundo del mapa.
   { id: "sticker-r-1", icon: "apple", world: 19 },
   { id: "sticker-r-2", icon: "sparkle", world: 19 },
   { id: "sticker-r-3", icon: "crown", world: 19 },
+  { id: "sticker-d-1", icon: "sparkle", world: 20 },
+  { id: "sticker-d-2", icon: "gem", world: 20 },
+  { id: "sticker-d-3", icon: "crown", world: 20 },
   { id: "sticker-s-1", icon: "sparkle", world: 7 },
   { id: "sticker-s-2", icon: "crown", world: 7 },
   { id: "sticker-s-3", icon: "gem", world: 7 },
@@ -85,7 +88,7 @@ const datosPegatinas: StickerDatos[] = [
 export const todasLasPegatinas: StickerDefinition[] = datosPegatinas.map((pegatina) => conTextos(pegatina, {
   name: `pegatinas.${pegatina.id}.nombre.rotulo`, hint: `pegatinas.${pegatina.id}.pista.juntos`,
 }) as StickerDefinition);
-export const stickerCatalog = todasLasPegatinas.filter(({ world }) => (world !== 18 || funciones.taller) && (world !== 19 || funciones.islas));
+export const stickerCatalog = todasLasPegatinas.filter(({ world }) => (world !== 18 || funciones.taller) && (world < 19 || funciones.islas));
 
 export type StickerSprite = { src: string; column: 0 | 1 | 2 };
 /** Tres pegatinas por lámina: el Taller tiene una por cada tres pantallas (`world-18`, `world-18b`, `world-18c`…). */

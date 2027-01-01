@@ -1,7 +1,7 @@
 import { conTextos, existeClave } from "../../textos/index.ts";
 import { funciones } from "../comun/funciones.ts";
 import { datosCampana, datosAgua, datosIslas, datosTaller } from "./nivelesIndiceDatos.ts";
-import type { Level } from "../comun/types";
+import type { IslaId, Level } from "../comun/types";
 
 /**
  * Lo que la interfaz necesita saber de cada pantalla sin su geometría: identidad, mundo, ruta, guardián, desvíos,
@@ -67,15 +67,15 @@ export function conTaller(campana: readonly NivelResumenDatos[], taller: readonl
 
 /** Las pantallas de la campaña en el mismo orden que `levels`, más el taller si está encendido (`funciones.taller`). */
 export const nivelesCampana: NivelResumen[] = conTaller(datosCampana, funciones.taller ? datosTaller : []).map(conTextosDeResumen);
-/** La isla de la ratoncita no es un mundo del mapa, pero su gatito y sus pegatinas llevan número como los demás. */
-export const MUNDO_ISLA_RATONCITA = 19;
+/** Las islas no son mundos del mapa, pero sus gatitos y sus pegatinas llevan número como los demás. */
+export const MUNDO_DE_ISLA: Partial<Record<IslaId, number>> = { ratoncita: 19, dragoncita: 20 };
 /**
  * Las pantallas que hacen falta para la postal y el gatito de un mundo: hasta su guardián. Los pisos que se añaden
  * después (el Taller crece de tres en tres) no quitan lo ya ganado.
  */
 export function pantallasDeLaPostal(mundo: number): NivelResumen[] {
-  if (mundo === MUNDO_ISLA_RATONCITA) return funciones.islas ? nivelesIslas.filter(({ isla }) => isla?.id === "ratoncita") : [];
-  const suyas = nivelesCampana.filter(({ world }) => world === mundo), guardian = suyas.findIndex(({ boss }) => boss);
+  const suyas = mundo > 18 ? funciones.islas ? nivelesIslas.filter(({ isla }) => isla && MUNDO_DE_ISLA[isla.id] === mundo) : []
+    : nivelesCampana.filter(({ world }) => world === mundo), guardian = suyas.findIndex(({ boss }) => boss);
   return guardian < 0 ? suyas : suyas.slice(0, guardian + 1);
 }
 /** Todas las pantallas que se pueden guardar, también con el taller o las islas apagados: así su progreso no se borra. */

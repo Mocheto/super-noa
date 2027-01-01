@@ -59,6 +59,13 @@ test("el resumen y la geometría van juntos, y los objetos no se repiten", () =>
   }
 });
 
+test("cada pantalla de la dragoncita tiene su pegatina, con su lámina, y su arte existe", () => {
+  const suyas = islaLevels.filter(({ isla }) => isla?.id === "dragoncita").flatMap((nivel) => nivel.items.filter(({ kind }) => kind === "sticker").map(({ id }) => id));
+  assert.deepEqual(suyas, ["sticker-d-1", "sticker-d-2", "sticker-d-3"]);
+  assert.deepEqual(suyas.map((id) => getStickerSprite(id)), [0, 1, 2].map((column) => ({ src: "./assets/stickers/world-20-v1.webp", column })));
+  for (const ruta of ["atlases/isla-volcan-v1", "sprites/isla-dragon-v1", "stickers/world-20-v1", "sprites/world-cat-20-v1"]) assert.ok(existsSync(new URL(`../../../public/assets/${ruta}.webp`, import.meta.url)), ruta);
+});
+
 test("cada pantalla de la ratoncita tiene su pegatina, con su lámina, y el arte de la isla existe", () => {
   const existe = (ruta: string) => assert.ok(existsSync(new URL(`../../../public/${ruta.slice(2)}`, import.meta.url)), ruta);
   const suyas = islaLevels.filter(({ isla }) => isla?.id === "ratoncita").map((nivel) => nivel.items.filter(({ kind }) => kind === "sticker").map(({ id }) => id));

@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Dialog } from "./Dialog";
 import { CopiaDelProgreso } from "../progreso/CopiaDelProgreso";
 import type { Progress } from "../progreso/progress";
+import { UltimosErrores } from "./UltimosErrores";
 import { PuertaParaAdultos } from "./PuertaParaAdultos";
 import { t } from "../../textos";
 
@@ -53,6 +54,7 @@ export function VentanaAjustes({ musicVolume, effectsVolume, reduceMotion, touch
         <label htmlFor="tablon-activo"><strong>{t("adultos.tablon.ajuste")}</strong><small>{t("adultos.tablon.ajuste-ayuda")}</small></label></div>
       {puerta && <PuertaParaAdultos onPasa={() => { setPuerta(false); onTablonActivo(true); }} onCancelar={() => setPuerta(false)} />}
       <CopiaDelProgreso progress={progress} onSustituir={onSustituirProgreso} />
+      <UltimosErrores />
       <p className="settings-help"><strong>{t("adultos.app.teclado")}</strong> {t("adultos.app.flechas-o-a-d")} <strong>{t("adultos.app.mando")}</strong> {t("adultos.app.cruceta-o-palanca-para")}</p>
       <button className="pixel-button primary" type="button" onClick={onClose}>{t("adultos.app.listo")}</button>
     </Dialog>

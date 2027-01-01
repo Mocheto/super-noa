@@ -47,6 +47,7 @@ import { useAjustes } from "./game/interfaz/useAjustes";
 import { useProgreso } from "./game/progreso/useProgreso";
 import { conReloj, partidaInicial, pasoDePartida, VIDAS, type AccionPartida } from "./game/partida/partidaEstado";
 import { useVentanas } from "./game/interfaz/useVentanas";
+import { apuntarPantalla } from "./game/interfaz/registroErrores";
 import { PRECARGAS, VentanaAjustes, VentanaAlbum, VentanaAyuda, VentanaCompletada, VentanaCreditos, VentanaFinal, VentanaOtraOportunidad, VentanaTablon } from "./game/interfaz/ventanasDiferidas";
 const AvionetaGame = lazy(() => import("./game/minijuegos/AvionetaGame").then((module) => ({ default: module.AvionetaGame })));
 
@@ -142,6 +143,8 @@ export default function App() {
   const audioMessage = useMusicaDeFondo(musicaDePantalla(screen, activeLevel, { shopActive: partida.enTienda, paused, muted, musicVolume, starActive }));
 
   useEffect(() => { screenRef.current = screen; }, [screen]);
+  const conNivel = screen === "game" || screen === "boss";
+  useEffect(() => { apuntarPantalla(conNivel ? `${screen} ${displayedLevel.id}` : screen); }, [conNivel, screen, displayedLevel.id]);
   // Con el navegador en reposo se adelantan las ventanas que se pueden abrir desde aquí, para que no esperen.
   useEffect(() => {
     const precargar = PRECARGAS[screen];

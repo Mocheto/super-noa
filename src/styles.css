@@ -525,6 +525,9 @@ dialog.modal-backdrop::backdrop { background: transparent; }
 .copia-resumen { width: 100%; border-collapse: collapse; }
 .copia-resumen th, .copia-resumen td { border-bottom: 2px solid #e0cfe6; padding: 6px 4px; text-align: left; }
 .copia-aviso { font-weight: 600; }
+.errores-lista { display: grid; gap: 8px; max-height: 180px; margin: 0; padding: 0; overflow-y: auto; list-style: none; font-size: 14px; }
+.errores-lista li { display: grid; overflow-wrap: anywhere; }
+.errores-texto { width: 100%; box-sizing: border-box; }
 .settings-help { border-left: 5px solid #e2b351; padding-left: 10px; line-height: 1.4; }
 .completion-medals { display: flex; flex-wrap: wrap; justify-content: center; gap: 7px; margin: 17px 0; }
 .completion-medals span { border: 2px solid #aaa0ae; padding: 6px 8px; color: #827887; background: #eee9e8; font-size: .76rem; font-weight: 900; }

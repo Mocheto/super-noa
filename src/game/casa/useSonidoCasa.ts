@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef } from "react";
 import { crearNana, volumenNana, type Nana } from "./casaNana";
 import { crearSonidoCasa, type SonidoCasa } from "./casaSonido";
 import { esDeNoche } from "./casa";
@@ -42,5 +42,12 @@ export function useSonidoCasa({ muted, effectsVolume, musicVolume, bano, buenasN
   }, [muted, musicVolume, noche, bano, buenasNoches, lluvia, enBosque]);
   /** El primer toque en la casa despierta el audio y empieza la nana. */
   const despertar = () => { sonidoRef.current?.despertar(); nanaRef.current?.empezar(); };
-  return { sonidoRef, despertar };
+  // Estables: la madriguera y la pecera los usan en sus propios efectos.
+  /** Sonidos de la pasta y de los bichitos al cepillar los dientes. */
+  const sonarCepillado = useCallback((sonido: Parameters<SonidoCasa["cepillado"]>[0]) => sonidoRef.current?.cepillado(sonido), []);
+  /** Sonidos de la madriguera: bajar y subir, zanahoria, caricia, juegos y los de «Buscar a los conejos». */
+  const sonarConejos = useCallback((sonido: Parameters<SonidoCasa["conejos"]>[0]) => sonidoRef.current?.conejos(sonido), []);
+  /** Sonidos de la pecera: burbujas, ñam, chapoteo, el globo y la luz. */
+  const sonarPecera = useCallback((sonido: Parameters<SonidoCasa["pecera"]>[0]) => sonidoRef.current?.pecera(sonido), []);
+  return { sonidoRef, despertar, sonarCepillado, sonarConejos, sonarPecera };
 }

@@ -3,8 +3,8 @@
  * se dibujan en `tallerArte.ts`; el fuego, las luces, las pompas y las chispas, por código.
  */
 import { lista, pintarAntorcha, pintarBloque, pintarCara, pintarFondo, pintarForma, pintarHielo, pintarMago, pintarOlla, pintarPared, pintarPieza, pintarRepisa, pintarSuelo, POSES_FORMA, POSES_MAGO, type LaminasTaller } from "./tallerArte.ts";
-import { ESCONDITES, ganado, type EstadoMago, type Escondite } from "./magoPuf.ts";
-import { ALTO_BASE, pompasPuestas, repisasPuestas, SUELO, totalLuces, VIDA_LLAMA, type EstadoSala, type Forma, type FormaCaldero, type SalaTaller } from "./taller.ts";
+import { ganado, sitioDe, type EstadoMago, type Escondite, type TipoEscondite, type TorreDelMago } from "./magoPuf.ts";
+import { ALTO_BASE, pompasPuestas, repisaEn, repisasPuestas, SUELO, totalLuces, VIDA_LLAMA, type EstadoSala, type Forma, type FormaCaldero, type Repisa, type SalaTaller } from "./taller.ts";
 import type { Rect } from "../comun/types";
 
 export type ArteTaller = { hoja: HTMLImageElement; salto: HTMLImageElement; taller: LaminasTaller; objetos: HTMLImageElement; pegatinas?: HTMLImageElement; columna: number };
@@ -105,6 +105,18 @@ function dibujarPompas(c: Lienzo, { x, y, width, height }: Rect, encendida: bool
   c.restore();
 }
 
+/** Una bandeja voladora: el camino, de puntos, y ella con sus dos alitas. Quieto el movimiento, sigue yendo y viniendo sin aletear. */
+function dibujarBandeja(c: Lienzo, laminas: LaminasTaller, repisa: Repisa, aletea: boolean, t: number) {
+  const { x, y, width } = repisaEn(repisa, t), desdeX = repisa.x + width / 2, desdeY = repisa.y + 10, largoX = repisa.va?.x ?? 0, largoY = repisa.va?.y ?? 0;
+  const puntos = Math.round(Math.hypot(largoX, largoY) / 30);
+  for (let n = 0; n <= puntos; n++) ovalo(c, desdeX + largoX * n / puntos, desdeY + largoY * n / puntos, n % puntos ? 3 : 7, n % puntos ? 3 : 7, "#fff6e3a0", null);
+  for (const lado of [-1, 1]) {
+    c.save(); c.translate(x + width / 2 + lado * (width / 2 - 6), y + 8); c.rotate(lado * (-.45 + (aletea ? Math.sin(t * 9) * .25 : 0)));
+    ovalo(c, lado * 15, 0, 17, 8, "#fff6e3"); ovalo(c, lado * 12, 6, 11, 6, "#e9dcff"); c.restore();
+  }
+  pintarRepisa(c, laminas.terreno, { ...repisa, x, y }, true);
+}
+
 /** Segundos que Noa sigue soplando después de echar una llama. */
 const SOPLA = .28;
 function poseDe(sala: SalaTaller, s: EstadoSala, t: number): number {
@@ -141,9 +153,9 @@ function dibujarPuerta(c: Lienzo, piezas: HTMLImageElement, sala: SalaTaller, s:
 }
 
 /** Lo que mide el mago de pie en cada escondite. En el agujero solo cabe agachado y pequeño. */
-const ALTO_MAGO: Record<Escondite, number> = { nido: 78, agujero: 34, burbuja: 64, cueva: 72 };
-function dibujarEscondite(c: Lienzo, laminas: LaminasTaller, sitio: Escondite, t: number, humo: boolean, quieto: boolean) {
-  const { x, y } = ESCONDITES[sitio], alto = ALTO_MAGO[sitio], bota = quieto || sitio === "burbuja" ? 0 : Math.abs(Math.sin(t * 5)) * (sitio === "agujero" ? 2 : 6);
+const ALTO_MAGO: Record<TipoEscondite, number> = { nido: 78, agujero: 34, burbuja: 64, cueva: 72 };
+function dibujarEscondite(c: Lienzo, laminas: LaminasTaller, torre: TorreDelMago, escondite: Escondite, t: number, humo: boolean, quieto: boolean) {
+  const { tipo: sitio, x, y } = sitioDe(torre, escondite), alto = ALTO_MAGO[sitio], bota = quieto || sitio === "burbuja" ? 0 : Math.abs(Math.sin(t * 5)) * (sitio === "agujero" ? 2 : 6);
   const flota = quieto || sitio !== "burbuja" ? 0 : Math.sin(t * 2) * 5, pies = sitio === "burbuja" ? y + 32 + flota : y - bota;
   c.globalAlpha = humo ? .42 : 1;
   // Un halo claro: el mago y su torre son del mismo morado.
@@ -160,10 +172,10 @@ function dibujarEscondite(c: Lienzo, laminas: LaminasTaller, sitio: Escondite, t
 /** El mago deja un escondite: con las manos arriba si lo han pillado, o corriendo si se escapa. */
 export type Despedida = { sitio: Escondite; pillado: boolean; vida: number };
 export const SEGUNDOS_DESPEDIDA = .9;
-function dibujarDespedida(c: Lienzo, laminas: LaminasTaller, { sitio, pillado, vida }: Despedida, quieto: boolean) {
-  const { x, y } = ESCONDITES[sitio], hecho = 1 - vida / SEGUNDOS_DESPEDIDA;
+function dibujarDespedida(c: Lienzo, laminas: LaminasTaller, torre: TorreDelMago, { sitio, pillado, vida }: Despedida, quieto: boolean) {
+  const { tipo, x, y } = sitioDe(torre, sitio), hecho = 1 - vida / SEGUNDOS_DESPEDIDA;
   c.globalAlpha = Math.min(1, vida * 3);
-  pintarMago(c, laminas.mago, x + (pillado || quieto ? 0 : hecho * 90), y + (sitio === "burbuja" ? 32 : 0) - (pillado && !quieto ? Math.sin(hecho * Math.PI) * 26 : 0), ALTO_MAGO[sitio], pillado ? POSES_MAGO.susto : POSES_MAGO.huye);
+  pintarMago(c, laminas.mago, x + (pillado || quieto ? 0 : hecho * 90), y + (tipo === "burbuja" ? 32 : 0) - (pillado && !quieto ? Math.sin(hecho * Math.PI) * 26 : 0), ALTO_MAGO[tipo], pillado ? POSES_MAGO.susto : POSES_MAGO.huye);
   c.globalAlpha = 1;
 }
 
@@ -209,7 +221,7 @@ export function pintarTaller(c: Lienzo, { sala, noa: s, camara, vista, arte, chi
     const puesta = !repisa.con || hecha(repisa.con);
     c.save();
     if (!puesta) c.globalAlpha = .3;
-    pintarRepisa(c, taller.terreno, repisa, Boolean(repisa.con));
+    if (repisa.va) dibujarBandeja(c, taller, repisa, puesta && !quieto, t); else pintarRepisa(c, taller.terreno, repisa, Boolean(repisa.con));
     c.restore();
   }
   for (const columna of sala.pompas) dibujarPompas(c, columna, !columna.con || hecha(columna.con), quieto ? 0 : t);
@@ -234,8 +246,11 @@ export function pintarTaller(c: Lienzo, { sala, noa: s, camara, vista, arte, chi
     if (hecha(`a${i}`)) llama(c, x, y, 22, quieto ? 0 : t);
   });
   dibujarPuerta(c, taller.piezas, sala, s, quieto ? 0 : t);
-  if (mago) { if (mago.humo) dibujarEscondite(c, taller, mago.humo, t, true, quieto); if (!ganado(mago)) dibujarEscondite(c, taller, mago.sitio, t, false, quieto); }
-  if (despedida) dibujarDespedida(c, taller, despedida, quieto);
+  if (mago) {
+    for (const humo of mago.humos) dibujarEscondite(c, taller, mago.torre, humo, t, true, quieto);
+    if (!ganado(mago)) dibujarEscondite(c, taller, mago.torre, mago.sitio, t, false, quieto);
+    if (despedida) dibujarDespedida(c, taller, mago.torre, despedida, quieto);
+  }
   for (const caldero of s.calderos) dibujarCaldero(c, taller, caldero, t, s.forma === "noa" && t > 8, quieto);
   for (const { x, y, forma } of sala.carteles) if (!tapada(forma, sala, s, x)) { ovalo(c, x, y, 24, 24, "#fff6e3"); pintarCara(c, taller.calderos, forma, x, y, 36); }
   for (const item of sala.items) {

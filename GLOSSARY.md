@@ -89,7 +89,11 @@ Cada una de las luces de una puerta que se encienden al resolver algo de la sala
 _Avoid_: Llave, cerrojo
 
 **Mago Puf**:
-Guardián del Taller de las Pociones. Se esconde por su torre y hay que pillarlo con la forma que llega a cada escondite.
+Guardián del Taller de las Pociones. Se esconde por su torre y hay que pillarlo con la forma que llega a cada escondite. Vuelve en la 18-9 y en la 18-13, cada vez en una torre más alta y con más trucos.
+
+**Bandeja voladora**:
+Repisa con alas del Taller de las Pociones que va y vuelve por un camino de puntos y lleva a Noa con cualquier forma.
+_Avoid_: Plataforma móvil, ascensor
 
 ## Encargos y puesto de manzanas
 

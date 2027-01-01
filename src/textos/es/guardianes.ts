@@ -93,4 +93,14 @@ export const guardianes = {
     presentacion: { juntos: "El guardián del taller quiere jugar al escondite por su torre." },
     reto: { juntos: "Píllalo siempre sin tocar su doble de humo para conseguir su marco de pociones." },
   },
+  "mago-puf-2": {
+    nombre: { rotulo: "PUF OTRA VEZ", juntos: "Mago Puf, otra vez" },
+    presentacion: { juntos: "El Mago Puf quiere la revancha en la torre de las pompas." },
+    reto: { juntos: "Píllalo en la torre de las pompas sin tocar ningún doble de humo para conseguir su segundo marco." },
+  },
+  "mago-puf-3": {
+    nombre: { rotulo: "EL GRAN PUF", juntos: "El gran Mago Puf" },
+    presentacion: { juntos: "El Mago Puf se esconde en su torre más alta." },
+    reto: { juntos: "Píllalo en su torre alta sin tocar ningún doble de humo para conseguir su tercer marco." },
+  },
 } as const;

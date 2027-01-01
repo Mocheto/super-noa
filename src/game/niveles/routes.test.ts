@@ -34,5 +34,5 @@ test("la ruta normal evita el agua y la laguna vuelve al bosque de los jabalíes
   assert.equal(nextLevelIndex(levels[levelIndex("15-3")]), levelIndex("16-1"));
   assert.equal(nextLevelIndex(levels[levelIndex("16-3")]), levelIndex("17-1"));
   assert.equal(campaignLevels[campaignUnlockIndex(campaignLevels.find(({ id }) => id === "17-3")!)].id, "18-1");
-  assert.equal(campaignLevels.at(-1)!.id, "18-9");
+  assert.equal(campaignLevels.at(-1)!.id, "18-13");
 });

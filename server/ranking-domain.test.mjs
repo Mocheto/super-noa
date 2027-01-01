@@ -22,10 +22,10 @@ test("acepta únicamente totales posibles del progreso", () => {
   assert.deepEqual(validateProgress({ world: 17, completedLevels: 45, stickers: 51, bossChallenges: 17 }), {
     world: 17, campaignWorld: 15, completedLevels: 45, stickers: 51, bossChallenges: 17,
   });
-  assert.deepEqual(validateProgress({ world: 18, completedLevels: 54, stickers: 60, bossChallenges: 18 }), {
-    world: 18, campaignWorld: 16, completedLevels: 54, stickers: 60, bossChallenges: 18,
+  assert.deepEqual(validateProgress({ world: 18, completedLevels: 58, stickers: 64, bossChallenges: 20 }), {
+    world: 18, campaignWorld: 16, completedLevels: 58, stickers: 64, bossChallenges: 20,
   });
-  assert.equal(validateProgress({ world: 19, completedLevels: 54, stickers: 60, bossChallenges: 18 }), null);
+  assert.equal(validateProgress({ world: 19, completedLevels: 58, stickers: 64, bossChallenges: 20 }), null);
   assert.equal(validateProgress({ world: 1.5, completedLevels: 2, stickers: 3, bossChallenges: 4 }), null);
 });
 

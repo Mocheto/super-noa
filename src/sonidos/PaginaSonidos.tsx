@@ -123,7 +123,7 @@ export function PaginaSonidos() {
     const nota = notas[id] ?? {};
     const sonido = rotuloDe(id);
     return <li key={id} className={`sonido${suena === id ? " is-sonando" : ""}`}>
-      <button type="button" className="sonido-letra" aria-label={t("adultos.sonidos.oir", { sonido })} disabled={grabando !== null} onClick={() => void oir([id])}>{sonido}</button>
+      <button type="button" className={`sonido-letra${id.startsWith("guia-") ? " is-frase" : ""}`} aria-label={t("adultos.sonidos.oir", { sonido })} disabled={grabando !== null} onClick={() => void oir([id])}>{sonido}</button>
       <div className="sonido-marcas">
         {(["bien", "cambiar"] as const).map((estado) => <button key={estado} type="button" className={`sonido-${estado}`} aria-pressed={nota.estado === estado}
           onClick={() => anotar(id, { estado: nota.estado === estado ? undefined : estado })}>{t(`adultos.sonidos.${estado}`)}</button>)}

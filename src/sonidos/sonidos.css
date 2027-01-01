@@ -18,6 +18,7 @@ body { margin: 0; }
 .sonido { display: grid; gap: 0.5rem; padding: 0.6rem; border-radius: 14px; background: #ffe3a3; }
 .sonido.is-sonando { background: #ffc23d; }
 .sonidos .sonido-letra { min-height: 88px; padding: 0 0.25rem; font-size: 2rem; }
+.sonidos .sonido-letra.is-frase { font-size: 1.15rem; }
 .sonido-marcas { display: grid; grid-template-columns: 1fr 1fr; gap: 0.4rem; }
 .sonidos .sonido-marcas button { padding: 0.5rem 0.2rem; }
 .sonidos .sonido-bien[aria-pressed="true"] { background: #2f6b2b; color: #fff; }

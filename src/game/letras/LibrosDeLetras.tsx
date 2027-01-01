@@ -6,7 +6,7 @@ import { Ventana } from "../interfaz/Ventana";
 import type { SoundKind } from "../partida/GameCanvas";
 import { JuegoDeLetras } from "./JuegoDeLetras";
 import { JUEGOS, JUEGOS_COMUNES, LIBROS, LIBROS_PRONTO, marcaDe, type JuegoId, type Libro } from "./libros";
-import { callar } from "./voz";
+import { callar, decir } from "./voz";
 import "./letras.css";
 
 type Props = {
@@ -28,6 +28,17 @@ export function LibrosDeLetras({ hechos, muted, playSound, onHecho, onVolver }: 
   const [vuelta, setVuelta] = useState(0);
   const [acabado, setAcabado] = useState(false);
   useEffect(() => callar, []);
+  // En silencio no guía la voz; dentro de un juego queda el altavoz.
+  const enLaBalda = !libro;
+  useEffect(() => {
+    if (muted || !enLaBalda) return;
+    const espera = window.setTimeout(() => void decir("guia-balda"), 350);
+    return () => window.clearTimeout(espera);
+  }, [enLaBalda, muted]);
+  const abrir = (este: Libro) => {
+    setLibro(este);
+    if (!muted) void decir([`guia-${este.id}`, "guia-libro"]);
+  };
 
   const jugar = (cual: JuegoId) => { setJuego(cual); setAcabado(false); setVuelta((antes) => antes + 1); };
   const alLibro = () => { callar(); setJuego(null); setAcabado(false); };
@@ -36,6 +47,7 @@ export function LibrosDeLetras({ hechos, muted, playSound, onHecho, onVolver }: 
     playSound("goal");
     onHecho(marcaDe(libro.id, juego));
     setAcabado(true);
+    if (!muted) void decir("guia-premio", 500);
   };
 
   if (libro && juego) return <section className="letras" style={{ "--libro": libro.color } as CSSProperties}>
@@ -61,7 +73,7 @@ export function LibrosDeLetras({ hechos, muted, playSound, onHecho, onVolver }: 
           <span className={`letras-estrella${hecho(libro, cual) ? " is-hecha" : ""}`}><Pictograma nombre="estrella" /></span>
         </button>)}
       </div>
-      <Boton className="letras-vuelve" clave="letras.libros.vuelve.rotulo" data-gamepad-back onClick={() => setLibro(null)} />
+      <Boton className="letras-vuelve" clave="letras.libros.vuelve.rotulo" data-gamepad-back onClick={() => { callar(); setLibro(null); }} />
     </section>;
   }
 
@@ -72,7 +84,7 @@ export function LibrosDeLetras({ hechos, muted, playSound, onHecho, onVolver }: 
         const n = JUEGOS.filter((cual) => hecho(este, cual)).length;
         const nombre = tClave(`letras.libros.${este.id}.rotulo`);
         return <button key={este.id} type="button" className="letras-tapa texto-noa" style={{ "--libro": este.color } as CSSProperties} data-gamepad-default={puesto === 0 || undefined}
-          aria-label={t("letras.libros.abrir.oculto", { libro: nombre, n, total: JUEGOS.length })} onClick={() => setLibro(este)}>
+          aria-label={t("letras.libros.abrir.oculto", { libro: nombre, n, total: JUEGOS.length })} onClick={() => abrir(este)}>
           <span className="letras-tapa-dibujo" aria-hidden="true">{este.tapa}</span>{nombre}
           <span className="letras-tapa-letras">{este.letras.join(" ").toUpperCase()}</span>
           <span className="letras-tapa-estrellas"><Pictograma nombre="estrella" />{n}/{JUEGOS.length}</span>

@@ -69,6 +69,14 @@ test("todos los juegos de todos los libros tienen rondas con una sola respuesta 
   }
 });
 
+test("la voz guía en cada libro y cada juego, y al acertar dice la letra y su palabra", () => {
+  const conocidos = new Set<string>(todosLosSonidos);
+  for (const sitio of [...LIBROS.map(({ id }) => id), ...JUEGOS]) assert.ok(conocidos.has(`guia-${sitio}`), sitio);
+  for (const libro of LIBROS) for (const juego of ["empieza", "inicial", "perdido"] as const) for (const ronda of rondasDe(libro, juego)) {
+    assert.ok(ronda.tipo === "elegir" && ronda.alAcertar.length === 2 && ronda.alAcertar[1].startsWith("palabra-"), juego);
+  }
+});
+
 test("el trazo avanza siguiendo el dedo, no a saltos ni por otro lado", () => {
   for (const libro of LIBROS) for (const letra of libro.letras) for (const puntos of trazosDe(letra)) {
     let llegado = 0;

@@ -10,13 +10,20 @@ import { TrazarLetra } from "./TrazarLetra";
 import { callar, decir } from "./voz";
 
 type Props = { libro: Libro; juego: JuegoId; muted: boolean; playSound: (kind: SoundKind) => void; onAcabar: () => void; onSalir: () => void };
-type PropsRonda<T extends Ronda["tipo"]> = { ronda: Extract<Ronda, { tipo: T }>; decirAlgo: (id: SonidoId) => void; playSound: (kind: SoundKind) => void; onBien: () => void };
+type PropsRonda<T extends Ronda["tipo"]> = { ronda: Extract<Ronda, { tipo: T }>; decirAlgo: (...ids: SonidoId[]) => void; playSound: (kind: SoundKind) => void; /** Con lo que se dice al acertar. */ onBien: (...ids: readonly SonidoId[]) => void };
 
 /** Lo que se queda a la vista lo acertado antes de la ronda siguiente. */
 const CELEBRA_MS = 1700;
+/** La voz no pisa el efecto de acertar: una vocal dura lo mismo y no se oiría. */
+const TRAS_EL_EFECTO_MS = 450;
+/** Si la voz no acaba, se sigue igual. */
+const CELEBRA_MAXIMO_MS = 6000;
 const FALLOS_CON_AYUDA = 2;
 
 const rotuloDeLetra = (letra: string) => tClave(`letras.sonidos.${sonidoDeLetra(letra)}.rotulo`);
+const guiaDe = (juego: JuegoId, ronda: Ronda): SonidoId => ronda.tipo === "trazar" && !ronda.guia ? "guia-sola" : `guia-${juego}`;
+const sonidoDe = (opcion: Opcion) => "letra" in opcion ? sonidoDeLetra(opcion.letra) : sonidoDePalabra(opcion.palabra);
+const pausa = (ms: number) => new Promise((seguir) => window.setTimeout(seguir, ms));
 const nombreDe = (opcion: Opcion) => "letra" in opcion ? rotuloDeLetra(opcion.letra) : escrita(opcion.palabra);
 
 /** Un juego de un libro, ronda a ronda: sin reloj ni vidas; fallar solo quita de en medio lo que no era. */
@@ -25,38 +32,40 @@ export function JuegoDeLetras({ libro, juego, muted, playSound, onAcabar, onSali
   const [puesto, setPuesto] = useState(0);
   const [bien, setBien] = useState(false);
   const ronda = rondas[puesto];
-  const siguiente = useRef(0);
-  useEffect(() => () => { window.clearTimeout(siguiente.current); callar(); }, []);
-  // Al empezar cada ronda suena sola; en silencio, solo si se pide con el altavoz.
+  const vivo = useRef(false);
+  useEffect(() => { vivo.current = true; return () => { vivo.current = false; callar(); }; }, []);
+  const guia = guiaDe(juego, ronda);
+  const pregunta = useCallback(() => void decir(ronda.voz ? [guia, ronda.voz] : guia), [guia, ronda]);
+  // Qué hay que hacer se dice al empezar y cuando cambia; en silencio, solo si se pide con el altavoz.
+  const conGuia = puesto === 0 || guia !== guiaDe(juego, rondas[puesto - 1]);
   useEffect(() => {
-    if (muted || !ronda.voz) return;
-    const id = ronda.voz;
-    const espera = window.setTimeout(() => void decir(id), 350);
+    if (muted || (!conGuia && !ronda.voz)) return;
+    const espera = window.setTimeout(() => conGuia ? pregunta() : void decir(ronda.voz!), 350);
     return () => window.clearTimeout(espera);
-  }, [ronda, muted]);
+  }, [ronda, conGuia, pregunta, muted]);
 
-  const decirAlgo = useCallback((id: SonidoId) => { if (!muted) void decir(id); }, [muted]);
-  const acertar = () => {
+  const decirAlgo = useCallback((...ids: SonidoId[]) => { if (!muted) void decir(ids); }, [muted]);
+  const acertar = async (...ids: readonly SonidoId[]) => {
     if (bien) return;
     setBien(true);
     playSound("sticker");
-    siguiente.current = window.setTimeout(() => {
-      if (puesto + 1 === rondas.length) { onAcabar(); return; }
-      setBien(false);
-      setPuesto(puesto + 1);
-    }, CELEBRA_MS);
+    await Promise.all([pausa(CELEBRA_MS), muted ? null : Promise.race([decir(ids, TRAS_EL_EFECTO_MS), pausa(CELEBRA_MAXIMO_MS)])]);
+    if (!vivo.current) return;
+    if (puesto + 1 === rondas.length) { onAcabar(); return; }
+    setBien(false);
+    setPuesto(puesto + 1);
   };
-  const comun = { decirAlgo, playSound, onBien: acertar };
+  const comun = { decirAlgo, playSound, onBien: (...ids: readonly SonidoId[]) => void acertar(...ids) };
 
   return <div className="letras-partida">
     <header>
       <BotonControl pictograma="vuelve" etiqueta="letras.partida.salir.oculto" data-gamepad-back onClick={onSalir} />
       <span className="letras-avance" role="img" aria-label={t("letras.partida.avance.oculto", { n: puesto + 1, total: rondas.length })}>{puntos(puesto + (bien ? 1 : 0), rondas.length)}</span>
-      {ronda.voz ? <BotonControl className="letras-oir" pictograma="sonido" etiqueta="letras.partida.oir.oculto" onClick={() => void decir(ronda.voz!)} /> : <span className="letras-oir" />}
+      <BotonControl className="letras-oir" pictograma="sonido" etiqueta="letras.partida.oir.oculto" onClick={pregunta} />
     </header>
     <div className="letras-pregunta"><h2 className="texto-noa"><Texto clave={`letras.juegos.${juego}.rotulo`} /></h2><p className="juntos">{tClave(`letras.juegos.${juego}.juntos`)}</p></div>
     <div key={puesto} className={`letras-ronda${bien ? " is-bien" : ""}`} inert={bien}>
-      {ronda.tipo === "trazar" ? <TrazarLetra letra={ronda.letra} guia={ronda.guia} playSound={playSound} onBien={() => { decirAlgo(ronda.voz); acertar(); }} />
+      {ronda.tipo === "trazar" ? <TrazarLetra letra={ronda.letra} guia={ronda.guia} playSound={playSound} onOtroTrazo={() => decirAlgo("guia-punto")} onBien={() => comun.onBien(ronda.voz)} />
         : ronda.tipo === "juntar" ? <Juntar ronda={ronda} {...comun} />
           : <Elegir ronda={ronda} bien={bien} onOir={() => void decir(ronda.voz!)} {...comun} />}
     </div>
@@ -67,10 +76,11 @@ function Elegir({ ronda, bien, decirAlgo, playSound, onBien, onOir }: PropsRonda
   const [fallos, setFallos] = useState<readonly number[]>([]);
   const { muestra, opciones, buena } = ronda;
   const tocar = (n: number) => {
-    if (n === buena) { decirAlgo(ronda.alAcertar); onBien(); return; }
+    if (n === buena) { onBien(...ronda.alAcertar); return; }
     setFallos([...fallos, n]);
     playSound("stomp");
-    if (ronda.voz) decirAlgo(ronda.voz);
+    // Oír lo que ha tocado le dice por qué no era; en «Lee y toca», sin dar la buena.
+    decirAlgo(sonidoDe(opciones[n]), fallos.length + 1 >= FALLOS_CON_AYUDA ? "guia-brilla" : "guia-otra-vez", ...(ronda.voz ? [ronda.voz] : []));
   };
   return <>
     <div className="letras-muestra texto-noa">
@@ -94,12 +104,11 @@ function Juntar({ ronda, decirAlgo, playSound, onBien }: PropsRonda<"juntar">) {
   const [mal, setMal] = useState<number | null>(null);
   const tocar = (n: number) => {
     const silaba = ronda.trozos[n];
-    if (silaba !== enOrden[puestas.length]) { setMal(n); playSound("stomp"); return; }
+    if (silaba !== enOrden[puestas.length]) { setMal(n); playSound("stomp"); decirAlgo(sonidoDeSilaba(silaba), "guia-otra-vez"); return; }
     setMal(null);
     setPuestas([...puestas, n]);
     if (puestas.length + 1 < enOrden.length) { decirAlgo(sonidoDeSilaba(silaba)); return; }
-    decirAlgo(sonidoDePalabra(ronda.palabra));
-    onBien();
+    onBien(sonidoDeSilaba(silaba), sonidoDePalabra(ronda.palabra));
   };
   return <>
     <div className="letras-muestra texto-noa">

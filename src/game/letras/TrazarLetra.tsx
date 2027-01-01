@@ -4,13 +4,13 @@ import { t } from "../../textos/index.ts";
 import type { SoundKind } from "../partida/GameCanvas";
 import { avanzarTrazo, trazosDe } from "./trazos";
 
-type Props = { letra: string; guia: boolean; playSound: (kind: SoundKind) => void; onBien: () => void };
+type Props = { letra: string; guia: boolean; playSound: (kind: SoundKind) => void; /** Ha acabado el primer trazo y quedan más. */ onOtroTrazo: () => void; onBien: () => void };
 type Lugar = { trazo: number; llegado: number };
 
 const linea = (puntos: readonly (readonly [number, number])[]) => puntos.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(" ");
 
 /** Trazar una letra con el dedo: cada trazo desde su punto verde. Levantar el dedo o salirse no borra lo hecho. */
-export function TrazarLetra({ letra, guia, playSound, onBien }: Props) {
+export function TrazarLetra({ letra, guia, playSound, onOtroTrazo, onBien }: Props) {
   const [trazos] = useState(() => trazosDe(letra));
   const [lugar, setLugar] = useState<Lugar>({ trazo: 0, llegado: 0 });
   // El dedo manda varios puntos por cada pintado: se cuenta aquí y se pinta lo último.
@@ -33,7 +33,10 @@ export function TrazarLetra({ letra, guia, playSound, onBien }: Props) {
     // El trazo siguiente pide levantar el dedo: así no se enlaza sin querer.
     dedo.current = null;
     if (lugarRef.current.trazo === trazos.length) onBien();
-    else playSound("yarn");
+    else {
+      playSound("yarn");
+      if (lugarRef.current.trazo === 1) onOtroTrazo();
+    }
   };
 
   const salida = actual?.[lugar.llegado ? Math.min(lugar.llegado, actual.length - 1) : 0];

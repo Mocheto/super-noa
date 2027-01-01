@@ -32,6 +32,12 @@ export const GRUPOS_DE_SONIDOS = {
     "palabra-abeja", "palabra-erizo", "palabra-iguana", "palabra-uva", "palabra-seta", "palabra-lobo",
     "palabra-mar", "palabra-pez", "palabra-pulpo", "palabra-lancha", "palabra-sirena",
   ],
+  /** Lo que guía a quien aún no lee: qué hay que hacer en cada sitio (`guia-<juego>`) y qué ha pasado. */
+  guia: [
+    "guia-balda", "guia-bosque", "guia-mar", "guia-libro",
+    "guia-trazar", "guia-suena", "guia-empieza", "guia-juntar", "guia-lee", "guia-inicial", "guia-perdido",
+    "guia-punto", "guia-sola", "guia-otra-vez", "guia-brilla", "guia-premio",
+  ],
 } as const;
 
 export type GrupoDeSonidos = keyof typeof GRUPOS_DE_SONIDOS;

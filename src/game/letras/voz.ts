@@ -11,21 +11,37 @@ const ESPERA_MAXIMA_MS = 6000;
 export const haySintesis = () => typeof window !== "undefined" && "speechSynthesis" in window;
 export const vozDeLaTableta = () => haySintesis() ? elegirVoz(window.speechSynthesis.getVoices()) : undefined;
 
+/** Lo que separa dos sonidos seguidos. */
+const PAUSA_MS = 250;
+/** Android se come la frase que llega justo después de cortar otra. */
+const TRAS_CORTAR_MS = 80;
+
 let sonando: HTMLAudioElement | null = null;
 let acabar: (() => void) | null = null;
+let cortado = 0;
+/** Cada vez que se pide hablar o callar: lo que iba a sonar después de lo anterior ya no suena. */
+let turno = 0;
 
-/** Corta lo que suene. */
-export function callar() {
+function cortarLoQueSuena() {
   sonando?.pause();
   sonando = null;
   // En Android, cancelar sin nada sonando puede comerse la frase siguiente.
-  if (haySintesis() && (window.speechSynthesis.speaking || window.speechSynthesis.pending)) window.speechSynthesis.cancel();
+  if (haySintesis() && (window.speechSynthesis.speaking || window.speechSynthesis.pending)) {
+    window.speechSynthesis.cancel();
+    cortado = performance.now();
+  }
   acabar?.();
 }
 
-/** Espera a `empezar`, que llama a `fin(true)` al acabar y `fin(false)` si no pudo sonar; `callar()` lo da por acabado. */
+/** Corta lo que suene y lo que fuera a sonar detrás. */
+export function callar() {
+  turno++;
+  cortarLoQueSuena();
+}
+
+/** Espera a `empezar`, que llama a `fin(true)` al acabar y `fin(false)` si no pudo sonar; cortarlo lo da por acabado. */
 function esperando(empezar: (fin: (bien: boolean) => void) => void): Promise<boolean> {
-  callar();
+  cortarLoQueSuena();
   return new Promise((resolver) => {
     const fin = (bien: boolean) => {
       if (acabar === cortar) acabar = null;
@@ -53,16 +69,36 @@ export const leerEnVozAlta = (texto: string) => esperando((fin) => {
   if (voz) frase.voice = voz;
   frase.lang = voz?.lang ?? "es-ES";
   frase.rate = VELOCIDAD;
-  const limite = window.setTimeout(() => fin(true), ESPERA_MAXIMA_MS);
+  // Lo corto, antes: en los juegos se espera a la voz para seguir.
+  const limite = window.setTimeout(() => fin(true), Math.min(ESPERA_MAXIMA_MS, 2000 + texto.length * 120));
   frase.onend = () => { window.clearTimeout(limite); fin(true); };
   frase.onerror = (fallo) => { window.clearTimeout(limite); fin(fallo.error === "canceled" || fallo.error === "interrupted"); };
-  window.speechSynthesis.speak(frase);
+  const falta = cortado + TRAS_CORTAR_MS - performance.now();
+  if (falta <= 0) { window.speechSynthesis.speak(frase); return; }
+  const mio = turno;
+  window.setTimeout(() => { if (mio === turno) window.speechSynthesis.speak(frase); }, falta);
 });
 
-/** Dice un sonido de los cuentos: su grabación, si la tiene, o la voz de la tableta. */
-export async function decir(id: SonidoId): Promise<boolean> {
+const esperar = (ms: number) => new Promise((seguir) => window.setTimeout(seguir, ms));
+
+/** Su grabación, si la tiene, o la voz de la tableta. */
+async function decirUno(id: SonidoId): Promise<boolean> {
   const grabado = GRABADOS[id];
   // Sin conexión y sin haberla bajado antes, la grabación falla: mejor la voz que nada.
   if (grabado && await sonarAudio(grabado)) return true;
   return leerEnVozAlta(tClave(`letras.sonidos.${id}.voz`));
+}
+
+/** Dice un sonido de los cuentos, o varios seguidos, tras `antesMs`. Lo corta cualquier otra petición. */
+export async function decir(ids: SonidoId | readonly SonidoId[], antesMs = 0): Promise<boolean> {
+  callar();
+  const mio = turno;
+  if (antesMs) await esperar(antesMs);
+  let bien = true;
+  for (const [n, id] of (typeof ids === "string" ? [ids] : ids).entries()) {
+    if (n > 0) await esperar(PAUSA_MS);
+    if (mio !== turno) return true;
+    bien = await decirUno(id) && bien;
+  }
+  return bien;
 }

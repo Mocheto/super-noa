@@ -335,6 +335,18 @@ export const pantallas = {
     titulo: { rotulo: "EL SUELO CAMBIA", juntos: "El suelo que cambia" },
     pista: { rotulo: "RECUERDA Y PISA", juntos: "Mira bien el camino antes de que lo tape la ceniza, y recuérdalo. Después el suelo cambia cada vez más deprisa." },
   },
+  "B-1": {
+    titulo: { rotulo: "POLEN DE COLORES", juntos: "Polen de colores" },
+    pista: { rotulo: "LLEVA EL POLEN", juntos: "Coge polen y llévalo al capullo de su color: se abre y te ayuda a seguir. Mantén el salto en el aire para volar." },
+  },
+  "B-2": {
+    titulo: { rotulo: "LA COLMENA", juntos: "La colmena gigante" },
+    pista: { rotulo: "SUBE Y BAJA", juntos: "Sube rebotando en las flores. A veces el polen que hace falta está en el piso de abajo: hay que volver." },
+  },
+  "B-3": {
+    titulo: { rotulo: "LA PRADERA", juntos: "La pradera de la miel" },
+    pista: { rotulo: "PIENSA EL CAMINO", juntos: "Piensa qué flor abre el camino y de dónde sacas su polen. Al final, alguien quiere robar la miel." },
+  },
   "S-1": {
     titulo: { rotulo: "NUBES", juntos: "El reino secreto de las nubes" },
     pista: { rotulo: "{pictograma:aire} SUBE POR EL AIRE", juntos: "Entra en las columnas de aire: suben suave. Sal a un lado para bajar." },

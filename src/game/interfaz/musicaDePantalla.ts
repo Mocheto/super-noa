@@ -4,8 +4,8 @@ import type { BossId, Level } from "../comun/types";
 
 export const PISTA_ESTRELLA = "./assets/music/noa-estelar.mp3";
 
-/** Duelos con su propia canción (rítmicos, de memoria, el de la fruta, el de los cofres, el del tiovivo, el del puente, el de la nieve, el de la rueda, el de las piedras de lava, el de la ruta del tesoro el del mago el de la Rata Reina y el del dragón resfriado): mientras duran, la música del mundo calla. */
-export const duelosConCancion: readonly BossId[] = ["queen-bee", "maestra-armonia", "great-boar", "aurora-celeste", "triceratops-queen", "bramble-king", "shark-captain", "vampire-count", "great-wolf", "polar-bear", "rainbow-queen", "ruby-dragon", "sky-captain", "mago-puf", "mago-puf-2", "mago-puf-3", "rat-queen", "cold-dragon"];
+/** Duelos con su propia canción (rítmicos, de memoria, el de la fruta, el de los cofres, el del tiovivo, el del puente, el de la nieve, el de la rueda, el de las piedras de lava, el de la ruta del tesoro el del mago el de la Rata Reina el del dragón resfriado y el del Oso Goloso): mientras duran, la música del mundo calla. */
+export const duelosConCancion: readonly BossId[] = ["queen-bee", "maestra-armonia", "great-boar", "aurora-celeste", "triceratops-queen", "bramble-king", "shark-captain", "vampire-count", "great-wolf", "polar-bear", "rainbow-queen", "ruby-dragon", "sky-captain", "mago-puf", "mago-puf-2", "mago-puf-3", "rat-queen", "cold-dragon", "honey-bear"];
 
 export type Pista = { source: string; volume: number; playing: boolean };
 

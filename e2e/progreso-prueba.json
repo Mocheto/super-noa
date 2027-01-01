@@ -327,6 +327,21 @@
       "completed": true,
       "bestApples": 0,
       "flawless": false
+    },
+    "B-1": {
+      "completed": true,
+      "bestApples": 0,
+      "flawless": false
+    },
+    "B-2": {
+      "completed": true,
+      "bestApples": 0,
+      "flawless": false
+    },
+    "B-3": {
+      "completed": true,
+      "bestApples": 0,
+      "flawless": false
     }
   },
   "stickers": [],

@@ -66,6 +66,9 @@ function zarpaDe(c: C, zarpa: Zarpa, t: number, quieto: boolean) {
   if (miel) { c.save(); c.translate(x - 20, y - 44); drawGota(c, 0, 0); c.restore(); }
 }
 
+/** El oso solo, para sacar su retrato (`docs/art/isla-abeja-v1.md`). */
+export const drawRetratoOso = (c: C, estado: EstadoOso) => { c.lineJoin = "round"; oso(c, estado, 0, true); };
+
 /** Detrás de Noa. */
 export function drawOsoGoloso(c: C, estado: EstadoOso, vista: Vista, t: number, quieto: boolean) {
   c.save(); c.translate(-Math.round(vista.camara), 0); c.lineJoin = "round";

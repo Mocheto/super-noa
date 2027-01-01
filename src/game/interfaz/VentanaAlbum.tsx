@@ -4,7 +4,8 @@ import { Dialog } from "./Dialog";
 import { funciones } from "../comun/funciones";
 import { getLevelObjectives } from "../niveles/levelObjectives";
 import type { NivelResumen } from "../niveles/nivelesIndice";
-import { nivelesCampana as levels } from "../niveles/nivelesIndice";
+import { pantallaDeIslaAbierta } from "../niveles/islas";
+import { nivelesCampana as levels, nivelesIslas } from "../niveles/nivelesIndice";
 import type { Progress } from "../progreso/progress";
 import { getStickerSprite, type StickerDefinition } from "../progreso/stickers";
 import { worldArtwork, worldCatalog } from "../mapa/worldMapData";
@@ -62,13 +63,13 @@ export function VentanaAlbum({ progress, collectionTab, albumStickers, albumHint
           {albumStickers.map((sticker) => {
             const found = progress.stickers.includes(sticker.id);
             const sprite = getStickerSprite(sticker.id);
-            const stickerLevel = levels.find((level) => level.items.some((item) => item.id === sticker.id));
-            const available = stickerLevel && getLevelObjectives(stickerLevel, progress).available;
+            const stickerLevel = [...levels, ...nivelesIslas].find((level) => level.items.some((item) => item.id === sticker.id));
+            const available = stickerLevel && (stickerLevel.isla ? pantallaDeIslaAbierta(stickerLevel.id, progress.levelStats) : getLevelObjectives(stickerLevel, progress).available);
             const hintVisible = albumHints.includes(sticker.id);
             return (
               <article className={`sticker-card ${found ? "is-found" : "is-locked"}`} key={sticker.id}>
                 <span className="sticker-frame" aria-hidden="true">{found && sprite ? <span className="sticker-sprite" style={{ backgroundImage: `url(${sprite.src})`, backgroundPosition: `${sprite.column * 50}% center` }} /> : "?"}</span>
-                <strong className="texto-noa pequeno">{found ? sticker.name : <Texto clave="mapa.mundo.numero.rotulo" variables={{ n: sticker.world }} />}</strong>
+                <strong className="texto-noa pequeno">{found ? sticker.name : sticker.world === 19 ? <Texto clave="coleccion.pegatinas.isla.rotulo" /> : <Texto clave="mapa.mundo.numero.rotulo" variables={{ n: sticker.world }} />}</strong>
                 <small>{stickerLevel ? stickerLevel.id : ""} · <Texto clave={found ? "coleccion.pegatinas.encontrada.rotulo" : "coleccion.pegatinas.pendiente.rotulo"} /></small>
                 {!found && available && <><button className="level-hint-toggle" type="button" aria-expanded={hintVisible} aria-controls={`album-hint-${sticker.id}`} onClick={() => setAlbumHints((current) => hintVisible ? current.filter((id) => id !== sticker.id) : [...current, sticker.id])}><Texto clave="coleccion.pegatinas.pista.rotulo" /></button><p className="album-sticker-hint" id={`album-hint-${sticker.id}`} hidden={!hintVisible}>{sticker.hint}</p></>}
                 {!found && !available && <small><Texto clave="coleccion.pegatinas.abrirPantalla.rotulo" /> <span className="juntos">{t("coleccion.pegatinas.abrirPantalla.juntos")}</span></small>}

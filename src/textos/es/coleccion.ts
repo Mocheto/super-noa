@@ -33,6 +33,7 @@ export const coleccion = {
     encontrada: { rotulo: "{pictograma:si} ¡SI!" },
     pendiente: { rotulo: "{pictograma:por-descubrir}" },
     pista: { rotulo: "{pictograma:pista} PISTA" },
+    isla: { rotulo: "ISLA" },
     abrirPantalla: { rotulo: "{pictograma:cerrado}", juntos: "Abre esta pantalla para ver su pista." },
     progreso: { rotulo: "{pictograma:pegatina} {n}/{total}", oculto: "{n} de {total} pegatinas" },
   },

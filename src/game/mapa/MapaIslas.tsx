@@ -1,5 +1,5 @@
 import "../../textos/zonas/islas";
-import { useId, useState, type CSSProperties } from "react";
+import { useState, type CSSProperties } from "react";
 import { cssAssetUrl } from "../comun/assets";
 import { islaCatalog, estadoDeIsla, pantallaDeIslaAbierta, pantallasDeIsla, type Isla } from "../niveles/islas";
 import { nivelesIslas } from "../niveles/nivelesIndice";
@@ -9,34 +9,20 @@ import { puntos, t } from "../../textos";
 import { Boton, BotonControl, Pictograma, Texto } from "../../textos/Texto";
 import { GameAssetIcon } from "../interfaz/GameAssetIcon";
 import { Ventana } from "../interfaz/Ventana";
-import { mapLandscape } from "./worldMapData";
 import "./mapaIslas.css";
 
-/** Centro de cada isla, en porcentaje del mar: en vertical (`v`) y apaisado (`h`). Y el trozo del mapa de mundos que la viste mientras no tiene lámina. */
-const SITIO: Record<Isla["id"], { v: [number, number]; h: [number, number]; recorte?: string }> = {
+/** Centro de cada isla, en porcentaje del mar: en vertical (`v`) y apaisado (`h`). */
+const SITIO: Record<Isla["id"], { v: [number, number]; h: [number, number] }> = {
   ratoncita: { v: [29, 27], h: [18, 46] },
-  dragoncita: { v: [70, 40], h: [43, 64], recorte: "455 172 220 173" },
-  abeja: { v: [29, 56], h: [60, 32], recorte: "205 225 240 120" },
-  pinguina: { v: [70, 71], h: [83, 50], recorte: "20 178 195 157" },
+  dragoncita: { v: [70, 40], h: [43, 64] },
+  abeja: { v: [29, 56], h: [60, 32] },
+  pinguina: { v: [70, 71], h: [83, 50] },
 };
 const COLUMNA: Record<Isla["forma"], number> = { raton: 0, abeja: 1, pinguina: 2, dragona: 3 };
 
-/** La isla del queso, dibujada por código. */
-const Queso = () => <>
-  <path d="M0 0h400v260H0z" fill="#ffe9b0" /><path d="M0 120q90-50 200-20t200-10v170H0z" fill="#8fce6a" />
-  <path d="M70 200 250 70q80 26 84 130z" fill="#ffd34a" stroke="#3d1430" strokeWidth="6" strokeLinejoin="round" /><path d="M70 200h264v34H70z" fill="#f4b62c" stroke="#3d1430" strokeWidth="6" />
-  <g stroke="#3d1430" strokeWidth="5"><circle cx="238" cy="118" r="17" fill="#e39b1d" /><circle cx="284" cy="160" r="13" fill="#fff3a8" /><circle cx="165" cy="168" r="12" fill="#fff3a8" /><path d="M206 234v-38a19 19 0 0 1 38 0v38z" fill="#7a4a2c" /></g>
-</>;
-
-function DibujoIsla({ isla }: { isla: Isla }) {
-  const id = useId(), { recorte } = SITIO[isla.id];
-  return <svg viewBox="0 0 400 350" aria-hidden="true">
-    <defs><path id={`${id}-costa`} d="M14 226Q0 150 50 96 110 20 200 22 300 20 352 96 400 150 386 226 300 268 200 266 100 268 14 226z" /><clipPath id={id}><use href={`#${id}-costa`} /></clipPath></defs>
-    <path d="M14 222 52 290l46-6 34 42 40-14 36 30 40-34 48 12 30-36 32-4 28-58z" fill="#8a6a55" stroke="#3d1430" strokeWidth="6" strokeLinejoin="round" />
-    <g clipPath={`url(#${id})`}>{recorte ? <svg x="-10" y="5" width="420" height="270" viewBox={recorte} preserveAspectRatio="xMidYMid slice"><image href={mapLandscape} width="1100" height="733" /></svg> : <Queso />}</g>
-    <use href={`#${id}-costa`} fill="none" stroke="#3d1430" strokeWidth="6" />
-  </svg>;
-}
+/** Las cuatro islas, en fila en su lámina y en el orden de `COLUMNA_ISLA`. */
+const COLUMNA_ISLA: Record<Isla["id"], number> = { ratoncita: 0, dragoncita: 1, abeja: 2, pinguina: 3 };
+const DibujoIsla = ({ isla }: { isla: Isla }) => <i className="isla-dibujo" aria-hidden="true" style={{ backgroundImage: cssAssetUrl("./assets/sprites/isla-islas-v1.webp"), backgroundPosition: `${COLUMNA_ISLA[isla.id] / 3 * 100}% 0%` }} />;
 
 const Cabeza = ({ isla }: { isla: Isla }) => <i className="isla-cabeza" aria-hidden="true" style={{ backgroundImage: cssAssetUrl("./assets/sprites/taller-calderos-v1.webp"), backgroundPosition: `${COLUMNA[isla.forma] / 3 * 100}% 0%` }} />;
 

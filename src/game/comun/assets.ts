@@ -161,7 +161,8 @@ export function precargarPantalla(assets: RasterAssets, extra: string[] = [], tr
 const when = (needed: boolean, src: string) => needed ? getImage(src) : (unloaded ??= new Image());
 
 /** Ilustración de fondo de la pantalla; también rellena, difuminada, lo que sobra en vertical (issue 323). */
-export function fondoDeNivel(level: Pick<Level, "world" | "theme">): string {
+export function fondoDeNivel(level: Pick<Level, "world" | "theme" | "isla">): string {
+  if (level.isla) return "./assets/worlds/isla-despensa-fondo-v1.webp";
   const world = level.world;
   if (world === 8) return "./assets/worlds/world-8.webp";
   if (world === 18) return "./assets/worlds/taller-fondo-apaisado-v1.webp";

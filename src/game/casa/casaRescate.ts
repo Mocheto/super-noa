@@ -1,14 +1,14 @@
 /**
  * Quién vive en la casa (decisión «Llegar a la casa y llegar un gatito nuevo»): un gatito está rescatado cuando su
- * mundo está completo, el mismo criterio que la postal del álbum. Se mudan los dieciocho gatitos (mapa «Más gatitos en
- * la casa»), cinco como mucho en casa a la vez; el botón CASA aparece al rescatar al del mundo 1.
+ * mundo está completo, el mismo criterio que la postal del álbum. Se mudan los dieciocho gatitos de los mundos (mapa «Más gatitos en
+ * la casa») y Miga, el de la isla de la ratoncita, que lleva el número 19, cinco como mucho en casa a la vez; el botón CASA aparece al rescatar al del mundo 1.
  */
 import { asegurarGatitos, llegadasPendientes, type CasaProgress } from "./casaProgreso.ts";
 import { nivelesCampana as levels, pantallasDeLaPostal } from "../niveles/nivelesIndice.ts";
 import type { LevelStats } from "../progreso/progress.ts";
 
-/** Mundos cuyos gatitos se mudan a la casa: todos los que tienen gatito (y paleta del gato base). */
-export const MUNDOS_CASA: readonly number[] = Array.from({ length: 18 }, (_, i) => i + 1);
+/** Mundos cuyos gatitos se mudan a la casa: todos los que tienen gatito (y paleta del gato base), y el 19, la isla de la ratoncita (`pantallasDeLaPostal`). */
+export const MUNDOS_CASA: readonly number[] = Array.from({ length: 19 }, (_, i) => i + 1);
 
 type Estadisticas = Record<string, { completed?: boolean } | undefined>;
 

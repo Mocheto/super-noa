@@ -72,6 +72,8 @@ export const mundos = {
     nombre: { rotulo: "POCIONES", juntos: "El Taller de las Pociones. Calderos de colores que transforman a Noa y una torre llena de salas para pensar." },
     gato: { rotulo: "BURBUJA" },
   },
+  // La isla de la ratoncita: solo su gatito, para la casa.
+  "19": { gato: { rotulo: "MIGA" } },
   "7": {
     nombre: { rotulo: "SECRETO", juntos: "El Reino Secreto. Nubes mágicas y columnas de aire para subir junto a pájaros y unicornios." },
     gato: { rotulo: "IRIS" },

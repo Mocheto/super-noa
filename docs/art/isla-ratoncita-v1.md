@@ -4,7 +4,9 @@ Dossier del arte de la isla. Ticket: [Dibujos, música, pegatinas y gatito](http
 
 ## Estado
 
-Por generar. La ratoncita, la bandera, las cajas y las huellas ya tienen dibujo.
+Hecho (1-1-2027): las cinco láminas están montadas. Se recortan con `uv run --with pillow --with numpy --with scipy python prototypes/tools/isla-ratoncita-recorte.py CARPETA_ORIGEN`.
+
+Se arregló con los propios dibujos, sin pedir otra lámina: de los tres cuadrados se usa solo el interior (el canto y las muescas harían cuadrícula), el segundo paso de la hormiga recoge las patas, la ratonera tiene los muelles más cortos, las cuerdas del letrero se alargan hasta el techo, las pegatinas llevan su borde blanco y el fondo se corta entre los dos tarros partidos, con la luz igualada, para repetirlo de lado. El pañuelo de cuadros de Miga en la casa sale del de Miel. El arco de galleta está sin usar.
 
 ## Las cinco láminas
 

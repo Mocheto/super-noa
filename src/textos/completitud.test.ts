@@ -51,7 +51,8 @@ test("cada decorado, mundo, camino y paseo tiene sus textos y no sobra ninguno",
   for (const tema of Object.keys(themeNames)) assert.ok(existeClave(`temas.${tema}.rotulo`), `Falta temas.${tema}.rotulo`);
   sinSobrantes("temas", Object.keys(themeNames));
   for (const mundo of worldCatalog) for (const hoja of ["nombre.rotulo", "nombre.juntos", "gato.rotulo"]) assert.ok(existeClave(`mundos.${mundo.id}.${hoja}`), `Falta mundos.${mundo.id}.${hoja}`);
-  sinSobrantes("mundos", worldCatalog.map((mundo) => String(mundo.id)));
+  assert.ok(existeClave("mundos.19.gato.rotulo"), "Falta el nombre del gatito de la isla");
+  sinSobrantes("mundos", [...worldCatalog.map((mundo) => String(mundo.id)), "19"]);
   for (const camino of detourCatalog) for (const hoja of ["titulo.rotulo", "titulo.juntos", "pista.juntos"]) assert.ok(existeClave(`caminos.${camino.id}.${hoja}`), `Falta caminos.${camino.id}.${hoja}`);
   sinSobrantes("caminos", detourCatalog.map((camino) => camino.id));
   for (const paseo of restStopCatalog) {

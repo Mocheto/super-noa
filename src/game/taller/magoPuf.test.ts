@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { capturas, empezarMago, formaPara, ganado, pasoMago, retoDelMago, sitioDe, TORRE, TORRE_ALTA, type EstadoMago, type Escondite, type SucesoMago } from "./magoPuf.ts";
+import { capturas, empezarMago, formaPara, ganado, pasoMago, retoDelMago, sitioDe, TORRE, TORRE_ALTA, TORRE_POMPAS, type EstadoMago, type Escondite, type SucesoMago } from "./magoPuf.ts";
 import { EFECTOS, MELODIA, BAJOS, COMPAS } from "./magoPufSonido.ts";
 import { duelosConCancion } from "../interfaz/musicaDePantalla.ts";
 import type { Mandos } from "./taller.ts";
@@ -71,7 +71,18 @@ test("la práctica son dos capturas sin trucos ni reto", () => {
   assert.ok(ganado(estado) && !retoDelMago(estado));
 });
 
-test("la segunda torre es más difícil: ocho capturas, siete escondites, se escapa siempre y deja hasta dos dobles", () => {
+test("cada torre tiene más escondites y más trucos que la anterior, y la de las pompas se gana en siete capturas", () => {
+  const torres = [TORRE, TORRE_POMPAS, TORRE_ALTA], trucos = torres.map(({ partes }) => partes.reduce((suma, { huidas, humos }) => suma + huidas + humos, 0));
+  assert.deepEqual(torres.map(({ escondites }) => Object.keys(escondites).length), [4, 5, 7]);
+  assert.ok(trucos[0] < trucos[1] && trucos[1] < trucos[2], trucos.join());
+  for (let semilla = 1; semilla < 40; semilla++) {
+    const azar = dado(semilla), estado = empezarMago(false, azar, TORRE_POMPAS);
+    for (let vez = 0; vez < 7; vez++) assert.ok(tocar(estado, estado.sitio, azar).includes(vez === 6 ? "gana" : "pillado"), `semilla ${semilla}, captura ${vez + 1}, ${estado.sitio}`);
+    assert.ok(retoDelMago(estado));
+  }
+});
+
+test("la torre alta es la más difícil: ocho capturas, siete escondites, se escapa siempre y deja hasta dos dobles", () => {
   assert.equal(Object.keys(TORRE_ALTA.escondites).length, 7);
   for (const { huidas } of TORRE_ALTA.partes) assert.ok(huidas > 0);
   for (let semilla = 1; semilla < 40; semilla++) {
@@ -113,5 +124,5 @@ test("con Noa en la cueva de la torre alta, el hielo no vuelve a su sitio ni el 
 test("su marcha llena dieciséis compases, cada suceso suena y la música del mundo calla", () => {
   assert.equal(MELODIA.length, BAJOS.length * COMPAS);
   for (const [suceso, { notas }] of Object.entries(EFECTOS)) assert.ok(notas.length && notas.every(([midi]) => midi > 40 && midi < 100), suceso);
-  assert.ok(duelosConCancion.includes("mago-puf") && duelosConCancion.includes("mago-puf-2"));
+  assert.ok(duelosConCancion.includes("mago-puf") && duelosConCancion.includes("mago-puf-2") && duelosConCancion.includes("mago-puf-3"));
 });

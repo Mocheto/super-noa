@@ -1,6 +1,6 @@
 /**
- * «PILLA AL MAGO»: los duelos del Mago Puf. Cada torre (`TorreDelMago`) es un dato: la primera (18-6) y la segunda (18-13),
- * más alta, con siete escondites y más trucos. Se esconde por su torre y cada escondite pide una forma. Según
+ * «PILLA AL MAGO»: los duelos del Mago Puf. Cada torre (`TorreDelMago`) es un dato: la primera (18-6), la de las pompas (18-9) y
+ * la alta (18-13), cada vez con más escondites y más trucos. Se esconde por su torre y cada escondite pide una forma. Según
  * la captura está quieto, se escapa en cuanto Noa toma la forma que toca, baraja los calderos o deja dobles de humo. No se pierde nunca. Reglas puras, sobre el motor de las salas (`taller.ts`).
  */
 import { centroDe, empezarSala, nuevoHielo, PASO, pasoSala, SUELO, type EstadoSala, type FormaCaldero, type Mandos, type SalaTaller, type SucesoSala } from "./taller.ts";
@@ -39,7 +39,20 @@ export const TORRE: TorreDelMago = {
   partes: [QUIETO, QUIETO, ESCAPA, ESCAPA, ...Array<Parte>(3).fill({ huidas: 0, baraja: true, humos: 1 })], practica: [QUIETO, QUIETO],
 };
 
-// La segunda torre: la primera del revés y con otro piso encima, al que suben las pompas y una bandeja.
+// La torre de las pompas: la primera con una madriguera arriba, a la que solo suben las pompas.
+const SALA_POMPAS = sala({
+  ...SALA_1, id: "torre-pompas", alto: 900, puerta: undefined,
+  solidos: [...SALA_1.solidos, { x: 880, y: -200, width: 320, height: 30 }, { x: 990, y: -330, width: 210, height: 100 }],
+  repisas: [...SALA_1.repisas, repisa(760, 130, 150)], pompas: [pompas(780, -206, 130)],
+});
+export const TORRE_POMPAS: TorreDelMago = {
+  ...TORRE, sala: SALA_POMPAS,
+  escondites: { ...TORRE.escondites, burbuja: { tipo: "burbuja", x: 720, y: 30 }, madriguera: { tipo: "agujero", x: 1140, y: -200 } },
+  partes: [...Array<Parte>(3).fill(ESCAPA), ...Array<Parte>(2).fill({ huidas: 0, baraja: true, humos: 1 }), ...Array<Parte>(2).fill({ huidas: 1, baraja: true, humos: 1 })],
+  practica: [QUIETO, ESCAPA],
+};
+
+// La torre alta: la primera del revés y con otro piso encima, al que suben las pompas y una bandeja.
 const SALA_2 = sala({
   id: "torre-alta", ancho: 1200, alto: 900, inicio: 480, puerta: undefined,
   calderos: [{ x: 580, y: SUELO, forma: "raton" }, { x: 380, y: SUELO, forma: "pinguina" }, { x: 1080, y: 330, forma: "dragona" }, { x: 100, y: 330, forma: "abeja" }],

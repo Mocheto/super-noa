@@ -32,7 +32,7 @@ export function validateProgress(value) {
   const world = boundedInteger(value.world, 18);
   const completedLevels = boundedInteger(value.completedLevels, 58);
   const stickers = boundedInteger(value.stickers, 64);
-  const bossChallenges = boundedInteger(value.bossChallenges, 19);
+  const bossChallenges = boundedInteger(value.bossChallenges, 20);
   if ([world, completedLevels, stickers, bossChallenges].some((item) => item === null)) return null;
   const campaignWorld = campaignWorldFromLegacyWorld(world);
   if (value.campaignWorld !== undefined && value.campaignWorld !== campaignWorld) return null;

@@ -285,7 +285,7 @@ export const pantallas = {
   },
   "18-9": {
     titulo: { rotulo: "LA CIMA", juntos: "La cima de la torre" },
-    pista: { rotulo: "{pictograma:reto} LAS CUATRO FORMAS", juntos: "Cada forma abre el camino de la siguiente. Mira la torre entera antes de empezar." },
+    pista: { rotulo: "{pictograma:reto} LAS CUATRO FORMAS", juntos: "Cada forma abre el camino de la siguiente. Mira la torre entera antes de empezar. Detrás de la puerta espera otra vez el Mago Puf." },
   },
   "18-10": {
     titulo: { rotulo: "BANDEJAS", juntos: "Las bandejas voladoras" },

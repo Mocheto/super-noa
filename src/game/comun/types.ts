@@ -154,7 +154,7 @@ export type ChainGuardian = {
   delay: number;
 };
 
-export type BossId = "bramble-king" | "mist-countess" | "great-wolf" | "great-boar" | "sky-captain" | "vampire-count" | "rainbow-queen" | "shark-captain" | "triceratops-queen" | "ruby-dragon" | "queen-bee" | "polar-bear" | "santa-claus" | "siroco" | "don-silbato" | "maestra-armonia" | "aurora-celeste" | "mago-puf" | "mago-puf-2";
+export type BossId = "bramble-king" | "mist-countess" | "great-wolf" | "great-boar" | "sky-captain" | "vampire-count" | "rainbow-queen" | "shark-captain" | "triceratops-queen" | "ruby-dragon" | "queen-bee" | "polar-bear" | "santa-claus" | "siroco" | "don-silbato" | "maestra-armonia" | "aurora-celeste" | "mago-puf" | "mago-puf-2" | "mago-puf-3";
 
 export type ShopMatchCount = 0 | 1 | 2 | 3;
 export type SecretShop = Rect & { id: string };

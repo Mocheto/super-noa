@@ -1,11 +1,11 @@
 /**
  * Explorador de las torres del Mago Puf: comprueba, jugando al azar, que a cada escondite se llega con su caldero en cualquiera de sus sitios
  * (los calderos se barajan) y dice lo que se tarda. Sin dobles ni huidas.
- *   node --experimental-strip-types prototypes/tools/mago-explorador.ts alta [escondite]
+ *   node --experimental-strip-types prototypes/tools/mago-explorador.ts <primera|pompas|alta> [escondite]
  */
-import { empezarMago, formaPara, pasoMago, TORRE, TORRE_ALTA, type EstadoMago, type Escondite } from "../../src/game/taller/magoPuf.ts";
+import { empezarMago, formaPara, pasoMago, TORRE, TORRE_ALTA, TORRE_POMPAS, type EstadoMago, type Escondite } from "../../src/game/taller/magoPuf.ts";
 
-const torre = process.argv[2] === "alta" ? TORRE_ALTA : TORRE, SEGUNDOS = 6;
+const torre = { primera: TORRE, pompas: TORRE_POMPAS, alta: TORRE_ALTA }[process.argv[2]] ?? TORRE, SEGUNDOS = 6;
 let semilla = 7;
 const azar = () => (semilla = semilla * 16807 % 2147483647) / 2147483647;
 const copia = (e: EstadoMago): EstadoMago => ({ ...e, noa: { ...e.noa, hielos: e.noa.hielos.map((h) => ({ ...h })), llamas: e.noa.llamas.map((l) => ({ ...l })), luces: [], recogidos: [] } });

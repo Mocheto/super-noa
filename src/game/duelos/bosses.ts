@@ -27,6 +27,7 @@ const datosGuardianes: Record<BossId, BossDatos> = {
   "aurora-celeste": { assetPrefix: "", assetAtlas: "./assets/atlases/sky-kingdom-characters-v1.webp", challenge: { id: "perfect-game" } },
   "mago-puf": { assetPrefix: "./assets/sprites/boss-mago-puf-v1", challenge: { id: "perfect-game" } },
   "mago-puf-2": { assetPrefix: "./assets/sprites/boss-mago-puf-v1", challenge: { id: "perfect-game" } },
+  "mago-puf-3": { assetPrefix: "./assets/sprites/boss-mago-puf-v1", challenge: { id: "perfect-game" } },
 };
 
 export const bossCatalog = Object.fromEntries(Object.entries(datosGuardianes).map(([id, guardian]) => [id, conTextos({ ...guardian, challenge: conTextos({ ...guardian.challenge }, { label: `guardianes.${id}.reto.juntos` }) }, {

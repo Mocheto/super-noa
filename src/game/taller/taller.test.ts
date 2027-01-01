@@ -152,9 +152,9 @@ test("caerse no cuesta nada: Noa vuelve al último suelo firme, y al empezar la 
   assert.deepEqual(empezarSala(una, ["c18a3"]).recogidos, ["c18a3"]);
 });
 
-test("las pantallas del taller: trece, con el mago en la sexta y en la última, y sus cosas dentro de la sala", () => {
+test("las pantallas del taller: trece, con el mago en la sexta, la novena y la última, y sus cosas dentro de la sala", () => {
   assert.deepEqual(tallerLevels.map(({ id }) => id), ["18-1", "18-2", "18-3", "18-4", "18-5", "18-6", "18-7", "18-8", "18-9", "18-10", "18-11", "18-12", "18-13"]);
-  assert.deepEqual(tallerLevels.filter(({ boss, route }) => boss || route?.finale).map(({ id }) => id), ["18-6", "18-13"]);
+  assert.deepEqual(tallerLevels.filter(({ boss, route }) => boss || route?.finale).map(({ id }) => id), ["18-6", "18-9", "18-13"]);
   const ids = salas.flatMap(({ items }) => items.map(({ id }) => id));
   assert.equal(new Set(ids).size, ids.length);
   for (const nivel of tallerLevels) assert.deepEqual(nivel.items.filter(({ kind }) => kind === "sticker").map(({ id }) => id), [`sticker-${nivel.id}`]);

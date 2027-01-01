@@ -29,6 +29,9 @@ test("cada isla la abre la pantalla de la campaña donde Noa ya usa su forma", (
   assert.equal(estadoDeIsla(dragoncita, { "10-1": hecha }), "pronto");
   assert.equal(pantallaDeIslaAbierta("R-1", {}), false);
   assert.ok(pantallaDeIslaAbierta("R-1", { "6-1": hecha }));
+  assert.equal(pantallaDeIslaAbierta("R-2", { "6-1": hecha }), false, "en orden");
+  assert.ok(pantallaDeIslaAbierta("R-2", { "6-1": hecha, "R-1": hecha }));
+  assert.equal(nivelesIslas[siguienteDeIsla("R-1")].id, "R-2");
   assert.equal(estadoDeIsla(ratoncita, { "6-1": hecha, ...Object.fromEntries(nivelesIslas.map(({ id }) => [id, hecha])) }), "hecha");
   assert.equal(siguienteDeIsla(nivelesIslas.at(-1)!.id), -1);
 });

@@ -54,3 +54,29 @@ export function recorrer(nivel: Level, pasos: Iterable<Paso>, { limite = 900, du
     return { acabada: acabada(), vidas: motor.events.filter((evento) => evento === "life").length, perdida };
   } finally { motor.unmount(); }
 }
+
+/** Una partida apuntada: tics de 50 ms y mandos en letras (`d`erecha, `i`zquierda, `s`alto, `f`uego: lana). El salto se pulsa al empezar el trozo. */
+export type Ruta = [number, string][];
+export const TIC_RUTA = 50;
+
+/** Juega una ruta desde el principio. `mira` ve cada tic y corta la partida devolviendo `true`. */
+export function jugarRuta(nivel: Level, ruta: Iterable<readonly [number, string]>, mira: (donde: { x: number; pies: number } | undefined, motor: ReturnType<typeof mountEngine>) => boolean | void = () => {}) {
+  const motor = mountEngine(nivel), { input } = motor;
+  let ahora = 1000, tics = 0;
+  const fin = () => motor.completed.length + motor.bosses.length > 0;
+  try {
+    motor.tick(ahora);
+    jugada: for (const [dura, mandos] of ruta) {
+      input.left = mandos.includes("i"); input.right = mandos.includes("d"); input.jump = mandos.includes("s");
+      if (input.jump) input.jumpQueued = true;
+      if (mandos.includes("f")) input.shootQueued = true;
+      for (let i = 0; i < dura; i++) {
+        if (fin() || !motor.pending.size) break jugada;
+        motor.tick(ahora += TIC_RUTA); tics++;
+        const r = motor.worldPlayerRect;
+        if (mira(r && { x: r.x + r.width / 2, pies: r.y + r.height }, motor)) break jugada;
+      }
+    }
+    return { ganada: fin(), vidas: motor.events.filter((evento) => evento === "life").length, tics };
+  } finally { motor.unmount(); }
+}

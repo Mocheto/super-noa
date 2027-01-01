@@ -102,6 +102,15 @@ export const adultos = {
     "actualizando": "Actualizando…",
     "actualizar-tablon": "Actualizar tablón",
   },
+  errores: {
+    titulo: "Últimos errores",
+    ayuda: "Solo se guardan en este dispositivo. Cópialos para contar qué ha pasado.",
+    veces: "{veces} veces",
+    copiar: "Copiar",
+    borrar: "Borrar",
+    copiado: "Copiado.",
+    "sin-copiar": "No se pudo copiar. Selecciona el texto y cópialo.",
+  },
   ranking: {
     "sin-conexion": "No puedo conectar con el ranking. Tu aventura sigue guardada aquí. Puedes volver a intentarlo.",
     "demasiadas-peticiones": "El ranking pide un respiro por haber hecho muchas peticiones seguidas. Tu aventura sigue guardada aquí; se enviará más tarde.",

@@ -17,6 +17,7 @@
     "recursos:webp": "node scripts/webp.mjs",
     "niveles:indice": "node --experimental-strip-types scripts/niveles-indice.ts",
     "huella:partida": "ACTUALIZAR_HUELLA=1 node --experimental-strip-types --test src/game/partida/partidaHuella.test.ts",
+    "partidas:ganadas": "node --experimental-strip-types prototypes/tools/pantallas-ganadas.ts",
     "lint": "eslint .",
     "test:navegador": "playwright test",
     "tamanos:trozos": "node scripts/tamanos-trozos.mjs"

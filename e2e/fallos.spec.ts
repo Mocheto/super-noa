@@ -53,3 +53,17 @@ test("un dibujo que falla no se pide sin parar y se ve en cuanto llega", async (
   const llega = page.waitForResponse((respuesta) => respuesta.url().includes("enemies-v1.webp") && respuesta.ok(), { timeout: 20_000 });
   expect((await llega).ok()).toBe(true);
 });
+
+test("un error del juego queda apuntado en Ajustes, con su pantalla, y se puede borrar", async ({ page }) => {
+  await guardar(page, { [CLAVE]: jugado });
+  await page.goto("");
+  await boton(page, "¡A JUGAR!").waitFor();
+  await page.evaluate(() => { window.setTimeout(() => { throw new Error("fallo de prueba"); }, 0); });
+  await expect.poll(() => page.evaluate(() => localStorage.getItem("super-noa-errores"))).toContain("fallo de prueba");
+  await page.getByRole("button", { name: /ajustes/i }).first().click();
+  const errores = page.locator("fieldset", { hasText: "Últimos errores" });
+  await expect(errores).toContainText("home");
+  await expect(errores).toContainText("fallo de prueba");
+  await boton(page, "Borrar").click();
+  await expect(errores).toBeHidden();
+});

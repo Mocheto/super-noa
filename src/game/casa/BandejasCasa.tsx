@@ -15,7 +15,7 @@ import { Muestra, MuestraCueva, PREMIO_DE_PARTE } from "./casaMuestras";
 import { IconoCanaPluma } from "./casaPlumaArte";
 import { PARTES_CUEVA, type ParteCueva } from "./casaProgreso";
 import { COMIDAS_AMIGOS } from "./casaVisitante";
-import { COMIDA_ICONO } from "./ConejosCasa";
+import { COMIDA_ICONO } from "./casaMuestras";
 import { DibujoEspecial } from "./PuestoCasa";
 import type { FriendFood } from "../progreso/friends";
 import type { Especial } from "../progreso/puesto";

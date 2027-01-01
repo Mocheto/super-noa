@@ -2,6 +2,7 @@
 
 - `src/game/partida/partidaEstado.ts`: el estado de la partida (pantalla, nivel, intento, vidas, pausa, marcador, revancha) como función pura. Cada cosa que pasa es una acción de `pasoDePartida` y ahí se decide todo lo que cambia con ella; `App.tsx` solo manda acciones. Un cambio de pantalla nuevo es una acción más, con su prueba.
 - `src/game/partida/GameCanvas.tsx`: coordinación de la partida, física y estado de cada pantalla.
+- `src/game/partida/islas/`: lo propio de cada isla de transformaciones dentro de la partida. `islaEnPartida.ts` es la lista de ganchos que llama `GameCanvas` (antes de mover, sólidos, nadar, disparar, avanzar, pintar el fondo, el suelo, la fruta, los enemigos…) y cada isla (`ratoncita.ts`, `dragoncita.ts`, `abeja.ts`, `pinguina.ts`) pone solo los suyos, con su estado, sus sonidos y sus dibujos. `GameCanvas` no pregunta de qué isla se trata: una isla nueva es un archivo más y una línea en `index.ts`, y una mecánica nueva de una isla va en su archivo.
 - `src/game/partida/gameState.ts`, `src/game/partida/gameplay.ts` y `src/game/partida/constants.ts`: tipos de estado (`Rect`, `Theme`, `Level`), reglas de movimiento y dimensiones del Canvas.
 - `src/game/partida/gameLoop.ts`: física en pasos fijos y pausa del renderizado.
 - `src/game/partida/starPowerVisuals.ts` y `src/game/niveles/detour*.ts` / `src/game/niveles/detours.css`: efectos visuales de protección, mecánica de desvíos y progreso.

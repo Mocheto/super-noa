@@ -12,6 +12,8 @@ const dispara = (x: number, alto: number): Paso => ({ a: x, nada: "sube", hasta:
 const prueba = (nombre: string, base: Omit<Level, "title" | "subtitle">, pasos: Paso[], limite = 900) => test(nombre, () => {
   const r = recorrer(nivel(base), pasos, { limite });
   assert.ok(r.acabada, "no llega a la bandera"); assert.equal(r.vidas, 0);
+  // Por dentro de la pared no se la dibuja: menos de un segundo.
+  assert.ok(r.perdida < 60, `Noa no se ve durante ${r.perdida} pasos`);
 });
 prueba("el tobogán se baja entero sin tocar nada más que hacia dónde caer", elTobogan, [
   { a: 460, hasta: ({ x }) => x > 440 }, { hasta: ({ x, pies }) => x > 4700 && Math.abs(pies - 1080) < 3 }, { a: 5200, hasta: ({ pies }) => pies > 1300 }, { a: 4600, hasta: ({ x }) => x < 4650 },

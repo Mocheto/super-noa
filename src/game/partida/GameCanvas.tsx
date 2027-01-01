@@ -988,7 +988,7 @@ export function GameCanvas({ level, hud, running, onLoseLife, onComplete, onBoss
       player.shootFx = Math.max(0, player.shootFx - delta);
       walkCycleTime = player.grounded && Math.abs(player.vx) > 25 ? walkCycleTime + delta : 0;
       ({ x: cameraX, y: cameraY } = seguirCamara(level, player, { x: cameraX, y: cameraY }, delta, {
-        salaX: puzzle && level.puzzleRooms ? level.puzzleRooms[puzzle.room].x : null, exploracion: Boolean(explore),
+        salaX: puzzle && level.puzzleRooms ? level.puzzleRooms[puzzle.room].x : null, exploracion: Boolean(explore) || libre,
       }));
 
       if (!completed && now - lastSnapshot > 130) {

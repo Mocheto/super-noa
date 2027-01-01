@@ -10,7 +10,7 @@ const TIC = 1000 / 60;
 
 export function recorrer(nivel: Level, pasos: Iterable<Paso>, { limite = 900, duelo }: { limite?: number; duelo?: DueloEnPartida } = {}) {
   const motor = mountEngine(nivel, { duelo }), { input } = motor;
-  let ahora = 1000, antes = { x: 0, pies: 0 }, quieto = 0, enElAire = 0, pisa = 0;
+  let ahora = 1000, antes = { x: 0, pies: 0 }, quieto = 0, enElAire = 0, pisa = 0, fuera = 0, perdida = 0;
   const acabada = () => motor.completed.length + motor.bosses.length > 0;
   motor.tick(ahora);
   const donde = () => { const r = motor.worldPlayerRect!; return { x: r.x + r.width / 2, pies: r.y + r.height }; };
@@ -22,6 +22,9 @@ export function recorrer(nivel: Level, pasos: Iterable<Paso>, { limite = 900, du
       const suena = (sonido: string) => motor.events.filter((evento) => evento === sonido).length;
       for (; tics < limite && motor.pending.size && !acabada(); tics++) {
         const { x, pies } = donde(), firme = Math.abs(pies - antes.pies) < .01;
+        // Cuántos pasos seguidos lleva Noa fuera de lo que enseña la cámara.
+        fuera = pies < motor.camara.y || pies > motor.camara.y + 560 || x < motor.camara.x || x > motor.camara.x + 960 ? fuera + 1 : 0;
+        perdida = Math.max(perdida, fuera);
         enElAire = firme ? 0 : enElAire + 1;
         pisa = firme ? pisa + 1 : 0;
         const meta = paso.luego !== undefined && pies <= paso.sube! + 1 ? paso.luego : paso.a, lejos = meta === undefined ? 0 : meta - x;
@@ -48,6 +51,6 @@ export function recorrer(nivel: Level, pasos: Iterable<Paso>, { limite = 900, du
       if (acabada()) break;
       assert.ok(tics < limite, `${nivel.id}: atascada en el paso ${n} ${JSON.stringify(paso)}, en ${JSON.stringify(donde())}`);
     }
-    return { acabada: acabada(), vidas: motor.events.filter((evento) => evento === "life").length };
+    return { acabada: acabada(), vidas: motor.events.filter((evento) => evento === "life").length, perdida };
   } finally { motor.unmount(); }
 }

@@ -11,9 +11,8 @@ import { nivelesCampana, nivelesIslas } from "./nivelesIndice.ts";
 
 const hecha = { completed: true, bestApples: 0 };
 
-test("las islas empiezan apagadas y se encienden a petición", () => {
-  assert.equal(leerFunciones(null).islas, false);
-  assert.equal(leerFunciones("?funciones=islas").islas, true);
+test("las islas están encendidas para todos", () => {
+  assert.equal(leerFunciones(null).islas, true);
 });
 
 test("cada isla la abre la pantalla de la campaña donde Noa ya usa su forma", () => {

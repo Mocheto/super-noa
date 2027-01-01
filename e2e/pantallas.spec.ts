@@ -47,7 +47,7 @@ test("las pantallas con transformación abren sin errores", async ({ page }) => 
 });
 
 test("las pantallas de las islas se abren desde su mapa", async ({ page }) => {
-  await irAlMapa(page, "?funciones=islas");
+  await irAlMapa(page);
   await boton(page, "ISLAS").click();
   await expect(boton(page, "Isla en la bruma")).toBeVisible();
   await boton(page, "Isla de la ratoncita").click();

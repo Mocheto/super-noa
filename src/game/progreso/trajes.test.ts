@@ -5,12 +5,12 @@ import { medidasWebp } from "../comun/imagenTestUtils.ts";
 import { leerFunciones } from "../comun/funciones.ts";
 import { accionesProgreso } from "./progressAcciones.ts";
 import { adoptarProgreso, emptyProgress, parseProgress, resetCampaignProgress, serializeProgress } from "./progress.ts";
-import { ARTE_TRAJES, dibujoDeNoa, GATA_CELDA, normalizeTraje, POSES_NOA, TRAJES, trajePuesto, trajesDisponibles, type ArteTrajes } from "./trajes.ts";
+import { ARTE_TRAJES, dibujoDeNoa, esDePago, GATA_CELDA, normalizeTraje, POSES_NOA, TRAJES, trajePuesto, trajesDisponibles, type ArteTrajes } from "./trajes.ts";
 
 const existe = (src: string) => existsSync(new URL(`../../../public/${src.slice(2)}`, import.meta.url));
 
-test("el catálogo tiene el peto y los tres trajes nuevos, con identificadores estables", () => {
-  assert.deepEqual([...TRAJES], ["peto", "exploradora", "pirata", "caballera"]);
+test("el catálogo tiene el peto, los tres libres y los tres de pago, con identificadores estables", () => {
+  assert.deepEqual([...TRAJES], ["peto", "exploradora", "pirata", "caballera", "astronauta", "bombera", "maga"]);
 });
 
 test("todo traje, pose y protección apunta a un archivo que existe", () => {
@@ -48,6 +48,8 @@ test("encendidos; apagados saldría siempre el peto", () => {
   assert.equal(trajePuesto("pirata", false), "peto");
   assert.equal(trajePuesto("pirata", true), "pirata");
   assert.equal(trajePuesto(undefined, true), "peto");
+  // Sin arte montado no hay hoja de la casa: se ve el peto.
+  assert.equal(trajePuesto("pirata", true, {}), "peto");
   assert.equal(leerFunciones("").trajes, true);
 });
 
@@ -56,7 +58,7 @@ test("el traje elegido se guarda y se carga; un guardado sin él o con uno desco
   assert.equal(parseProgress(serializeProgress(con)).traje, "caballera");
   assert.equal(accionesProgreso.ponerTraje(con, "caballera"), con);
   assert.equal("traje" in parseProgress(serializeProgress(emptyProgress)), false);
-  assert.equal("traje" in parseProgress('{"version":2,"traje":"astronauta"}'), false);
+  assert.equal("traje" in parseProgress('{"version":2,"traje":"sirena"}'), false);
   assert.equal(normalizeTraje(7), undefined);
   assert.equal(resetCampaignProgress(con).traje, undefined);
 });
@@ -77,7 +79,8 @@ test("el elegidor solo ofrece el peto y los trajes con arte", () => {
   assert.deepEqual(trajesDisponibles({ caballera: { hoja: "x" }, pirata: { hoja: "y" } }), ["peto", "pirata", "caballera"]);
 });
 
-test("los tres trajes nuevos tienen todas sus poses montadas", () => {
-  assert.deepEqual(trajesDisponibles(), [...TRAJES]);
-  for (const traje of TRAJES.slice(1)) assert.deepEqual(Object.keys(ARTE_TRAJES[traje]!).sort(), [...POSES_NOA].sort());
+test("los trajes libres están montados, y todo traje montado tiene todas sus poses y su hoja de la casa", () => {
+  for (const traje of TRAJES) if (!esDePago(traje)) assert.ok(trajesDisponibles().includes(traje), traje);
+  for (const traje of trajesDisponibles()) assert.ok(existe(`./assets/sprites/casa-noa-${traje}-v1.webp`), traje);
+  for (const traje of trajesDisponibles().slice(1)) assert.deepEqual(Object.keys(ARTE_TRAJES[traje]!).sort(), [...POSES_NOA].sort());
 });

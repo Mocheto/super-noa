@@ -338,7 +338,7 @@ export default function App() {
             <WorldMap key={progress.unlocked === 0 ? "new-adventure" : "adventure"} progress={progress} startingWorld={partida.mundoDelMapa ?? (levelRun > 0 ? displayedLevel.world : undefined)} summaries={worldProgress} isLevelUnlocked={isLevelUnlocked} onBeginLevel={beginLevel} onOpenCatParty={openCatParty} onOpenAvioneta={() => mandar({ tipo: "avioneta" })} reduceMotion={reduceMotion} onDetourReveal={handleDetourReveal}
               onDevolverEncargo={funciones.encargos ? () => acciones.devolverEncargo(new Date()) : undefined}
               onVerRecuerdos={funciones.casa && casaAbierta(progress.levelStats) ? () => { setAbrirRecuerdos(true); irA("casa"); } : undefined}
-              onOpenCasa={funciones.casa && casaAbierta(progress.levelStats) ? () => { setAbrirRecuerdos(false); irA("casa"); } : undefined} regaloEnCasa={funciones.regalos && regaloEsperando(progress.regalos)} onPonerTraje={funciones.trajes ? acciones.ponerTraje : undefined} menuAdultos={menuMapa} />
+              onOpenCasa={funciones.casa && casaAbierta(progress.levelStats) ? () => { setAbrirRecuerdos(false); irA("casa"); } : undefined} regaloEnCasa={funciones.regalos && regaloEsperando(progress.regalos)} onPonerTraje={funciones.trajes ? acciones.ponerTraje : undefined} onComprarTraje={funciones.puesto ? acciones.comprarTraje : undefined} menuAdultos={menuMapa} />
           </Suspense>
         </section>
       )}

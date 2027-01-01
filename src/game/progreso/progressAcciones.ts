@@ -6,7 +6,7 @@ import { recordFlight } from "../minijuegos/avioneta.ts";
 import { DECORACION_DE_SIEMPRE, type CasaProgress } from "../casa/casaProgreso.ts";
 import { casaAbierta } from "../casa/casaRescate.ts";
 import { ganarRegalo, type RegalosProgress } from "./regalos.ts";
-import { comprar, puestoDe, sacarEspecial, type Articulo, type Especial } from "./puesto.ts";
+import { comprar, comprarTraje as cobrarTraje, puestoDe, sacarEspecial, tieneTraje, type Articulo, type Especial } from "./puesto.ts";
 import { devolver, encontrar, MANZANAS_ENCARGO } from "./encargos.ts";
 import { completeSecretShop, visitSecretShop } from "../minijuegos/secretShopProgress.ts";
 import { visitDetour } from "../niveles/detourProgress.ts";
@@ -101,8 +101,14 @@ export function devolverEncargo(current: Progress, ahora: Date): Progress {
   return encargos === current.encargos ? current : { ...collectLifetimeApples(funciones.puesto ? abrirPuesto(current) : current, MANZANAS_ENCARGO), encargos };
 }
 
-/** El traje elegido en el mapa; elegir el que ya lleva no cambia nada. */
-export const ponerTraje = (current: Progress, traje: TrajeId): Progress => current.traje === traje ? current : { ...current, traje };
+/** El traje elegido en el mapa; elegir el que ya lleva, o uno de pago sin comprar, no cambia nada. */
+export const ponerTraje = (current: Progress, traje: TrajeId): Progress =>
+  current.traje === traje || !tieneTraje(current.puesto, traje) ? current : { ...current, traje };
+/** Comprar un traje con manzanas: queda puesto. Si no llegan, el mismo objeto. */
+export function comprarTraje(current: Progress, traje: TrajeId): Progress {
+  const puesto = cobrarTraje(current.puesto, lifetimeApples(current), traje);
+  return puesto === current.puesto ? current : ponerTraje({ ...current, puesto }, traje);
+}
 
 /** Las acciones con nombre que usa la interfaz; cada una recibe el progreso actual y devuelve el siguiente. */
 export const accionesProgreso = {
@@ -128,6 +134,7 @@ export const accionesProgreso = {
   encontrarEncargo,
   devolverEncargo,
   ponerTraje,
+  comprarTraje,
   amistad: (current: Progress, kind: string) => addHeart(current, kind),
   borrar: resetCampaignProgress,
   /** Cargar una copia (o deshacerlo): el progreso entero es otro. */

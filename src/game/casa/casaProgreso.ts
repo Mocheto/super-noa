@@ -7,6 +7,7 @@
  */
 import { friendData as friendCatalog } from "../progreso/friendData.ts";
 import { JUGUETES, type Juguete } from "../progreso/puesto.ts";
+import { TRAJES, type TrajeId } from "../progreso/trajes.ts";
 
 // --- Gatitos y necesidades -------------------------------------------------------------------------------------------
 
@@ -329,7 +330,7 @@ export type FotoCasa = {
   /** Hecha en el bosque: el claro o las copas, con sus animales y el nido. */
   bosque?: BosqueEnFoto;
   /** Noa, donde y como estaba (`casaNoa.ts`); las fotos de antes no la tienen. */
-  noa?: { x: number; y: number; cuadro: number; mira: 1 | -1; ropa: "peto" | "exploradora" | "pirata" | "caballera" | "pijama"; arropada?: boolean };
+  noa?: { x: number; y: number; cuadro: number; mira: 1 | -1; ropa: TrajeId | "pijama"; arropada?: boolean };
   /** Con el puesto de manzanas: en el jardín sale su puestecito y en la habitación, los juguetes, el tren (a los `tren` ms de viaje) y las estrellas. */
   puesto?: { juguetes: Juguete[]; tren: number; estrellas: boolean };
   /** Lo que había en la estantería de recuerdos de los amigos (identificadores de `ENCARGOS`); sin él, no había estantería. */
@@ -363,7 +364,7 @@ function normalizeJardinEnFoto(raw: unknown): FotoCasa["jardin"] | undefined {
 }
 
 /** Lo que las dos estancias se amplían por la derecha: la alcoba de Noa y el portillo. */
-const ROPAS_NOA = ["peto", "exploradora", "pirata", "caballera", "pijama"] as const;
+const ROPAS_NOA = [...TRAJES, "pijama"] as const;
 
 function normalizeNoaEnFoto(raw: unknown): FotoCasa["noa"] | undefined {
   if (!esRegistro(raw)) return undefined;

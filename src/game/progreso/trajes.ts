@@ -6,16 +6,16 @@
  */
 
 /** Identificadores que se guardan en el progreso: no se cambian ni se reutilizan. */
-export const TRAJES = ["peto", "exploradora", "pirata", "caballera"] as const;
+export const TRAJES = ["peto", "exploradora", "pirata", "caballera", "astronauta", "bombera", "maga"] as const;
 export type TrajeId = (typeof TRAJES)[number];
 export const TRAJE_DE_SIEMPRE: TrajeId = "peto";
+/** Los que se compran con manzanas en la ventana TRAJES (mapa «Más trajes para Noa», issue 762); los demás son libres. */
+export const TRAJES_DE_PAGO: readonly TrajeId[] = ["astronauta", "bombera", "maga"];
+export const esDePago = (traje: TrajeId) => TRAJES_DE_PAGO.includes(traje);
 
 /** Lectura tolerante del campo `traje` del progreso: lo que no se entiende es como no haber elegido. */
 export const normalizeTraje = (raw: unknown): TrajeId | undefined => TRAJES.find((id) => id === raw);
 
-/** El traje que se ve: con los trajes apagados (`funciones.trajes`), siempre el peto. */
-export const trajePuesto = (elegido: TrajeId | undefined, encendidos: boolean): TrajeId =>
-  (encendidos ? elegido : undefined) ?? TRAJE_DE_SIEMPRE;
 
 const DEL_PETO = {
   /** Hoja de poses: quieta, andar, salto y gata, en cuatro columnas. También el mapa y las batallas. */
@@ -71,6 +71,10 @@ export const ARTE_TRAJES: ArteTrajes = { exploradora: montado("exploradora"), pi
 
 /** Los que se pueden elegir: el peto y los que ya tienen su arte montado. */
 export const trajesDisponibles = (arte: ArteTrajes = ARTE_TRAJES): TrajeId[] => TRAJES.filter((id) => id === TRAJE_DE_SIEMPRE || Boolean(arte[id]));
+
+/** El traje que se ve: con los trajes apagados (`funciones.trajes`) o si el elegido no tiene arte, el peto. */
+export const trajePuesto = (elegido: TrajeId | undefined, encendidos: boolean, arte: ArteTrajes = ARTE_TRAJES): TrajeId =>
+  encendidos && elegido && trajesDisponibles(arte).includes(elegido) ? elegido : TRAJE_DE_SIEMPRE;
 
 const ruta = (nombre: string) => `./assets/sprites/${nombre}.webp`;
 

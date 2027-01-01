@@ -8,7 +8,8 @@
 .traje-noa { display: block; aspect-ratio: 295 / 342; background-position: 0 0; background-repeat: no-repeat; background-size: 400% auto; image-rendering: pixelated; }
 .traje-noa.salta { background-position: center; background-size: contain; animation: traje-salto .55s; }
 @keyframes traje-salto { 45% { translate: 0 -10%; } }
-.trajes-opciones { display: flex; justify-content: center; gap: 8px; }
+.trajes-opciones { display: grid; gap: 8px; }
+.trajes-fila { display: flex; justify-content: center; gap: 8px; }
 .traje-opcion {
   display: grid; justify-items: center; align-content: start; gap: 4px; width: min(142px, calc((100vw - 90px) / 4)); min-height: 44px; padding: 6px 2px;
   border: 4px solid var(--ciruela); border-radius: 14px; color: var(--ciruela); background: #fff; font-family: var(--letra-noa); cursor: pointer;
@@ -17,14 +18,14 @@
 .ventana-trajes .traje-opcion .texto-noa { max-width: 100%; margin: 0; font-size: clamp(7px, 1.9vw, 12px); }
 .traje-opcion[aria-checked="true"] { background: #e6f5df; box-shadow: 0 0 0 4px #3f7a34; }
 .traje-puesto { color: #3f7a34; visibility: hidden; }
-.traje-opcion[aria-checked="true"] .traje-puesto { visibility: visible; }
+.traje-puesto.es-el-suyo { visibility: visible; }
 .traje-opcion:focus-visible { outline: 4px solid var(--ciruela); outline-offset: 6px; }
 @media (orientation: landscape) and (max-height: 540px) {
   .ventana-trajes .juntos { display: none; }
   .trajes-cuerpo { flex-direction: row; gap: 14px; }
   .trajes-espejo { padding: 6px 10px; border-width: 5px; }
   .trajes-espejo .traje-noa { height: 52dvh; }
-  .trajes-opciones { display: grid; grid-template-columns: repeat(2, 118px); }
+  .trajes-fila { display: grid; grid-template-columns: repeat(2, 118px); }
   .traje-opcion { width: auto; }
   .ventana-trajes .traje-opcion .texto-noa { font-size: 9px; }
   .traje-opcion .traje-noa { width: auto; height: 19dvh; }
@@ -33,9 +34,58 @@
 /* En móvil vertical, dos filas de dos: los nombres largos no caben de cuatro en fila. */
 @media (max-width: 480px) {
   .trajes-espejo .traje-noa { height: min(28dvh, 50vw); }
-  .trajes-opciones { display: grid; grid-template-columns: repeat(2, 128px); }
+  .trajes-fila { display: grid; grid-template-columns: repeat(2, 128px); }
   .traje-opcion { width: auto; }
   .traje-opcion .traje-noa { width: auto; height: 9dvh; }
   .ventana-trajes .traje-opcion .texto-noa { font-size: 9px; }
 }
 @media (prefers-reduced-motion: reduce) { .traje-noa.salta { animation: none; } }
+
+/* Con trajes de pago (boceto A, issue 764): las manzanas en la cinta, una fila más con sus precios y, al probar uno, sus
+   manzanas dibujadas. Mientras ninguno tenga arte, la ventana es la de arriba. */
+.trajes-saldo { position: absolute; top: 12px; right: 14px; display: flex; align-items: center; gap: 4px; margin: 0; font-size: 20px; }
+.trajes-espejo { position: relative; }
+.trajes-cartel { position: absolute; left: 50%; bottom: -16px; translate: -50% 0; padding: 7px 10px; border: 4px solid var(--ciruela); border-radius: 8px; background: #fff; white-space: nowrap; }
+.traje-opcion.en-venta { background: #ffeeb8; }
+.traje-precio { display: flex; align-items: center; justify-content: center; gap: 2px; font-size: 14px; }
+.trajes-cuenta { display: grid; align-content: center; justify-items: center; gap: 8px; min-height: 96px; margin-top: 12px; }
+.trajes-manzanas { display: grid; grid-template-columns: repeat(10, 20px); gap: 2px; }
+.trajes-manzanas .pictograma { margin: 0; font-size: 18px; }
+.trajes-manzanas .es-falta { filter: brightness(0); opacity: .25; }
+.con-venta .trajes-espejo { padding-bottom: 30px; }
+.con-venta .trajes-espejo .traje-noa { height: min(28dvh, 50vw); }
+@media (orientation: landscape) and (min-height: 541px) {
+  .ventana-trajes.con-venta { width: min(1060px, calc(100vw - 32px)); }
+  .con-venta .trajes-cuerpo { flex-direction: row; gap: 28px; }
+  .con-venta .trajes-espejo .traje-noa { height: min(44dvh, 26vw); }
+  .con-venta .traje-opcion { width: min(136px, 12vw); }
+  .ventana-trajes.con-venta .traje-opcion .texto-noa { font-size: min(11px, .9vw); }
+}
+@media (orientation: landscape) and (max-height: 540px) {
+  .ventana-trajes.con-venta { width: min(710px, calc(100vw - 30px)); }
+  .con-venta .ventana-cuerpo { gap: 10px; padding-inline: 10px; }
+  .con-venta .ventana-botones .boton { padding-inline: 12px; font-size: 14px; }
+  .trajes-saldo { top: 6px; font-size: 14px; }
+  .con-venta .trajes-espejo { padding-bottom: 20px; }
+  .con-venta .trajes-espejo .traje-noa { height: 38dvh; }
+  .con-venta .trajes-fila { display: flex; gap: 6px; }
+  .con-venta .traje-opcion { width: 82px; border-width: 3px; }
+  .ventana-trajes.con-venta .traje-opcion .texto-noa { font-size: 6.5px; }
+  .ventana-trajes.con-venta .traje-opcion .traje-precio { font-size: 11px; }
+  .trajes-cartel { bottom: -12px; padding: 4px 6px; border-width: 3px; }
+  .trajes-cuenta { display: none; }
+}
+@media (max-width: 480px) {
+  .ventana-trajes.con-venta .ventana-cuerpo { padding-inline: 4px; }
+  .con-venta .ventana-botones { flex-wrap: nowrap; gap: 8px; }
+  .con-venta .ventana-botones .boton { padding-inline: 10px; font-size: 13px; }
+  .trajes-saldo { font-size: 15px; }
+  .con-venta .trajes-espejo .traje-noa { height: min(23dvh, 48vw); }
+  .con-venta .trajes-opciones, .con-venta .trajes-fila { gap: 5px; }
+  .con-venta .trajes-fila { display: flex; }
+  .con-venta .traje-opcion { width: min(80px, calc((100vw - 62px) / 4)); border-width: 3px; }
+  .ventana-trajes.con-venta .traje-opcion .texto-noa { font-size: 6.5px; }
+  .ventana-trajes.con-venta .traje-opcion .traje-precio { font-size: 11px; }
+  .trajes-manzanas { grid-template-columns: repeat(10, 15px); }
+  .trajes-manzanas .pictograma { font-size: 14px; }
+}

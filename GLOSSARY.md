@@ -64,7 +64,7 @@ _Avoid_: Final (reservado a la pantalla final de la campaña), clímax
 ## Trajes de Noa
 
 **Traje**:
-Ropa entera que Noa elige llevar en sus viajes (las pantallas y el mapa), como el de exploradora, pirata o caballera; lleva uno a la vez y solo cambia su aspecto. El peto morado de siempre también es un traje. Los minijuegos con disfraz propio no lo usan.
+Ropa entera que Noa elige llevar en sus viajes (las pantallas y el mapa), como el de exploradora, pirata o caballera; lleva uno a la vez y solo cambia su aspecto. El peto morado de siempre también es un traje. Cuatro son libres; los demás se compran una vez en la ventana TRAJES del mapa, con el saldo de manzanas, y antes se pueden probar ante el espejo. Los minijuegos con disfraz propio no lo usan.
 _Avoid_: Uniforme, disfraz (es el de cada minijuego), accesorio (es de los gatitos), armadura (a secas: la armadura dorada es la protección de la manzana)
 
 ## Transformaciones

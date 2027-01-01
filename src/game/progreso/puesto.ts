@@ -5,6 +5,7 @@
  * El total de manzanas de siempre (`totalApples`) alimenta el tablón y no baja nunca: aquí se cuenta aparte lo gastado
  * y el saldo es la resta. Quien ya había jugado empieza con `TOPE_BIENVENIDA` como mucho; las de más se perdonan.
  */
+import { esDePago, TRAJES_DE_PAGO, type TrajeId } from "./trajes.ts";
 
 export const ESPECIALES = ["tarta", "helado", "galleta"] as const;
 export type Especial = (typeof ESPECIALES)[number];
@@ -16,6 +17,8 @@ export const esJuguete = (articulo: Articulo): articulo is Juguete => (JUGUETES 
 
 /** Precios en manzanas. */
 export const PRECIOS: Readonly<Record<Articulo, number>> = { tarta: 5, helado: 5, galleta: 5, castillo: 20, proyector: 30, tren: 40 };
+/** Lo que cuesta cada traje de pago: todos igual, para que elija por gusto. Se venden en la ventana TRAJES del mapa. */
+export const PRECIO_TRAJE = 30;
 /** Manzanas con las que empieza, como mucho, quien ya había jugado antes de que hubiera puesto. */
 export const TOPE_BIENVENIDA = 60;
 /** De cada comida especial se guardan como mucho estas. */
@@ -27,6 +30,8 @@ export type PuestoProgress = {
   perdonadas: number;
   gastadas: number;
   juguetes: Juguete[];
+  /** Trajes comprados; falta si no hay ninguno, como en los guardados de antes. */
+  trajes?: TrajeId[];
   compradas: Partial<Record<Especial, number>>;
   dadas: Partial<Record<Especial, number>>;
 };
@@ -63,6 +68,16 @@ export function comprar(puesto: PuestoProgress | undefined, total: number, artic
     : { ...pagado, compradas: { ...actual.compradas, [articulo]: (actual.compradas[articulo] ?? 0) + 1 } };
 }
 
+/** ¿Puede llevarlo? Los libres, siempre; los de pago, si los ha comprado. */
+export const tieneTraje = (puesto: PuestoProgress | undefined, traje: TrajeId) => !esDePago(traje) || Boolean(puesto?.trajes?.includes(traje));
+
+/** Compra un traje con el saldo del puesto; si ya es suyo o no llegan las manzanas, devuelve lo mismo que recibe. */
+export function comprarTraje(puesto: PuestoProgress | undefined, total: number, traje: TrajeId): PuestoProgress | undefined {
+  if (tieneTraje(puesto, traje) || saldoDe(puesto, total) < PRECIO_TRAJE) return puesto;
+  const actual = puestoDe(puesto, total);
+  return { ...actual, gastadas: actual.gastadas + PRECIO_TRAJE, trajes: [...(actual.trajes ?? []), traje] };
+}
+
 /** Saca de la cesta una comida especial para darla; si no quedan, devuelve lo mismo que recibe. */
 export const sacarEspecial = (puesto: PuestoProgress | undefined, especial: Especial): PuestoProgress | undefined =>
   !puesto || !quedan(puesto, especial) ? puesto : { ...puesto, dadas: { ...puesto.dadas, [especial]: (puesto.dadas[especial] ?? 0) + 1 } };
@@ -77,9 +92,11 @@ export function normalizePuesto(raw: unknown): PuestoProgress | undefined {
     const registro = typeof valor === "object" && valor !== null ? valor as Record<string, unknown> : {};
     return Object.fromEntries(ESPECIALES.flatMap((id) => (contador(registro[id]) ? [[id, contador(registro[id])]] : []))) as Partial<Record<Especial, number>>;
   };
+  const trajes = TRAJES_DE_PAGO.filter((id) => Array.isArray(datos.trajes) && datos.trajes.includes(id));
   return {
     perdonadas: contador(datos.perdonadas), gastadas: contador(datos.gastadas),
     juguetes: JUGUETES.filter((id) => Array.isArray(datos.juguetes) && datos.juguetes.includes(id)),
+    ...(trajes.length ? { trajes } : {}),
     compradas: cuentas(datos.compradas), dadas: cuentas(datos.dadas),
   };
 }

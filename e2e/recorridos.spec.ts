@@ -6,6 +6,17 @@ test("abrir el juego y llegar al mapa", async ({ page }) => {
   await expect(boton(page, "Ver MANZANOS")).toBeAttached();
 });
 
+test("cambiar de traje en el mapa", async ({ page }) => {
+  await irAlMapa(page);
+  await boton(page, "TRAJES").click();
+  const pirata = page.getByRole("radio", { name: "PIRATA" });
+  await pirata.click();
+  await expect(pirata).toBeChecked();
+  await boton(page, "¡LISTO!").click();
+  await boton(page, "TRAJES").click();
+  await expect(page.getByRole("radio", { name: "PIRATA" })).toBeChecked();
+});
+
 test("jugar un rato la pantalla 1-1, pausar y volver al mapa", async ({ page }) => {
   await irAlMapa(page);
   // El mapa sigue a Noa con su cámara: el mundo se enfoca y se abre con el teclado, como con el mando.

@@ -11,4 +11,13 @@ export const trajes = {
   exploradora: { rotulo: "EXPLORADORA" },
   pirata: { rotulo: "PIRATA" },
   caballera: { rotulo: "CABALLERA" },
+  astronauta: { rotulo: "ASTRONAUTA" },
+  bombera: { rotulo: "BOMBERA" },
+  maga: { rotulo: "MAGA" },
+  saldo: { oculto: "Tienes {cuantas} manzanas" },
+  precio: { oculto: "{nombre}, {precio} manzanas" },
+  compra: { rotulo: "{pictograma:si} COMPRA" },
+  vuelve: { rotulo: "{pictograma:vuelve} VUELVE" },
+  cuesta: { juntos: "¿Te gusta este traje? Cuesta {n} manzanas." },
+  faltan: { juntos: { one: "Falta {n} manzana. ¡Hay muchas en los mundos!", other: "Faltan {n} manzanas. ¡Hay muchas en los mundos!" } },
 } as const;

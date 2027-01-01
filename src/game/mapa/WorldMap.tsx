@@ -6,7 +6,7 @@ import { nivelesCampana as levels } from "../niveles/nivelesIndice";
 import { campaignLevels } from "../niveles/routes";
 import { encargoDeHoy, encargoPorDar } from "../progreso/encargos";
 import { sitioDelAmigo } from "./encargoMapa";
-import type { Progress } from "../progreso/progress";
+import { lifetimeApples, type Progress } from "../progreso/progress";
 import { dibujoDeNoa, trajePuesto, type TrajeId } from "../progreso/trajes";
 import { getWorldSecretShopBadge } from "../minijuegos/secretShopProgress";
 import { findMapJourney, MAP_HEIGHT, MAP_WIDTH, mapLandscape, mapRoutes, mapRouteState, shortcutRoutes, TORRE_DEL_MAPA, worldArtwork, worldAvailable, worldCatalog, type WorldId } from "./worldMapData";
@@ -48,6 +48,8 @@ type WorldMapProps = {
   onOpenCasa?: () => void;
   /** Guarda el traje elegido; sin él, no hay botón TRAJES. */
   onPonerTraje?: (traje: TrajeId) => void;
+  /** Compra un traje con manzanas; sin él, no se ofrecen los de pago. */
+  onComprarTraje?: (traje: TrajeId) => void;
   /** Le devuelve a su amigo lo que llevaba encima (con `funciones.encargos`). */
   onDevolverEncargo?: () => void;
   /** Abre la casa por la estantería de recuerdos. */
@@ -58,7 +60,7 @@ type WorldMapProps = {
   menuAdultos?: boolean;
 };
 
-export function WorldMap({ progress, startingWorld, summaries, isLevelUnlocked, onBeginLevel, onOpenCatParty, reduceMotion, onDetourReveal, onOpenAvioneta, onOpenCasa, regaloEnCasa = false, menuAdultos = false, onPonerTraje, onDevolverEncargo, onVerRecuerdos }: WorldMapProps) {
+export function WorldMap({ progress, startingWorld, summaries, isLevelUnlocked, onBeginLevel, onOpenCatParty, reduceMotion, onDetourReveal, onOpenAvioneta, onOpenCasa, regaloEnCasa = false, menuAdultos = false, onPonerTraje, onComprarTraje, onDevolverEncargo, onVerRecuerdos }: WorldMapProps) {
   const [eligiendoTraje, setEligiendoTraje] = useState(false);
   const traje = trajePuesto(progress.traje, funciones.trajes);
   const [view, setView] = useState<"map" | "list">("map");
@@ -239,7 +241,7 @@ export function WorldMap({ progress, startingWorld, summaries, isLevelUnlocked, 
         {onOpenCasa && <Boton tipo="seguir" className={`map-casa${regaloEnCasa ? " con-regalo" : ""}`} clave="mapa.casa.rotulo" onClick={onOpenCasa} />}
       </div>}
       {eligiendoTraje && onPonerTraje && <Suspense fallback={null}>
-        <ElegidorTrajes puesto={traje} onPoner={onPonerTraje} onClose={() => setEligiendoTraje(false)} reduceMotion={reduceMotion} />
+        <ElegidorTrajes llevado={traje} compras={progress.puesto} manzanas={lifetimeApples(progress)} onPoner={onPonerTraje} onComprar={onComprarTraje} onClose={() => setEligiendoTraje(false)} reduceMotion={reduceMotion} />
       </Suspense>}
       <div className="map-scroll" inert={selectedWorld !== null} hidden={view !== "map"} role="region" aria-label={t("mapa.mapaIlustrado.oculto")}
         ref={viewportRef} {...camera.viewportEvents}>

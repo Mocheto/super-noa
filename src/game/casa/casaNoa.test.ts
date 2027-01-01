@@ -6,12 +6,12 @@ import { guardarFoto, normalizeFotos, type FotoCasa } from "./casaFoto.ts";
 import { normalizeCasa } from "./casaProgreso.ts";
 import { JARDIN } from "./casaJardin.ts";
 import { HABITACION_CASA } from "./casaHabitacion.ts";
-import { TRAJES } from "../progreso/trajes.ts";
+import { trajesDisponibles } from "../progreso/trajes.ts";
 
 const casa = { gatitos: {}, huellas: [], calculadoEn: "2026-01-01T10:00:00.000Z", presentados: [] };
 
 test("cada ropa tiene su hoja", () => {
-  for (const ropa of [...TRAJES, "pijama" as const]) assert.ok(statSync(`public/${hojaDeNoa(ropa).slice(2)}`).size > 0);
+  for (const ropa of [...trajesDisponibles(), "pijama" as const]) assert.ok(statSync(`public/${hojaDeNoa(ropa).slice(2)}`).size > 0);
 });
 
 test("a por un gatito no tarda más de LLEGA_MS, aunque esté lejos", () => {

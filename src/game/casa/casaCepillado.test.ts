@@ -3,7 +3,7 @@ import test from "node:test";
 import { avanzarCepillado, cepilladoNuevo, FROTAR_BICHITO_MS, frotarCepillo, ponerPasta, TANDAS, type Cepillado } from "./casaCepillado.ts";
 
 const opciones = { tranquilo: false, azar: () => 0.3 };
-const conPasta = () => ponerPasta(cepilladoNuevo(), opciones);
+const conPasta = () => ponerPasta(cepilladoNuevo(opciones.azar));
 
 /** Frota sin parar el primer bichito (yendo a por él aunque salte) hasta que se va. */
 function quitarUno(inicial: Cepillado, desde: number) {
@@ -18,11 +18,12 @@ function quitarUno(inicial: Cepillado, desde: number) {
   throw new Error("no se va");
 }
 
-test("sin pasta no hay bichitos y frotar no hace nada", () => {
-  const nuevo = cepilladoNuevo();
-  assert.equal(nuevo.bichitos.length, 0);
-  assert.equal(frotarCepillo(nuevo, { x: 380, y: 300 }, 0, opciones).respuesta, "nada");
-  assert.equal(conPasta().bichitos.length, 3);
+test("los bichitos se ven desde el principio; sin pasta están quietos y frotar no hace nada", () => {
+  const nuevo = cepilladoNuevo(opciones.azar);
+  assert.equal(nuevo.bichitos.length, 3);
+  assert.equal(frotarCepillo(nuevo, nuevo.bichitos[0], 0, opciones).respuesta, "nada");
+  assert.equal(avanzarCepillado(nuevo, 10_000, opciones).estado, nuevo);
+  assert.deepEqual(conPasta().bichitos, nuevo.bichitos);
 });
 
 test("tres tandas: arriba, abajo y el gordo; al acabar no queda ninguno", () => {

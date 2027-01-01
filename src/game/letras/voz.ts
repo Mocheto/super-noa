@@ -60,7 +60,9 @@ export const leerEnVozAlta = (texto: string) => esperando((fin) => {
 });
 
 /** Dice un sonido de los cuentos: su grabación, si la tiene, o la voz de la tableta. */
-export function decir(id: SonidoId): Promise<boolean> {
+export async function decir(id: SonidoId): Promise<boolean> {
   const grabado = GRABADOS[id];
-  return grabado ? sonarAudio(grabado) : leerEnVozAlta(tClave(`letras.sonidos.${id}.voz`));
+  // Sin conexión y sin haberla bajado antes, la grabación falla: mejor la voz que nada.
+  if (grabado && await sonarAudio(grabado)) return true;
+  return leerEnVozAlta(tClave(`letras.sonidos.${id}.voz`));
 }

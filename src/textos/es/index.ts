@@ -18,7 +18,9 @@ import { casa } from "./casa.ts";
 import { encargos } from "./encargos.ts";
 import { islas } from "./islas.ts";
 import { trajes } from "./trajes.ts";
+import { letras } from "./letras.ts";
 import { revision } from "./revision.ts";
+import { sonidos } from "./sonidos.ts";
 
 /** Catálogo en español: una zona por archivo, unidas aquí. Es el idioma de referencia del que sale el tipo del catálogo. */
 export const es = {
@@ -26,7 +28,7 @@ export const es = {
   inicio,
   mapa,
   partida,
-  adultos: { ...adultos, revision },
+  adultos: { ...adultos, revision, sonidos },
   minijuegos,
   duelos,
   guardianes,
@@ -42,4 +44,5 @@ export const es = {
   encargos,
   trajes,
   islas,
+  letras,
 } as const;

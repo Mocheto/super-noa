@@ -81,19 +81,30 @@ const drawHolidayTerrain = (context: CanvasRenderingContext2D, image: HTMLImageE
   return true;
 };
 
+/** Desierto, tren y música: recortes de su atlas (x, y, ancho y alto, de 0 a 1) y aire transparente que tienen encima. */
+const TERRENO_DE_AVENTURA = {
+  14: { ground: [.008, .515, .52, .35], ledge: [.53, .515, .29, .35], wall: [.825, .11, .17, .77], aire: { ground: 40, ledge: 11 } },
+  15: { ground: [.008, .245, .77, .30], ledge: [.018, .63, .75, .30], wall: [.77, .025, .225, .94], aire: { ground: 11, ledge: 3 } },
+  16: { ground: [.03, .08, .94, .30], ledge: [.17, .53, .36, .33], wall: [.705, .41, .16, .54], aire: { ground: 0, ledge: 0 } },
+} as const;
+
+/** Tierra, césped, piedrecitas y briznas de los primeros bosques; los demás mundos usan los del cuarto. */
+const TIERRA_DE_BOSQUE: Partial<Record<Level["world"], { tierra: string; cesped: string; piedras: string; briznas: string }>> = {
+  1: { tierra: "#9a5d3b", cesped: "#62b45b", piedras: "#c9834d", briznas: "#91d565" },
+  2: { tierra: "#3c4c50", cesped: "#618766", piedras: "#536a60", briznas: "#88aa65" },
+  3: { tierra: "#303846", cesped: "#526c5b", piedras: "#465363", briznas: "#88aa65" },
+};
+const TIERRA_COMUN = { tierra: "#493d32", cesped: "#65834c", piedras: "#6a5940", briznas: "#88aa65" };
+
 const drawAdventureTerrain = (context: CanvasRenderingContext2D, image: HTMLImageElement, world: 14 | 15 | 16, part: "ground" | "ledge" | "wall", x: number, y: number, width: number, height: number) => {
   if (!image.complete || !image.naturalWidth) return false;
-  const crops = world === 14
-    ? { ground: [.008, .515, .52, .35], ledge: [.53, .515, .29, .35], wall: [.825, .11, .17, .77] }
-    : world === 16
-      ? { ground: [.03, .08, .94, .30], ledge: [.17, .53, .36, .33], wall: [.705, .41, .16, .54] }
-    : { ground: [.008, .245, .77, .30], ledge: [.018, .63, .75, .30], wall: [.77, .025, .225, .94] };
+  const { aire, ...crops } = TERRENO_DE_AVENTURA[world];
   const [sx, sy, sw, sh] = crops[part].map((value, index) => value * (index % 2 === 0 ? image.naturalWidth : image.naturalHeight));
   const tileWidth = part === "ground" ? 190 : width;
   // Los atlas dejan aire transparente encima de la arena, la piedra y el metal. Lo compensamos
   // solo al dibujar: la superficie visible queda en la misma línea que la colisión (y = platform.y).
   // Valores medidos sobre la primera fila opaca de cada recorte; el suelo se estira hasta y + 120.
-  const surfaceLift = world === 14 ? (part === "ground" ? 40 : 11) : world === 15 ? (part === "ground" ? 11 : 3) : 0;
+  const surfaceLift = aire[part === "ground" ? "ground" : "ledge"];
   for (let offset = 0; offset < width; offset += tileWidth) {
     const drawnWidth = Math.min(tileWidth, width - offset);
     const drawnHeight = part === "ledge" ? Math.max(58, height + 34) : height;
@@ -555,16 +566,14 @@ export function drawPlatform(context: CanvasRenderingContext2D, platform: Level[
     stampWorldTile(context, raster.tiles[world], worldTiles.top[0], worldTiles.top[1], x + 2, platform.y, platform.width - 4, platform.height, 0.46);
     return;
   }
-  const earth = world === 1 ? "#9a5d3b" : world === 2 ? "#3c4c50" : world === 3 ? "#303846" : "#493d32";
-  const top = world === 1 ? "#62b45b" : world === 2 ? "#618766" : world === 3 ? "#526c5b" : "#65834c";
-  const texture = world === 1 ? "#c9834d" : world === 2 ? "#536a60" : world === 3 ? "#465363" : "#6a5940";
+  const { tierra: earth, cesped: top, piedras: texture, briznas } = TIERRA_DE_BOSQUE[world] ?? TIERRA_COMUN;
   context.fillStyle = "#291d2c";
   context.fillRect(x - 3, platform.y - 3, platform.width + 6, platform.height + 3);
   context.fillStyle = earth;
   context.fillRect(x, platform.y, platform.width, platform.height);
   context.fillStyle = top;
   context.fillRect(x, platform.y, platform.width, 14);
-  context.fillStyle = world === 1 ? "#91d565" : "#88aa65";
+  context.fillStyle = briznas;
   for (let grass = 4; grass < platform.width; grass += 22) context.fillRect(x + grass, platform.y - (grass % 44 === 0 ? 7 : 4), 5, 7);
   context.fillStyle = texture;
   for (let tile = 0; tile < platform.width; tile += 48) {

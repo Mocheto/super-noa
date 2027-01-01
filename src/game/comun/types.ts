@@ -289,7 +289,7 @@ export type Level = {
   /** Tramo que solo se pasa transformada (`partida/transformacion.ts`). */
   transformacion?: TramoTransformacion;
   /** Pantalla de una isla: Noa juega transformada de principio a fin. Los bloques que se roen y los letreros (`islas.letrero.<letrero>`). */
-  isla?: { id: IslaId; quesos: Rect[]; globos?: GloboIsla[]; braseros?: BraseroIsla[]; jardin?: JardinIsla; mar?: MarIsla; letreros: { x: number; y: number; letrero: LetreroIsla }[]; /** La isla final: todo a la vez, y Noa cambia de animal con sus botones. */ formas?: { primera: FormaIsla; pistas: PistaForma[] } };
+  isla?: { id: IslaId; quesos: Rect[]; globos?: GloboIsla[]; braseros?: BraseroIsla[]; jardin?: JardinIsla; mar?: MarIsla; letreros: { x: number; y: number; letrero: LetreroIsla }[]; /** La isla final: todo a la vez, y Noa cambia de animal con sus botones. */ formas?: { primera: FormaIsla; pistas: PistaForma[]; /** Los `hielos` son el caparazón de la tortuga, que los dibuja ella. */ tortuga?: boolean } };
   /** Pantalla de persecución amable. */
   chase?: Chase;
   /** Paseo de los amigos de este mundo: pantalla de descanso sin peligros, fuera de la campaña. */

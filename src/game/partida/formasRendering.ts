@@ -20,8 +20,8 @@ function drawBloque(c: C, r: Rect, camaraX: number, seco: boolean) {
   else { c.fillStyle = "#f2d9a0"; c.fillRect(x, r.y, r.width, 12); }
   c.restore(); c.strokeStyle = TINTA; c.lineWidth = 4; c.beginPath(); c.roundRect(x, r.y, r.width, r.height, 10); c.stroke();
 }
-export function drawTierra(c: C, mar: MarIsla, camaraX: number) {
-  for (const r of [...mar.fondo, ...mar.hielos]) drawBloque(c, r, camaraX, r.y < mar.y);
+export function drawTierra(c: C, mar: MarIsla, camaraX: number, tortuga = false) {
+  for (const r of tortuga ? mar.fondo : [...mar.fondo, ...mar.hielos]) drawBloque(c, r, camaraX, r.y < mar.y);
 }
 
 export function drawPistas(c: C, pistas: readonly PistaForma[], ahora: number, camaraX: number, t: number, quieto: boolean) {

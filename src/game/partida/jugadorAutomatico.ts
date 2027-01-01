@@ -37,7 +37,10 @@ export function recorrer(nivel: Level, pasos: Iterable<Paso>, { limite = 900, du
         if (empuja && pisa > 2) input.jumpQueued = true;
         // Doble salto al caer, si aún no ha llegado.
         if (empuja && enElAire === 24 && (paso.sube === undefined ? !llega : pies > paso.sube)) input.jumpQueued = true;
-        input.jump = paso.vuela && pisa < 1 || empuja && (pisa > 2 || enElAire > 0 && enElAire < 40) && !(paso.sube !== undefined && pies <= paso.sube + 1);
+        // Flotando en el agua de la isla final, salta para salir.
+        const flota = Boolean(nivel.isla?.formas?.tortuga) && enElAire > 60;
+        if (empuja && flota && enElAire % 30 === 0) input.jumpQueued = true;
+        input.jump = paso.vuela && pisa < 1 || empuja && (pisa > 2 || enElAire > 0 && (enElAire < 40 || flota && enElAire % 30 < 20)) && !(paso.sube !== undefined && pies <= paso.sube + 1);
         input.shoot = Boolean(paso.roe);
         if (paso.nada) { input.jump = paso.nada === "sube"; input.jumpQueued = false; }
         if (paso.cava && tics % 14 === 0) input.shootQueued = true;

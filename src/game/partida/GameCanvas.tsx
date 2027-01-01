@@ -528,7 +528,8 @@ export function GameCanvas({ level, hud, running, onLoseLife, onComplete, onBoss
           } else { avisoNo = .5; setNoCabe(quiere); callbacksRef.current.playSound("block"); }
         }
         pistaForma = pistaVisible(mezcla.pistas, esperas, player, delta);
-        setPide(pistaForma >= 0 ? mezcla.pistas[pistaForma].forma : null);
+        const late = dueloPartida?.pide?.() ?? (pistaForma >= 0 ? mezcla.pistas[pistaForma].forma : null);
+        setPide(late === player.forma ? null : late);
       }
       const previousStar = starRemaining;
       starRemaining = Math.max(0, starRemaining - delta);
@@ -669,17 +670,17 @@ export function GameCanvas({ level, hud, running, onLoseLife, onComplete, onBoss
       if (globos) for (const suceso of avanzarLlamas(caminosGlobo, braseros, globos, player, [...level.platforms, ...delTramo], delta)) {
         callbacksRef.current.playSound(suceso === "brasero" ? "checkpoint" : "block");
       }
-      if (globos) dueloPartida?.avanzar({ player, enemies, roer: SIN_ROER, comido: -1, volcan: globos, delta, lanzar: (x, y) => efectos.lanzar("fuente", x, y) });
+      if (globos && !mezcla) dueloPartida?.avanzar({ player, enemies, roer: SIN_ROER, comido: -1, volcan: globos, delta, lanzar: (x, y) => efectos.lanzar("fuente", x, y) });
       if (jardin && polen) {
         for (const suceso of avanzarPolen(jardin, polen, player.forma === "abeja" ? player : { ...player, x: -9999 }, delta)) {
           callbacksRef.current.playSound(suceso === "flor" ? "checkpoint" : suceso === "polen" ? "apple" : "block");
           if (suceso === "flor") efectos.lanzar("fuente", player.x + player.width / 2, player.y);
         }
-        dueloPartida?.avanzar({ player, enemies, roer: SIN_ROER, comido: -1, polen, delta, lanzar: (x, y) => efectos.lanzar("fuente", x, y) });
+        if (!mezcla) dueloPartida?.avanzar({ player, enemies, roer: SIN_ROER, comido: -1, polen, delta, lanzar: (x, y) => efectos.lanzar("fuente", x, y) });
       }
       if (mar && hielo) {
         sueneMar(avanzarMar(mar, hielo, player, delta));
-        dueloPartida?.avanzar({ player, enemies, roer: SIN_ROER, comido: -1, mar: hielo, delta, lanzar: (x, y) => efectos.lanzar("fuente", x, y) });
+        if (!mezcla) dueloPartida?.avanzar({ player, enemies, roer: SIN_ROER, comido: -1, mar: hielo, delta, lanzar: (x, y) => efectos.lanzar("fuente", x, y) });
       }
       if (transformacion || globos) {
         for (const llama of (transformacion ?? globos)!.llamas) for (const enemy of enemies) {
@@ -694,7 +695,7 @@ export function GameCanvas({ level, hud, running, onLoseLife, onComplete, onBoss
       if (quesera && roer) {
         const comido = avanzarRoer(player, quesera.quesos, roer, pulsaRoer, shoot, delta);
         if (comido >= 0) callbacksRef.current.playSound("block");
-        dueloPartida?.avanzar({ player, enemies, roer, comido, delta, lanzar: (x, y) => efectos.lanzar("fuente", x, y) });
+        dueloPartida?.avanzar({ player, enemies, roer, comido, ...(mezcla ? { volcan: globos!, polen: polen!, mar: hielo! } : {}), delta, lanzar: (x, y) => efectos.lanzar("fuente", x, y) });
       }
 
       for (const block of golpearCajas(player, level.rewardBlocks, hitBlocks, { y: previousY, bottom: previousBottom })) {
@@ -1214,7 +1215,7 @@ export function GameCanvas({ level, hud, running, onLoseLife, onComplete, onBoss
         drawLetreros(context, isla.letreros, level.platforms, cameraX);
         dueloPartida?.dibujar(context, { x: vista.izquierda, ancho: vista.derecha - vista.izquierda, camara: cameraX }, levelAge);
       } else {
-        dueloPartida?.dibujar(context, { x: vista.izquierda, ancho: vista.derecha - vista.izquierda, camara: cameraX }, levelAge);
+        if (!mezcla) dueloPartida?.dibujar(context, { x: vista.izquierda, ancho: vista.derecha - vista.izquierda, camara: cameraX }, levelAge);
         level.platforms.forEach((platform) => drawPlatform(context, platform, cameraX, level.world, player.x, frame, raster, platform.x === lastSpringX && frame - lastSpringFrame < 9));
         drawContornos(context, level.platforms, cameraX, VIEW_WIDTH);
       }
@@ -1228,8 +1229,9 @@ export function GameCanvas({ level, hud, running, onLoseLife, onComplete, onBoss
       }
       if (mar && hielo) {
         if (mezcla) {
-          pintaFormas?.drawTierra(context, mar, cameraX);
-          drawQuesos(context, level.isla!.quesos, roer!, player.forma === "raton" ? alcance(player, level.isla!.quesos, roer!, true) : -1, cameraX, levelAge);
+          pintaFormas?.drawTierra(context, mar, cameraX, mezcla.tortuga);
+          if (mezcla.tortuga) dueloPartida?.dibujar(context, { x: vista.izquierda, ancho: vista.derecha - vista.izquierda, camara: cameraX }, levelAge);
+          drawQuesos(context, level.isla!.quesos, roer!, player.forma === "raton" ? alcance(player, level.isla!.quesos, roer!, true) : -1, cameraX, levelAge, !mezcla.tortuga);
           pintaFormas?.drawPistas(context, mezcla.pistas, pistaForma, cameraX, levelAge, motionRef.current);
         } else {
           pintaMar?.drawMar(context, mar, hielo, cameraX);
@@ -1464,7 +1466,9 @@ export function GameCanvas({ level, hud, running, onLoseLife, onComplete, onBoss
         cartelesDeCaja.length = 0;
       }
 
+      if (mezcla && dueloPartida) { context.save(); context.translate(0, -cameraY); }
       dueloPartida?.rotular?.(context, { x: vista.izquierda, ancho: vista.derecha - vista.izquierda, camara: cameraX }, levelAge);
+      if (mezcla && dueloPartida) context.restore();
       const palabra = palabras.capa(motionRef.current);
       if (palabra) drawPalabraRecogida(context, palabra, player.x + player.width / 2 - cameraX, player.y - cameraY, techoCartel, mezcla ? undefined : level.isla?.id);
       const radioMaximo = Math.hypot(VIEW_WIDTH, VIEW_HEIGHT);

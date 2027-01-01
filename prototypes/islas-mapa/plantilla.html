@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Boceto del mapa de las islas</title>
+<meta name="claude:search" content="Boceto interactivo del segundo mapa de Super Noa, el de las islas de transformaciones. Se compara entre tres formas de enseñarlo (un mar, isla a isla o una ventana) en tableta vertical y apaisada.">
+<!-- BOCETO de usar y tirar (#781): tres formas del segundo mapa, con ?forma=A|B|C. No es código del juego. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap">
+<style>
+:root{color-scheme:dark;--ciruela:#3d1430;--crema:#fff8e9;--papel:#fff3dc;--dorado:#ffd45f;--verde:#68aa5c;--lila:#5b386c}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#241830;color:#fff3dc;font:16px/1.5 system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:4px solid #fff;outline-offset:2px}
+header{max-width:1180px;margin:auto;padding:18px 16px 10px;display:flex;flex-wrap:wrap;gap:12px 22px;align-items:center}
+h1{font-size:24px;line-height:1.1;margin:0;flex:1 1 100%}
+fieldset{border:0;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+legend{font-size:14px;padding:0 0 4px;color:#d9c3e6}
+header button{min-height:44px;padding:6px 14px;border:2px solid #7d5a92;border-radius:10px;background:#38264a}
+header button[aria-pressed=true]{background:var(--dorado);color:var(--ciruela);border-color:var(--dorado);font-weight:700}
+#nota{flex:1 1 100%;margin:0;max-width:75ch}
+#hueco{margin:0 auto 40px;position:relative}
+/* La pantalla del juego, a tamaño real y luego escalada. */
+#juego{position:absolute;left:0;top:0;transform-origin:0 0;overflow:hidden;border-radius:14px;box-shadow:0 0 0 6px #120a1a;font-family:"Press Start 2P",monospace;font-size:14px;line-height:1.4;color:var(--ciruela);container-type:size;background:#29324a}
+#juego *{-webkit-tap-highlight-color:transparent}
+.boton{border:4px solid var(--ciruela);border-radius:10px;background:var(--crema);box-shadow:0 6px 0 var(--ciruela);min-height:96px;padding:0 20px;font-size:20px;display:flex;align-items:center;gap:10px;color:var(--ciruela)}
+.boton:active{translate:0 4px;box-shadow:0 2px 0 var(--ciruela)}
+.boton img{width:44px;height:44px;object-fit:contain}
+.verde{background:var(--verde);color:var(--crema)}
+.barra{position:absolute;right:12px;left:12px;bottom:18px;display:flex;gap:10px;justify-content:flex-end;z-index:9}
+.nuevo{position:relative;background:var(--dorado);animation:late 1.4s ease-in-out infinite}
+.nuevo::before{content:"";position:absolute;width:84px;height:70px;left:50%;top:-70px;translate:-50% 0;background:var(--raton) center/contain no-repeat;animation:asoma 2.8s ease-in-out infinite;z-index:-1}
+@keyframes late{50%{scale:1.05}}@keyframes asoma{0%,100%{transform:translateY(8px) rotate(-5deg)}50%{transform:rotate(5deg)}}
+.tablero{position:absolute;right:0;top:0;aspect-ratio:3/2;height:100%;min-width:100%}
+.tablero>img:first-child{width:100%;height:100%;display:block}
+.nodo{position:absolute;translate:-50% -50%;display:flex;gap:6px;align-items:center;padding:6px 10px 6px 6px;border:4px solid #24152f;border-radius:9px;background:#513066;color:#fff8e9;font-size:12px;box-shadow:0 5px 0 #24152f,0 0 0 4px #ffdd71;white-space:nowrap}
+.nodo b{display:grid;place-items:center;min-width:30px;height:30px;background:#ffdb6d;color:#352044;border-radius:5px;font-weight:400}
+.nodo.brilla{background:#ffdd71;color:#3d1430}
+.noa{position:absolute;translate:-50% -100%;width:58px;z-index:4;pointer-events:none}
+.titulo{position:absolute;left:0;right:0;top:20px;text-align:center;z-index:5;pointer-events:none}
+.titulo span{display:inline-block;background:var(--crema);border:4px solid var(--ciruela);border-radius:12px;padding:14px 22px;font-size:24px;box-shadow:0 5px 0 var(--ciruela)}
+/* Islas */
+.isla{position:absolute;translate:-50% -50%;border:0;background:none;padding:0;font-family:inherit;color:var(--ciruela)}
+.isla svg{width:100%;display:block;overflow:visible}
+.isla .cabeza{position:absolute;left:50%;top:-17%;width:34%;translate:-50% 0}
+.cartel{position:absolute;left:50%;bottom:6%;translate:-50% 0;background:var(--crema);border:4px solid var(--ciruela);border-radius:10px;padding:10px 12px;box-shadow:0 5px 0 var(--ciruela);white-space:nowrap;display:flex;gap:10px;align-items:center;font-size:16px}
+.cartel svg{width:26px}
+.isla.sigue .cartel{background:var(--dorado);animation:late2 1.5s ease-in-out infinite}
+@keyframes late2{50%{scale:1.08}}
+.isla.sigue .flota,.isla.hecha .flota{animation:flota 4s ease-in-out infinite}
+@keyframes flota{50%{transform:translateY(-8px)}}
+.cerrada .flota{filter:grayscale(.75) brightness(.72)}
+.cerrada .cabeza{filter:brightness(0) opacity(.45)}
+.bruma{position:absolute;inset:38% -12% 0;background:radial-gradient(closest-side,#eaf4ffee,#eaf4ff99 55%,#eaf4ff00);pointer-events:none}
+.mar{position:absolute;inset:0;background:linear-gradient(#8fd8ff,#bfeaff 16%,#38b6dc 16.2%,#1487b8 60%,#0e6797)}
+.mar i{position:absolute;height:5px;border-radius:5px;background:#ffffff66}
+.ruta{position:absolute;inset:0;width:100%;height:100%}
+/* B: isla a isla */
+.grande{position:absolute;left:50%;top:45%;width:min(86cqw,72cqh);translate:-50% -50%}
+.flecha{position:absolute;top:calc(45% - 48px);width:96px;height:96px;min-height:0;padding:0;justify-content:center;z-index:6;font-size:30px;background:var(--lila);color:var(--crema)}
+.pisada{position:absolute;translate:-50% -50%;width:92px;height:92px;border-radius:50%;border:5px solid var(--ciruela);background:var(--crema);font:24px "Press Start 2P";color:var(--ciruela);box-shadow:0 7px 0 var(--ciruela);display:grid;place-items:center;padding:0}
+.pisada.ya{background:var(--dorado);animation:late 1.4s infinite}.pisada.no{background:#b7a9bd}
+.pisada svg{width:38px}
+.puntos{position:absolute;left:0;right:0;bottom:134px;display:flex;gap:14px;justify-content:center;z-index:6}
+.puntos button{width:64px;height:64px;padding:6px;border-radius:50%;border:4px solid var(--ciruela);background:#ffffffaa}
+.puntos button[aria-current=true]{background:var(--dorado)}.puntos img{width:100%}.puntos .cerrado img{filter:brightness(0) opacity(.4)}
+/* Ventanas */
+.velo{position:absolute;inset:0;background:#1b1129bb;display:grid;place-items:center;z-index:20}
+.ventana{position:relative;width:min(720px,92cqw);background:var(--papel);border:6px solid var(--ciruela);border-radius:18px;padding:28px 24px;box-shadow:0 0 0 6px var(--dorado),0 0 0 10px var(--ciruela)}
+.ventana h2{font-size:24px;font-weight:400;margin:0 64px 20px 0;line-height:1.4}
+.cerrar{position:absolute;right:14px;top:14px;width:64px;height:64px;min-height:0;padding:0;justify-content:center;background:var(--lila);color:var(--crema)}
+.fichas{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.ficha{border:4px solid var(--ciruela);border-radius:14px;background:#fff;padding:8px 8px 14px;font:16px "Press Start 2P";color:var(--ciruela);box-shadow:0 5px 0 var(--ciruela);overflow:hidden}
+.ficha .vista{display:block;height:min(230px,24cqh);border-radius:8px;background:linear-gradient(#aee4ff 55%,#3bb2d8 55%);position:relative;overflow:hidden;margin-bottom:12px}
+.ficha .vista svg{position:absolute;left:10%;width:80%;top:22%}.ficha .vista img{position:absolute;left:50%;translate:-50% 0;top:6px;height:42%}
+.ficha.cerrada .vista{filter:grayscale(.8) brightness(.75)}.ficha.cerrada{background:#d9cfdd}
+.ficha.sigue{background:var(--dorado)}
+.tres{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.tres button{min-height:190px;border:4px solid var(--ciruela);border-radius:12px;background:#fff;font:14px/1.5 "Press Start 2P";color:var(--ciruela);padding:10px 6px;box-shadow:0 5px 0 var(--ciruela);display:grid;place-items:center;gap:8px}
+.tres b{font-size:30px;font-weight:400}.tres svg{width:44px}.tres .no{background:#cbbfd0}.tres .ya{background:var(--dorado)}
+.pista{display:flex;gap:16px;align-items:center;font-size:18px;line-height:1.6}.pista img{width:120px}
+@media(prefers-reduced-motion:reduce){#juego *{animation:none!important}.nuevo::before{transform:none!important}}
+</style></head><body>
+<header>
+<h1>El mapa de las islas: tres formas de verlo</h1>
+<fieldset><legend>Forma</legend><button data-k="forma" data-v="A">A. El mar</button><button data-k="forma" data-v="B">B. Isla a isla</button><button data-k="forma" data-v="C">C. Una ventana</button></fieldset>
+<fieldset><legend>Momento</legend><button data-k="momento" data-v="nueva">Recién abierta</button><button data-k="momento" data-v="cuatro">Con las cuatro</button></fieldset>
+<fieldset><legend>Tableta</legend><button data-k="giro" data-v="v">Vertical</button><button data-k="giro" data-v="h">Apaisada</button></fieldset>
+<p id="nota"></p>
+</header>
+<div id="hueco"><main id="juego"></main></div>
+<script>
+{
+const ART=/*ART*/;
+const $=s=>document.querySelector(s);
+const q=new URLSearchParams(location.search);
+const e={forma:'ABC'.includes(q.get('forma')||'-')?q.get('forma'):'A',momento:q.get('momento')==='cuatro'?'cuatro':'nueva',giro:q.get('giro')==='h'?'h':'v',vista:q.get('vista')||'mapa',n:0,abierta:null};
+const ISLAS=[
+ {f:'raton',n:'RATONCITA',img:null,pv:[30,31],ph:[20,42],pista:['CASTILLO','c_raton']},
+ {f:'dragona',n:'DRAGONCITA',img:'volcan',pv:[70,42],ph:[47,62],pista:['DRAGONES','c_dragona']},
+ {f:'abeja',n:'ABEJA',img:'flores',pv:[29,58],ph:[60,33],pista:['GIGANTES','c_abeja']},
+ {f:'pinguina',n:'PINGUINA',img:'hielo',pv:[71,74],ph:[84,60],pista:['HIELO','c_pinguina']}];
+const MUNDOS=[[1,'MANZANOS',10,76],[2,'GATITOS',30,78],[3,'LOBOS',50,81],['~','LAGUNA',60,58],[4,'JABALIES',70,79],[5,'BARCOS',90,79],[6,'CASTILLO',90,52],[9,'DINOSAURIOS',71,48],[10,'DRAGONES',50,47],[11,'GIGANTES',29,49],[12,'HIELO',10,49],[13,'NAVIDAD',11,20],[14,'DESIERTO',30,20],[15,'TREN',51,20],[16,'MUSICA',70,21],[17,'CELESTE',89,20],[18,'POCIONES',93,37]];
+const NOTAS={A:'Un segundo mapa entero, con todas las islas a la vista. Caben más: el mar sigue hacia abajo.',B:'Una isla llena la pantalla y se pasa a la siguiente con las flechas. Las tres pantallas están en la propia isla, así que Noa toca una vez menos.',C:'No hay segundo mapa: ISLAS abre una ventana, como TRAJES. Es lo más rápido de hacer y lo que menos parece un sitio nuevo.'};
+const candado='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V7a5 5 0 0 1 10 0v4" fill="none" stroke="#3d1430" stroke-width="3"/><rect x="4" y="10" width="16" height="12" rx="2" fill="#ffd45f" stroke="#3d1430" stroke-width="2"/></svg>';
+const queso='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 13 16 4q6 2 6 9v7H2z" fill="#ffce3d" stroke="#3d1430" stroke-width="2" stroke-linejoin="round"/><path d="M2 13h20" stroke="#3d1430" stroke-width="2"/><circle cx="8" cy="17" r="2" fill="#e09a1c"/><circle cx="16" cy="16.5" r="1.6" fill="#e09a1c"/></svg>';
+const escena={raton:`<rect x="0" y="0" width="400" height="260" fill="#ffe9b0"/><path d="M0 120q90-50 200-20t200-10v170H0z" fill="#8fce6a"/>
+<path d="M70 200 250 70q80 26 84 130z" fill="#ffd34a" stroke="#3d1430" stroke-width="6" stroke-linejoin="round"/><path d="M70 200h264v34H70z" fill="#f4b62c" stroke="#3d1430" stroke-width="6"/>
+<circle cx="238" cy="118" r="17" fill="#e39b1d" stroke="#3d1430" stroke-width="5"/><circle cx="284" cy="160" r="13" fill="#fff3a8" stroke="#3d1430" stroke-width="5"/><circle cx="165" cy="168" r="12" fill="#fff3a8" stroke="#3d1430" stroke-width="5"/>
+<path d="M206 234v-38a19 19 0 0 1 38 0v38z" fill="#7a4a2c" stroke="#3d1430" stroke-width="5"/><path d="M250 70V28l34 12-34 12" fill="#c9b8ff" stroke="#3d1430" stroke-width="5" stroke-linejoin="round"/>`};
+let u=0;
+const dibujo=i=>{const id='r'+(u++);return `<svg viewBox="0 0 400 350" aria-hidden="true"><defs><clipPath id="${id}"><path d="M14 226Q0 150 50 96 110 20 200 22 300 20 352 96 400 150 386 226 300 268 200 266 100 268 14 226z"/></clipPath></defs>
+<ellipse cx="200" cy="318" rx="170" ry="20" fill="#0a4a7055"/><path d="M14 222 52 290l46-6 34 42 40-14 36 30 40-34 48 12 30-36 32-4 28-58z" fill="#8a6a55" stroke="#3d1430" stroke-width="6" stroke-linejoin="round"/>
+<g clip-path="url(#${id})">${i.img?`<image href="${ART[i.img]}" x="-10" y="5" width="420" height="270" preserveAspectRatio="xMidYMid slice"/>`:escena.raton}</g>
+<path d="M14 226Q0 150 50 96 110 20 200 22 300 20 352 96 400 150 386 226 300 268 200 266 100 268 14 226z" fill="none" stroke="#3d1430" stroke-width="6"/></svg>`};
+const abierta=k=>k===0||e.momento==='cuatro';
+const estado=k=>!abierta(k)?'cerrada':e.momento==='cuatro'&&k<3?'hecha':'sigue';
+const barraMapa=()=>`<div class="barra"><button class="boton"><img src="${ART.noa}" alt="">TRAJES</button><button class="boton ${e.momento==='nueva'?'nuevo':''}" style="--raton:url(${ART.c_raton})" data-ir="islas">ISLAS</button><button class="boton">NOA</button><button class="boton verde">CASA</button></div>`;
+const mapa=()=>`<div class="tablero"><img src="${ART.mapa}" alt="">${MUNDOS.map(([b,n,x,y])=>`<span class="nodo" style="left:${x}%;top:${y}%"><b>${b}</b>${n}</span>`).join('')}<img src="${ART.torre}" alt="" style="position:absolute;width:11%;left:94%;top:36%;translate:-50% -100%;height:auto"><img class="noa" src="${ART.noa}" alt="Noa" style="left:90%;top:48%"></div>${barraMapa()}`;
+const volver=`<div class="barra"><button class="boton verde" data-ir="mapa">MAPA</button></div>`;
+const olas=()=>Array.from({length:26},(_,i)=>`<i style="left:${(i*37)%96}%;top:${20+(i*23)%78}%;width:${30+(i*17)%50}px"></i>`).join('');
+const isla=(i,k,extra='')=>`<button class="isla ${estado(k)}" ${extra} data-isla="${k}" aria-label="${abierta(k)?i.n:'Isla cerrada'}"><div class="flota">${dibujo(i)}<img class="cabeza" src="${ART['c_'+i.f]}" alt=""></div>${abierta(k)?'':'<span class="bruma"></span>'}<span class="cartel">${abierta(k)?`${i.n} ${estado(k)==='hecha'?'3/3':'0/3'}`:candado}</span></button>`;
+const VISTAS={
+A(){const v=e.giro==='v';const P=ISLAS.map(i=>v?i.pv:i.ph),W=v?800:1280,H=v?1280:800;
+ const pts=P.map(([x,y])=>[x*W/100,y*H/100]);
+ return `<div class="mar">${olas()}</div><svg class="ruta" viewBox="0 0 ${W} ${H}" aria-hidden="true">${pts.slice(1).map((p,i)=>`<path d="M${pts[i]}Q${(pts[i][0]+p[0])/2+30},${(pts[i][1]+p[1])/2+50} ${p}" fill="none" stroke="${abierta(i+1)?'#ffe27c':'#ffffff88'}" stroke-width="12" stroke-linecap="round" stroke-dasharray="1 24"/>`).join('')}</svg>
+ <div class="titulo"><span>ISLAS</span></div>${ISLAS.map((i,k)=>isla(i,k,`style="left:${P[k][0]}%;top:${P[k][1]}%;width:${v?330:330}px"`)).join('')}
+ <img class="noa" src="${ART[e.momento==='cuatro'?'f_pinguina':'noa']}" alt="Noa" style="width:${e.momento==='cuatro'?84:62}px;left:${v?(e.momento==='cuatro'?47:8):(e.momento==='cuatro'?69:5)}%;top:${v?(e.momento==='cuatro'?79:37):(e.momento==='cuatro'?78:60)}%">${volver}`},
+B(){const i=ISLAS[e.n],ok=abierta(e.n),hecha=estado(e.n)==='hecha';const S=[[22,74],[48,64],[76,58]];
+ return `<div class="mar">${olas()}</div><div class="titulo"><span>${ok?i.n:'¿QUE ISLA ES?'}</span></div>
+ <div class="grande ${ok?'':'cerrada'}"><div class="flota">${dibujo(i)}</div>${ok?S.map((p,k)=>`<button class="pisada ${hecha?'':k?'no':'ya'}" style="left:${p[0]}%;top:${p[1]}%" aria-label="Pantalla ${k+1}">${hecha||!k?k+1:candado}</button>`).join('')+(hecha?'':`<img class="noa" src="${ART.noa}" alt="Noa" style="left:10%;top:72%;width:80px">`):`<span class="bruma"></span><span class="cartel" style="bottom:30%;white-space:normal;width:86%;justify-content:center;text-align:center;line-height:1.6">${candado} GANA EN ${i.pista[0]}</span>`}</div>
+ <button class="boton flecha" style="left:14px" data-paso="-1" aria-label="Isla anterior">◀</button><button class="boton flecha" style="right:14px" data-paso="1" aria-label="Isla siguiente">▶</button>
+ <div class="puntos">${ISLAS.map((j,k)=>`<button class="${abierta(k)?'':'cerrado'}" aria-current="${k===e.n}" data-n="${k}" aria-label="Isla ${k+1}"><img src="${ART['c_'+j.f]}" alt=""></button>`).join('')}</div>${volver}`},
+C(){return `${mapa()}<div class="velo"><div class="ventana"><h2>ISLAS</h2><button class="boton cerrar" data-ir="mapa" aria-label="Cerrar">✕</button><div class="fichas">${ISLAS.map((i,k)=>`<button class="ficha ${estado(k)}" data-isla="${k}"><span class="vista">${dibujo(i)}<img src="${ART['c_'+i.f]}" alt=""></span>${abierta(k)?i.n:'CERRADA'}</button>`).join('')}</div></div></div>`}};
+const ventanaIsla=()=>{if(e.abierta===null)return'';const k=e.abierta,i=ISLAS[k],hecha=estado(k)==='hecha';
+ return `<div class="velo"><div class="ventana"><h2>${abierta(k)?i.n:'CERRADA'}</h2><button class="boton cerrar" data-cierra aria-label="Cerrar">✕</button>${abierta(k)?`<div class="tres">${[1,2,3].map(n=>`<button class="${hecha?'':n===1?'ya':'no'}"><b>${n}</b>${hecha||n===1?(k===0?queso:'★'):candado}${n===3?'GUARDIAN':'JUGAR'}</button>`).join('')}</div>`:`<div class="pista"><img src="${ART[i.pista[1]]}" alt="">GANA EN ${i.pista[0]}</div>`}</div></div>`};
+function pinta(){
+ const W=e.giro==='v'?800:1280,H=e.giro==='v'?1280:800,j=$('#juego');
+ j.style.width=W+'px';j.style.height=H+'px';
+ const s=Math.min(1,(innerWidth-32)/W,Math.max(420,innerHeight-60)/H);j.style.transform=`scale(${s})`;
+ $('#hueco').style.width=W*s+'px';$('#hueco').style.height=H*s+'px';
+ j.innerHTML=(e.vista==='mapa'?mapa():VISTAS[e.forma]())+(e.vista==='islas'?ventanaIsla():'');
+ document.querySelectorAll('[data-k]').forEach(b=>b.setAttribute('aria-pressed',e[b.dataset.k]===b.dataset.v));
+ $('#nota').textContent=e.vista==='mapa'?'Este es el mapa de ahora, con el botón nuevo. Toca ISLAS para entrar.':NOTAS[e.forma];
+}
+document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.k){e[d.k]=d.v;e.abierta=null;if(d.k==='forma')e.vista='islas'}
+ else if(d.ir){e.vista=d.ir;e.abierta=null}
+ else if(d.isla)e.abierta=+d.isla; else if('cierra' in d)e.abierta=null;
+ else if(d.paso)e.n=(e.n+ +d.paso+4)%4; else if(d.n)e.n=+d.n; else return;
+ pinta()});
+addEventListener('resize',pinta);pinta();
+}
+</script></body></html>

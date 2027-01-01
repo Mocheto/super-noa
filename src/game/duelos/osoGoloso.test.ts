@@ -3,7 +3,7 @@ import test from "node:test";
 import { crearPolen } from "../partida/polen.ts";
 import type { Player } from "../partida/gameState.ts";
 import { recorrer, type Paso } from "../partida/jugadorAutomatico.ts";
-import { aLaVista, avanzarOso, colmenaDelOso, cosquillasDe, crearOso, MIRA, PRACTICA, RONDAS, TARROS, VIAJE, type SucesoOso } from "./osoGoloso.ts";
+import { avanzarOso, colmenaDelOso, cosquillasDe, crearOso, guia, MIRA, PRACTICA, RONDAS, TARROS, VIAJE, type SucesoOso } from "./osoGoloso.ts";
 
 const noa = (x: number, y = 398) => ({ x: x - 21, y, width: 42, height: 58, vx: 200, vy: 0, grounded: true }) as Player;
 const montar = (practica = false) => ({ oso: crearOso(practica), polen: crearPolen(colmenaDelOso.isla!.jardin!) });
@@ -13,10 +13,11 @@ test("el polen de su color le hace cosquillas; otro no, y Noa no lo pierde", () 
   const m = montar(); pasa(m, noa(1400), MIRA + 1);
   const [zarpa] = m.oso.zarpas, al = () => noa(zarpa.x, zarpa.y - 29);
   m.polen.lleva = "rosa";
-  assert.deepEqual(pasa(m, al(), .05), [], "con el puño cerrado, nada");
+  assert.deepEqual(pasa(m, al(), .05), ["no"], "con el puño cerrado, todavía no");
   pasa(m, noa(1400), VIAJE * .6);
   m.polen.lleva = "azul";
   assert.deepEqual(pasa(m, al(), .05), ["no"]);
+  assert.equal(m.oso.zarpas[0].porque, "color");
   assert.equal(m.polen.lleva, "azul");
   m.polen.lleva = "rosa";
   assert.deepEqual(pasa(m, al(), .05), ["cosquillas"]);
@@ -42,23 +43,22 @@ test("la gota la pega un momento y le quita el polen", () => {
   assert.ok(n.vx < 100);
 });
 
-for (const practica of [true, false]) test(`${practica ? "la práctica" : "el duelo entero"} se gana con los mandos de Noa`, () => {
-  const oso = crearOso(practica), total = cosquillasDe(practica ? PRACTICA : RONDAS), fuentes = colmenaDelOso.isla!.jardin!.polenes;
-  let gana = false, pasos = 0, segundos = 0, lleva: string | null = null, x = 620;
+for (const practica of [true, false]) test(`${practica ? "la práctica" : "el duelo entero"} se gana haciendo lo que dice la flecha`, () => {
+  const oso = crearOso(practica), total = cosquillasDe(practica ? PRACTICA : RONDAS);
+  let gana = false, pasos = 0, segundos = 0;
   function* jugar(): Generator<Paso> {
-    while (!gana && pasos++ < 400) {
-      const zarpa = oso.zarpas.find(aLaVista) ?? oso.zarpas.find(({ fase }) => fase === "mira");
-      if (!zarpa) { yield { hasta: () => gana || oso.zarpas.some(aLaVista) }; continue; }
-      const { color } = zarpa.intento;
-      if (lleva !== color) { const f = [...fuentes].filter((p) => p.color === color).sort((a, b) => Math.abs(a.x - x) - Math.abs(b.x - x))[0]; yield { a: f.x, hasta: () => gana || lleva === color }; let n = 20; yield { hasta: () => lleva === color || --n < 0 }; continue; }
-      const t = TARROS[zarpa.tarro], tarro = zarpa.tarro, ya = () => gana || lleva !== color || zarpa.tarro !== tarro || zarpa.fase === "fuera";
-      if (t.y > 400) { yield { a: t.x, hasta: ya }; while (!ya()) { const g = oso.gotas.find((g) => Math.abs(g.x - x - 21) < 50); if (g) yield { a: t.x + (g.x > t.x ? -75 : 75), hasta: ya }; yield { hasta: () => ya() || !g && oso.gotas.some((o) => Math.abs(o.x - x - 21) < 50) || Boolean(g && !oso.gotas.includes(g)) }; yield { a: t.x, hasta: ya }; } continue; }
-      const m = t.x < 720 || t.x === 720 && x < 720 ? 402 : 1038;
-      yield { a: m, hasta: ya }; yield { sube: -999, hasta: ({ pies }) => ya() || pies < 200 }; yield { a: t.x, sube: t.y, hasta: ya }; yield { a: t.x, hasta: ya }; yield { hasta: ya };
+    while (!gana && pasos++ < 900) {
+      const toca = guia(oso, true), cambia = () => { const otra = guia(oso, true); return gana || otra?.que !== toca?.que || Math.abs(otra!.x - toca!.x) > 30; };
+      if (!toca) { yield { hasta: () => gana || guia(oso, true) !== null }; continue; }
+      // Desde arriba del todo, primero se baja.
+      if (toca.que === "polen" && oso.noa.y < 400 && Math.abs(oso.noa.x - 720) < 130) yield { a: 540, hasta: ({ pies }) => pies > 440 };
+      yield { a: toca.x, hasta: cambia };
+      if (toca.que === "gota") { yield { sube: -999, hasta: ({ pies }) => gana || pies < 200 }; const z = oso.zarpas.find(({ intento }) => intento.color === oso.lleva); if (z) yield { a: TARROS[z.tarro].x, hasta: ({ pies }) => gana || oso.lleva === null || pies > 440 }; }
+      else { let n = 30; yield { hasta: () => cambia() || --n < 0 }; }
     }
   }
   const r = recorrer(colmenaDelOso, jugar(), { limite: 2400, duelo: {
-    avanzar: ({ player, polen, delta }) => { segundos += delta; x = player.x; if (avanzarOso(oso, player, polen!, delta).includes("gana")) gana = true; lleva = polen!.lleva; },
+    avanzar: ({ player, polen, delta }) => { segundos += delta; if (avanzarOso(oso, player, polen!, delta).includes("gana")) gana = true; },
     empujon: () => {}, dibujar: () => {},
   } });
   assert.ok(gana, `${oso.cosquillas} de ${total}`);

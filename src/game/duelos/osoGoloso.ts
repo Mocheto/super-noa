@@ -33,37 +33,40 @@ export const hombro = (lado: 1 | -1) => ({ x: OSO.x + lado * 105, y: 330 });
 
 export type Zarpa = {
   lado: 1 | -1; intento: Intento; tarro: number; fase: "mira" | "va" | "duda" | "tantea" | "roba" | "relame" | "risa" | "fuera";
-  reloj: number; x: number; y: number; v: number; /** Ya ha cambiado de tarro en este viaje. */ enganado: boolean; /** Segundos diciendo que ese color no es. */ no: number;
+  reloj: number; x: number; y: number; v: number; /** Ya ha cambiado de tarro en este viaje. */ enganado: boolean; /** Segundos diciendo que no, y por qué: ese color no es, o aún tiene el puño cerrado. */ no: number; porque: "color" | "puno";
 };
 export type Gota = { x: number; y: number; espera: number };
 export type EstadoOso = {
   rondas: readonly Ronda[]; practica: boolean; ronda: number; cosquillas: number; robos: number; zarpas: Zarpa[]; gotas: Gota[]; proxima: number;
-  /** Segundos que a Noa le quedan pegada a la miel. */ pegada: number; /** Dónde está Noa, para dibujar la miel que la pega. */ noa: { x: number; y: number }; fase: "juega" | "fiesta" | "fin"; reloj: number;
+  /** Segundos que a Noa le quedan pegada a la miel. */ pegada: number; /** Dónde está Noa, para dibujar la miel que la pega. */ noa: { x: number; y: number }; /** El polen que lleva, para la guía. */ lleva: ColorPolen | null; /** Ha robado en esta ronda. */ roba: boolean; fase: "juega" | "fiesta" | "fin"; reloj: number;
 };
 export type SucesoOso = "mira" | "duda" | "tantea" | "roba" | "cosquillas" | "no" | "gota" | "contento" | "gana";
 
 const meta = (tarro: number) => ({ x: TARROS[tarro].x, y: TARROS[tarro].y - 62 });
 const sacar = ({ zarpas }: Ronda): Zarpa[] => zarpas.map((intento, i) => {
   const x = TARROS[intento.tarro].x, lado = (zarpas.length > 1 ? i ? 1 : -1 : x < OSO.x ? -1 : 1) as 1 | -1;
-  return { lado, intento, tarro: intento.tarro, fase: "mira", reloj: i * -1.6, ...hombro(lado), v: 0, enganado: false, no: 0 };
+  return { lado, intento, tarro: intento.tarro, fase: "mira", reloj: i * -1.6, ...hombro(lado), v: 0, enganado: false, no: 0, porque: "color" };
 });
 export const crearOso = (practica: boolean): EstadoOso => {
   const rondas = practica ? PRACTICA : RONDAS;
-  return { rondas, practica, ronda: 0, cosquillas: 0, robos: 0, zarpas: sacar(rondas[0]), gotas: [], proxima: 2, pegada: 0, noa: { x: 0, y: 0 }, fase: "juega", reloj: 0 };
+  return { rondas, practica, ronda: 0, cosquillas: 0, robos: 0, zarpas: sacar(rondas[0]), gotas: [], proxima: 2, pegada: 0, noa: { x: 0, y: 0 }, lleva: null, roba: false, fase: "juega", reloj: 0 };
 };
 /** Camino de un tarro o en él. */
 export const aLaVista = ({ fase }: Zarpa) => fase === "va" || fase === "duda" || fase === "tantea";
 /** Con la mano abierta tiene cosquillas: cerca del tarro. Sale del oso con el puño cerrado, así que hay que ver a cuál va. */
-export const abierta = ({ fase, reloj, intento, enganado }: Zarpa) => fase === "tantea" || fase === "va" && reloj > VIAJE * .5 && (intento.engano === undefined || enganado);
+export const abierta = ({ fase, reloj, intento, enganado }: Zarpa) => fase === "tantea" || fase === "va" && reloj > VIAJE * .3 && (intento.engano === undefined || enganado);
 
 /** Un paso, después de mover a Noa y de que coja polen. */
 export function avanzarOso(oso: EstadoOso, noa: Player, polen: EstadoPolen, delta: number): SucesoOso[] {
   const sucesos: SucesoOso[] = [], cx = noa.x + noa.width / 2, cy = noa.y + noa.height / 2;
   if (oso.fase === "fin") return sucesos;
   oso.reloj += delta;
+  oso.lleva = polen.lleva;
   oso.noa = { x: cx, y: noa.y + noa.height };
   if (oso.fase === "fiesta") { if (oso.reloj >= FIESTA) { oso.fase = "fin"; sucesos.push("gana"); } return sucesos; }
 
+  // Con el polen bueno puede cruzar corriendo entre las flores sin perderlo.
+  polen.guarda = oso.zarpas.filter(({ fase }) => fase !== "risa" && fase !== "fuera").map(({ intento }) => intento.color);
   for (const zarpa of oso.zarpas) {
     const pasa = (fase: Zarpa["fase"]) => { zarpa.fase = fase; zarpa.reloj = 0; };
     /** Avanza hacia `a`; dice si ha llegado. */
@@ -75,9 +78,10 @@ export function avanzarOso(oso: EstadoOso, noa: Player, polen: EstadoPolen, delt
     const apunta = (segundos: number) => { const m = meta(zarpa.tarro); zarpa.v = Math.hypot(m.x - zarpa.x, m.y - zarpa.y) / segundos; };
     zarpa.reloj += delta; zarpa.no = Math.max(0, zarpa.no - delta);
 
-    if (abierta(zarpa) && polen.lleva && Math.abs(cx - zarpa.x) < CERCA && Math.abs(cy - zarpa.y) < CERCA + 14) {
-      if (polen.lleva === zarpa.intento.color) { polen.lleva = null; oso.cosquillas += 1; pasa("risa"); sucesos.push("cosquillas"); continue; }
-      if (zarpa.no <= 0) { zarpa.no = 1; sucesos.push("no"); }
+    if (aLaVista(zarpa) && polen.lleva && Math.abs(cx - zarpa.x) < CERCA && Math.abs(cy - zarpa.y) < CERCA + 14) {
+      const suyo = polen.lleva === zarpa.intento.color;
+      if (suyo && abierta(zarpa)) { polen.lleva = null; oso.cosquillas += 1; pasa("risa"); sucesos.push("cosquillas"); continue; }
+      if (zarpa.no <= 0) { zarpa.no = 1.2; zarpa.porque = suyo ? "puno" : "color"; sucesos.push("no"); }
     }
     if (zarpa.fase === "mira") {
       if (zarpa.reloj < MIRA) continue;
@@ -90,7 +94,7 @@ export function avanzarOso(oso: EstadoOso, noa: Player, polen: EstadoPolen, delt
     } else if (zarpa.fase === "duda") {
       if (zarpa.reloj >= DUDA) { zarpa.tarro = zarpa.intento.engano!; pasa("va"); apunta(VIAJE); }
     } else if (zarpa.fase === "tantea") {
-      if (zarpa.reloj >= TANTEA) { pasa("roba"); oso.robos += 1; zarpa.intento = { tarro: zarpa.tarro, color: zarpa.intento.color }; // Ya no engaña: vuelve adonde le ha salido bien.
+      if (zarpa.reloj >= TANTEA) { pasa("roba"); oso.robos += 1; oso.roba = true; zarpa.intento = { tarro: zarpa.tarro, color: zarpa.intento.color }; // Ya no engaña: vuelve adonde le ha salido bien.
         sucesos.push("roba"); }
     } else if (zarpa.fase === "roba") {
       if (mueve(hombro(zarpa.lado), VUELTA)) pasa("relame");
@@ -119,7 +123,7 @@ export function avanzarOso(oso: EstadoOso, noa: Player, polen: EstadoPolen, delt
   if (oso.zarpas.every(({ fase }) => fase === "fuera")) {
     oso.gotas = [];
     if (oso.ronda + 1 >= oso.rondas.length) { oso.fase = "fiesta"; oso.reloj = 0; sucesos.push("contento"); }
-    else { oso.ronda += 1; oso.zarpas = sacar(oso.rondas[oso.ronda]); oso.proxima = 2; }
+    else { oso.ronda += 1; oso.roba = false; oso.zarpas = sacar(oso.rondas[oso.ronda]); oso.proxima = 2; }
   }
   return sucesos;
 }
@@ -136,3 +140,17 @@ export const colmenaDelOso: Level = {
     jardin: { panales: [], flores: [], polenes: [{ x: 80, y: 456, color: "rosa" }, { x: 540, y: 456, color: "azul" }, { x: 720, y: 456, color: "amarillo" }, { x: 900, y: 456, color: "rosa" }, { x: 1360, y: 456, color: "azul" }] },
   },
 };
+
+export type Guia = { que: "polen" | "gota" | "tarro" | "zarpa"; x: number; y: number };
+/** Lo que toca hacer ahora y dónde. Sale al practicar, en la primera ronda y en la que el oso ya ha robado. */
+export function guia(oso: EstadoOso, siempre = false): Guia | null {
+  if (oso.fase !== "juega" || !(siempre || oso.practica || oso.ronda === 0 || oso.roba)) return null;
+  const pendientes = oso.zarpas.filter(({ fase }) => fase !== "risa" && fase !== "fuera"), zarpa = pendientes.find(({ intento }) => intento.color === oso.lleva) ?? pendientes[0];
+  if (!zarpa) return null;
+  const cerca = (sitios: readonly { x: number }[]) => sitios.reduce((a, b) => Math.abs(b.x - oso.noa.x) < Math.abs(a.x - oso.noa.x) ? b : a).x;
+  if (oso.lleva !== zarpa.intento.color) return { que: "polen", x: cerca(colmenaDelOso.isla!.jardin!.polenes.filter(({ color }) => color === zarpa.intento.color)), y: 350 };
+  const tarro = TARROS[zarpa.tarro], ya = abierta(zarpa);
+  // A los tarros de arriba se sube rebotando en la gota de ese lado.
+  if (tarro.y < 400 && oso.noa.y > tarro.y + 20 && !(ya && zarpa.y > 300)) return { que: "gota", x: tarro.x === OSO.x ? cerca([{ x: 402 }, { x: 1038 }]) : tarro.x < OSO.x ? 402 : 1038, y: 400 };
+  return ya ? { que: "zarpa", x: zarpa.x, y: zarpa.y - 62 } : { que: "tarro", x: tarro.x, y: tarro.y - 72 };
+}

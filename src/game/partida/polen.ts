@@ -5,7 +5,7 @@ import type { Player } from "./gameState.ts";
 /** Lo que baja por segundo planeando en su isla: cargada de polen pesa más que en los demás mundos, y así un lago grande pide puente. */
 export const PLANEAR_ISLA = 120;
 /** `abiertas`: segundos desde que se abrió cada flor, o -1. `no`: la flor que acaba de decir que ese color no es, y cuánto le queda. */
-export type EstadoPolen = { lleva: ColorPolen | null; abiertas: number[]; no: { flor: number; queda: number } };
+export type EstadoPolen = { lleva: ColorPolen | null; abiertas: number[]; no: { flor: number; queda: number }; /** Los colores que ahora le hacen falta: no los cambia al pasar corriendo por otra flor, solo si se para en ella. */ guarda?: readonly ColorPolen[] };
 export type SucesoPolen = "polen" | "flor" | "no";
 
 export const crearPolen = (jardin: JardinIsla): EstadoPolen => ({ lleva: null, abiertas: jardin.flores.map(() => -1), no: { flor: -1, queda: 0 } });
@@ -25,8 +25,8 @@ export function avanzarPolen(jardin: JardinIsla, estado: EstadoPolen, player: Pl
   const cerca = (x: number, y: number, ancho: number, alto: number) => Math.abs(centro - x) < ancho && pies > y - alto && pies < y + 12;
   estado.abiertas = estado.abiertas.map((desde) => desde < 0 ? desde : desde + delta);
   estado.no.queda = Math.max(0, estado.no.queda - delta);
-  // Con las manos vacías lo coge al pasar; si ya lleva otro, tiene que pararse: así cruza el jardín sin perder el suyo.
-  const polen = (!estado.lleva || Math.abs(player.vx) < 60) && jardin.polenes.find(({ x, y, color }) => color !== estado.lleva && cerca(x, y, 42, 90));
+  const cambia = !estado.lleva || !estado.guarda?.includes(estado.lleva) || Math.abs(player.vx) < 60;
+  const polen = cambia && jardin.polenes.find(({ x, y, color }) => color !== estado.lleva && cerca(x, y, 42, 90));
   if (polen) { estado.lleva = polen.color; sucesos.push("polen"); }
   const i = estado.lleva ? jardin.flores.findIndex(({ x, y }, n) => estado.abiertas[n] < 0 && cerca(x, y, 54, 130)) : -1;
   if (i < 0) return sucesos;

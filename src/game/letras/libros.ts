@@ -168,9 +168,14 @@ export const sonidoDePalabra = (palabra: PalabraId): SonidoId => `palabra-${pala
 const haySonido = (id: SonidoId) => existeClave(`letras.sonidos.${id}.voz`);
 /** La letra por cómo suena: la vocal o la consonante suelta. */
 export const sonidoDeLetra = (letra: string): SonidoId => `${VOCALES.includes(sinTilde(letra)) ? "vocal" : "sonido"}-${sinTilde(letra)}`;
-/** La letra dentro de una palabra: por cómo suena y, si no tiene ese sonido o es en inglés («A, for ant»), por su nombre. */
-export const sonidoAlDeletrear = (letra: string): SonidoId =>
-  idiomaDeLetras() !== "en" && haySonido(sonidoDeLetra(letra)) ? sonidoDeLetra(letra) : `nombre-${sinTilde(letra) === "ñ" ? "enye" : sinTilde(letra)}`;
+/** Si en esa palabra la R no es la de ROSA, sino la de LORO o FLOR: fuerte solo al empezar y tras N, L o S. */
+const tieneErreSuave = (palabra: PalabraId) => /[^nls]r/.test(escrita(palabra).toLowerCase().replaceAll("rr", ""));
+/**
+ * La letra dentro de una palabra: por cómo suena y, si no tiene ese sonido o es en inglés («A, for ant»), por su nombre.
+ * La R suave también: su grabación es la de la fuerte, y L-O-R-O sonaría «lorro».
+ */
+export const sonidoAlDeletrear = (letra: string, palabra: PalabraId): SonidoId =>
+  idiomaDeLetras() !== "en" && !(sinTilde(letra) === "r" && tieneErreSuave(palabra)) && haySonido(sonidoDeLetra(letra)) ? sonidoDeLetra(letra) : `nombre-${sinTilde(letra) === "ñ" ? "enye" : sinTilde(letra)}`;
 /** Una sílaba de una letra suena como su vocal, si no tiene sonido propio. */
 export const sonidoDeSilaba = (silaba: string): SonidoId => {
   const suya: SonidoId = `silaba-${sinTilde(silaba)}`;
@@ -181,7 +186,7 @@ export const sonidoDeSilaba = (silaba: string): SonidoId => {
 export function despacio(palabra: PalabraId, deletreada = false): SonidoId[] {
   const silabas = silabasDe(palabra).map(sonidoDeSilaba);
   if (silabas.length > 1 && silabas.every(haySonido)) return silabas;
-  const letras = letrasDe(palabra).map(sonidoAlDeletrear);
+  const letras = letrasDe(palabra).map((letra) => sonidoAlDeletrear(letra, palabra));
   return deletreada && letras.every(haySonido) ? letras : [sonidoDePalabra(palabra)];
 }
 

@@ -114,6 +114,19 @@ test("conocer las letras: la presenta, la pide, explica el fallo y ayuda a quien
   expect(await dicho(1)).toEqual(["Lee la palabra y toca su dibujo."]);
 });
 
+test("las cartas de las parejas no se pisan ni se salen", async ({ page }) => {
+  await irAlMapa(page, "");
+  await boton(page, "LETRAS").click();
+  await boton(page, "Libro BOSQUE").click();
+  await boton(page, "PAREJAS").click();
+  const cartas = await page.locator(".letras-carta").evaluateAll((todas) => todas.map((carta) => { const { left, right, top, bottom } = carta.getBoundingClientRect(); return { left, right, top, bottom }; }));
+  expect(cartas).toHaveLength(6);
+  for (const [n, una] of cartas.entries()) {
+    expect(una.left >= 0 && una.right <= page.viewportSize()!.width).toBe(true);
+    for (const otra of cartas.slice(n + 1)) expect(una.right <= otra.left || otra.right <= una.left || una.bottom <= otra.top || otra.bottom <= una.top, JSON.stringify([una, otra])).toBe(true);
+  }
+});
+
 test("los libros en catalán: juegos nuevos, su voz y sus estrellas aparte", async ({ page }) => {
   await page.addInitScript(() => {
     localStorage.setItem("super-noa-muted", "false");

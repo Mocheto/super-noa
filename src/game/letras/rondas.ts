@@ -1,4 +1,4 @@
-import { CUENTOS, empiezaPor, escrita, LETRAS_JUNTAS, letrasDe, LIBROS, PREGUNTAS, RIMAS, silabasDe, sinTilde, sonidoDeLetra, sonidoDePalabra, type JuegoId, type Libro, type PalabraId } from "./libros.ts";
+import { CUENTOS, empiezaPor, escrita, LETRAS_JUNTAS, letrasDe, LIBROS, PREGUNTAS, RIMAS, silabasDe, sinTilde, sonidoAlDeletrear, sonidoDeLetra, sonidoDePalabra, type JuegoId, type Libro, type PalabraId } from "./libros.ts";
 import type { SonidoId } from "./sonidos.ts";
 
 export type Opcion = { letra: string } | { palabra: PalabraId };
@@ -111,7 +111,7 @@ const RONDAS_DE: Readonly<Record<JuegoId, (libro: Libro, azar: Azar) => Ronda[]>
     if (!huecos.length) return [];
     const falta = barajar(huecos, azar)[0];
     const letra = sinTilde(letrasDe(palabra)[falta]);
-    return [{ tipo: "elegir", muestra: { dibujo: palabra, escrita: palabra, falta }, ...entreOtras({ letra }, letras(libro.letras, letra), azar), voz: sonidoDePalabra(palabra), alAcertar: [sonidoDeLetra(letra), sonidoDePalabra(palabra)] }];
+    return [{ tipo: "elegir", muestra: { dibujo: palabra, escrita: palabra, falta }, ...entreOtras({ letra }, letras(libro.letras, letra), azar), voz: sonidoDePalabra(palabra), alAcertar: [sonidoAlDeletrear(letra, palabra), sonidoDePalabra(palabra)] }];
   }).slice(0, RONDAS),
   // Al acabar, una pregunta. Lo que se oye al acertar es la frase que lo contaba.
   cuento: ({ id, idioma }, azar) => {

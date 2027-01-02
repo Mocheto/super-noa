@@ -90,7 +90,7 @@ test("todos los juegos de todos los libros tienen rondas con una sola respuesta 
           assert.notEqual(ronda.trozos.join(""), escrita(ronda.palabra));
           assert.equal(ronda.enOrden.join(""), escrita(ronda.palabra));
           assert.deepEqual([...ronda.trozos].sort(), [...ronda.enOrden].sort());
-          if (ronda.de === "letras") for (const letra of ronda.trozos) assert.ok(conocidos.has(sonidoAlDeletrear(letra)), `${donde}: ${letra}`);
+          if (ronda.de === "letras") for (const letra of ronda.trozos) assert.ok(conocidos.has(sonidoAlDeletrear(letra, ronda.palabra)), `${donde}: ${letra}`);
         }
         if (ronda.tipo === "parejas") {
           const iniciales = ronda.cartas.map((carta) => "letra" in carta ? carta.letra : empiezaPor(carta.palabra));
@@ -214,6 +214,17 @@ test("las letras dobles van juntas: al empezar una palabra y al quitarle una let
   for (let semilla = 1; semilla <= 20; semilla++) for (const ronda of rondasDe(dinos, "perdido", conSemilla(semilla))) {
     if (ronda.tipo === "elegir" && ronda.muestra.escrita === "chocolate") assert.deepEqual(ronda.opciones[ronda.buena], { letra: "ch" });
   }
+});
+
+test("la R suave no suena como la de ROSA al deletrear", () => {
+  enCada((idioma) => {
+    if (idioma === "en") return;
+    const fuertes = new Set(["rana", "raton", "rosa", "rei", "jarra", "zorro"]);
+    for (const palabra of new Set([...LIBROS[idioma].flatMap((libro) => libro.palabras), ...RIMAS[idioma].flat()])) {
+      if (!letrasDe(palabra).some((letra) => letra.toLowerCase() === "r")) continue;
+      assert.equal(sonidoAlDeletrear("R", palabra), fuertes.has(palabra) ? "sonido-r" : "nombre-r", `${idioma}: ${palabra}`);
+    }
+  });
 });
 
 test("cada palabra y cada escena a la vista tiene su dibujo en la lámina", () => {

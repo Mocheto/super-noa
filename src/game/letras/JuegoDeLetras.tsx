@@ -43,7 +43,7 @@ const nombresDe = (ronda: Ronda) => ronda.tipo === "elegir" && ronda.voz ? ronda
 
 /** La segunda ayuda a quien se queda parado: sin dar la respuesta, algo más de donde tirar. */
 function pistaDe(ronda: Ronda, guia: SonidoId): readonly SonidoId[] {
-  if (ronda.tipo === "juntar") return ronda.de === "letras" ? [...letrasDe(ronda.palabra).map(sonidoAlDeletrear), sonidoDePalabra(ronda.palabra)] : despacioYEntera(ronda.palabra);
+  if (ronda.tipo === "juntar") return ronda.de === "letras" ? [...letrasDe(ronda.palabra).map((letra) => sonidoAlDeletrear(letra, ronda.palabra)), sonidoDePalabra(ronda.palabra)] : despacioYEntera(ronda.palabra);
   if (ronda.tipo !== "elegir") return ["guia-animo"];
   const { muestra, opciones, buena, voz } = ronda;
   // Leída despacio, pero sin decirla entera: juntarla le toca a quien lee.
@@ -181,7 +181,7 @@ function Elegir({ ronda, guia, bien, brilla, decirAlgo, playSound, onBien, onOir
 function Juntar({ ronda, brilla, decirAlgo, playSound, onBien }: PropsRonda<"juntar">) {
   const { enOrden, trozos } = ronda;
   const sonando = useSonando()?.que;
-  const sonidoDelTrozo = ronda.de === "letras" ? sonidoAlDeletrear : sonidoDeSilaba;
+  const sonidoDelTrozo = (trozo: string) => ronda.de === "letras" ? sonidoAlDeletrear(trozo, ronda.palabra) : sonidoDeSilaba(trozo);
   const [puestas, setPuestas] = useState<readonly number[]>([]);
   const [mal, setMal] = useState<number | null>(null);
   /** Seguidos en la misma casilla. */

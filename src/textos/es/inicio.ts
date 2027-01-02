@@ -4,6 +4,8 @@
  * Cualquier otra hoja es texto para adultos.
  */
 export const inicio = {
+  /** Cada idioma, escrito en el suyo: igual en todos los catálogos. */
+  idioma: { elige: { oculto: "Idioma: {idioma}. Toca para cambiarlo" }, nombres: { es: "Castellano", ca: "Català", en: "English" } },
   titulo: { super: { rotulo: "SUPER" }, noa: { rotulo: "NOA" } },
   mundosNuevos: { rotulo: "{pictograma:pegatina} MUNDOS NUEVOS", juntos: "El Taller de las Pociones y las cuatro islas de los animales." },
   continuar: { rotulo: "{pictograma:jugar} CONTINUAR", oculto: "Continuar: {mundo}, pantalla {pantalla}" },

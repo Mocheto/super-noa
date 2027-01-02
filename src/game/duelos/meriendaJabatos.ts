@@ -3,7 +3,7 @@ import { outputLatencySeconds } from "../minijuegos/rhythmEngine.ts";
 import { avanzarRelojFotogramas, flanco, inicioTrasPausa, practicaPrimero, pulsoDeAudio, type Tempo } from "../minijuegos/ritmoNucleo.ts";
 import type { PerfilSintesis } from "../minijuegos/ritmoAudio.ts";
 import { ajustesRitmo, anotarAcierto, anotarVacia, esRebote, nuevaRaya, type Raya } from "../minijuegos/pulsacionVacia.ts";
-import { t } from "../../textos/index.ts";
+import { conTextos } from "../../textos/index.ts";
 
 export { outputLatencySeconds };
 
@@ -25,13 +25,13 @@ export type Food = "bellota" | "castana";
 
 /** Cada jabato: a cuántos pulsos de la llamada come, qué come, cómo lo llama el Gran Jabalí y desde qué fase sale. */
 export const JABATOS: Record<JabatoKind, { bites: readonly number[]; food: Food; call: string; fromPhase: Phase }> = {
-  pequeno: { bites: [2], food: "bellota", call: t("minijuegos.merienda.compas.gru.rotulo"), fromPhase: 1 },
-  grande: { bites: [4], food: "castana", call: t("minijuegos.merienda.compas.gruuuu.rotulo"), fromPhase: 2 },
-  gloton: { bites: [2, 3], food: "bellota", call: t("minijuegos.merienda.compas.grugru.rotulo"), fromPhase: 3 },
+  pequeno: conTextos({ bites: [2], food: "bellota", call: "", fromPhase: 1 }, { call: "minijuegos.merienda.compas.gru.rotulo" }),
+  grande: conTextos({ bites: [4], food: "castana", call: "", fromPhase: 2 }, { call: "minijuegos.merienda.compas.gruuuu.rotulo" }),
+  gloton: conTextos({ bites: [2, 3], food: "bellota", call: "", fromPhase: 3 }, { call: "minijuegos.merienda.compas.grugru.rotulo" }),
 };
 
 /** Cartel de fase: solo cuando llega un jabato nuevo (la primera fase no lleva cartel). */
-export const PHASE_NAMES: Record<Phase, string | null> = { 1: null, 2: t("minijuegos.merienda.fase.grande.rotulo"), 3: t("minijuegos.merienda.fase.gloton.rotulo") };
+export const PHASE_NAMES: Record<Phase, string | null> = conTextos({ 1: null, 2: "", 3: "" }, { 2: "minijuegos.merienda.fase.grande.rotulo", 3: "minijuegos.merienda.fase.gloton.rotulo" });
 /** Jabato nuevo de cada fase, para el dibujo de su cartel. */
 export const PHASE_JABATO: Record<Phase, JabatoKind | null> = { 1: null, 2: "grande", 3: "gloton" };
 

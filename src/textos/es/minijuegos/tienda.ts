@@ -10,6 +10,7 @@ export const tienda = {
     carita: { rotulo: "¡CARITA!" },
     patitas: { rotulo: "¡PATITAS!" },
   },
+  franja: { orejas: { oculto: "Orejas: {gatito}" }, carita: { oculto: "Carita: {gatito}" }, patitas: { oculto: "Patitas: {gatito}" }, parada: { oculto: "Parada en {gatito}" } },
   pausa: { rotulo: "{pictograma:pausa} PAUSA" },
   boton: { para: { rotulo: "¡PARA!" } },
   resultado: {

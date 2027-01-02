@@ -310,7 +310,7 @@ export const letras = {
     dinos: { rotulo: "DINOS" },
   },
   idiomas: {
-    elige: { oculto: "Idioma de los libros" },
+    elige: { oculto: "Idioma del juego" },
     sinVoz: { juntos: "Esta tableta no tiene ninguna voz en castellano. Se puede instalar en sus ajustes de texto a voz." },
     es: "Castellano",
     ca: "Català",

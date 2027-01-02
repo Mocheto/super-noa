@@ -1,0 +1,57 @@
+import type { Catalogo } from "../index.ts";
+
+export const coleccion = {
+  cerrar: { oculto: "Tanca" },
+  grupo: { oculto: "Mostra la col·lecció" },
+  titulo: {
+    pegatinas: { rotulo: "{pictograma:album} ALBUM" },
+    jefes: { rotulo: "{pictograma:reto} CAPS" },
+    postales: { rotulo: "{pictograma:postal} POSTALS" },
+    fotos: { rotulo: "{pictograma:marco} FOTOS" },
+  },
+  pestana: {
+    pegatinas: { rotulo: "{pictograma:pegatina} ADHESIUS" },
+    jefes: { rotulo: "{pictograma:reto} CAPS" },
+    postales: { rotulo: "{pictograma:postal} POSTALS" },
+    fotos: { rotulo: "{pictograma:marco} FOTOS" },
+  },
+  fotos: {
+    intro: { juntos: "Les fotos que has fet a la casa dels gatets. Toca'n una per veure-la gran." },
+    vacio: { juntos: "Encara no hi ha fotos. A la casa dels gatets, toca el marc per fer-ne una." },
+    foto: { oculto: "Foto {numero} de la casa dels gatets" },
+    volver: { oculto: "Torna a les fotos" },
+  },
+  seguir: { rotulo: "{pictograma:jugar} SEGUEIX" },
+  pegatinas: {
+    introSinSecreto: { juntos: "Hi ha un adhesiu amagat al camí alt de cada pantalla." },
+    introConSecreto: { juntos: "Hi ha un adhesiu per pantalla i tres insígnies al regne secret." },
+    encontrada: { rotulo: "{pictograma:si} SI!" },
+    pendiente: { oculto: "Per trobar" },
+    pista: { rotulo: "{pictograma:pista} PISTA" },
+    antes: { oculto: "Pàgina anterior" },
+    despues: { oculto: "Pàgina següent" },
+    indice: { oculto: "Pàgines de l'àlbum" },
+    pagina: { oculto: "Ves a la pàgina {n}" },
+    abrirPantalla: { rotulo: "{pictograma:cerrado}", juntos: "Obre aquesta pantalla per veure'n la pista." },
+    progreso: { rotulo: "{pictograma:pegatina} {n}/{total}", oculto: "{n} de {total} adhesius" },
+  },
+  manzanas: { rotulo: "{pictograma:manzana} {n} EN TOTAL", oculto: "{n} pomes en tota l'aventura" },
+  jefes: {
+    intro: { juntos: "Guanya el joc de cada guardià i serà amic teu. Després podeu tornar a jugar." },
+    misterioso: { rotulo: "{pictograma:por-descubrir}" },
+    isla: { rotulo: "ILLES" },
+    porDescubrir: { rotulo: "{pictograma:por-descubrir}", oculto: "Amic per descobrir" },
+    marco: { rotulo: "{pictograma:marco} UN MARC!" },
+    retoPendiente: { rotulo: "{pictograma:reto} REPTE" },
+    jugarOtraVez: { rotulo: "{pictograma:otra-vez} JUGA" },
+    conocer: { juntos: "Guanya el seu joc per conèixer-lo." },
+    progreso: { rotulo: "{pictograma:reto} {n}/{total}", oculto: "{n} de {total} amics" },
+  },
+  postales: {
+    intro: { juntos: "Acaba un món sencer i guarda una postal amb el seu gatet." },
+    gatito: { oculto: "{gato}, el gatet amic de {mundo}" },
+    medallas: { rotulo: "{pictograma:estrella} {n}", oculto: "{n} medalles d'aventura" },
+    porDescubrir: { rotulo: "{pictograma:por-descubrir}", oculto: "Postal per descobrir" },
+    progreso: { rotulo: "{pictograma:postal} {n}/{total}", oculto: "{n} de {total} postals desades" },
+  },
+} as const satisfies Catalogo["coleccion"];

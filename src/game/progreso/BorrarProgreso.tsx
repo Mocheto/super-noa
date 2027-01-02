@@ -2,9 +2,9 @@ import { useState } from "react";
 import { apartarBorrada, hayPartida, leerBorrada, olvidarBorrada, resumenDe } from "./copiaProgreso";
 import type { Progress } from "./progress";
 import { PuertaParaAdultos } from "../interfaz/PuertaParaAdultos";
-import { t } from "../../textos";
+import { localeActivo, t } from "../../textos";
 
-const dia = (fecha: string) => new Date(fecha).toLocaleDateString("es-ES");
+const dia = (fecha: string) => new Date(fecha).toLocaleDateString(localeActivo());
 
 type Props = { progress: Progress; onBorrar: () => void; onRecuperar: (anterior: Progress) => void };
 

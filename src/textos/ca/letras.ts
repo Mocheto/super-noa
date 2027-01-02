@@ -293,7 +293,7 @@ export const letras = {
     dinos: { rotulo: "DINOS" },
   },
   idiomas: {
-    elige: { oculto: "Idioma dels llibres" },
+    elige: { oculto: "Idioma del joc" },
     sinVoz: { juntos: "Aquesta tauleta no té cap veu en català. Es pot instal·lar als seus ajustos de text a veu." },
     es: "Castellano",
     ca: "Català",

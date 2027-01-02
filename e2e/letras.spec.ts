@@ -169,6 +169,12 @@ test("un libro nuevo: la historia se lee frase a frase, con la voz de cada palab
     await page.locator(".letras-ronda:not([inert])").getByRole("button", { name: "LEIDO" }).click();
     await expect.poll(dicho).toContain(frase);
   }
+  // La pregunta del final: fallar la repite, y al acertar se oye la frase que lo contaba.
+  await expect.poll(dicho).toContain("¿Qué hay en la caja?");
+  await page.locator(".letras-ronda:not([inert]) .letras-opcion[aria-label='LLAVE']").click();
+  await expect.poll(async () => (await dicho()).slice(-2)).toEqual(["Prueba otra vez.", "¿Qué hay en la caja?"]);
+  await boton(page, "JOYA").click();
+  await expect.poll(async () => (await dicho()).slice(-2)).toEqual(["joya", "¡Hay una joya!"]);
   await expect(page.getByRole("heading", { name: "¡MUY BIEN!" })).toBeVisible({ timeout: 10_000 });
   await page.waitForTimeout(600);
   await boton(page, "SIGUE").click();
@@ -176,8 +182,8 @@ test("un libro nuevo: la historia se lee frase a frase, con la voz de cada palab
   await expect(page.locator(".letras-opcion", { hasText: "LL" })).toBeVisible();
 });
 
-test("los libros vivos: el camino, la página del cuento y la letra que trae su dibujo", async ({ page }) => {
-  await irAlMapa(page, "?funciones=librosVivos");
+test("un libro por dentro: el camino, la página del cuento y la letra que trae su dibujo", async ({ page }) => {
+  await irAlMapa(page, "");
   await boton(page, "LETRAS").click();
   await boton(page, "Libro BOSQUE").click();
   await expect(page.locator(".letras-parada")).toHaveCount(12);

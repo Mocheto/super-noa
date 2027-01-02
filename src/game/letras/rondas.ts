@@ -1,4 +1,4 @@
-import { CUENTOS, empiezaPor, escrita, LETRAS_JUNTAS, letrasDe, LIBROS, RIMAS, silabasDe, sinTilde, sonidoDeLetra, sonidoDePalabra, type JuegoId, type Libro, type PalabraId } from "./libros.ts";
+import { CUENTOS, empiezaPor, escrita, LETRAS_JUNTAS, letrasDe, LIBROS, PREGUNTAS, RIMAS, silabasDe, sinTilde, sonidoDeLetra, sonidoDePalabra, type JuegoId, type Libro, type PalabraId } from "./libros.ts";
 import type { SonidoId } from "./sonidos.ts";
 
 export type Opcion = { letra: string } | { palabra: PalabraId };
@@ -7,7 +7,7 @@ export type Ronda =
   | {
     tipo: "elegir";
     /** Lo que se enseña arriba: una letra, una palabra (sin su letra número `falta`, de `letrasDe`) o un dibujo. */
-    muestra: { letra?: string; escrita?: PalabraId; falta?: number; dibujo?: PalabraId };
+    muestra: { letra?: string; escrita?: PalabraId; falta?: number; dibujo?: PalabraId; /** Algo sobre la historia que se acaba de leer. */ pregunta?: SonidoId };
     opciones: readonly Opcion[];
     /** Antes de preguntar se enseña esta letra con su palabra. */
     presenta?: { letra: string; palabra: PalabraId };
@@ -113,7 +113,14 @@ const RONDAS_DE: Readonly<Record<JuegoId, (libro: Libro, azar: Azar) => Ronda[]>
     const letra = sinTilde(letrasDe(palabra)[falta]);
     return [{ tipo: "elegir", muestra: { dibujo: palabra, escrita: palabra, falta }, ...entreOtras({ letra }, letras(libro.letras, letra), azar), voz: sonidoDePalabra(palabra), alAcertar: [sonidoDeLetra(letra), sonidoDePalabra(palabra)] }];
   }).slice(0, RONDAS),
-  cuento: ({ id, idioma }) => (CUENTOS[idioma][id] ?? []).map((escena, n) => ({ tipo: "frase", frase: `cuento-${id}-${n + 1}`, escena })),
+  // Al acabar, una pregunta. Lo que se oye al acertar es la frase que lo contaba.
+  cuento: ({ id, idioma }, azar) => {
+    const frases = (CUENTOS[idioma][id] ?? []).map((escena, n): Ronda => ({ tipo: "frase", frase: `cuento-${id}-${n + 1}`, escena }));
+    const pregunta = PREGUNTAS[idioma][id];
+    if (!pregunta) return frases;
+    const voz: SonidoId = `cuento-${id}-pregunta`;
+    return [...frases, { tipo: "elegir", muestra: { pregunta: voz }, ...entreOtras({ palabra: pregunta.buena }, pregunta.otras.map((palabra) => ({ palabra })), azar), voz, alAcertar: [sonidoDePalabra(pregunta.buena), `cuento-${id}-${pregunta.frase}`] }];
+  },
 };
 
 /** La palabra con la que se enseña una letra: siempre la misma. */

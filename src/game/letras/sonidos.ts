@@ -54,7 +54,7 @@ export const GRUPOS_DE_SONIDOS = {
     "guia-trazar", "guia-suena", "guia-empieza", "guia-juntar", "guia-lee", "guia-inicial", "guia-perdido", "guia-rimas", "guia-parejas", "guia-corral", "guia-cuento",
     "guia-falta", "guia-fuera", "guia-sola", "guia-otra-vez", "guia-brilla", "guia-premio",
     "guia-conoce", "guia-esta", "guia-de", "guia-bien", "guia-punto", "guia-esa",
-    "guia-eso", "guia-buscamos", "guia-va", "guia-animo", "guia-tocala", "guia-ahora",
+    "guia-eso", "guia-buscamos", "guia-va", "guia-animo", "guia-tocala", "guia-ahora", "guia-pregunta",
     // Qué juego toca ahora y cómo se hace cada trazo (`FRASES` de `trazos.ts`).
     "guia-juego-conoce", "guia-juego-trazar", "guia-juego-suena", "guia-juego-empieza", "guia-juego-parejas", "guia-juego-juntar",
     "guia-juego-rimas", "guia-juego-lee", "guia-juego-inicial", "guia-juego-perdido", "guia-juego-corral", "guia-juego-cuento",
@@ -65,12 +65,12 @@ export const GRUPOS_DE_SONIDOS = {
   ],
   /** Las frases de la historia de cada libro (`CUENTOS`). */
   cuentos: [
-    "cuento-bosque-1", "cuento-bosque-2", "cuento-bosque-3", "cuento-bosque-4",
-    "cuento-mar-1", "cuento-mar-2", "cuento-mar-3", "cuento-mar-4",
-    "cuento-jardin-1", "cuento-jardin-2", "cuento-jardin-3", "cuento-jardin-4",
-    "cuento-cielo-1", "cuento-cielo-2", "cuento-cielo-3", "cuento-cielo-4",
-    "cuento-piratas-1", "cuento-piratas-2", "cuento-piratas-3", "cuento-piratas-4",
-    "cuento-dinos-1", "cuento-dinos-2", "cuento-dinos-3", "cuento-dinos-4",
+    "cuento-bosque-1", "cuento-bosque-2", "cuento-bosque-3", "cuento-bosque-4", "cuento-bosque-pregunta",
+    "cuento-mar-1", "cuento-mar-2", "cuento-mar-3", "cuento-mar-4", "cuento-mar-pregunta",
+    "cuento-jardin-1", "cuento-jardin-2", "cuento-jardin-3", "cuento-jardin-4", "cuento-jardin-pregunta",
+    "cuento-cielo-1", "cuento-cielo-2", "cuento-cielo-3", "cuento-cielo-4", "cuento-cielo-pregunta",
+    "cuento-piratas-1", "cuento-piratas-2", "cuento-piratas-3", "cuento-piratas-4", "cuento-piratas-pregunta",
+    "cuento-dinos-1", "cuento-dinos-2", "cuento-dinos-3", "cuento-dinos-4", "cuento-dinos-pregunta",
   ],
 } as const;
 

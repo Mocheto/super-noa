@@ -22,7 +22,7 @@ test("la copia del progreso: guardar, cargar y deshacer desde Ajustes", async ({
   const vacia = JSON.stringify({ ...copia, progreso: { version: 2, unlocked: 0, levelStats: {}, stickers: [] } });
   await elegir.setInputFiles({ name: "vacia.txt", mimeType: "text/plain", buffer: Buffer.from(vacia) });
   await expect(page.locator(".copia-resumen")).toBeVisible();
-  await page.locator(".copia-progreso").screenshot({ path: `test-results/copia-resumen-${info.project.name}.png` });
+  await page.getByRole("group", { name: "Copia del progreso" }).screenshot({ path: `test-results/copia-resumen-${info.project.name}.png` });
   const superadas = () => page.evaluate(() => Object.values((JSON.parse(localStorage.getItem("super-noa-progress-v1")!) as { levelStats: Record<string, { completed: boolean }> }).levelStats).filter((n) => n.completed).length);
   const antes = await superadas();
   expect(antes).toBeGreaterThan(0);
@@ -32,5 +32,5 @@ test("la copia del progreso: guardar, cargar y deshacer desde Ajustes", async ({
   await expect.poll(superadas).toBe(0);
   await boton(page, "Deshacer la última carga").click();
   await expect.poll(superadas).toBe(antes);
-  await page.locator(".copia-progreso").screenshot({ path: `test-results/copia-${info.project.name}.png` });
+  await page.getByRole("group", { name: "Copia del progreso" }).screenshot({ path: `test-results/copia-${info.project.name}.png` });
 });

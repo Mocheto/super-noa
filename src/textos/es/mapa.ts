@@ -10,7 +10,6 @@ export const mapa = {
   menuAdultos: { oculto: "Menú para adultos: ajustes, tablón, lista y zoom" },
   ajustes: "Ajustes",
   volverInicio: { oculto: "Volver al inicio" },
-  borrarProgreso: "Borrar progreso",
   intro: { juntos: "Arrastra el mapa con un dedo. Junta o separa dos dedos para alejar o acercar. Toca un mundo para ver sus pantallas." },
   controles: { oculto: "Explorar el mapa" },
   vistaMapa: { rotulo: "{pictograma:mapa} MAPA" },

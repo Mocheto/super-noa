@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { apartarAnterior, crearCopia, leerAnterior, leerCopia, olvidarAnterior, resumenDe } from "./copiaProgreso.ts";
-import { emptyProgress, parseProgress, serializeProgress, type Progress } from "./progress.ts";
+import { apartarAnterior, apartarBorrada, crearCopia, hayPartida, leerAnterior, leerBorrada, leerCopia, olvidarAnterior, olvidarBorrada, resumenDe } from "./copiaProgreso.ts";
+import { emptyProgress, parseProgress, resetCampaignProgress, serializeProgress, type Progress } from "./progress.ts";
 
 const jugado: Progress = parseProgress(serializeProgress({ ...emptyProgress, unlocked: 2, levelStats: { "1-1": { completed: true, bestApples: 7 }, "1-2": { completed: false, bestApples: 2 } }, stickers: ["a"], totalApples: 9 }));
 const ahora = new Date(2026, 11, 3, 10, 30);
@@ -52,4 +52,27 @@ test("lo apartado antes de cargar se puede recuperar una vez", () => {
   } finally {
     Object.defineProperty(globalThis, "localStorage", { configurable: true, value: antes });
   }
+});
+
+test("una partida borrada se recupera entera una vez, aunque entre medias se cargue una copia", (contexto) => {
+  const guardado = new Map<string, string>();
+  let lleno = false;
+  const antes = Object.getOwnPropertyDescriptor(globalThis, "localStorage");
+  Object.defineProperty(globalThis, "localStorage", { configurable: true, value: { getItem: (k: string) => guardado.get(k) ?? null, setItem: (k: string, v: string) => { if (lleno) throw new Error("lleno"); guardado.set(k, v); } } });
+  contexto.after(() => { if (antes) Object.defineProperty(globalThis, "localStorage", antes); });
+  assert.equal(leerBorrada(), null);
+  assert.equal(apartarBorrada(jugado, ahora), true);
+  apartarAnterior(emptyProgress);
+  assert.equal(leerBorrada()!.fecha, ahora.toISOString());
+  assert.equal(serializeProgress(leerBorrada()!.progress), serializeProgress(jugado));
+  olvidarBorrada();
+  assert.equal(leerBorrada(), null);
+  lleno = true;
+  assert.equal(apartarBorrada(jugado, ahora), false, "sin sitio, avisa para no borrar");
+});
+
+test("una partida recién borrada no se puede borrar otra vez: pisaría la apartada", () => {
+  assert.equal(hayPartida(jugado), true);
+  assert.equal(hayPartida(emptyProgress), false);
+  assert.equal(hayPartida(resetCampaignProgress(jugado)), false);
 });

@@ -5,6 +5,7 @@ type Base = Omit<Level, "title" | "subtitle">;
 const MAR = 560, HIELO = 540, ALTO = 1100;
 const de = (x: number, hasta: number, y: number, abajo: number): Rect => ({ x, y, width: hasta - x, height: abajo - y });
 const placa = (x: number, hasta: number) => de(x, hasta, HIELO, 622);
+const pegatina = (n: number, x: number, y: number) => ({ id: `sticker-h-${n}`, kind: "sticker" as const, x: x - 22, y });
 const pez = (id: string, x: number, y: number) => ({ id, kind: "apple" as const, x: x - 20, y });
 const pinchon = (id: string, x: number, y: number, hasta = x, speed = 0): Enemy => ({ id, kind: "urchin", x: x - 27, y: y - 27, width: 54, height: 54, minX: x - 27, maxX: hasta - 27, speed });
 const fila = (id: string, x: number, y: number, cuantos: number, paso: number, sube = 0) => Array.from({ length: cuantos }, (_, n) => pez(`${id}${n}`, x + n * paso, y - Math.sin((n + .5) / cuantos * Math.PI) * sube));
@@ -17,7 +18,7 @@ export const elTobogan: Base = {
   beats: { development: 1400, twist: 2700, finale: 3900, twistKind: "shape" },
   platforms: [], rewardBlocks: [], enemies: [],
   items: [
-    pez("h4a1", 300, 230), ...fila("h4b", 720, 320, 4, 90), ...fila("h4c", 1560, 380, 5, 90, 60), ...fila("h4d", 2620, 560, 5, 90, 70), ...fila("h4e", 3600, 880, 5, 100, 40), pez("h4f", 5200, 1180),
+    pez("h4a1", 300, 230), ...fila("h4b", 720, 320, 4, 90), ...fila("h4c", 1560, 380, 5, 90, 60), ...fila("h4d", 2620, 560, 5, 90, 70), ...fila("h4e", 3600, 880, 5, 100, 40), pegatina(4, 5200, 1180),
     ...fila("h4g", 4300, 1370, 4, 100), ...fila("h4h", 3050, 1270, 5, 90, 80), ...fila("h4i", 2000, 1610, 5, 90, 50), pez("h4j", 200, 2000), ...fila("h4k", 900, 2090, 4, 100), ...fila("h4l", 1800, 2130, 5, 90, 60), ...fila("h4m", 3000, 2120, 6, 90, 90), pez("h4n", 3900, 2650), pez("h4o", 4060, 2560),
   ],
   checkpoints: [],
@@ -50,7 +51,7 @@ export const pinguinitos: Base = {
   enemies: [pinchon("h5e1", 1500, 900, 1680, 45), pinchon("h5e2", 4560, 1012, 4700, 45)],
   items: [
     pez("h5a1", 2300, 460), pez("h5a2", 2040, 420), pez("h5a3", 1900, 760), pez("h5a4", 1740, 900), pez("h5a5", 1360, 820), pez("h5a6", 1100, 900), pez("h5a7", 1060, 420), pez("h5a8", 700, 190), pez("h5a9", 380, 190),
-    pez("h5b1", 3000, 700), pez("h5b2", 3060, 460), pez("h5b3", 3310, 200), pez("h5b4", 3800, 860), pez("h5b5", 3820, 420), pez("h5b6", 3960, 760), pez("h5b7", 4140, 160), pez("h5b8", 4400, 860), pez("h5b9", 5000, 940), pez("h5b10", 4700, 480),
+    pez("h5b1", 3000, 700), pez("h5b2", 3060, 460), pez("h5b3", 3310, 200), pez("h5b4", 3800, 860), pez("h5b5", 3820, 420), pez("h5b6", 3960, 760), pez("h5b7", 4140, 160), pez("h5b8", 4400, 860), pegatina(5, 5000, 940), pez("h5b10", 4700, 480),
   ],
   checkpoints: [],
   isla: {
@@ -83,7 +84,7 @@ export const laBallena: Base = {
   platforms: [], rewardBlocks: [],
   enemies: [pinchon("h6e1", 2480, 500), pinchon("h6e2", 2960, 500), pinchon("h6e3", 4200, 330, 4420, 50)],
   items: [
-    pez("h6a1", 420, 470), pez("h6a2", 900, 420), ...fila("h6b", 1180, 250, 3, 70, 40), pez("h6c", 1620, 210), pez("h6d", 1700, 210), pez("h6e", 2010, 180), ...fila("h6f", 2360, 260, 4, 80, 90), ...fila("h6g", 2840, 260, 4, 80, 90), pez("h6h", 3400, 140),
+    pez("h6a1", 420, 470), pez("h6a2", 900, 420), ...fila("h6b", 1180, 250, 3, 70, 40), pez("h6c", 1620, 210), pez("h6d", 1700, 210), pez("h6e", 2010, 180), ...fila("h6f", 2360, 260, 4, 80, 90), ...fila("h6g", 2840, 260, 4, 80, 90), pegatina(6, 3400, 140),
     pez("h6i", 3800, 660), ...fila("h6j", 3840, 300, 3, 70, 60), ...fila("h6k", 4620, 240, 3, 60, 40), pez("h6l", 4990, 180), pez("h6m", 5300, 40), pez("h6n", 5500, 40), pez("h6o", 5900, 470),
   ],
   checkpoints: [2260, 3620, 5760],

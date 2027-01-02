@@ -6,10 +6,10 @@ type Config = Extract<ExtraDeIsla, { tipo: "crias" }>;
 /** Pasos del rastro entre una cría y la siguiente. */
 const HUECO = 13;
 export type Cria = { x: number; y: number; fase: "perdida" | "sigue" | "casa"; mira: 1 | -1 };
-export type EstadoCrias = { tipo: "crias"; config: Config; crias: Cria[]; /** En qué orden la siguen. */ fila: number[]; rastro: { x: number; y: number }[] };
+export type EstadoCrias = { tipo: "crias"; config: Config; crias: Cria[]; /** En qué orden la siguen. */ fila: number[]; rastro: { x: number; y: number }[]; /** Dónde empieza el agua: por debajo, nadan. */ agua?: number };
 
-export function crearCrias(config: Config): ReglasExtra<EstadoCrias> {
-  const estado: EstadoCrias = { tipo: "crias", config, crias: config.crias.map((cria) => ({ ...cria, fase: "perdida", mira: 1 })), fila: [], rastro: [] };
+export function crearCrias(config: Config, agua?: number): ReglasExtra<EstadoCrias> {
+  const estado: EstadoCrias = { tipo: "crias", config, crias: config.crias.map((cria) => ({ ...cria, fase: "perdida", mira: 1 })), fila: [], rastro: [], agua };
   const { nido } = config;
   return {
     estado,

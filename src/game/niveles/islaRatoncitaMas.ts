@@ -8,15 +8,17 @@ const galleta = (x: number, y: number, width: number, height: number): Platform 
 const cuchara = (x: number, y: number, width: number): Platform => ({ x, y, width, height: 20, kind: "castle-ledge" });
 const quesito = (id: string, x: number, y: number) => ({ id, kind: "apple" as const, x: x - 20, y });
 const erizo = (id: string, x: number, minX: number, maxX: number, pie = SUELO, speed = 150): Enemy => ({ id, kind: "ant", x, y: pie - 110, width: 120, height: 110, minX, maxX, speed });
+const pegatina = (n: number, x: number, y: number) => ({ id: `sticker-r-${n}`, kind: "sticker" as const, x: x - 22, y });
 const hormiga = (id: string, x: number, minX: number, maxX: number, pie = SUELO): Enemy => ({ id, kind: "ant", x, y: pie - 32, width: 46, height: 32, minX, maxX, speed: 42 });
 
 /** Q queso, G galleta, o quesito, s pegatina, . hueco. Las filas se apoyan en `pie`. */
-function plano(x: number, pie: number, filas: string[], id: string) {
+function plano(x: number, pie: number, filas: string[], id: string, pantalla = 0) {
   const quesos: Rect[] = [], galletas: Platform[] = [], objetos: Level["items"] = [];
   filas.forEach((fila, f) => [...fila].forEach((letra, c) => {
     const celda = { x: x + c * L, y: pie - (filas.length - f) * L, width: L, height: L };
     if (letra === "Q") quesos.push(celda);
     if (letra === "G") galletas.push(galleta(celda.x, celda.y, L, L));
+    if (letra === "s") objetos.push(pegatina(pantalla, celda.x + 24, celda.y + 4));
     if (letra === "o") objetos.push({ id: `${id}-${f}-${c}`, kind: "apple", x: celda.x + 4, y: celda.y + 6 });
   }));
   return { quesos, galletas, objetos };
@@ -30,12 +32,12 @@ const nudoPuente = { x: 1344, y: SUELO - L, width: L, height: L }, puente = [0, 
 const nudoErizo = { x: 2352, y: SUELO - L, width: L, height: L }, cena = [0, 1].map((n) => ({ x: 2688 + n * L, y: 240, width: L, height: L }));
 const montana = plano(3744, SUELO, [
   "..QQQQQQQQ..",
-  ".QQoQQQQoQQ.",
+  ".QQoQQQQsQQ.",
   ".QQQQGGQQQQ.",
   "QQQoQQQQoQQQ",
   "QQGQQQQQQGQQ",
   "QQQQQooQQQQQ",
-], "r4m");
+], "r4m", 4);
 const colgados = [nudoPuente, ...puente, nudoErizo, ...cena];
 export const quesosQueCaen: Base = {
   id: "R-4", world: 6, screen: 4, theme: "haunted-castle", width: 5400, start: { x: 80, y: 380 }, goalX: 5050,
@@ -65,7 +67,7 @@ export const quesosQueCaen: Base = {
 // ——— R-5: el gato dormilón ———
 /** Una mesita baja: debajo cabe la ratoncita. */
 const mesa = (x: number, pie = SUELO, ancho = 132): Platform => galleta(x, pie - 62, ancho, 20);
-const tunel = plano(3260, SUELO, ["QQQQQQQQQQQQQQ", "QQQQoQQQQoQQQQ", "QQQQQQQQQQQQQQ"], "r5t");
+const tunel = plano(3260, SUELO, ["QQQQQQQQQQQQQQ", "QQQQoQQQQsQQQQ", "QQQQQQQQQQQQQQ"], "r5t", 5);
 export const gatoDormilon: Base = {
   id: "R-5", world: 6, screen: 5, theme: "haunted-castle", width: 5600, start: { x: 80, y: 380 }, goalX: 5300,
   beats: { development: 1800, twist: 3180, finale: 4100, twistKind: "shape" },
@@ -100,7 +102,7 @@ const muros: Platform[] = [
   ...[0, 1, 2, 3].map((f) => galleta(0, f * (ALTO + MURO), 3 * (ANCHO + MURO) + MURO, f === 3 ? MURO + BAJOS : MURO)),
 ];
 const puerta = (par: number, c: number, f: number, dx: number, alza = 0) => ({ par, x: sx(c, dx), y: pie(f) - alza });
-const escondite = plano(sx(0, 400), pie(1), ["QQQ", "QQQ", "QQQ", "QQQ", "QQQ"], "r6q");
+const escondite = plano(sx(0, 400), pie(1), ["QQQ", "QsQ", "QQQ", "QQQ", "QQQ"], "r6q", 6);
 export const ratoneras: Base = {
   id: "R-6", world: 6, screen: 6, theme: "haunted-castle", width: 3 * (ANCHO + MURO) + MURO, height: 3 * (ALTO + MURO) + MURO + BAJOS, start: { x: sx(0, 50), y: pie(2) - 60 }, goalX: sx(2, 420), goalY: pie(0),
   beats: { development: 700, twist: 1400, finale: 1800, twistKind: "shape" },

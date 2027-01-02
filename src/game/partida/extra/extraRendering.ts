@@ -1,15 +1,16 @@
-/** Dibujo PROVISIONAL, por código, de lo que estrenan las pantallas nuevas de las islas. */
+/** Dibujo de lo que estrenan las pantallas de detrás de los guardianes. Láminas y recortes, en `extraArte.ts`; por código, la cuerda larga, el hielo del tobogán, los símbolos de las ratoneras y las pupilas del gato. */
 import { VIEW_HEIGHT, VIEW_WIDTH } from "../constants";
 import { drawErizo } from "../despensaRendering";
 import "../../../textos/zonas/islas";
 import { textoLienzo } from "../../../textos";
 import type { Player } from "../gameState";
 import { vista } from "../vista";
-import { ASOMA, LOMO, type EstadoBallena } from "./ballena";
+import { ASOMA, type EstadoBallena } from "./ballena";
 import type { EstadoCaen } from "./caen";
 import { pistaCrias, type EstadoCrias } from "./crias";
 import type { EstadoExtra } from "./extra";
 import { AVISA, type EstadoGato } from "./gato";
+import { ARTE_BALLENA, ARTE_GATO, BALLENA, GATO, pintar, PUERTAS } from "./extraArte";
 import { pareja, type EstadoRatoneras } from "./ratoneras";
 import { alturaEn, type EstadoTobogan } from "./tobogan";
 
@@ -24,10 +25,7 @@ function letras(c: C, texto: string, x: number, y: number, tam: number, color = 
   c.strokeText(texto, x, y); c.fillStyle = color; c.fillText(texto, x, y); c.textAlign = "left";
 }
 function campana(c: C, x: number, y: number, gira: number, s = 1) {
-  c.save(); c.translate(x, y); c.rotate(gira); c.scale(s, s);
-  elipse(c, 0, 30, 6, 6, "#c97f1a", 3);
-  forma(c, "#ffcf45", () => { c.moveTo(-20, 26); c.quadraticCurveTo(-14, 18, -13, 6); c.quadraticCurveTo(-11, -10, 0, -10); c.quadraticCurveTo(11, -10, 13, 6); c.quadraticCurveTo(14, 18, 20, 26); c.closePath(); });
-  c.restore();
+  c.save(); c.translate(x, y - 8); c.rotate(gira); c.scale(s, s); pintar(c, ARTE_GATO, GATO.cascabel, -22, -2, 44); c.restore();
 }
 
 // ——— Quesos que caen ———
@@ -48,7 +46,7 @@ function delanteCaen(c: C, e: EstadoCaen, cam: Camara, t: number) {
   // El nudo de la cuerda, encima de su queso, para que se sepa qué roer.
   for (const { nudo, sujeta } of e.config.cuerdas) if (sujeta.some((i) => e.cuelgan.has(i))) {
     const q = e.quesos[nudo], x = q.x - cam.x;
-    for (let k = 0; k < 3; k += 1) { c.fillStyle = TINTA; c.fillRect(x - 3, q.y + 5 + k * 14, 54, 12); c.fillStyle = k % 2 ? "#d99a4c" : "#e9b56c"; c.fillRect(x, q.y + 7 + k * 14, 48, 8); }
+    pintar(c, ARTE_GATO, GATO.nudo, x - 7, q.y + 1, 62);
   }
   for (const contento of e.contentos) {
     drawErizo(c, { ...contento, vx: 1 }, cam.x, 0, false);
@@ -63,24 +61,14 @@ function detrasGato(c: C, e: EstadoGato, cam: Camara, t: number, quieto: boolean
   const cx = (vista.izquierda + vista.derecha) / 2, { fase, pasa } = e, mira = fase === "mira" || fase === "pata";
   const sube = mira ? 1 : fase === "avisa" ? pasa / AVISA * .6 : 0, respira = quieto ? 0 : Math.sin(t * 1.6) * 4, y = 262 - sube * 34 + (fase === "duerme" ? respira : 0);
   if (mira) { const g = c.createRadialGradient(cx, 300, 60, cx, 300, 620); g.addColorStop(0, "rgba(255,236,120,.42)"); g.addColorStop(1, "rgba(255,210,70,.1)"); c.fillStyle = g; c.fillRect(0, 0, VIEW_WIDTH, VIEW_HEIGHT); }
-  const PELO = "#f0a04b", RAYA = "#c96f27";
-  elipse(c, cx, y + 190, 300, 130, PELO, 6);
-  for (const lado of [-1, 1]) {
-    forma(c, PELO, () => { c.moveTo(cx + lado * 150, y - 20); c.lineTo(cx + lado * (140 + sube * 12), y - 128 - sube * 26); c.lineTo(cx + lado * 48, y - 84); c.closePath(); }, 6);
-    forma(c, "#ffb7b0", () => { c.moveTo(cx + lado * 128, y - 46); c.lineTo(cx + lado * (126 + sube * 10), y - 102 - sube * 22); c.lineTo(cx + lado * 74, y - 78); c.closePath(); }, 0.1, "#ffb7b0");
-  }
-  elipse(c, cx, y, 176, 116, PELO, 6);
-  c.fillStyle = RAYA; for (const k of [-1, 0, 1]) { c.beginPath(); c.ellipse(cx + k * 34, y - 88 + Math.abs(k) * 7, 8, 24, k * .2, 0, 7); c.fill(); }
-  for (const lado of [-1, 1]) for (const k of [0, 1]) { c.beginPath(); c.ellipse(cx + lado * 150, y + 6 + k * 30, 22, 7, lado * .25, 0, 7); c.fill(); }
-  elipse(c, cx - 30, y + 48, 42, 32, "#fff1dc", 3); elipse(c, cx + 30, y + 48, 42, 32, "#fff1dc", 3);
-  forma(c, "#ff8b9d", () => { c.moveTo(cx - 15, y + 18); c.lineTo(cx + 15, y + 18); c.lineTo(cx, y + 34); c.closePath(); }, 3);
-  c.strokeStyle = TINTA; c.lineWidth = 4; for (const lado of [-1, 1]) for (const k of [0, 1]) { c.beginPath(); c.moveTo(cx + lado * 62, y + 46 + k * 12); c.lineTo(cx + lado * 138, y + 36 + k * 24); c.stroke(); }
-  for (const lado of [-1, 1]) {
-    const ox = cx + lado * 72, oy = y - 14, abre = mira ? 1 : fase === "avisa" && lado > 0 ? .3 + .15 * Math.sin(t * 10) : 0;
-    if (abre === 0) { c.strokeStyle = TINTA; c.lineWidth = 7; c.lineCap = "round"; c.beginPath(); c.arc(ox, oy - 8, 30, .5, Math.PI - .5); c.stroke(); c.lineCap = "butt"; continue; }
-    elipse(c, ox, oy, 36, 34 * abre, "#d9ff7a", 5);
+  // Echado en el suelo, con la cabeza delante de las patas.
+  pintar(c, ARTE_GATO, GATO.cuerpo, cx - 190, 462 - 332 - (fase === "duerme" ? respira * .5 : 0), 496, 332 + (fase === "duerme" ? respira * .5 : 0));
+  const cara = mira ? "mira" : fase === "avisa" ? "avisa" : "duerme", alto = GATO[cara][3] * 1.6;
+  pintar(c, ARTE_GATO, GATO[cara], cx - 202, y + 142 - alto, 403);
+  if (mira) for (const ojo of [78, 173]) {
     // Las pupilas buscan a la ratoncita.
-    c.fillStyle = TINTA; c.beginPath(); c.ellipse(ox + (quieto ? 0 : Math.sin(t * 2.4) * 13), oy, 9, 27 * abre, 0, 0, 7); c.fill();
+    const ox = cx - 202 + ojo * 1.6 + (quieto ? 0 : Math.sin(t * 2.4) * 16), oy = y + 142 - alto + 119 * 1.6;
+    c.fillStyle = TINTA; c.beginPath(); c.ellipse(ox, oy, 11, 25, 0, 0, 7); c.fill(); c.fillStyle = "#fff"; c.fillRect(ox - 6, oy - 15, 6, 8);
   }
   if (fase === "duerme") for (let k = 0; k < 3; k += 1) { const p = quieto ? k / 3 : (t * .35 + k / 3) % 1; c.globalAlpha = 1 - p; letras(c, textoLienzo("islas.ronca.rotulo"), cx + 130 + p * 90 + Math.sin(p * 9) * 10, y - 70 - p * 110, 20 + p * 20, "#bfe4ff"); }
   c.globalAlpha = 1;
@@ -89,8 +77,13 @@ function detrasGato(c: C, e: EstadoGato, cam: Camara, t: number, quieto: boolean
 function delanteGato(c: C, e: EstadoGato, player: Player, cam: Camara) {
   if (e.fase !== "pata") return;
   const x = player.x + player.width / 2 - cam.x, y = player.y;
-  forma(c, "#f0a04b", () => { c.moveTo(x - 44, -20); c.lineTo(x - 40, y - 20); c.quadraticCurveTo(x - 52, y + 18, x, y + 22); c.quadraticCurveTo(x + 52, y + 18, x + 40, y - 20); c.lineTo(x + 44, -20); }, 5);
-  c.fillStyle = "#ffb7b0"; for (const k of [-1, 0, 1]) { c.beginPath(); c.ellipse(x + k * 22, y - 4 + Math.abs(k) * -5, 9, 11, 0, 0, 7); c.fill(); }
+  // La pata baja desde arriba: el brazo se alarga con su propio pelo.
+  const [sx, sy, sw] = GATO.pata, ancho = 110, s = ancho / sw, zarpa = y + 22 - 221 * s;
+  for (let alto = zarpa, vuelta = -1; alto > -20; alto -= 110 * s, vuelta = -vuelta) {
+    // Del derecho y del revés, para que las rayas casen.
+    c.save(); c.translate(x, alto - 55 * s); c.scale(1, vuelta); pintar(c, ARTE_GATO, [sx, sy, sw, 110], -ancho / 2, -55 * s, ancho); c.restore();
+  }
+  pintar(c, ARTE_GATO, GATO.pata, x - ancho / 2, zarpa, ancho);
 }
 
 // ——— Las ratoneras ———
@@ -110,16 +103,14 @@ function marca(c: C, par: number, x: number, y: number, r: number) {
   }, 3);
 }
 function llave(c: C, x: number, y: number, s: number, tengo = true) {
-  c.save(); c.translate(x, y); c.scale(s, s); if (!tengo) c.globalAlpha = .35;
-  forma(c, "#ffcf45", () => { c.rect(-4, 0, 8, 26); c.rect(4, 14, 9, 5); c.rect(4, 21, 7, 5); }, 3); elipse(c, 0, -6, 11, 11, "#ffcf45", 4); elipse(c, 0, -6, 4, 4, "#7f4b28", 2); c.restore();
+  c.save(); if (!tengo) c.globalAlpha = .35; pintar(c, ARTE_GATO, GATO.llave, x - 12 * s, y - 19 * s, 24 * s); c.restore();
 }
 function detrasRatoneras(c: C, e: EstadoRatoneras, cam: Camara, t: number) {
   const { puertas, llaves } = e.config;
   puertas.forEach((puerta, n) => {
     const x = puerta.x - cam.x; if (fuera(x)) return;
-    forma(c, COLORES[puerta.par], () => { c.moveTo(x - 36, puerta.y); c.lineTo(x - 36, puerta.y - 40); c.arc(x, puerta.y - 40, 36, Math.PI, 0); c.lineTo(x + 36, puerta.y); }, 4);
-    c.fillStyle = "#2a1220"; c.beginPath(); c.moveTo(x - 25, puerta.y); c.lineTo(x - 25, puerta.y - 38); c.arc(x, puerta.y - 38, 25, Math.PI, 0); c.lineTo(x + 25, puerta.y); c.fill();
-    marca(c, puerta.par, x, puerta.y - 100 + Math.sin(t * 2 + n) * 2, 17);
+    pintar(c, ARTE_GATO, PUERTAS[puerta.par % 8], x - 36, puerta.y - 81, 72);
+    marca(c, puerta.par, x, puerta.y - 104 + Math.sin(t * 2 + n) * 2, 17);
   });
   llaves.forEach(({ x, y }, i) => { if (!e.llaves.has(i) && !fuera(x - cam.x)) { c.globalAlpha = .5; elipse(c, x - cam.x, y, 30, 30, "#fff6c8", .1); c.globalAlpha = 1; llave(c, x - cam.x, y - 6 + Math.sin(t * 3) * 4, 1.2); } });
   if (e.viaje) {
@@ -144,35 +135,28 @@ function detrasTobogan(c: C, e: EstadoTobogan, cam: Camara) {
   c.globalAlpha = 1;
   e.config.munecos.forEach(({ x, y }, i) => {
     const a = x - cam.x, roto = e.rotos[i]; if (fuera(a) || roto > .7) return;
-    if (roto < 0) { elipse(c, a, y - 18, 22, 20, "#fff", 3); elipse(c, a, y - 48, 16, 15, "#fff", 3); c.fillStyle = TINTA; c.fillRect(a - 8, y - 53, 4, 5); c.fillRect(a + 4, y - 53, 4, 5); forma(c, "#ff9d4d", () => { c.moveTo(a, y - 47); c.lineTo(a - 14, y - 43); c.lineTo(a, y - 41); c.closePath(); }, 2); c.fillStyle = "#d8455f"; c.fillRect(a - 15, y - 37, 30, 7); return; }
+    if (roto < 0) { pintar(c, ARTE_BALLENA, BALLENA.muneco, a - 37, y - 76, 74); return; }
     for (let k = 0; k < 9; k += 1) { const g = k * .7; c.globalAlpha = 1 - roto / .7; elipse(c, a + Math.cos(g) * roto * 190, y - 30 - Math.sin(g) * roto * 190 + roto * roto * 260, 9, 9, "#fff", 2); }
     c.globalAlpha = 1;
   });
 }
 
 // ——— Los pingüinitos ———
-function pinguinito(c: C, x: number, y: number, mira: number, aletea: number, triste = false) {
-  c.save(); c.translate(x, y); c.scale(mira, 1);
-  elipse(c, -7, -2, 7, 4, "#ffae3d", 2.5); elipse(c, 7, -2, 7, 4, "#ffae3d", 2.5);
-  c.save(); c.translate(-14, -18); c.rotate(.5 + aletea); elipse(c, 0, 4, 5, 11, "#8f9cc0", 2.5); c.restore();
-  elipse(c, 0, -19, 17, 18, "#b6c2de", 3); elipse(c, 3, -15, 11, 12, "#fff", .1); elipse(c, 2, -27, 12, 8, "#fff", .1);
-  c.fillStyle = TINTA; c.beginPath(); c.arc(-2, -28, 2.6, 0, 7); c.arc(9, -28, 2.6, 0, 7); c.fill();
-  forma(c, "#ffae3d", () => { c.moveTo(1, -24); c.lineTo(13, -22); c.lineTo(2, -19); c.closePath(); }, 2);
-  if (triste) { c.fillStyle = "#58b8ff"; c.beginPath(); c.arc(-5, -21 + aletea * 6, 3, 0, 7); c.fill(); }
-  c.restore();
+function pinguinito(c: C, x: number, y: number, mira: number, pose: "anda" | "triste" | "contento" | "nada" = "anda") {
+  const e = .44, [, , ancho, alto] = BALLENA[pose];
+  c.save(); c.translate(x, y); c.scale(mira, 1); pintar(c, ARTE_BALLENA, BALLENA[pose], -ancho * e / 2, 2 - alto * e - (pose === "nada" ? 8 : 0), ancho * e); c.restore();
 }
 function detrasCrias(c: C, e: EstadoCrias, cam: Camara, t: number) {
   const { nido } = e.config, x = nido.x - cam.x, casa = e.crias.filter(({ fase }) => fase === "casa").length;
   if (!fuera(x)) {
-    elipse(c, x, nido.y - 4, 96, 20, "#c98f52", 4);
-    c.strokeStyle = "#8a5a2b"; c.lineWidth = 4; for (let k = -5; k < 6; k += 1) { c.beginPath(); c.moveTo(x + k * 17 - 10, nido.y - 12); c.lineTo(x + k * 17 + 12, nido.y + 8); c.stroke(); }
-    letras(c, `${casa}/${e.crias.length}`, x, nido.y - 92, 26, casa === e.crias.length ? "#8ff08a" : "#fff3dc");
+    pintar(c, ARTE_BALLENA, BALLENA.nido, x - 104, nido.y - 92, 208, 112);
+    letras(c, `${casa}/${e.crias.length}`, x, nido.y - 122, 26, casa === e.crias.length ? "#8ff08a" : "#fff3dc");
   }
   e.crias.forEach((cria, i) => {
     const a = cria.x - cam.x; if (fuera(a)) return;
     const bota = Math.abs(Math.sin(t * (cria.fase === "casa" ? 6 : 3) + i)) * (cria.fase === "sigue" ? 2 : 6);
     if (cria.fase === "perdida") { c.globalAlpha = .28 + Math.sin(t * 3) * .1; elipse(c, a, cria.y - 18, 36, 36, "#fff6c8", .1); c.globalAlpha = 1; letras(c, textoLienzo("islas.cria.rotulo"), a, cria.y - 62 - bota, 13); }
-    pinguinito(c, a, cria.y - bota, cria.mira, Math.sin(t * 9 + i) * .3, cria.fase === "perdida");
+    pinguinito(c, a, cria.y - bota, cria.mira, cria.fase === "perdida" ? "triste" : cria.fase === "casa" ? "contento" : e.agua !== undefined && cria.y > e.agua + 20 ? "nada" : "anda");
   });
 }
 function avisosCrias(c: C, e: EstadoCrias, player: Player, cam: Camara, t: number) {
@@ -184,24 +168,18 @@ function avisosCrias(c: C, e: EstadoCrias, player: Player, cam: Camara, t: numbe
   c.save(); c.translate(a, b); c.scale(late, late);
   c.save(); c.rotate(giro); forma(c, "#ffd45f", () => { c.moveTo(48, 0); c.lineTo(28, -15); c.lineTo(28, 15); c.closePath(); }); c.restore();
   elipse(c, 0, 0, 31, 31, pista.nido ? "#c98f52" : "#d9f3ff", 4);
-  if (pista.nido) letras(c, textoLienzo("islas.casa.rotulo"), 0, 1, 11); else pinguinito(c, 0, 19, 1, 0);
+  if (pista.nido) letras(c, textoLienzo("islas.casa.rotulo"), 0, 1, 11); else pinguinito(c, 0, 22, 1);
   c.restore();
 }
 
 // ——— La ballena ———
 function detrasBallena(c: C, e: EstadoBallena, cam: Camara, t: number, quieto: boolean) {
   const x = e.x - cam.x, y = e.agua - ASOMA + e.hundida * 190 + (quieto || e.encima ? 0 : Math.sin(t * 2) * 2);
-  if (fuera(x, 260)) return;
+  if (fuera(x, 320)) return;
   c.save(); c.globalAlpha = 1 - e.hundida * .6; c.translate(x, y); c.scale(e.mira, 1);
-  const cola = quieto ? 0 : Math.sin(t * (3 + Math.abs(e.vx) / 50)) * 12;
-  forma(c, "#4d7fd0", () => { c.moveTo(-96, 34); c.quadraticCurveTo(-142, 40, -160, 14 + cola); c.lineTo(-196, -8 + cola); c.lineTo(-172, 20 + cola); c.lineTo(-198, 42 + cola); c.lineTo(-156, 40 + cola); c.quadraticCurveTo(-130, 66, -84, 66); c.closePath(); });
-  forma(c, "#5f93e6", () => { c.moveTo(-LOMO / 2, 0); c.lineTo(LOMO / 2 - 12, 0); c.quadraticCurveTo(150, 10, 146, 52); c.quadraticCurveTo(130, 96, 20, 98); c.quadraticCurveTo(-100, 96, -124, 40); c.quadraticCurveTo(-128, 8, -LOMO / 2, 0); });
-  forma(c, "#e9f6ff", () => { c.moveTo(144, 58); c.quadraticCurveTo(120, 94, 20, 95); c.quadraticCurveTo(-50, 94, -84, 76); c.quadraticCurveTo(30, 78, 144, 58); }, 3);
-  forma(c, "#4d7fd0", () => { c.moveTo(10, 70); c.quadraticCurveTo(-14, 104 + cola * .6, -44, 106 + cola * .6); c.quadraticCurveTo(-30, 76, -18, 66); c.closePath(); });
-  elipse(c, 104, 36, 8, 9, TINTA, .1); c.fillStyle = "#fff"; c.beginPath(); c.arc(107, 33, 3, 0, 7); c.fill();
-  c.fillStyle = "#ff9fc0"; c.beginPath(); c.ellipse(88, 52, 9, 5, 0, 0, 7); c.fill();
-  c.strokeStyle = TINTA; c.lineWidth = 4; c.beginPath(); c.arc(128, 46, 14, .6, 2.2); c.stroke();
-  c.fillStyle = "#35618f"; c.beginPath(); c.ellipse(0, 3, 14, 4, 0, 0, 7); c.fill();
+  // La cola va detrás y se mueve desde donde se une al cuerpo.
+  c.save(); c.translate(-118, 72); c.rotate(quieto ? 0 : Math.sin(t * (3 + Math.abs(e.vx) / 50)) * .09); pintar(c, ARTE_BALLENA, BALLENA.cola, -174, -92, 174); c.restore();
+  pintar(c, ARTE_BALLENA, BALLENA.cuerpo, -152, -3, 272);
   c.restore();
   if (e.encima && !quieto && Math.sin(t * 4) > 0) for (const lado of [-1, 1]) { c.fillStyle = "#eafcff"; c.beginPath(); c.arc(x + lado * 9, y - 8 - (t * 40) % 16, 4, 0, 7); c.fill(); }
 }
@@ -209,8 +187,10 @@ function delanteBallena(c: C, e: EstadoBallena, player: Player, cam: Camara) {
   const { edad, x } = e.chorro; if (edad > .8) return;
   const a = x - cam.x, base = e.agua - ASOMA, alto = Math.max(0, Math.min(base - player.y - player.height, 400)) * (1 - Math.max(0, edad - .4) / .4);
   c.save(); c.globalAlpha = edad > .4 ? 1 - (edad - .4) / .4 : 1;
-  c.fillStyle = "#bfeeff"; c.fillRect(a - 15, base - alto, 30, alto); c.fillStyle = "#fff"; c.fillRect(a - 6, base - alto, 12, alto);
-  for (let k = 0; k < 9; k += 1) { const lado = (k - 4) * 9; c.beginPath(); c.arc(a + lado, base - alto + Math.abs(lado) * .5 + (edad * 300 + k * 13) % 26, 8, 0, 7); c.fill(); }
+  // La columna se estira; la copa va siempre entera, a los pies de Noa.
+  const [sx, sy, sw] = BALLENA.chorro;
+  pintar(c, ARTE_BALLENA, [sx + 82, sy + 160, 42, 50], a - 17, base - alto + 60, 34, Math.max(0, alto - 56));
+  pintar(c, ARTE_BALLENA, [sx, sy, sw, 162], a - 84, base - alto - 66 + (edad * 300 % 8), 168);
   c.restore();
 }
 

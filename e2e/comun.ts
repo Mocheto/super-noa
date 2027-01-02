@@ -105,6 +105,7 @@ export const sePisanOSeSalen = (page: Page, zona: string) => page.locator(zona).
       if (ancho > margen && alto > margen) mal.push(`${nombre(nodo)} pisa ${nombre(otro.nodo)}`);
     }
   });
+  for (const nodo of raiz.querySelectorAll(".letras-trazar, .letras-ronda")) if (nodo.getBoundingClientRect().bottom > innerHeight + margen) mal.push(`${nodo.classList[0]} se sale ${Math.round(nodo.getBoundingClientRect().bottom - innerHeight)} px`);
   for (const nodo of raiz.querySelectorAll(".letras-palabra, .letras-frase, .letras-hoja")) {
     const caja = nodo.getBoundingClientRect();
     if (caja.left < -margen || caja.right > innerWidth + margen || nodo.scrollWidth > nodo.clientWidth + margen) mal.push(`${nombre(nodo)} no cabe`);

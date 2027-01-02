@@ -1,8 +1,8 @@
 /* Los libros de letras por dentro: paisaje, camino, cuento, letra que cobra vida y sílabas. La balda no lleva `.con-paisaje`. */
 .letras.con-paisaje { background: linear-gradient(#fff6, #fff6), var(--paisaje) center / cover, var(--libro); }
 
-/* El camino: en vertical, de tres en tres. */
-.letras-camino { --hueco: 14px; --disco: clamp(84px, calc((100dvh - 300px) / var(--filas3) - 66px), 132px); --ancho: 38px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px var(--hueco); flex: 1; align-content: space-evenly; width: min(100%, 760px); isolation: isolate; }
+/* El camino. */
+.letras-camino { --hueco: 14px; --disco: clamp(60px, calc((100dvh - 290px) / var(--filas3) - 76px), 132px); --ancho: 38px; display: grid; grid-template-columns: repeat(var(--por-fila), minmax(0, 1fr)); gap: 20px var(--hueco); flex: 1; align-content: space-evenly; width: min(100%, 760px); isolation: isolate; }
 .letras-parada { position: relative; grid-area: var(--fila3) / var(--columna3); display: grid; align-content: start; justify-items: center; gap: 10px; padding: 0; color: var(--ciruela); background: none; border: 0; cursor: pointer; touch-action: manipulation; }
 .letras-parada-dibujo { position: relative; display: grid; place-items: center; width: var(--disco); height: var(--disco); box-sizing: border-box; font-size: calc(var(--disco) * .55); line-height: 1; background: var(--crema); border: 5px solid var(--ciruela); border-radius: 50%; box-shadow: 0 7px 0 var(--ciruela); }
 .letras-parada:active .letras-parada-dibujo { translate: 0 5px; box-shadow: 0 2px 0 var(--ciruela); }
@@ -102,17 +102,25 @@
 @media (min-height: 501px) {
   .con-paisaje .letras-palabra { font-size: clamp(30px, calc(((min(100vw, 760px) - 90px - var(--casillas, 0) * 24px) / var(--largo) - 8px) * 1.3), 132px); }
 }
-@media (min-height: 901px) and (min-width: 601px) {
-  .con-paisaje .letras-muestra .letras-dibujo { font-size: 200px; }
-  .con-paisaje .letras-opcion { min-width: 220px; min-height: 220px; }
-  .con-paisaje .letras-opciones.son-muchas .letras-opcion { min-width: 128px; min-height: 150px; }
-  .con-paisaje .letras-opcion .letras-dibujo { font-size: 140px; }
+/* De pie: tres respuestas a lo ancho y, a lo alto, el dibujo, la palabra y ellas. Con todo el sitio, 220 px cada una. */
+@media (orientation: portrait) and (min-width: 601px) {
+  .con-paisaje { --lado: min(220px, 17vh, calc((100vw - 132px) / 3)); }
+  .con-paisaje .letras-gatita { --alto: min(132px, 11vh); }
+  .con-paisaje .letras-muestra .letras-dibujo { font-size: min(200px, 16vh); }
+  .con-paisaje .letras-ronda .letras-altavoz { --control: min(190px, 17vh); font-size: min(90px, 8vh); }
+  .con-paisaje .letras-palabra { font-size: clamp(30px, calc(((min(100vw, 760px) - 90px - var(--casillas, 0) * 24px) / var(--largo) - 8px) * 1.3), min(132px, 10.3vh)); }
+  .con-paisaje .letras-renglon .letras-palabra { font-size: 62px; }
+  .con-paisaje .letras-grande { padding-block: min(22px, 1.6vh); font-size: min(160px, 12vh); }
+  .con-paisaje .letras-opcion { min-width: var(--lado); min-height: var(--lado); font-size: min(92px, 11vw); }
+  .con-paisaje .letras-opcion.es-silaba { font-size: min(78px, 10vw); }
+  .con-paisaje .letras-opciones.son-muchas .letras-opcion { min-width: min(128px, calc((100vw - 156px) / 5)); min-height: min(150px, 16vh); padding-inline: 4px; font-size: min(92px, 10.5vw, 9vh); }
+  .con-paisaje .letras-opcion .letras-dibujo { font-size: min(140px, calc(var(--lado) * .68)); }
   /* Las cartas miden lo que su columna: con el ancho de los botones se pisan. */
   .con-paisaje .letras-cartas .letras-carta { min-width: 0; min-height: 0; }
   .con-paisaje .letras-cartas .letras-dibujo { font-size: min(110px, 13vw); }
   .con-paisaje .letras-opciones.is-charca { flex-wrap: nowrap; gap: 14px; }
-  .con-paisaje .is-charca .letras-opcion { min-width: 200px; min-height: 200px; }
-  .con-paisaje .is-charca .letras-opcion .letras-dibujo { font-size: 92px; }
+  .con-paisaje .is-charca .letras-opcion { --lado: min(200px, 15.5vh, calc((100vw - 200px) / 3)); }
+  .con-paisaje .is-charca .letras-opcion .letras-dibujo { font-size: calc(var(--lado) * .46); }
 }
 
 /* Tableta apaisada: todo a la vista, sin desplazarse. */
@@ -181,4 +189,6 @@
   .letras-lamina { flex: 1; height: 180px; }
   .letras-hoja .letras-frase { flex: 1; }
   .letras-folio { bottom: 6px; right: 10px; font-size: 12px; }
+  /* La pregunta del cuento ocupa más: sus tres dibujos, más juntos, siguen en una fila. */
+  .letras-muestra:has(.letras-frase) + .letras-opciones { flex-wrap: nowrap; gap: 8px; }
 }

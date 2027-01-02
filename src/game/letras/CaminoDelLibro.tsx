@@ -17,10 +17,12 @@ type Props = { juegos: readonly JuegoId[]; siguiente: JuegoId; hecho: (juego: Ju
 
 /** Los juegos de un libro, como paradas de un camino con Noa en la que toca. Todas abiertas: orienta, no cierra el paso. */
 export function CaminoDelLibro({ juegos, siguiente, hecho, dibujoDe, onJugar }: Props) {
-  return <div className="letras-camino" style={{ "--filas3": Math.ceil(juegos.length / 3) } as CSSProperties}>
+  // De pie, de tres en tres; los dieciséis de un libro entero, de cuatro en cuatro.
+  const dePie = juegos.length > 15 ? 4 : 3;
+  return <div className="letras-camino" style={{ "--por-fila": dePie, "--filas3": Math.ceil(juegos.length / dePie) } as CSSProperties}>
     {juegos.map((cual, n) => {
-      // En vertical, de tres en tres; en apaisado, de seis en seis; en un móvil apaisado, de ocho en ocho.
-      const de3 = parada(n, 3, n === juegos.length - 1), de6 = parada(n, 6, n === juegos.length - 1), de8 = parada(n, 8, n === juegos.length - 1);
+      // En apaisado, de seis en seis; en un móvil apaisado, de ocho en ocho.
+      const de3 = parada(n, dePie, n === juegos.length - 1), de6 = parada(n, 6, n === juegos.length - 1), de8 = parada(n, 8, n === juegos.length - 1);
       const ya = hecho(cual);
       return <button key={cual} type="button" data-gamepad-default={cual === siguiente || undefined} data-sigue3={de3.sigue} data-sigue6={de6.sigue} data-sigue8={de8.sigue}
         className={`letras-parada texto-noa${cual === "cuento" ? " is-cuento" : ""}${ya ? " is-hecha" : ""}${cual === siguiente ? " is-siguiente" : ""}`}

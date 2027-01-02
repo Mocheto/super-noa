@@ -128,7 +128,7 @@ const acertarRonda = (page: Page) => page.evaluate(async () => {
 });
 
 /** Los de una tableta, de pie y tumbada, también con la barra del navegador a la vista, y los de una pequeña. */
-const TABLETAS = [[800, 1280], [800, 1160], [600, 880], [1280, 800], [1280, 690], [1024, 640], [960, 540]] as const;
+const TABLETAS = [[800, 1280], [800, 1160], [820, 1050], [768, 930], [753, 1037], [712, 1000], [601, 905], [600, 800], [1280, 800], [1280, 690], [1024, 640], [960, 540]] as const;
 
 /** Abre la balda, el camino y todos los juegos de un libro, ronda a ronda y en todos los tamaños, mirando que nada se pise ni se salga. */
 async function mirarLibro(page: Page, libro: string, tamanos: readonly (readonly [number, number])[]) {

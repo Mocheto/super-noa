@@ -38,6 +38,6 @@ export function crearExtra(level: Level, config: ExtraDeIsla, quesos: Rect[], ro
   if (config.tipo === "gato") return crearGato(config, level.start);
   if (config.tipo === "ratoneras") return crearRatoneras(config);
   if (config.tipo === "tobogan") return crearTobogan(config);
-  if (config.tipo === "crias") return crearCrias(config);
+  if (config.tipo === "crias") return crearCrias(config, level.isla?.mar?.y);
   return crearBallena(config, level.isla!.mar!.y);
 }

@@ -260,6 +260,18 @@ export const pegatinas = {
     nombre: { rotulo: "CORONA DE QUESO", juntos: "Corona de queso" },
     pista: { juntos: "Está en el queso laberinto. Róelo para encontrarla." },
   },
+  "sticker-r-4": {
+    nombre: { rotulo: "QUESITO CON LAZO", juntos: "Quesito con lazo" },
+    pista: { juntos: "Está en lo alto de la montaña de queso. Roe para subir." },
+  },
+  "sticker-r-5": {
+    nombre: { rotulo: "GATO DORMILON", juntos: "Gato dormilón" },
+    pista: { juntos: "Está dentro del túnel de queso. Róelo mientras el gato duerme." },
+  },
+  "sticker-r-6": {
+    nombre: { rotulo: "LLAVE CONTENTA", juntos: "Llave contenta" },
+    pista: { juntos: "Está dentro del queso alto, junto a la ratonera de la estrella. Salta y roe." },
+  },
   "sticker-d-1": {
     nombre: { rotulo: "GLOBO FELIZ", juntos: "Globo feliz" },
     pista: { juntos: "Está en la repisa alta. Sube en el globo y salta hacia atrás." },
@@ -295,6 +307,18 @@ export const pegatinas = {
   "sticker-h-3": {
     nombre: { rotulo: "FOQUITA RISUEÑA", juntos: "Foquita risueña" },
     pista: { juntos: "Está encima de la segunda columna de piedra. Coge impulso desde lo más hondo." },
+  },
+  "sticker-h-4": {
+    nombre: { rotulo: "MUÑECO EN TRINEO", juntos: "Muñeco en trineo" },
+    pista: { juntos: "Está al final del primer tobogán. Déjate caer por el hueco." },
+  },
+  "sticker-h-5": {
+    nombre: { rotulo: "ABRAZO DE PINGUINITOS", juntos: "Abrazo de pingüinitos" },
+    pista: { juntos: "Está en el fondo del mar, a la derecha del todo." },
+  },
+  "sticker-h-6": {
+    nombre: { rotulo: "BALLENA FELIZ", juntos: "Ballena feliz" },
+    pista: { juntos: "Está muy arriba. Salta en el lomo de la ballena para que te suba su chorro." },
   },
   "sticker-s-1": {
     nombre: { rotulo: "PLUMA CELESTE", juntos: "Pluma celeste" },

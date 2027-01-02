@@ -4,7 +4,9 @@ Dossier del arte de las pantallas R-4 a R-6 y H-4 a H-6, del mapa [Más pantalla
 
 ## Estado
 
-Prompts listos (1-1-2027). Las pantallas ya se juegan con dibujos provisionales, por código.
+Hecho (2-1-2027): las dos láminas están montadas. Se recortan con `uv run --with pillow --with numpy --with scipy python prototypes/tools/islas-mas-recorte.py CARPETA_ORIGEN`.
+
+Se arregló con los propios dibujos: la ballena vino mirando a la izquierda y se le da la vuelta; el brazo del gato se alarga repitiendo su pelo, del derecho y del revés; la columna del chorro se estira y la copa no.
 
 ## Las dos láminas
 

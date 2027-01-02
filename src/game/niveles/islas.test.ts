@@ -69,9 +69,9 @@ test("cada pantalla de la abeja tiene su pegatina, con su lámina, y su arte exi
 
 test("cada pantalla de la pingüina tiene su pegatina, con su lámina, y su arte existe", () => {
   const suyas = islaLevels.filter(({ isla }) => isla?.id === "pinguina").flatMap((nivel) => nivel.items.filter(({ kind }) => kind === "sticker").map(({ id }) => id));
-  assert.deepEqual(suyas, ["sticker-h-1", "sticker-h-2", "sticker-h-3"]);
-  assert.deepEqual(suyas.map((id) => getStickerSprite(id)), [0, 1, 2].map((column) => ({ src: "./assets/stickers/world-22-v1.webp", column })));
-  for (const ruta of ["atlases/isla-mar-v1", "sprites/isla-foca-v1", "stickers/world-22-v1", "sprites/world-cat-22-v1"]) assert.ok(existsSync(new URL(`../../../public/assets/${ruta}.webp`, import.meta.url)), ruta);
+  assert.deepEqual(suyas, [1, 2, 3, 4, 5, 6].map((n) => `sticker-h-${n}`));
+  assert.deepEqual(suyas.map((id) => getStickerSprite(id)), ["22", "22b"].flatMap((hoja) => [0, 1, 2].map((column) => ({ src: `./assets/stickers/world-${hoja}-v1.webp`, column }))));
+  for (const ruta of ["atlases/isla-mar-v1", "sprites/isla-foca-v1", "stickers/world-22-v1", "stickers/world-22b-v1", "atlases/isla-ballena-v1", "sprites/world-cat-22-v1"]) assert.ok(existsSync(new URL(`../../../public/assets/${ruta}.webp`, import.meta.url)), ruta);
 });
 
 test("cada pantalla de la dragoncita tiene su pegatina, con su lámina, y su arte existe", () => {
@@ -81,10 +81,10 @@ test("cada pantalla de la dragoncita tiene su pegatina, con su lámina, y su art
   for (const ruta of ["atlases/isla-volcan-v1", "sprites/isla-dragon-v1", "stickers/world-20-v1", "sprites/world-cat-20-v1"]) assert.ok(existsSync(new URL(`../../../public/assets/${ruta}.webp`, import.meta.url)), ruta);
 });
 
-test("cada pantalla de la ratoncita hasta su guardián tiene su pegatina, con su lámina, y el arte de la isla existe", () => {
+test("cada pantalla de la ratoncita tiene su pegatina, con su lámina, y el arte de la isla existe", () => {
   const existe = (ruta: string) => assert.ok(existsSync(new URL(`../../../public/${ruta.slice(2)}`, import.meta.url)), ruta);
   const suyas = islaLevels.filter(({ isla }) => isla?.id === "ratoncita").flatMap((nivel) => nivel.items.filter(({ kind }) => kind === "sticker").map(({ id }) => id));
-  assert.deepEqual(suyas, ["sticker-r-1", "sticker-r-2", "sticker-r-3"]);
-  assert.deepEqual(suyas.map((id) => getStickerSprite(id)), [0, 1, 2].map((column) => ({ src: "./assets/stickers/world-19-v1.webp", column })));
-  for (const ruta of [...ARTE_ISLA, "./assets/sprites/isla-islas-v1.webp", "./assets/sprites/world-cat-19-v1.webp"]) existe(ruta);
+  assert.deepEqual(suyas, [1, 2, 3, 4, 5, 6].map((n) => `sticker-r-${n}`));
+  assert.deepEqual(suyas.map((id) => getStickerSprite(id)), ["19", "19b"].flatMap((hoja) => [0, 1, 2].map((column) => ({ src: `./assets/stickers/world-${hoja}-v1.webp`, column }))));
+  for (const ruta of [...ARTE_ISLA, "./assets/sprites/isla-islas-v1.webp", "./assets/atlases/isla-gato-v1.webp", "./assets/stickers/world-19b-v1.webp", "./assets/sprites/world-cat-19-v1.webp"]) existe(ruta);
 });

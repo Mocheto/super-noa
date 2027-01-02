@@ -183,9 +183,9 @@ test("un encargo encontrado: darlo en el mapa y ver el recuerdo en la casa", asy
   await expect(boton(page, "Estantería de recuerdos de los amigos: 1 de 10")).toBeAttached();
 });
 
-test("desde el inicio, SIGUE abre de un toque la pantalla que toca", async ({ page }) => {
+test("desde el inicio, CONTINUAR abre de un toque la pantalla que toca", async ({ page }) => {
   await page.goto("");
-  await boton(page, "Sigue:").click();
+  await boton(page, "Continuar:").click();
   await expect(page.locator("canvas").first()).toBeVisible();
 });
 

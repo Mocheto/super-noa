@@ -12,6 +12,7 @@ export const GRUPOS_DE_SONIDOS = {
     "sonido-m", "sonido-p", "sonido-l", "sonido-s", "sonido-n", "sonido-t",
     "sonido-d", "sonido-f", "sonido-r", "sonido-c", "sonido-b", "sonido-g",
     "sonido-j", "sonido-z", "sonido-enye", "sonido-ch", "sonido-ll",
+    "sonido-v", "sonido-h",
   ],
   nombres: [
     "nombre-b", "nombre-c", "nombre-d", "nombre-f", "nombre-g", "nombre-h",
@@ -27,6 +28,12 @@ export const GRUPOS_DE_SONIDOS = {
     "silaba-be", "silaba-ja", "silaba-ri", "silaba-zo", "silaba-gua", "silaba-na",
     "silaba-va", "silaba-ta", "silaba-bo", "silaba-pul", "silaba-lan", "silaba-cha",
     "silaba-re",
+    "silaba-no", "silaba-ran", "silaba-to", "silaba-te", "silaba-tor", "silaba-tu", "silaba-ga", "silaba-ra",
+    "silaba-ro", "silaba-fre", "silaba-co", "silaba-he", "silaba-dra", "silaba-gon", "silaba-da", "silaba-do",
+    "silaba-glo", "silaba-go", "silaba-nu", "silaba-bar", "silaba-ba", "silaba-lle", "silaba-ban", "silaba-de",
+    "silaba-jo", "silaba-ya", "silaba-rra", "silaba-ji", "silaba-fa", "silaba-lla", "silaba-ve", "silaba-llu",
+    "silaba-via", "silaba-is", "silaba-di", "silaba-vol", "silaba-can", "silaba-ca", "silaba-hue", "silaba-vo",
+    "silaba-ho", "silaba-za", "silaba-rro", "silaba-cho",
   ],
   palabras: [
     "palabra-oso", "palabra-sol", "palabra-mapa", "palabra-mama", "palabra-papa", "palabra-mesa",
@@ -36,17 +43,30 @@ export const GRUPOS_DE_SONIDOS = {
     "palabra-gato", "palabra-pato", "palabra-zapato", "palabra-rana", "palabra-campana", "palabra-manzana",
     "palabra-caracol", "palabra-girasol", "palabra-leon", "palabra-raton", "palabra-camion", "palabra-oveja",
     "palabra-oreja", "palabra-fresa", "palabra-princesa",
+    "palabra-noa", "palabra-naranja", "palabra-tomate", "palabra-tortuga", "palabra-rosa", "palabra-flor", "palabra-cometa", "palabra-cohete",
+    "palabra-dragon", "palabra-dado", "palabra-globo", "palabra-gota", "palabra-luna", "palabra-nube", "palabra-barco", "palabra-ballena",
+    "palabra-bandera", "palabra-joya", "palabra-jarra", "palabra-jirafa", "palabra-llave", "palabra-lluvia", "palabra-isla", "palabra-loro",
+    "palabra-dino", "palabra-volcan", "palabra-vaca", "palabra-huevo", "palabra-hueso", "palabra-hoja", "palabra-zorro", "palabra-chocolate",
   ],
   /** Lo que guía a quien aún no lee: qué hay que hacer en cada sitio (`guia-<juego>`) y qué ha pasado. */
   guia: [
-    "guia-balda", "guia-bosque", "guia-mar", "guia-libro",
-    "guia-trazar", "guia-suena", "guia-empieza", "guia-juntar", "guia-lee", "guia-inicial", "guia-perdido", "guia-rimas", "guia-parejas", "guia-corral",
+    "guia-balda", "guia-bosque", "guia-mar", "guia-jardin", "guia-cielo", "guia-piratas", "guia-dinos", "guia-libro",
+    "guia-trazar", "guia-suena", "guia-empieza", "guia-juntar", "guia-lee", "guia-inicial", "guia-perdido", "guia-rimas", "guia-parejas", "guia-corral", "guia-cuento",
     "guia-falta", "guia-fuera", "guia-sola", "guia-otra-vez", "guia-brilla", "guia-premio",
+  ],
+  /** Las frases de la historia de cada libro (`CUENTOS`). */
+  cuentos: [
+    "cuento-bosque-1", "cuento-bosque-2", "cuento-bosque-3", "cuento-bosque-4",
+    "cuento-mar-1", "cuento-mar-2", "cuento-mar-3", "cuento-mar-4",
+    "cuento-jardin-1", "cuento-jardin-2", "cuento-jardin-3", "cuento-jardin-4",
+    "cuento-cielo-1", "cuento-cielo-2", "cuento-cielo-3", "cuento-cielo-4",
+    "cuento-piratas-1", "cuento-piratas-2", "cuento-piratas-3", "cuento-piratas-4",
+    "cuento-dinos-1", "cuento-dinos-2", "cuento-dinos-3", "cuento-dinos-4",
   ],
 } as const;
 
 export type GrupoDeSonidos = keyof typeof GRUPOS_DE_SONIDOS;
-const PREFIJOS = { vocales: "vocal", sonidos: "sonido", nombres: "nombre", silabas: "silaba", palabras: "palabra", guia: "guia" } as const satisfies Record<GrupoDeSonidos, string>;
+const PREFIJOS = { vocales: "vocal", sonidos: "sonido", nombres: "nombre", silabas: "silaba", palabras: "palabra", guia: "guia", cuentos: "cuento" } as const satisfies Record<GrupoDeSonidos, string>;
 export type SonidoId = `${(typeof PREFIJOS)[GrupoDeSonidos]}-${string}`;
 
 export const gruposDeSonidos = Object.keys(GRUPOS_DE_SONIDOS) as GrupoDeSonidos[];
@@ -66,13 +86,13 @@ const COMUNES: Grabaciones = {
   "sonido-t": "./assets/audio/letras/sonido-t.mp3",
   "sonido-f": "./assets/audio/letras/sonido-f.mp3",
   "sonido-r": "./assets/audio/letras/sonido-r.mp3",
+  "sonido-c": "./assets/audio/letras/sonido-c.mp3",
 };
 
 /** Sonidos con una grabación propia en `public/assets/audio/letras/` (los de otro idioma, en su carpeta): suena ella y no la voz de la tableta. */
 export const GRABADOS: Readonly<Record<Idioma, Grabaciones>> = {
   es: {
     ...COMUNES,
-    "sonido-c": "./assets/audio/letras/sonido-c.mp3",
     "sonido-j": "./assets/audio/letras/sonido-j.mp3",
     "sonido-z": "./assets/audio/letras/sonido-z.mp3",
     "sonido-enye": "./assets/audio/letras/sonido-enye.mp3",

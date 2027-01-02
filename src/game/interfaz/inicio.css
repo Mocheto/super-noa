@@ -13,11 +13,13 @@
 .inicio-titulo span { display: block; margin: 0; color: var(--dorado); font-size: max(20px, .26em); letter-spacing: 0; text-shadow: 3px 3px 0 var(--ciruela); }
 .inicio-botones { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--hueco); width: 100%; max-width: 760px; margin-inline: auto; }
 .inicio-botones .boton { grid-column: 1 / -1; --boton-alto: 105px; font-size: 26px; }
-.inicio-botones .inicio-sigue { --boton-alto: 168px; display: flex; align-items: center; justify-content: center; gap: 24px; padding: 14px 20px; font-size: 42px; }
-.inicio-sigue img { flex: none; height: 132px; aspect-ratio: 3 / 2; border: 4px solid var(--ciruela); border-radius: 8px; object-fit: cover; image-rendering: pixelated; }
-.inicio-sigue > span { display: grid; gap: 14px; justify-items: center; }
-.inicio-sigue .pictograma { margin-right: .3em; }
-.inicio-sigue small { font-size: 18px; color: var(--crema); }
+.inicio-botones .inicio-grande { --boton-alto: 168px; display: flex; align-items: center; justify-content: center; gap: 24px; padding: 14px 20px; font-size: 42px; }
+.inicio-mapa { flex: none; height: 132px; aspect-ratio: 3 / 2; border: 4px solid var(--ciruela); border-radius: 8px; background: 58% 62% / 300% auto no-repeat; }
+.inicio-botones .inicio-continuar { display: flex; align-items: center; justify-content: center; gap: 18px; padding: 8px 16px; }
+.inicio-continuar img { flex: none; height: 76px; aspect-ratio: 3 / 2; border: 3px solid var(--ciruela); border-radius: 6px; object-fit: cover; image-rendering: pixelated; }
+.inicio-botones .boton > span { display: grid; gap: 10px; justify-items: center; }
+.inicio-botones .boton .pictograma { margin-right: .3em; }
+.inicio-botones .boton small { font-size: 16px; color: #6b4a7a; }
 .inicio-novedades { grid-column: 1 / -1; display: grid; gap: 4px; justify-items: center; text-align: center; }
 .inicio-novedades p { margin: 0; text-shadow: 0 2px 0 #2a1b45, 0 0 8px #2a1b45, 0 0 8px #2a1b45; }
 .inicio-novedades .texto-noa { color: var(--dorado); }
@@ -35,9 +37,11 @@
 @media (max-width: 599px) and (orientation: portrait) {
   .home-screen { --hueco: 10px; padding-inline: 14px; }
   .inicio-botones .boton { --boton-alto: 60px; font-size: var(--rotulo); }
-  .inicio-botones .inicio-sigue { --boton-alto: 108px; gap: 12px; padding: 8px; font-size: 26px; }
-  .inicio-sigue img { height: 78px; }
-  .inicio-sigue small { font-size: 14px; }
+  .inicio-botones .inicio-grande { --boton-alto: 108px; gap: 12px; padding: 8px; font-size: 26px; }
+  .inicio-mapa { height: 78px; }
+  .inicio-continuar img { height: 46px; }
+  .inicio-botones .boton > span { gap: 6px; }
+  .inicio-botones .boton small { font-size: 14px; }
   .inicio-novedades { display: none; }
   .baldosa { min-height: 96px; }
   .baldosa .texto-noa { font-size: 14px; }
@@ -51,8 +55,9 @@
   .inicio-titulo { justify-items: start; font-size: clamp(56px, 8vw, 110px); }
   .inicio-botones { align-self: center; margin: 0; }
   .inicio-botones .boton { --boton-alto: 92px; }
-  .inicio-botones .inicio-sigue { --boton-alto: 140px; font-size: 36px; }
-  .inicio-sigue img { height: 108px; }
+  .inicio-botones .inicio-grande { --boton-alto: 140px; font-size: 36px; }
+  .inicio-mapa { height: 108px; }
+  .inicio-continuar img { height: 66px; }
   .baldosa { min-height: 112px; }
   .inicio-adultos { justify-content: flex-start; }
 }
@@ -61,10 +66,11 @@
   .inicio-titulo { position: absolute; top: 14px; right: 84px; gap: 4px; justify-items: end; font-size: 34px; text-shadow: 3px 3px 0 var(--rojo-boton), 6px 6px 0 var(--ciruela); }
   .inicio-titulo span { font-size: 14px; }
   .inicio-botones .boton { --boton-alto: 52px; font-size: var(--rotulo); }
-  .inicio-botones .inicio-sigue { --boton-alto: 100px; gap: 14px; padding: 8px; font-size: 26px; }
-  .inicio-sigue img { height: 74px; }
-  .inicio-sigue small { font-size: 14px; }
-  .inicio-sigue > span { gap: 8px; }
+  .inicio-botones .inicio-grande { --boton-alto: 100px; gap: 14px; padding: 8px; font-size: 26px; }
+  .inicio-mapa { height: 74px; }
+  .inicio-continuar img { height: 38px; }
+  .inicio-botones .boton small { font-size: 14px; }
+  .inicio-botones .boton > span { gap: 5px; }
   .inicio-novedades { display: none; }
   .baldosa { min-height: 84px; gap: 4px; padding: 6px; }
   .baldosa .texto-noa { gap: 4px; font-size: 14px; }

@@ -1,4 +1,4 @@
-import { empiezaPor, escrita, LETRAS_JUNTAS, LIBROS, RIMAS, silabasDe, sinTilde, sonidoDeLetra, sonidoDePalabra, type JuegoId, type Libro, type PalabraId } from "./libros.ts";
+import { CUENTOS, empiezaPor, escrita, LETRAS_JUNTAS, letrasDe, LIBROS, RIMAS, silabasDe, sinTilde, sonidoDeLetra, sonidoDePalabra, type JuegoId, type Libro, type PalabraId } from "./libros.ts";
 import type { SonidoId } from "./sonidos.ts";
 
 export type Opcion = { letra: string } | { palabra: PalabraId };
@@ -6,7 +6,7 @@ export type Ronda =
   | { tipo: "trazar"; letra: string; /** Sin guía se hace de memoria. */ guia: boolean; voz: SonidoId }
   | {
     tipo: "elegir";
-    /** Lo que se enseña arriba: una letra, una palabra (con un hueco en `falta`) o un dibujo. */
+    /** Lo que se enseña arriba: una letra, una palabra (sin su letra número `falta`, de `letrasDe`) o un dibujo. */
     muestra: { letra?: string; escrita?: PalabraId; falta?: number; dibujo?: PalabraId };
     opciones: readonly Opcion[];
     /** Cada opción, encima de una rana. */
@@ -19,7 +19,9 @@ export type Ronda =
   }
   | { tipo: "juntar"; palabra: PalabraId; /** En sílabas o letra a letra. */ de: "silabas" | "letras"; enOrden: readonly string[]; /** Los trozos, desordenados. */ trozos: readonly string[]; voz: SonidoId }
   /** Un tablero de cartas boca abajo: cada letra y un dibujo que empieza por ella. */
-  | { tipo: "parejas"; cartas: readonly Opcion[]; voz?: undefined };
+  | { tipo: "parejas"; cartas: readonly Opcion[]; voz?: undefined }
+  /** Una frase de la historia. No suena sola: primero se lee. */
+  | { tipo: "frase"; frase: SonidoId; escena: string; voz?: undefined };
 
 type Azar = () => number;
 
@@ -54,8 +56,10 @@ const letras = (lista: readonly string[], menos: string): Opcion[] => lista.filt
 /** Las rondas de un juego de un libro. Cada juego nuevo es una entrada más. */
 const RONDAS_DE: Readonly<Record<JuegoId, (libro: Libro, azar: Azar) => Ronda[]>> = {
   trazar: (libro, azar) => {
-    const conGuia = libro.letras.map((letra): Ronda => ({ tipo: "trazar", letra, guia: true, voz: sonidoDeLetra(letra) }));
-    const letra = barajar(libro.letras, azar)[0];
+    // Las dobles son dos letras: CH y LL no se trazan.
+    const sueltas = libro.letras.filter((letra) => letra.length === 1);
+    const conGuia = sueltas.map((letra): Ronda => ({ tipo: "trazar", letra, guia: true, voz: sonidoDeLetra(letra) }));
+    const letra = barajar(sueltas, azar)[0];
     return [...conGuia, { tipo: "trazar", letra, guia: false, voz: sonidoDeLetra(letra) }];
   },
   suena: (libro, azar) => barajar(libro.letras, azar).map((letra) => ({
@@ -96,12 +100,13 @@ const RONDAS_DE: Readonly<Record<JuegoId, (libro: Libro, azar: Azar) => Ronda[]>
     tipo: "elegir", muestra: { dibujo: palabra }, ...entreOtras({ letra: empiezaPor(palabra) }, letras(libro.letras, empiezaPor(palabra)), azar), voz: sonidoDePalabra(palabra), alAcertar: [sonidoDeLetra(empiezaPor(palabra)), sonidoDePalabra(palabra)],
   })),
   perdido: (libro, azar) => barajar(libro.palabras, azar).flatMap((palabra): Ronda[] => {
-    const huecos = [...escrita(palabra).toLowerCase()].flatMap((letra, n) => libro.letras.includes(letra) ? [n] : []);
+    const huecos = letrasDe(palabra).flatMap((letra, n) => libro.letras.includes(letra.toLowerCase()) ? [n] : []);
     if (!huecos.length) return [];
     const falta = barajar(huecos, azar)[0];
-    const letra = sinTilde(escrita(palabra)[falta]);
+    const letra = sinTilde(letrasDe(palabra)[falta]);
     return [{ tipo: "elegir", muestra: { dibujo: palabra, escrita: palabra, falta }, ...entreOtras({ letra }, letras(libro.letras, letra), azar), voz: sonidoDePalabra(palabra), alAcertar: [sonidoDeLetra(letra), sonidoDePalabra(palabra)] }];
   }).slice(0, RONDAS),
+  cuento: ({ id, idioma }) => (CUENTOS[idioma][id] ?? []).map((escena, n) => ({ tipo: "frase", frase: `cuento-${id}-${n + 1}`, escena })),
 };
 
 const queEmpiezaPor = (libro: Libro, letra: string, azar: Azar) => barajar(libro.palabras.filter((palabra) => empiezaPor(palabra) === letra), azar)[0];

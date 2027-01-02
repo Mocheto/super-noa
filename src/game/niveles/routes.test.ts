@@ -38,7 +38,7 @@ test("la ruta normal evita el agua y la laguna vuelve al bosque de los jabalíes
   assert.equal(campaignLevels.at(-1)!.id, "18-13");
 });
 
-test("SIGUE lleva a la primera pantalla de la campaña sin terminar y, con ella hecha, a las demás abiertas", () => {
+test("CONTINUAR lleva a la primera pantalla de la campaña sin terminar y, con ella hecha, a las demás abiertas", () => {
   const id = (hechas: string[], cerradas: string[] = []) => {
     const index = pantallaPorJugar(nivelesCampana, (n) => !cerradas.includes(nivelesCampana[n].id), Object.fromEntries(hechas.map((hecha) => [hecha, { completed: true }])));
     return nivelesCampana[index]?.id;

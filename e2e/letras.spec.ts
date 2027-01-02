@@ -39,22 +39,30 @@ test("los libros de letras: elegir, juntar y trazar, y conservar las estrellas",
   await boton(page, "DIBUJA LA LETRA").click();
   const lienzo = page.locator(".letras-trazar");
   await expect(lienzo).toBeVisible();
-  // La A, siguiendo cada trazo de la guía con el ratón.
   const trazos = await lienzo.locator(".letras-guia").evaluateAll((lineas: SVGPolylineElement[]) => lineas.map((linea) => [...linea.points].map((punto) => {
     const sitio = punto.matrixTransform(linea.getScreenCTM()!);
     return [sitio.x, sitio.y] as const;
   })));
-  await expect.poll(async () => (await dicho()).slice(-2)).toEqual(["Dibuja esta letra con el dedo. Empieza en el punto verde.", "a"]);
-  const antes = (await dicho()).length;
-  for (const trazo of trazos) {
-    await page.mouse.move(...trazo[0]);
+  const dibujar = async (sitios: readonly (readonly [number, number])[]) => {
+    await page.mouse.move(...sitios[0]);
     await page.mouse.down();
-    for (const sitio of trazo) await page.mouse.move(...sitio);
+    for (const sitio of sitios) await page.mouse.move(...sitio);
     await page.mouse.up();
-  }
+  };
+  await expect.poll(async () => (await dicho()).slice(-2)).toEqual(["Dibuja con el dedo, encima de la letra.", "a"]);
+  // Un garabato no vale, y se dice.
+  const { x, y, width, height } = (await lienzo.boundingBox())!;
+  await dibujar(Array.from({ length: 16 }, (_, n) => [x + width * (n % 2 ? 0.9 : 0.1), y + height * (0.1 + n * 0.05)] as const));
+  await expect.poll(async () => (await dicho()).slice(-2)).toEqual(["¡Casi! Te has salido de la letra. Prueba otra vez.", "a"]);
+  // La A a medias: falta un trozo. Entera y algo torcida: se dice la letra, antes de pasar a la siguiente.
+  const torcidos = trazos.map((trazo) => trazo.map(([a, b], n) => [a + 6 * Math.sin(n / 3), b + 5] as const));
+  await dibujar(torcidos[0]);
+  await expect.poll(async () => (await dicho()).at(-1)).toBe("¡Vas bien! Te falta un trozo.");
+  const antes = (await dicho()).length;
+  await dibujar(torcidos[1]);
+  await dibujar(torcidos[2]);
   await expect(page.getByRole("img", { name: "2 de 6" })).toBeVisible();
-  // Al acabar el trazo se dice la letra, antes de pasar a la siguiente.
-  await expect.poll(async () => (await dicho()).slice(antes)).toEqual(["Levanta el dedo y sigue desde el punto verde.", "a", "e"]);
+  await expect.poll(async () => (await dicho()).slice(antes)).toEqual(["a", "e"]);
   await boton(page, "Volver al libro").click();
   await boton(page, "VUELVE").click();
   await expect(boton(page, "Libro BOSQUE: 2 de 7 juegos hechos")).toBeVisible();

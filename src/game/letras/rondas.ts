@@ -3,7 +3,7 @@ import type { SonidoId } from "./sonidos.ts";
 
 export type Opcion = { letra: string } | { palabra: PalabraId };
 export type Ronda =
-  | { tipo: "trazar"; letra: string; /** Sin guía solo se ve el punto de salida. */ guia: boolean; voz: SonidoId }
+  | { tipo: "trazar"; letra: string; /** Sin guía se hace de memoria. */ guia: boolean; voz: SonidoId }
   | {
     tipo: "elegir";
     /** Lo que se enseña arriba: una letra, una palabra (con un hueco en `falta`) o un dibujo. */

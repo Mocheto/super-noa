@@ -65,7 +65,7 @@ export function JuegoDeLetras({ libro, juego, muted, playSound, onAcabar, onSali
     </header>
     <div className="letras-pregunta"><h2 className="texto-noa"><Texto clave={`letras.juegos.${juego}.rotulo`} /></h2><p className="juntos">{tClave(`letras.juegos.${juego}.juntos`)}</p></div>
     <div key={puesto} className={`letras-ronda${bien ? " is-bien" : ""}`} inert={bien}>
-      {ronda.tipo === "trazar" ? <TrazarLetra letra={ronda.letra} guia={ronda.guia} playSound={playSound} onOtroTrazo={() => decirAlgo("guia-punto")} onBien={() => comun.onBien(ronda.voz)} />
+      {ronda.tipo === "trazar" ? <TrazarLetra letra={ronda.letra} guia={ronda.guia} playSound={playSound} onFalta={() => decirAlgo("guia-falta")} onFuera={() => decirAlgo("guia-fuera", ronda.voz)} onBien={() => comun.onBien(ronda.voz)} />
         : ronda.tipo === "juntar" ? <Juntar ronda={ronda} {...comun} />
           : <Elegir ronda={ronda} bien={bien} onOir={() => void decir(ronda.voz!)} {...comun} />}
     </div>

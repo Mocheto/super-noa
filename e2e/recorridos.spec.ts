@@ -215,6 +215,10 @@ test("el álbum se lee (letra y contraste) y sus páginas se pasan", async ({ pa
   await irAlMapa(page);
   await boton(page, "Abrir álbum de pegatinas").click();
   const ventana = page.locator(".ventana-coleccion");
+  // Con el mundo 1 completo, se abre por el 2.
+  const visible = page.locator(".album-pagina:not([inert])");
+  await expect(visible).toHaveAttribute("aria-label", "GATITOS");
+  await expect(visible).toBeInViewport({ ratio: .5 });
   for (const pestana of ["PEGATINAS", "JEFES", "POSTALES"]) {
     await boton(page, pestana).click();
     const contraste = await ventana.locator(".pestana.is-active").evaluate((nodo) => {
@@ -234,10 +238,6 @@ test("el álbum se lee (letra y contraste) y sus páginas se pasan", async ({ pa
     expect(pequenas, pestana).toEqual([]);
   }
   await boton(page, "PEGATINAS").click();
-  // Con el mundo 1 completo, se abre por el 2.
-  const visible = page.locator(".album-pagina:not([inert])");
-  await expect(visible).toHaveAttribute("aria-label", "GATITOS");
-  await expect(visible).toBeInViewport({ ratio: .5 });
   const primera = await visible.getAttribute("aria-label");
   await boton(page, "Página siguiente").click();
   await expect(visible).not.toHaveAttribute("aria-label", primera ?? "");

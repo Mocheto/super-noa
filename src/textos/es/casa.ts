@@ -317,7 +317,9 @@ export const casa = {
     zorritos: { oculto: "El tronco de los zorritos" },
     ciervos: { oculto: "El prado de los ciervos" },
     osos: { oculto: "El árbol del panal de los osos" },
+    titulo: { rotulo: "{pictograma:enredadera} BOSQUE" },
     salida: {
+      copas: { rotulo: "COPAS" },
       lobitos: { rotulo: "LOBITOS", ir: { oculto: "Ir con los lobitos" }, tapada: { oculto: "El sendero de los lobitos está tapado" } },
       zorritos: { rotulo: "ZORRITOS", ir: { oculto: "Ir con los zorritos" }, tapada: { oculto: "El sendero de los zorritos está tapado" } },
       ciervos: { rotulo: "CIERVOS", ir: { oculto: "Ir con los ciervos" }, tapada: { oculto: "El sendero de los ciervos está tapado" } },

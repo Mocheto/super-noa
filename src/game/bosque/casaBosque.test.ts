@@ -4,7 +4,7 @@ import { avanzar } from "../casa/casa.ts";
 import {
   ANIMALES, ANUNCIO_MAX_MS, ANUNCIO_MIN_MS, acariciarBosque, anunciar, bocadilloBosque, bosqueAbierto, cambiarNido, cestaDe, darDeComerBosque,
   devolver, estaListo, jugarBosque, llegadasBosque, meterAnimales, pasear, nuevoAndarin, PASEO_CON_MAL_TIEMPO, pistaDeComida, RECARGA_MS,
-  recoger, robar, SITIOS_BOSQUE, sitiosALaVista, uluDespierto, salidaAbierta, guaridaDe, saltoDelAro, darMiel, rodar, type BosqueProgress,
+  recoger, robar, SITIOS_BOSQUE, sitiosALaVista, uluDespierto, salidaAbierta, sitiosPorConocer, guaridaDe, saltoDelAro, darMiel, rodar, type BosqueProgress,
 } from "./casaBosque.ts";
 import { conMundosCompletos } from "../casa/casaRescate.ts";
 import { casaVacia, MAX_CESTA, normalizeBosque, normalizeCasa } from "../casa/casaProgreso.ts";
@@ -180,4 +180,11 @@ test("el tronco rueda hacia donde se empuja y, en el tope, al otro lado", () => 
   assert.equal(rodar(600, 1), 820);
   assert.equal(rodar(600, -1), 420);
   assert.equal(rodar(860, 1), 640);
+});
+
+test("el tablero enseña una ficha por sitio con amigos por conocer, cerrada mientras su sendero siga tapado", () => {
+  const sitios = (bosque: BosqueProgress | undefined, hasta: number) => sitiosPorConocer(bosque, mundos(hasta)).map(({ vista, abierta }) => `${vista}${abierta ? "" : " cerrada"}`);
+  assert.deepEqual(sitios(undefined, 3), ["lobitos", "zorritos cerrada", "copas", "ciervos cerrada", "osos cerrada"]);
+  const conLobos = meterAnimales(undefined, ["nube", "carbon", "ulu"], ahora);
+  assert.deepEqual(sitios(conLobos, 6), ["zorritos cerrada", "ciervos", "osos cerrada"]);
 });

@@ -687,11 +687,7 @@
 .map-screen .map-actions { display: flex; flex-wrap: wrap; gap: 6px; width: auto; pointer-events: auto; }
 .map-screen .apple-total, .map-screen .album-button { padding: 8px 10px; font-family: var(--letra-noa); font-size: var(--rotulo-pequeno); background: rgba(37, 24, 63, .85); }
 .map-screen .icon-button { min-width: 48px; min-height: 48px; }
-.map-menu-adultos {
-  position: absolute; top: 58px; right: 0; display: grid; gap: 8px; min-width: 200px; padding: 12px; pointer-events: auto;
-  border: 3px solid #ead4f4; background: rgba(37, 24, 63, .95); font-family: var(--letra-adultos);
-}
-.map-menu-adultos .album-button { font-family: var(--letra-adultos); font-size: 1rem; }
+.map-screen .map-actions:last-child { flex: none; flex-wrap: nowrap; }
 .map-screen .map-layout { max-width: none; margin: 0; }
 .map-screen .map-scroll { height: 100dvh; border: 0; box-shadow: none; }
 .map-screen .map-layout.is-lista { padding: 72px 12px 24px; }
@@ -699,9 +695,12 @@
   position: absolute; z-index: 9; top: calc(max(8px, env(safe-area-inset-top, 0px)) + 230px); right: 8px; display: grid; gap: 8px; max-width: min(320px, calc(100vw - 16px));
   padding: 12px; border: 3px solid #ead4f4; background: rgba(37, 24, 63, .95);
 }
-.map-layout.is-lista .map-adultos { position: static; max-width: none; margin-bottom: 12px; }
+.map-layout.is-lista .map-adultos { position: static; width: auto; max-height: none; margin-bottom: 12px; }
 .map-adultos .map-intro { margin: 0; color: #efdcf8; font-family: var(--letra-adultos); font-size: .9rem; }
-.map-adultos button { font-family: var(--letra-noa); font-size: var(--rotulo-pequeno); }
+.map-adultos button { flex: 1; min-height: 48px; font-family: var(--letra-noa); font-size: 14px; }
+.map-adultos-ventanas { display: flex; gap: 6px; }
+.map-adultos .map-adultos-ventanas button { font-family: var(--letra-adultos); font-size: 1rem; }
+@media (orientation: landscape) and (max-height: 540px) { .map-adultos { width: min(460px, calc(100vw - 16px)); } }
 .map-noa-botones {
   position: absolute; z-index: 9; right: max(12px, env(safe-area-inset-right, 0px)); bottom: max(16px, env(safe-area-inset-bottom, 0px));
   display: flex; gap: 10px; align-items: flex-end;
@@ -747,6 +746,10 @@
 .map-noa { transform: translate(-50%, calc(-100% - clamp(30px, 3vw, 44px))); }
 @media (prefers-reduced-motion: reduce) { .map-node.is-next { animation: none; } }
 .reduce-motion .map-node.is-next { animation: none; }
+/* El avance, en puntos debajo del nombre (como en las islas): así el cartel crece con lo que lleva dentro. */
+.map-node-badge { font-size: 12px; }
+.map-node-texto { display: grid; gap: 5px; justify-items: center; }
+.map-node-count { color: #ffe89b; font-size: 12px; line-height: 1; letter-spacing: 1px; }
 
 /* Minijuegos y duelos con la misma ventana, letra y paleta (issue 334; guía de estilo visual). */
 /* Duelos de guardián: Press Start 2P para Noa (la del sistema solo en lo de adultos), y tarjetas y botones crema con

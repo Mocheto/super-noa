@@ -63,9 +63,12 @@ type WorldMapProps = {
   regaloEnCasa?: boolean;
   /** Menú para adultos abierto (issue 333): vista de lista, zoom, ver todo y la ayuda. Para Noa quedan NOA y CASA. */
   menuAdultos?: boolean;
+  /** Los otros botones de ese menú; sin `onTablon`, el tablón está apagado. */
+  onAjustes?: () => void;
+  onTablon?: () => void;
 };
 
-export function WorldMap({ progress, startingWorld, summaries, isLevelUnlocked, onBeginLevel, onOpenCatParty, reduceMotion, onDetourReveal, onOpenAvioneta, onOpenCasa, regaloEnCasa = false, menuAdultos = false, onPonerTraje, onComprarTraje, onDevolverEncargo, onVerRecuerdos, onOpenIslas, onOpenLetras }: WorldMapProps) {
+export function WorldMap({ progress, startingWorld, summaries, isLevelUnlocked, onBeginLevel, onOpenCatParty, reduceMotion, onDetourReveal, onOpenAvioneta, onOpenCasa, regaloEnCasa = false, menuAdultos = false, onAjustes, onTablon, onPonerTraje, onComprarTraje, onDevolverEncargo, onVerRecuerdos, onOpenIslas, onOpenLetras }: WorldMapProps) {
   const [eligiendoTraje, setEligiendoTraje] = useState(false);
   const traje = trajePuesto(progress.traje, funciones.trajes);
   const [view, setView] = useState<"map" | "list">("map");
@@ -226,6 +229,10 @@ export function WorldMap({ progress, startingWorld, summaries, isLevelUnlocked, 
       {/* Para adultos, en su menú (issue 333): la ayuda, la vista de lista, el zoom y ver todo. Con la lista abierta, el
           cambio de vista se queda a la vista para poder volver al mapa. */}
       {(menuAdultos || view === "list") && <div className="map-controls map-adultos" inert={selectedWorld !== null} aria-label={t("mapa.controles.oculto")}>
+        {menuAdultos && <div className="map-adultos-ventanas">
+          {onAjustes && <button type="button" onClick={onAjustes}>{t("mapa.ajustes")}</button>}
+          {onTablon && <button type="button" onClick={onTablon}>{t("adultos.app.tablon")}</button>}
+        </div>}
         {menuAdultos && <p className="map-intro">{t("mapa.intro.juntos")}</p>}
         <div className="map-mode">
           <button type="button" aria-pressed={view === "map"} onClick={() => setView("map")}><Texto clave="mapa.vistaMapa.rotulo" /></button>
@@ -295,8 +302,11 @@ export function WorldMap({ progress, startingWorld, summaries, isLevelUnlocked, 
               key={world.id}
             >
               <span className="map-node-badge" aria-hidden="true">{available ? <Emblema world={world.id} /> : <PixelIcon kind="lock" />}</span>
-              <span className="map-node-name">{world.shortName}</span>
-              {available && <span className="map-node-count">{summary.complete}/{summary.total}</span>}
+              <span className="map-node-texto">
+                <span className="map-node-name">{world.shortName}</span>
+                {/* Puntos, como en las islas; donde hay muchas pantallas (el taller) no cabrían y van en número. */}
+                {available && <span className="map-node-count">{summary.total > 6 ? `${summary.complete}/${summary.total}` : puntos(summary.complete, summary.total)}</span>}
+              </span>
               {shop && <span className={`shop-visit-badge map-shop-badge is-${shop.state}`} style={{ backgroundImage: "url('./assets/sprites/secret-shop-door-v1.webp')" }} role="img" aria-label={shop.label} title={shop.label} />}
               {caldero && <CalderoMapa caldero={caldero} className="map-caldero" />}
             </button>;

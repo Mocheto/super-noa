@@ -188,3 +188,21 @@ test("desde el inicio, SIGUE abre de un toque la pantalla que toca", async ({ pa
   await boton(page, "Seguir jugando:").click();
   await expect(page.locator("canvas").first()).toBeVisible();
 });
+
+test("los carteles del mapa caben en su marco y el menú para adultos, en la pantalla", async ({ page }) => {
+  await irAlMapa(page);
+  const seSalen = await page.locator(".map-node").evaluateAll((carteles) => carteles.filter((cartel) => {
+    const marco = cartel.getBoundingClientRect();
+    return [...cartel.querySelectorAll(".map-node-badge, .map-node-name, .map-node-count")].some((dentro) => {
+      const caja = dentro.getBoundingClientRect();
+      return caja.left < marco.left || caja.right > marco.right || caja.top < marco.top || caja.bottom > marco.bottom;
+    });
+  }).map((cartel) => cartel.textContent));
+  expect(seSalen).toEqual([]);
+  await boton(page, "Menú para adultos").click();
+  for (const nombre of ["Ajustes", "LISTA", "Alejar mapa", "Acercar mapa", "TODO"]) {
+    await expect(boton(page, nombre)).toBeInViewport({ ratio: 1 });
+    // Un clic de verdad: falla si otro botón lo tapa.
+    await boton(page, nombre).click({ trial: true });
+  }
+});

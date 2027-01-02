@@ -1,3 +1,4 @@
+import "../../textos/zonas/letras";
 import type { CSSProperties } from "react";
 import { t, tClave } from "../../textos/index.ts";
 import { Pictograma, Texto } from "../../textos/Texto";

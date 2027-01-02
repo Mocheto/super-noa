@@ -8,10 +8,11 @@ import { Ventana } from "../interfaz/Ventana";
 import type { SoundKind } from "../partida/GameCanvas";
 import { cssAssetUrl } from "../comun/assets";
 import { CaminoDelLibro } from "./CaminoDelLibro";
+import { sonidoDeLetra } from "./catalogo";
 import { Dibujo } from "./Dibujo";
 import { JuegoDeLetras } from "./JuegoDeLetras";
-import { juegosDe, LIBROS, librosPronto, marcaDe, paisajeDe, type JuegoId, type Libro } from "./libros";
-import { alCambiarLasVoces, callar, decir, faltaVoz } from "./voz";
+import { juegosDe, letrasHasta, LIBROS, librosPronto, marcaDe, paisajeDe, type JuegoId, type Libro } from "./libros";
+import { alCambiarLasVoces, callar, decir, faltaVoz, preparar } from "./voz";
 import "./letras.css";
 import "./libroPorDentro.css";
 
@@ -50,6 +51,7 @@ export function LibrosDeLetras({ hechos, muted, playSound, onHecho, onVolver }: 
   const abrir = (este: Libro) => {
     setLibro(este);
     recienAbierto.current = true;
+    preparar(letrasHasta(este).map(sonidoDeLetra));
   };
   const hecho = (en: Libro, cual: JuegoId) => hechos.includes(marcaDe(en, cual));
   /** El primero sin su estrella. */

@@ -6,10 +6,12 @@ import { alCambiarIdioma, idiomaActivo, registrarZona, type Catalogo, type Idiom
 export { IDIOMAS_A_LA_VISTA } from "../idioma.ts";
 export type { Idioma };
 
+/** Una palabra: sus sílabas, su voz y su dibujo si no se llaman como ella. */
+export type Ficha = { readonly silabas: string; readonly voz?: string; readonly dibujo?: string };
 /** La forma de la zona en cualquier idioma. Los sonidos y las palabras son los propios de cada uno. */
 export type TextosDeLetras = Omit<Catalogo["letras"], "sonidos" | "palabras"> & {
   readonly sonidos: Readonly<Record<string, { readonly rotulo: string; readonly voz: string }>>;
-  readonly palabras: Readonly<Record<string, { readonly silabas: string }>>;
+  readonly palabras: Readonly<Record<string, Ficha>>;
 };
 
 export const LETRAS_POR_IDIOMA = { es: letras, ca, en } as const satisfies Record<Idioma, TextosDeLetras>;

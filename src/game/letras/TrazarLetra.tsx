@@ -2,10 +2,10 @@ import "../../textos/zonas/letras";
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type PointerEvent } from "react";
 import { t } from "../../textos/index.ts";
 import { Dibujo } from "./Dibujo";
-import { dibujoDe, letrasDe, type PalabraId } from "./libros";
 import { BotonControl } from "../../textos/Texto";
 import type { SoundKind } from "../partida/GameCanvas";
-import type { SonidoId } from "./sonidos";
+import { useCatalogo } from "./piezas";
+import type { PalabraId, SonidoId } from "./sonidos";
 import { juzgarLetra, trazoHecho, trazosDe, type Juicio, type Punto } from "./trazos";
 import { alSonar, sonandoAhora } from "./voz";
 
@@ -34,6 +34,7 @@ const linea = (puntos: readonly Punto[]) => puntos.map(([x, y]) => `${x.toFixed(
 /** Dibujar una letra, trazo a trazo: la voz dice el que toca y se enseña encima. El orden ayuda, no obliga.
  *  Se hace con el dedo a mano alzada, encima de la clara o de memoria, y saber si ha quedado bien. */
 export function TrazarLetra({ letra, palabra, guia, voz, frases, decirAlgo, onTrazo, playSound, onBien }: Props) {
+  const { dibujoDe, letrasDe } = useCatalogo();
   const [trazos] = useState(() => trazosDe(letra));
   const [tinta, setTinta] = useState<readonly Punto[][]>([]);
   const [juicio, setJuicio] = useState(NADA);

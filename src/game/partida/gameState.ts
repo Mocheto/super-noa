@@ -9,6 +9,8 @@ export type Player = Rect & {
   forma?: FormaCaldero;
   /** La pingüina, deslizándose sobre la barriga. */
   tumbada?: boolean;
+  /** Por dónde va pegada a la miel. */
+  trepa?: { cara: "izquierda" | "derecha" | "techo"; /** Cuánto ha andado por ella. */ anda: number; quieta: boolean };
   /** La cuesta por la que baja, en radianes. */
   giro?: number;
   /** Va por dentro de la pared: no se dibuja. */

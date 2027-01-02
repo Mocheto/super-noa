@@ -61,7 +61,7 @@ export function avanzarOso(oso: EstadoOso, noa: Player, polen: EstadoPolen, delt
   const sucesos: SucesoOso[] = [], cx = noa.x + noa.width / 2, cy = noa.y + noa.height / 2;
   if (oso.fase === "fin") return sucesos;
   oso.reloj += delta;
-  oso.lleva = polen.lleva;
+  oso.lleva = polen.lleva as EstadoOso["lleva"]; // en su duelo no hay mezclas
   oso.noa = { x: cx, y: noa.y + noa.height };
   if (oso.fase === "fiesta") { if (oso.reloj >= FIESTA) { oso.fase = "fin"; sucesos.push("gana"); } return sucesos; }
 

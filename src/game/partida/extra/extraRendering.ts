@@ -11,6 +11,9 @@ import { pistaCrias, type EstadoCrias } from "./crias";
 import type { EstadoExtra } from "./extra";
 import { AVISA, type EstadoGato } from "./gato";
 import { ARTE_BALLENA, ARTE_GATO, BALLENA, GATO, pintar, PUERTAS } from "./extraArte";
+import { pintarJardin } from "../jardinRendering";
+import type { EstadoMiel } from "./miel";
+import { pistaNoche, type EstadoNoche } from "./noche";
 import { pareja, type EstadoRatoneras } from "./ratoneras";
 import { alturaEn, type EstadoTobogan } from "./tobogan";
 
@@ -194,6 +197,101 @@ function delanteBallena(c: C, e: EstadoBallena, player: Player, cam: Camara) {
   c.restore();
 }
 
+// ——— La miel que pega (PROVISIONAL, por código) ———
+function miel(c: C, e: EstadoMiel, cam: Camara, t: number, quieto: boolean) {
+  const MARRON = "#7a4312";
+  e.config.tiras.forEach((tira, n) => {
+    const techo = tira.cara === "techo", x = tira.x - cam.x;
+    if (x > VIEW_WIDTH + 60 || x + (techo ? tira.largo : 0) < -60) return;
+    // Se dibuja de arriba abajo por la pared, o de izquierda a derecha por el techo; el grueso va hacia el panal y unas gotas cuelgan hacia fuera.
+    c.save(); c.translate(x, tira.y); if (techo) c.transform(0, 1, 1, 0, 0, 0); else if (tira.cara === "izquierda") c.scale(-1, 1);
+    const onda = (a: number) => 7 + Math.sin(a / 17 + n) * 3 + Math.sin(a / 41 + (quieto ? 0 : t * 1.4)) * 2;
+    forma(c, "#ffb52e", () => { c.moveTo(-24, 0); for (let a = 0; a <= tira.largo; a += 8) c.lineTo(onda(a), a); c.lineTo(onda(tira.largo), tira.largo); c.lineTo(-24, tira.largo); for (let a = tira.largo; a >= 0; a -= 20) c.lineTo(-24 - Math.sin(a / 13) * 4, a); c.closePath(); }, 4, MARRON);
+    c.fillStyle = "#ffe08a"; for (let a = 14; a < tira.largo - 20; a += 46) { c.beginPath(); c.roundRect(-9, a, 6, 24, 3); c.fill(); }
+    c.fillStyle = "#e08a12"; for (let a = 36; a < tira.largo - 10; a += 46) { c.beginPath(); c.arc(-17, a, 4, 0, 7); c.fill(); }
+    c.restore();
+    if (techo) for (let a = 40; a < tira.largo - 20; a += 120) { const p = quieto ? .3 : (t * .3 + a * .013) % 1; c.globalAlpha = 1 - p; elipse(c, x + a, tira.y + 16 + p * p * 150, 5, 8, "#ffb52e", 3); c.globalAlpha = 1; }
+  });
+}
+/** Estando pegada, hacia dónde puede ir. */
+function avisosMiel(c: C, e: EstadoMiel, player: Player, cam: Camara, t: number) {
+  if (e.pega < 0) return;
+  const { cara } = e.config.tiras[e.pega], x = player.x + player.width / 2 - cam.x, y = player.y + player.height / 2 - cam.y, late = Math.sin(t * 5) * 3;
+  const punta = (a: number, b: number, giro: number) => { c.save(); c.translate(a, b); c.rotate(giro); forma(c, "#fff3dc", () => { c.moveTo(13, 0); c.lineTo(-7, -11); c.lineTo(-7, 11); c.closePath(); }, 3); c.restore(); };
+  if (cara === "techo") { punta(x - 56 - late, y, Math.PI); punta(x + 56 + late, y, 0); }
+  else { const lado = cara === "izquierda" ? -1 : 1; punta(x, y - 58 - late, -Math.PI / 2); punta(x + lado * (76 + late), y, lado < 0 ? Math.PI : 0); }
+}
+
+// ——— El jardín de noche (PROVISIONAL, por código) ———
+function luciernaga(c: C, x: number, y: number, t: number, s = 1) {
+  const g = c.createRadialGradient(x, y, 2, x, y, 34 * s); g.addColorStop(0, "rgba(255,246,150,.95)"); g.addColorStop(1, "rgba(255,230,90,0)"); c.fillStyle = g; c.beginPath(); c.arc(x, y, 34 * s, 0, 7); c.fill();
+  const ala = Math.abs(Math.sin(t * 22)) * 6;
+  c.globalAlpha = .85; for (const lado of [-1, 1]) { c.fillStyle = "#e8f6ff"; c.beginPath(); c.ellipse(x + lado * 7 * s, y - 9 * s, 6 * s, (4 + ala * .5) * s, lado * .6, 0, 7); c.fill(); } c.globalAlpha = 1;
+  elipse(c, x, y + 4 * s, 9 * s, 11 * s, "#fff27a", 3); elipse(c, x, y - 7 * s, 7.500 * s, 6.500 * s, "#6a4a7c", 3);
+  c.fillStyle = "#fff"; c.fillRect(x - 4 * s, y - 9 * s, 3 * s, 3 * s); c.fillRect(x + 2 * s, y - 9 * s, 3 * s, 3 * s);
+}
+function enMedioNoche(c: C, e: EstadoNoche, cam: Camara, t: number) {
+  e.config.flores.forEach((flor, i) => {
+    const pasa = e.encendidas[i], x = flor.x - cam.x, abre = pasa < 0 ? 0 : Math.min(1, pasa / .6);
+    flor.escalones.forEach((escalon, k) => {
+      const a = escalon.x - cam.x, sale = pasa < 0 ? 0 : Math.max(0, Math.min(1, (pasa - k * .12) / .35));
+      if (fuera(a + escalon.width / 2, 200)) return;
+      if (sale <= 0) { c.globalAlpha = .55; c.strokeStyle = "#9fb4ff"; c.lineWidth = 3; c.setLineDash([8, 8]); c.beginPath(); c.roundRect(a + 3, escalon.y + 2, escalon.width - 6, 18, 9); c.stroke(); c.setLineDash([]); c.globalAlpha = 1; return; }
+      c.save(); c.beginPath(); c.rect(a, escalon.y - 10, escalon.width * sale, 80); c.clip();
+      for (let b = 0; b < escalon.width; b += 75) pintarJardin(c, "puente", a + b, escalon.y - 3, 75.5, 46);
+      c.restore();
+    });
+    if (fuera(x)) return;
+    c.strokeStyle = TINTA; c.lineWidth = 12; c.beginPath(); c.moveTo(x, flor.y); c.quadraticCurveTo(x - 10, flor.y - 40, x, flor.y - 74); c.stroke(); c.strokeStyle = "#4f9a6c"; c.lineWidth = 6; c.stroke();
+    for (let p = 0; p < 6; p += 1) { c.save(); c.translate(x, flor.y - 84); c.rotate(p * Math.PI / 3 + (abre ? t * .15 : 0)); elipse(c, 0, -17 - abre * 11, 11 + abre * 4, 17 + abre * 5, abre ? "#fff3b0" : "#8f86c9", 4); c.restore(); }
+    elipse(c, x, flor.y - 84, 15, 15, abre ? "#ffd23d" : "#5d5596", 4);
+    if (abre) return;
+    // Los huecos: cuántas luciérnagas pide y cuántas lleva ya.
+    const ancho = flor.pide * 26 + 14, y = flor.y - 156 + Math.sin(t * 2) * 2;
+    forma(c, "#2b1c3ae6", () => c.roundRect(x - ancho / 2, y - 19, ancho, 38, 12), 3, "#fff3dc");
+    for (let k = 0; k < flor.pide; k += 1) elipse(c, x + (k - (flor.pide - 1) / 2) * 26, y, 9, 9, k < e.lleva ? "#ffe34a" : "#584a74", 3);
+  });
+}
+let sombra: HTMLCanvasElement | null = null;
+/** La noche, a media resolución, con un hueco de luz en cada cosa que alumbra. Las luciérnagas van por encima, para que se vean de lejos. */
+function delanteNoche(c: C, e: EstadoNoche, player: Player, cam: Camara, t: number, letreros: readonly { x: number; y: number }[], meta: { x: number; y: number }) {
+  if (typeof document === "undefined") return;
+  sombra ??= document.createElement("canvas");
+  if (sombra.width !== VIEW_WIDTH / 2) { sombra.width = VIEW_WIDTH / 2; sombra.height = VIEW_HEIGHT / 2; }
+  const s = sombra.getContext("2d");
+  if (!s) return;
+  s.setTransform(1, 0, 0, 1, 0, 0); s.globalCompositeOperation = "source-over"; s.clearRect(0, 0, sombra.width, sombra.height);
+  s.fillStyle = "rgba(14,13,58,.84)"; s.fillRect(0, 0, sombra.width, sombra.height);
+  s.setTransform(.5, 0, 0, .5, -cam.x / 2, -cam.y / 2); s.globalCompositeOperation = "destination-out";
+  const luz = (x: number, y: number, r: number, fuerza = 1) => {
+    if (x + r < cam.x || x - r > cam.x + VIEW_WIDTH || y + r < cam.y || y - r > cam.y + VIEW_HEIGHT) return;
+    const g = s.createRadialGradient(x, y, r * .35, x, y, r); g.addColorStop(0, `rgba(0,0,0,${fuerza})`); g.addColorStop(1, "rgba(0,0,0,0)"); s.fillStyle = g; s.fillRect(x - r, y - r, r * 2, r * 2);
+  };
+  luz(player.x + player.width / 2, player.y + player.height / 2, e.radio);
+  for (const { x, y, sigue } of e.luces) if (!sigue) luz(x, y, 110, .8);
+  for (const { x, y } of letreros) luz(x, y + 20, 230);
+  e.config.flores.forEach((flor, i) => {
+    const abre = Math.min(1, Math.max(0, e.encendidas[i]) / .6);
+    luz(flor.x, flor.y - 90, 130 + abre * 200, .75 + abre * .25);
+    if (abre) for (const escalon of flor.escalones) luz(escalon.x + escalon.width / 2, escalon.y, 150, abre);
+  });
+  if (e.encendidas.every((desde) => desde >= 0)) luz(meta.x + 60, meta.y - 90, 260);
+  c.drawImage(sombra, 0, cam.y, VIEW_WIDTH, VIEW_HEIGHT);
+  for (const [i, { x, y, sigue }] of e.luces.entries()) { const a = x - cam.x; if (!fuera(a)) luciernaga(c, a, y + (sigue ? 0 : Math.sin(t * 2.5 + i) * 6), t + i, sigue ? .8 : 1.15); }
+}
+function avisosNoche(c: C, e: EstadoNoche, cam: Camara, t: number) {
+  const pista = pistaNoche(e);
+  if (!pista) return;
+  const x = pista.x - cam.x, y = pista.y - cam.y, { izquierda, derecha } = vista;
+  if (x > izquierda + 20 && x < derecha - 20 && y > 20 && y < VIEW_HEIGHT - 20) return;
+  const a = Math.max(izquierda + 52, Math.min(derecha - 52, x)), b = Math.max(150, Math.min(VIEW_HEIGHT - 150, y)), giro = Math.atan2(y - b, x - a), late = 1 + Math.sin(t * 5) * .06;
+  c.save(); c.translate(a, b); c.scale(late, late);
+  c.save(); c.rotate(giro); forma(c, "#ffd45f", () => { c.moveTo(48, 0); c.lineTo(28, -15); c.lineTo(28, 15); c.closePath(); }); c.restore();
+  elipse(c, 0, 0, 31, 31, "#3b3277", 4);
+  if (pista.flor) { for (let p = 0; p < 6; p += 1) { const g = p * Math.PI / 3; elipse(c, Math.cos(g) * 13, Math.sin(g) * 13, 7, 7, "#fff3b0", 3); } elipse(c, 0, 0, 8, 8, "#ffd23d", 3); } else luciernaga(c, 0, 0, t, .9);
+  c.restore();
+}
+
 /** Detrás de lo que se pisa; en coordenadas del mundo, menos el gato, que va con la pantalla. */
 export function drawDetras(c: C, e: EstadoExtra, cam: Camara, t: number, quieto: boolean) {
   c.save();
@@ -204,25 +302,30 @@ export function drawDetras(c: C, e: EstadoExtra, cam: Camara, t: number, quieto:
   c.restore();
 }
 /** Delante del escenario. */
-export function drawDelante(c: C, e: EstadoExtra, player: Player, cam: Camara, t: number, quieto: boolean) {
+export function drawDelante(c: C, e: EstadoExtra, player: Player, cam: Camara, t: number, quieto: boolean, letreros: readonly { x: number; y: number }[], meta: { x: number; y: number }) {
   c.save();
   if (e.tipo === "caen") delanteCaen(c, e, cam, t);
   else if (e.tipo === "gato") delanteGato(c, e, player, cam);
   else if (e.tipo === "ballena") delanteBallena(c, e, player, cam);
+  else if (e.tipo === "noche") delanteNoche(c, e, player, cam, t, letreros, meta);
   void quieto;
   c.restore();
 }
 /** En medio: por encima del escenario y por debajo de Noa. */
-export function drawEnMedio(c: C, e: EstadoExtra, cam: Camara, t: number) {
+export function drawEnMedio(c: C, e: EstadoExtra, cam: Camara, t: number, quieto: boolean) {
   c.save();
   if (e.tipo === "ratoneras") detrasRatoneras(c, e, cam, t);
   else if (e.tipo === "crias") detrasCrias(c, e, cam, t);
+  else if (e.tipo === "miel") miel(c, e, cam, t, quieto);
+  else if (e.tipo === "noche") enMedioNoche(c, e, cam, t);
   c.restore();
 }
 /** Pegado a la pantalla. */
 export function drawAvisos(c: C, e: EstadoExtra, player: Player, cam: Camara, t: number) {
   c.save();
   if (e.tipo === "crias") avisosCrias(c, e, player, cam, t);
+  if (e.tipo === "miel") avisosMiel(c, e, player, cam, t);
+  if (e.tipo === "noche") avisosNoche(c, e, cam, t);
   if (e.tipo === "ratoneras") {
     // En su placa, junto a la pausa: sueltas se confundían con las de la pantalla.
     const n = e.config.llaves.length, x = vista.derecha - 100 - n * 40;

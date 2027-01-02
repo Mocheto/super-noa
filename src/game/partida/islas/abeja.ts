@@ -5,7 +5,7 @@ import { avanzarPolen, crearPolen, PLANEAR_ISLA, solidosDelJardin } from "../pol
 import { crearRoer } from "../roer.ts";
 import type { MontarIsla } from "./islaEnPartida.ts";
 
-const SONIDO = { polen: "apple", flor: "checkpoint", no: "block" } as const;
+const SONIDO = { polen: "apple", flor: "checkpoint", no: "block", echa: "block", mezcla: "checkpoint" } as const;
 
 /** La abeja: planea y lleva polen de un color a las flores de ese color. */
 export const montarAbeja = (jardin: JardinIsla): MontarIsla => ({ isla }, { player, sonar, lanzar, quieto }) => {
@@ -20,7 +20,7 @@ export const montarAbeja = (jardin: JardinIsla): MontarIsla => ({ isla }, { play
     avanzar: ({ delta }) => {
       for (const suceso of avanzarPolen(jardin, polen, player, delta)) {
         sonar(SONIDO[suceso]);
-        if (suceso === "flor") lanzar(player.x + player.width / 2, player.y);
+        if (suceso === "flor" || suceso === "mezcla") lanzar(player.x + player.width / 2, player.y);
       }
     },
     paraElDuelo: () => ({ roer: sinRoer, comido: -1, polen }),

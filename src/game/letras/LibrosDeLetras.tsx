@@ -38,7 +38,7 @@ export function LibrosDeLetras({ hechos, muted, playSound, onHecho, onVolver }: 
   const [juego, setJuego] = useState<JuegoId | null>(null);
   /** Cada partida nueva baraja otra vez. */
   const [vuelta, setVuelta] = useState(0);
-  const [acabado, setAcabado] = useState(false);
+  const [acabado, setAcabado] = useState<"juego" | "libro" | null>(null);
   useEffect(() => callar, []);
   // En silencio no guía la voz; dentro de un juego queda el altavoz.
   const enLaBalda = !libro;
@@ -64,22 +64,30 @@ export function LibrosDeLetras({ hechos, muted, playSound, onHecho, onVolver }: 
     if (!muted) void decir([...abierto, ...(leToca ? ["guia-ahora", `guia-juego-${leToca}`] as const : ["guia-libro"] as const)]);
   }, [enElLibro, leToca, muted]);
 
-  const jugar = (cual: JuegoId) => { setJuego(cual); setAcabado(false); setVuelta((antes) => antes + 1); };
-  const alLibro = () => { callar(); setJuego(null); setAcabado(false); };
+  const jugar = (cual: JuegoId) => { setJuego(cual); setAcabado(null); setVuelta((antes) => antes + 1); };
+  const alLibro = () => { callar(); setJuego(null); setAcabado(null); };
+  const aLaBalda = () => { alLibro(); setLibro(null); };
   const acabar = () => {
     if (!libro || !juego) return;
     playSound("goal");
+    // Con su última estrella, el libro entero.
+    const entero = !hecho(libro, juego) && juegosDe(libro).every((cual) => cual === juego || hecho(libro, cual));
     onHecho(marcaDe(libro, juego));
-    setAcabado(true);
-    if (!muted) void decir("guia-premio", 500);
+    setAcabado(entero ? "libro" : "juego");
+    if (!muted) void decir(entero ? "guia-entero" : "guia-premio", 500);
   };
 
   if (libro && juego) return <section lang={idioma} {...ambiente(libro)}>
     <JuegoDeLetras key={vuelta} libro={libro} juego={juego} muted={muted} playSound={playSound} onAcabar={acabar} onSalir={alLibro} />
-    {acabado && <Ventana id="letras-bien" titulo="letras.partida.bien.rotulo" celebracion esperaMs={500} onClose={alLibro}
+    {acabado === "juego" && <Ventana id="letras-bien" titulo="letras.partida.bien.rotulo" celebracion esperaMs={500} onClose={alLibro}
       botones={<><Boton clave="letras.partida.repite.rotulo" onClick={() => jugar(juego)} /><Boton tipo="seguir" clave="letras.partida.sigue.rotulo" data-gamepad-default onClick={alLibro} /></>}>
       <p className="letras-premio" aria-hidden="true"><span><Dibujo nombre="gato" /></span><span><Pictograma nombre="estrella" /></span><span><Dibujo nombre="gato" /></span></p>
       <p className="juntos">{t("letras.partida.bien.juntos")}</p>
+    </Ventana>}
+    {acabado === "libro" && <Ventana id="letras-entero" titulo="letras.partida.entero.rotulo" celebracion esperaMs={500} onClose={aLaBalda}
+      botones={<Boton tipo="seguir" clave="letras.partida.sigue.rotulo" data-gamepad-default onClick={aLaBalda} />}>
+      <p className="letras-premio es-entero" aria-hidden="true"><span><Dibujo nombre={libro.amigo} /></span><span><Dibujo nombre="noa" /></span></p>
+      <p className="juntos">{t("letras.partida.entero.juntos")}</p>
     </Ventana>}
   </section>;
 
@@ -93,22 +101,26 @@ export function LibrosDeLetras({ hechos, muted, playSound, onHecho, onVolver }: 
     </section>;
   }
 
-  return <section lang={idioma} className="letras" aria-label={t("letras.libros.titulo.oculto")}>
+  /** El primero sin todas sus estrellas: ahí espera Noa. */
+  const leTocaEste = LIBROS[idioma].find((este) => juegosDe(este).some((cual) => !hecho(este, cual)));
+  return <section lang={idioma} className="letras es-balda" style={{ "--cuarto": cssAssetUrl("./assets/worlds/casa-alcoba-v1.webp") } as CSSProperties} aria-label={t("letras.libros.titulo.oculto")}>
     <h2 className="letras-cartel texto-noa titulo"><Texto clave="letras.libros.titulo.rotulo" /></h2>
     <div className="letras-idiomas" role="group" aria-label={t("letras.idiomas.elige.oculto")}>
       {IDIOMAS_A_LA_VISTA.map((uno) => <button key={uno} type="button" lang={uno} className="letras-idioma texto-noa" aria-pressed={uno === idioma} onClick={() => { callar(); void cambiarIdioma(uno); }}><Bandera idioma={uno} />{t(`letras.idiomas.${uno}`)}</button>)}
     </div>
     {sinVoz && <p className="letras-sin-voz juntos">{t("letras.idiomas.sinVoz.juntos")}</p>}
     <div className="letras-balda">
-      {LIBROS[idioma].map((este, puesto) => {
+      {LIBROS[idioma].map((este) => {
         const juegos = juegosDe(este);
         const n = juegos.filter((cual) => hecho(este, cual)).length;
         const nombre = tClave(`letras.libros.${este.id}.rotulo`);
-        return <button key={este.id} type="button" className="letras-tapa texto-noa" style={{ "--libro": este.color } as CSSProperties} data-gamepad-default={puesto === 0 || undefined}
+        return <button key={este.id} type="button" className={`letras-tapa texto-noa${n === juegos.length ? " is-de-oro" : ""}${este === leTocaEste ? " is-siguiente" : ""}`} style={{ "--libro": este.color } as CSSProperties} data-gamepad-default={este === (leTocaEste ?? LIBROS[idioma][0]) || undefined}
           aria-label={t("letras.libros.abrir.oculto", { libro: nombre, n, total: juegos.length })} onClick={() => abrir(este)}>
           <span className="letras-tapa-dibujo" aria-hidden="true"><Dibujo nombre={este.tapa} /></span>{nombre}
           <span className="letras-tapa-letras">{este.letras.join(" ").toUpperCase()}</span>
           <span className="letras-tapa-estrellas"><Pictograma nombre="estrella" />{n}/{juegos.length}</span>
+          {n === juegos.length && <span className="letras-tapa-amigo" aria-hidden="true"><Dibujo nombre={este.amigo} /></span>}
+          {este === leTocaEste && <span className="letras-tapa-noa" aria-hidden="true"><Dibujo nombre="noa" /></span>}
         </button>;
       })}
       {librosPronto(idioma).map(({ id, tapa }) => <div key={id} className="letras-tapa texto-noa is-pronto" role="img" aria-label={t("letras.libros.pronto.oculto")}>

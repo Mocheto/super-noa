@@ -37,16 +37,16 @@ export const JUEGOS = [...JUEGOS_DEL_LIBRO, ...JUEGOS_COMUNES, "cuento"] as cons
 export type JuegoId = (typeof JUEGOS)[number];
 
 export type LibroId = "bosque" | "mar" | "jardin" | "cielo" | "piratas" | "dinos";
-export type Libro = { id: LibroId; idioma: Idioma; tapa: string; color: string; /** Su paisaje, detrás de todo, y el de las escenas de su historia. */ paisaje: string; escena: string; letras: readonly string[]; palabras: readonly PalabraId[] };
+export type Libro = { id: LibroId; idioma: Idioma; tapa: string; color: string; /** Quien asoma por la tapa al acabarlo. */ amigo: string; /** Su paisaje, detrás de todo, y el de las escenas de su historia. */ paisaje: string; escena: string; letras: readonly string[]; palabras: readonly PalabraId[] };
 
 /** Las tapas, en el orden de la balda. */
-const TAPAS: readonly Pick<Libro, "id" | "tapa" | "color" | "paisaje" | "escena">[] = [
-  { id: "bosque", tapa: "arbol", color: "#5fae4b", paisaje: "world-1-hd-v1", escena: "casa-bosque-claro-v2" },
-  { id: "mar", tapa: "mar", color: "#3aa4d8", paisaje: "cofres-aleta-fondo-v1", escena: "world-8" },
-  { id: "jardin", tapa: "flor", color: "#d9668f", paisaje: "world-11", escena: "camino-molino-v2" },
-  { id: "cielo", tapa: "nube", color: "#7c83d6", paisaje: "rueda-fondo-v1", escena: "rueda-fondo-apaisado-v1" },
-  { id: "piratas", tapa: "bandera", color: "#a8643a", paisaje: "world-5-hd-v1", escena: "world-9" },
-  { id: "dinos", tapa: "dino", color: "#3f9c86", paisaje: "world-9", escena: "lava-fondo-apaisado-v1" },
+const TAPAS: readonly Pick<Libro, "id" | "tapa" | "amigo" | "color" | "paisaje" | "escena">[] = [
+  { id: "bosque", tapa: "arbol", amigo: "oso", color: "#5fae4b", paisaje: "world-1-hd-v1", escena: "casa-bosque-claro-v2" },
+  { id: "mar", tapa: "mar", amigo: "pulpo", color: "#3aa4d8", paisaje: "cofres-aleta-fondo-v1", escena: "world-8" },
+  { id: "jardin", tapa: "flor", amigo: "rana", color: "#d9668f", paisaje: "world-11", escena: "camino-molino-v2" },
+  { id: "cielo", tapa: "nube", amigo: "dragon", color: "#7c83d6", paisaje: "rueda-fondo-v1", escena: "rueda-fondo-apaisado-v1" },
+  { id: "piratas", tapa: "bandera", amigo: "loro", color: "#a8643a", paisaje: "world-5-hd-v1", escena: "world-9" },
+  { id: "dinos", tapa: "dino", amigo: "dino", color: "#3f9c86", paisaje: "world-9", escena: "lava-fondo-apaisado-v1" },
 ];
 type Contenido = Readonly<Partial<Record<LibroId, Pick<Libro, "letras" | "palabras">>>>;
 const libros = (idioma: Idioma, contenido: Contenido): readonly Libro[] => TAPAS.flatMap((tapa) => {

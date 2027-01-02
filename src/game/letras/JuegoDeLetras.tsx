@@ -6,6 +6,7 @@ import { Boton, BotonControl, Pictograma, Texto } from "../../textos/Texto";
 import type { SoundKind } from "../partida/GameCanvas";
 import { Dibujo } from "./Dibujo";
 import { enEscena } from "./escena";
+import { Gatita } from "./Gatita";
 import { despacio, despacioYEntera, dibujoDe, empiezaPor, escrita, letrasDe, paisajeDe, silabaDeCadaLetra, silabasDe, sonidoAlDeletrear, sonidoDeLetra, sonidoDePalabra, sonidoDeSilaba, type JuegoId, type Libro, type PalabraId } from "./libros";
 import { deEjemplo, rondasDe, type Opcion, type Ronda } from "./rondas";
 import type { SonidoId } from "./sonidos";
@@ -30,6 +31,8 @@ const guiaDe = (juego: JuegoId, ronda: Ronda): SonidoId => ronda.tipo === "traza
   : ronda.voz && ronda.tipo === "frase" ? "guia-oye-cuento" : ronda.voz && juego === "lee" ? "guia-oye-palabra" : `guia-${juego}`;
 const sonidoDe = (opcion: Opcion) => "letra" in opcion ? sonidoDeLetra(opcion.letra) : sonidoDePalabra(opcion.palabra);
 const useSonando = () => useSyncExternalStore(alSonar, sonandoAhora);
+/** La pregunta y sus respuestas, en un tablero; el papel de dibujar y la página del cuento ya lo son. */
+const enTablero = (ronda: Ronda) => ronda.tipo !== "trazar" && ronda.tipo !== "frase";
 const pausa = (ms: number) => new Promise((seguir) => window.setTimeout(seguir, ms));
 const nombreDe = (opcion: Opcion) => "letra" in opcion ? rotuloDeLetra(opcion.letra) : escrita(opcion.palabra);
 
@@ -116,10 +119,10 @@ export function JuegoDeLetras({ libro, juego, muted, playSound, onAcabar, onSali
       <span className="letras-avance" role="img" aria-label={t("letras.partida.avance.oculto", { n: puesto + 1, total: rondas.length })}>{puntos(puesto + (bien ? 1 : 0), rondas.length)}</span>
       <BotonControl className="letras-oir" pictograma="sonido" etiqueta="letras.partida.oir.oculto" onClick={() => ronda.tipo === "frase" ? void decir(ronda.frase) : presentando ? void decir(presentacion(presentando)) : pregunta()} />
     </header>
-    <div className="letras-pregunta">{["guia-pregunta", "guia-oye-cuento", "guia-oye-palabra"].includes(guia)
+    <div className="letras-pregunta"><Gatita contenta={bien} brilla={brilla} /><div className="letras-bocadillo">{["guia-pregunta", "guia-oye-cuento", "guia-oye-palabra"].includes(guia)
       ? <><h2 className="texto-noa">{tClave(`letras.sonidos.${guia}.rotulo`)}</h2><p className="juntos">{tClave(`letras.sonidos.${guia}.voz`)}</p></>
-      : <><h2 className="texto-noa"><Texto clave={`letras.juegos.${juego}.rotulo`} /></h2><p className="juntos">{ronda.tipo === "trazar" && !ronda.guia ? t("letras.partida.sola.juntos") : tClave(`letras.juegos.${juego}.juntos`)}</p></>}</div>
-    <div key={presentando ? `${puesto}-presenta` : puesto} className={`letras-ronda${bien ? " is-bien" : ""}`} inert={bien}>
+      : <><h2 className="texto-noa"><Texto clave={`letras.juegos.${juego}.rotulo`} /></h2><p className="juntos">{ronda.tipo === "trazar" && !ronda.guia ? t("letras.partida.sola.juntos") : tClave(`letras.juegos.${juego}.juntos`)}</p></>}</div></div>
+    <div key={presentando ? `${puesto}-presenta` : puesto} className={`letras-ronda${bien ? " is-bien" : ""}${enTablero(ronda) ? " en-tablero" : ""}`} inert={bien}>
       {presentando ? <Presenta {...presentando} muted={muted} onFin={() => setPresentada(puesto)} />
         : ronda.tipo === "trazar" ? <TrazarLetra letra={ronda.letra} palabra={deEjemplo(libro, ronda.letra)} guia={ronda.guia} playSound={playSound} onTrazo={alTrazo} frases={frasesDe(ronda.letra)} decirAlgo={decirAlgo} voz={ronda.voz} onBien={() => comun.onBien("guia-bien", ronda.voz, "guia-de", sonidoDePalabra(deEjemplo(libro, ronda.letra)))} />
         : ronda.tipo === "juntar" ? <Juntar ronda={ronda} {...comun} />

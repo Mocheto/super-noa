@@ -20,6 +20,8 @@ Mapa [Los cuentos de Noa: aprender a leer y escribir jugando](https://github.com
 - **La pregunta del cuento** (`PREGUNTAS`, con su texto en `cuento-<libro>-pregunta`): tras las cuatro frases, se elige entre tres dibujos de la historia. La segunda ayuda y el acierto dicen la frase que lo contaba.
 - `voz.ts` avisa de lo que suena (`alSonar`, `sonandoAhora`) para encenderlo. En una frase sigue los avisos de palabra de la voz y, si la de la tableta no los da, va a ojo por el largo de cada palabra.
 
+- **El aspecto de los juegos:** la pregunta y las respuestas van en un tablero (`.en-tablero`); el papel de dibujar y la página del cuento son los suyos. `Gatita.tsx` lleva el rótulo como bocadillo: habla mientras suena la voz, salta cuando algo brilla o al acertar y, si se piensa, está quieta. Es el gato del vestidor de la casa. En la balda, Noa espera junto al primer libro sin acabar; con las doce estrellas la tapa es de oro y asoma su `amigo` (`TAPAS`), y la última trae su propia fiesta.
+
 **Guiar con la voz** (mapa [Los libros de letras, guiados con la voz](https://github.com/Mocheto/super-noa/issues/905)):
 
 - **Dibujar la letra**, trazo a trazo: la voz dice el que toca (`frasesDe` en `trazos.ts`: 23 frases `guia-trazo-*` para todas las letras, en el orden de sus trazos) y la muestra lo repite encima hasta que se pone el dedo. El orden se enseña, pero `juzgarLetra` no lo exige. Al salirse se conserva lo anterior al último trazo, si valía. De memoria no se dice ninguno, y la letra se enseña en pequeño aparte (`.letras-ejemplo`).

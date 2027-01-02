@@ -53,6 +53,15 @@ export const GRUPOS_DE_SONIDOS = {
     "guia-balda", "guia-bosque", "guia-mar", "guia-jardin", "guia-cielo", "guia-piratas", "guia-dinos", "guia-libro",
     "guia-trazar", "guia-suena", "guia-empieza", "guia-juntar", "guia-lee", "guia-inicial", "guia-perdido", "guia-rimas", "guia-parejas", "guia-corral", "guia-cuento",
     "guia-falta", "guia-fuera", "guia-sola", "guia-otra-vez", "guia-brilla", "guia-premio",
+    "guia-conoce", "guia-esta", "guia-de", "guia-bien", "guia-punto", "guia-esa",
+    "guia-eso", "guia-buscamos", "guia-va", "guia-animo", "guia-tocala", "guia-ahora",
+    // Qué juego toca ahora y cómo se hace cada trazo (`FRASES` de `trazos.ts`).
+    "guia-juego-conoce", "guia-juego-trazar", "guia-juego-suena", "guia-juego-empieza", "guia-juego-parejas", "guia-juego-juntar",
+    "guia-juego-rimas", "guia-juego-lee", "guia-juego-inicial", "guia-juego-perdido", "guia-juego-corral", "guia-juego-cuento",
+    "guia-trazo-lado", "guia-trazo-otro", "guia-trazo-medio", "guia-trazo-baja", "guia-trazo-arriba", "guia-trazo-abajo",
+    "guia-trazo-bajamedio", "guia-trazo-bajaotra", "guia-trazo-redonda", "guia-trazo-taza", "guia-trazo-valle", "guia-trazo-barriga",
+    "guia-trazo-barrigota", "guia-trazo-otrabarriga", "guia-trazo-pata", "guia-trazo-ele", "guia-trazo-ese", "guia-trazo-torcida",
+    "guia-trazo-curva", "guia-trazo-ge", "guia-trazo-gancho", "guia-trazo-uve", "guia-trazo-zeta",
   ],
   /** Las frases de la historia de cada libro (`CUENTOS`). */
   cuentos: [

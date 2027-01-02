@@ -2,7 +2,7 @@
 .letras.con-paisaje { background: linear-gradient(#fff6, #fff6), var(--paisaje) center / cover, var(--libro); }
 
 /* El camino: en vertical, de tres en tres. */
-.letras-camino { --hueco: 14px; --disco: 132px; --ancho: 38px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px var(--hueco); flex: 1; align-content: space-evenly; width: min(100%, 760px); isolation: isolate; }
+.letras-camino { --hueco: 14px; --disco: clamp(84px, calc((100dvh - 300px) / var(--filas3) - 66px), 132px); --ancho: 38px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px var(--hueco); flex: 1; align-content: space-evenly; width: min(100%, 760px); isolation: isolate; }
 .letras-parada { position: relative; grid-area: var(--fila3) / var(--columna3); display: grid; align-content: start; justify-items: center; gap: 10px; padding: 0; color: var(--ciruela); background: none; border: 0; cursor: pointer; touch-action: manipulation; }
 .letras-parada-dibujo { position: relative; display: grid; place-items: center; width: var(--disco); height: var(--disco); box-sizing: border-box; font-size: calc(var(--disco) * .55); line-height: 1; background: var(--crema); border: 5px solid var(--ciruela); border-radius: 50%; box-shadow: 0 7px 0 var(--ciruela); }
 .letras-parada:active .letras-parada-dibujo { translate: 0 5px; box-shadow: 0 2px 0 var(--ciruela); }
@@ -13,6 +13,7 @@
 .letras-parada-estrella, .letras-parada-noa { position: absolute; line-height: 1; }
 .letras-parada-estrella { top: -12px; left: -8px; font-size: calc(var(--disco) * .36); }
 .letras-parada-noa { right: calc(var(--disco) * -.42); bottom: -6px; font-size: calc(var(--disco) * .74); animation: letras-salta .6s ease-out infinite alternate; }
+.letras-parada-letras { font-size: calc(var(--disco) * (.7 - var(--largo) * .11)); white-space: nowrap; }
 /* El tramo hasta la siguiente, por detrás de todas las paradas. */
 .letras-tramo { position: absolute; z-index: -1; top: calc((var(--disco) - var(--ancho)) / 2); left: calc(50% - var(--ancho) / 2); box-sizing: border-box; width: var(--ancho); height: var(--ancho); background: #f4dcab; border: 5px solid var(--ciruela); border-radius: 99px; }
 .is-hecha .letras-tramo { background: var(--dorado); }
@@ -22,14 +23,23 @@
   [data-sigue3="abajo"] .letras-tramo { height: calc(100% + 60px); }
   [data-sigue3=""] .letras-tramo { display: none; }
 }
-/* En apaisado, dos filas de seis. */
-@media (orientation: landscape) {
+/* En apaisado, filas de seis. */
+@media (orientation: landscape) and (min-height: 501px) {
   .letras-camino { --disco: min(112px, 12vw); grid-template-columns: repeat(6, minmax(0, 1fr)); width: min(100%, 1180px); }
   .letras-parada { grid-area: var(--fila6) / var(--columna6); }
   [data-sigue6="derecha"] .letras-tramo { width: calc(100% + var(--hueco) + var(--ancho)); }
   [data-sigue6="izquierda"] .letras-tramo { right: calc(50% - var(--ancho) / 2); left: auto; width: calc(100% + var(--hueco) + var(--ancho)); }
   [data-sigue6="abajo"] .letras-tramo { height: calc(100% + 60px); }
   [data-sigue6=""] .letras-tramo { display: none; }
+}
+/* En un móvil apaisado, dos de ocho: caben sin deslizar. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .letras-camino { --disco: min(112px, 12vw); grid-template-columns: repeat(8, minmax(0, 1fr)); width: min(100%, 1180px); }
+  .letras-parada { grid-area: var(--fila8) / var(--columna8); }
+  [data-sigue8="derecha"] .letras-tramo { width: calc(100% + var(--hueco) + var(--ancho)); }
+  [data-sigue8="izquierda"] .letras-tramo { right: calc(50% - var(--ancho) / 2); left: auto; width: calc(100% + var(--hueco) + var(--ancho)); }
+  [data-sigue8="abajo"] .letras-tramo { height: calc(100% + 60px); }
+  [data-sigue8=""] .letras-tramo { display: none; }
 }
 
 /* El cuento: una página con su lámina y la frase debajo. */
@@ -53,6 +63,19 @@
 .letras-viva { position: absolute; inset: 50% 0 3%; display: flex; flex-direction: column; gap: 10px; align-items: center; justify-content: center; margin: 0; font-size: min(58px, 9vw, 11vh); pointer-events: none; animation: letras-entra .5s .2s ease-out both; }
 .letras-viva .letras-arte { width: auto; height: auto; flex: 0 1 220px; aspect-ratio: 1; min-height: 0; }
 .letras-viva b { color: #2f8f3a; font-weight: inherit; }
+
+/* Escribir una palabra: arriba, cómo va quedando; debajo, el papel de su letra. */
+.letras-escribir { display: flex; flex: 1; flex-direction: column; gap: 18px; align-items: center; width: 100%; min-height: 0; }
+.letras-renglon { display: flex; gap: 16px; align-items: center; margin: 0; padding: 10px 22px; font-size: 92px; line-height: 1; background: #fffaf0; border: 5px solid var(--ciruela); border-radius: 20px; }
+.letras-renglon .letras-palabra { padding: 0; font-size: 62px; background: none; border: 0; }
+.letras-renglon .letras-casilla { color: #cfb995; border-color: #e9cfa0; }
+.letras-renglon .letras-casilla.esta-escrita { color: #2f8f3a; border-color: #2f8f3a; }
+.letras-renglon .letras-casilla.le-toca { color: var(--ciruela); background: #ffe9a8; border-color: #b0457c; border-radius: 8px 8px 0 0; }
+@media (orientation: landscape) {
+  .letras-escribir { flex-direction: row; justify-content: center; }
+  .letras-escribir .letras-lienzo { align-self: stretch; }
+  .letras-renglon { flex: none; flex-direction: column; }
+}
 
 /* El tablero: lo que se pregunta y sus respuestas, juntos y separados del paisaje. */
 .con-paisaje .letras-ronda.en-tablero { flex: 0 1 auto; gap: 36px; margin-block: auto; padding: 32px 18px 38px; box-sizing: border-box; background: #fffaf0; border: 6px solid var(--ciruela); border-radius: 30px; box-shadow: 0 10px 0 var(--ciruela); }
@@ -127,8 +150,10 @@
   .con-paisaje .letras-vuelve { min-height: 44px; padding-block: 6px; }
   .letras-camino { --hueco: 8px; --disco: 50px; --ancho: 20px; gap: 10px var(--hueco); }
   .letras-parada { gap: 6px; }
-  .letras-parada-nombre { padding: 4px; font-size: 11px; }
+  .letras-parada-nombre { padding: 4px 2px; font-size: 9px; }
   .letras-gatita { --alto: 50px; }
+  .letras-renglon { gap: 6px; padding: 8px 14px; font-size: 54px; }
+  .letras-renglon .letras-palabra { font-size: 30px; }
   .letras-bocadillo { padding: 6px 14px; }
   .con-paisaje .letras-ronda.en-tablero { width: auto; gap: 24px; margin-block: auto; padding: 12px 20px 18px; }
   .letras-hoja { flex: 1; flex-direction: row; gap: 12px; align-items: center; padding: 10px 24px 10px 10px; }

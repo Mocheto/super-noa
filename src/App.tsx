@@ -362,7 +362,7 @@ export default function App() {
       </Suspense>}
 
       {screen === "letras" && <Suspense fallback={<p className="lazy-loading" role="status"><Texto clave="partida.hud.cargando.rotulo" /></p>}>
-        <LibrosDeLetras hechos={progress.letras ?? []} muted={muted} playSound={playSound} onHecho={acciones.hacerJuegoDeLetras} onVolver={() => irA("map")} />
+        <LibrosDeLetras hechos={progress.letras ?? []} muted={muted} playSound={playSound} onHecho={acciones.hacerJuegoDeLetras} sabidas={progress.letrasSabidas} onLetra={acciones.apuntarLetra} onVolver={() => irA("map")} />
       </Suspense>}
 
       {screen === "avioneta" && <Suspense fallback={<p className="lazy-loading" role="status"><Texto clave="partida.hud.cargando.rotulo" /></p>}>

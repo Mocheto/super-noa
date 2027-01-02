@@ -7,11 +7,13 @@ import type { PalabraDe, PalabraId } from "./sonidos.ts";
  * zona `letras` de ese idioma (el nombre, la ficha de cada palabra y los sonidos nuevos).
  */
 /** Los del propio libro, con sus letras, y los comunes a todos, con sus palabras. Uno nuevo se añade aquí y en `rondas.ts`. */
-export const JUEGOS_DEL_LIBRO = ["conoce", "trazar", "suena", "empieza", "parejas", "juntar"] as const;
-export const JUEGOS_COMUNES = ["rimas", "lee", "inicial", "perdido", "corral"] as const;
+export const JUEGOS_DEL_LIBRO = ["conoce", "trazar", "suena", "silabas", "empieza", "parejas", "juntar"] as const;
+export const JUEGOS_COMUNES = ["rimas", "lee", "inicial", "perdido", "corral", "escribe"] as const;
 /** El último, la historia del libro: lo aprendido, en frases. */
 export const JUEGOS = [...JUEGOS_DEL_LIBRO, ...JUEGOS_COMUNES, "cuento"] as const;
-export type JuegoId = (typeof JUEGOS)[number];
+/** Con el libro entero se abren estos, ya en minúscula: ni hacen falta para el oro ni lo quitan. */
+export const JUEGOS_DE_PROPINA = ["minusculas", "cuentito"] as const;
+export type JuegoId = (typeof JUEGOS)[number] | (typeof JUEGOS_DE_PROPINA)[number];
 
 export type LibroId = "bosque" | "mar" | "jardin" | "cielo" | "piratas" | "dinos";
 export type Libro = { id: LibroId; idioma: Idioma; tapa: string; color: string; /** Quien asoma por la tapa al acabarlo. */ amigo: string; /** Su paisaje, detrás de todo, y el de las escenas de su historia. */ paisaje: string; escena: string; letras: readonly string[]; palabras: readonly PalabraId[] };
@@ -101,8 +103,10 @@ export const PREGUNTAS: Readonly<{ [I in Idioma]: Readonly<Partial<Record<LibroI
   },
   en: {},
 };
-/** Los juegos de un libro: la historia, solo si la tiene. */
-export const juegosDe = ({ id, idioma }: Libro): readonly JuegoId[] => JUEGOS.filter((juego) => juego !== "cuento" || CUENTOS[idioma][id]);
+/** Los juegos de un libro: la historia, solo si la tiene; las sílabas, si tiene consonantes (en inglés no suenan igual sueltas). */
+export const juegosDe = ({ id, idioma, letras }: Libro): readonly JuegoId[] => JUEGOS.filter((juego) =>
+  juego === "cuento" ? CUENTOS[idioma][id] : juego === "silabas" ? idioma !== "en" && letras.some((letra) => !VOCALES.includes(letra)) : true);
+export const propinasDe = ({ id, idioma }: Libro): readonly JuegoId[] => JUEGOS_DE_PROPINA.filter((juego) => juego !== "cuentito" || CUENTOS[idioma][id]);
 
 /** Las palabras que acaban igual, para las ranas: de grupos distintos, ninguna rima. */
 export const RIMAS: Readonly<{ [I in Idioma]: readonly (readonly PalabraDe<I>[])[] }> = {

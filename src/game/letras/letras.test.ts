@@ -6,12 +6,13 @@ import { IDIOMAS, IDIOMAS_A_LA_VISTA, LETRAS_POR_IDIOMA, type Idioma } from "../
 import { ARTE } from "./arte.ts";
 import { elegirVoz } from "./elegirVoz.ts";
 import { catalogoDe, sonidoDeLetra, sonidoDePalabra, type Catalogo } from "./catalogo.ts";
-import { CUENTOS, JUEGOS, juegosDe, LIBROS, paisajeDe, PREGUNTAS, RIMAS as RIMAS_DE } from "./libros.ts";
-import { rondasDe } from "./rondas.ts";
+import { CUENTOS, JUEGOS, juegosDe, LIBROS, paisajeDe, PREGUNTAS, propinasDe, RIMAS as RIMAS_DE } from "./libros.ts";
+import { hayRepaso, letrasVistas, partidaDeRepaso, rondasDe } from "./rondas.ts";
+import { letraPuestaAPrueba } from "./reglas.ts";
 import { GRABADOS, todosLosSonidos, type PalabraId } from "./sonidos.ts";
 import { frasesDe, juzgarLetra, tieneTrazo, trazoHecho, trazosDe } from "./trazos.ts";
 import { emptyProgress, parseProgress, serializeProgress } from "../progreso/progress.ts";
-import { hacerJuegoDeLetras } from "../progreso/progressAcciones.ts";
+import { apuntarLetra, hacerJuegoDeLetras } from "../progreso/progressAcciones.ts";
 
 const RIMAS: Readonly<Record<Idioma, readonly (readonly PalabraId[])[]>> = RIMAS_DE;
 const enCada = (mirar: (idioma: Idioma, conocidos: ReadonlySet<string>, catalogo: Catalogo) => void) => {
@@ -81,19 +82,26 @@ test("cada libro tiene el trazo, los sonidos y una palabra para cada una de sus 
 
 test("todos los juegos de todos los libros tienen rondas con una sola respuesta buena", () => {
   enCada((idioma, conocidos, { empiezaPor, escrita, seLee, sonidoAlDeletrear }) => {
-    for (let semilla = 1; semilla <= 40; semilla++) for (const libro of LIBROS[idioma]) for (const juego of juegosDe(libro)) {
+    for (let semilla = 1; semilla <= 40; semilla++) for (const libro of LIBROS[idioma]) for (const juego of [...juegosDe(libro), ...propinasDe(libro)]) {
       const rondas = rondasDe(libro, juego, conSemilla(semilla));
       const donde = `${idioma} ${libro.id} ${juego}`;
-      assert.ok(rondas.length >= (juego === "parejas" ? 2 : 3) && rondas.length <= 6, `${donde}: ${rondas.length} rondas`);
+      assert.ok(rondas.length >= (juego === "parejas" || juego === "minusculas" ? 2 : 3) && rondas.length <= 6, `${donde}: ${rondas.length} rondas`);
       for (const ronda of rondas) {
         if (ronda.tipo === "juntar") {
-          assert.notEqual(ronda.trozos.join(""), escrita(ronda.palabra));
-          assert.equal(ronda.enOrden.join(""), escrita(ronda.palabra));
+          const { palabra } = ronda;
+          if (!palabra) {
+            // La sílaba suelta: sus dos letras y una vocal de más.
+            assert.equal(`silaba-${ronda.enOrden.join("").toLowerCase()}`, ronda.voz);
+            assert.ok(ronda.trozos.length === 3 && ronda.enOrden.every((trozo) => ronda.trozos.includes(trozo)) && conocidos.has(ronda.voz), donde);
+            continue;
+          }
+          assert.notEqual(ronda.trozos.join(""), escrita(palabra));
+          assert.equal(ronda.enOrden.join(""), escrita(palabra));
           assert.deepEqual([...ronda.trozos].sort(), [...ronda.enOrden].sort());
-          if (ronda.de === "letras") for (const letra of ronda.trozos) assert.ok(conocidos.has(sonidoAlDeletrear(letra, ronda.palabra)), `${donde}: ${letra}`);
+          if (ronda.de === "letras") for (const letra of ronda.trozos) assert.ok(conocidos.has(sonidoAlDeletrear(letra, palabra)), `${donde}: ${letra}`);
         }
         if (ronda.tipo === "parejas") {
-          const iniciales = ronda.cartas.map((carta) => "letra" in carta ? carta.letra : empiezaPor(carta.palabra));
+          const iniciales = ronda.cartas.map((carta) => "letra" in carta ? carta.letra : "palabra" in carta && empiezaPor(carta.palabra));
           for (const letra of iniciales) assert.equal(iniciales.filter((otra) => otra === letra).length, 2, donde);
         }
         if (ronda.tipo !== "elegir") continue;
@@ -296,4 +304,52 @@ test("cada historia acaba con una pregunta, y se responde con dibujos del cuento
       for (const id of [ronda.voz!, ...ronda.alAcertar, ...pregunta.otras.map(sonidoDePalabra)]) assert.ok(conocidos.has(id), id);
     }
   });
+});
+
+test("las sílabas de cada consonante de los libros tienen su voz", () => {
+  enCada((idioma, conocidos, { silabasCon }) => {
+    if (!IDIOMAS_A_LA_VISTA.includes(idioma)) return;
+    for (const libro of LIBROS[idioma].filter((suyo) => juegosDe(suyo).includes("silabas"))) for (const letra of libro.letras) {
+      const silabas = silabasCon(letra);
+      assert.ok(letra === "h" ? !silabas.length : silabas.length >= 3, letra);
+      for (const silaba of silabas) assert.ok(conocidos.has(`silaba-${silaba}`), `${idioma}: ${silaba}`);
+    }
+  });
+  assert.ok(!juegosDe(LIBROS.es[0]).includes("silabas"));
+});
+
+test("a mano se escriben tres palabras cortas que se saben trazar, y la primera de todas es NOA", () => {
+  enCada((idioma, _, { escrita }) => {
+    for (let semilla = 1; semilla <= 20; semilla++) for (const libro of LIBROS[idioma]) {
+      const rondas = rondasDe(libro, "escribe", conSemilla(semilla));
+      assert.equal(rondas.length, 3);
+      for (const ronda of rondas) assert.ok(ronda.tipo === "escribir" && ronda.letras.every(tieneTrazo) && ronda.letras.join("") === escrita(ronda.palabra).toLowerCase() && ronda.letras.length <= 5);
+    }
+  });
+  for (const idioma of ["es", "ca"] as const) { const [primera] = rondasDe(LIBROS[idioma][0], "escribe"); assert.ok(primera.tipo === "escribir" && primera.palabra === "noa"); }
+});
+
+test("el repaso: lo que cuesta sale primero y dos veces, solo con letras ya vistas", () => {
+  let progreso = emptyProgress;
+  assert.ok(!hayRepaso("es", {}));
+  for (const letra of ["a", "e", "m", "ll"]) progreso = apuntarLetra(progreso, `es:${letra}`, true);
+  progreso = apuntarLetra(progreso, "es:m", false);
+  progreso = apuntarLetra(progreso, "ca:x", false);
+  const cuentas = parseProgress(serializeProgress(progreso)).letrasSabidas!;
+  assert.deepEqual(cuentas["es:m"], { bien: 1, cuesta: 2 });
+  assert.equal(letrasVistas("es", cuentas)[0].letra, "m");
+  assert.ok(hayRepaso("es", cuentas) && !hayRepaso("ca", cuentas));
+  for (let semilla = 1; semilla <= 30; semilla++) {
+    const partida = partidaDeRepaso("es", cuentas, conSemilla(semilla));
+    assert.equal(partida.length, 6);
+    const letras = partida.map(({ ronda }) => letraPuestaAPrueba(ronda));
+    assert.ok(letras[0] === "m" && letras.filter((letra) => letra === "m").length >= 2);
+    assert.ok(letras.every((letra) => ["a", "e", "m", "ll"].includes(letra!)));
+    for (const { ronda } of partida) if (ronda.tipo === "elegir") assert.equal(ronda.opciones.length, 3);
+  }
+  // A la segunda vez bien, ya no cuesta.
+  progreso = apuntarLetra(apuntarLetra(progreso, "es:m", true), "es:m", true);
+  assert.equal(progreso.letrasSabidas!["es:m"].cuesta, 0);
+  assert.equal(parseProgress(JSON.stringify({ version: 2, letrasSabidas: { "es:a": 3, raro: { bien: 1 } } })).letrasSabidas, undefined);
+  assert.deepEqual(parseProgress(JSON.stringify({ version: 2, letrasSabidas: { "es:a": { bien: -4, cuesta: 900 } } })).letrasSabidas, { "es:a": { bien: 0, cuesta: 4 } });
 });

@@ -1,14 +1,16 @@
 import { catalogoDe, sinTilde, sonidoDeLetra, sonidoDePalabra } from "./catalogo.ts";
 import { CUENTOS, LETRAS_JUNTAS, LIBROS, PREGUNTAS, RIMAS, type JuegoId, type Libro } from "./libros.ts";
 import type { PalabraId, SonidoId } from "./sonidos.ts";
+import { tieneTrazo } from "./trazos.ts";
+import type { CuentaDeLetra } from "../progreso/letrasSabidas.ts";
 
-export type Opcion = { letra: string } | { palabra: PalabraId };
+export type Opcion = { letra: string; minuscula?: true } | { silaba: string } | { palabra: PalabraId };
 export type Ronda =
   | { tipo: "trazar"; letra: string; /** Sin guía se hace de memoria. */ guia: boolean; voz: SonidoId }
   | {
     tipo: "elegir";
     /** Lo que se enseña arriba: una letra, una palabra (sin su letra número `falta`, de `letrasDe`) o un dibujo. */
-    muestra: { letra?: string; escrita?: PalabraId; falta?: number; dibujo?: PalabraId; /** Algo sobre la historia que se acaba de leer. */ pregunta?: SonidoId };
+    muestra: { letra?: string; escrita?: PalabraId; falta?: number; dibujo?: PalabraId; /** Algo sobre la historia que se acaba de leer. */ pregunta?: SonidoId; /** Escrita como en un libro de papel. */ minuscula?: true };
     opciones: readonly Opcion[];
     /** Antes de preguntar se enseña esta letra con su palabra. */
     presenta?: { letra: string; palabra: PalabraId };
@@ -20,11 +22,13 @@ export type Ronda =
     /** Lo que suena al acertar, seguido: la letra y su palabra, si hay de las dos. */
     alAcertar: readonly SonidoId[];
   }
-  | { tipo: "juntar"; palabra: PalabraId; /** En sílabas o letra a letra. */ de: "silabas" | "letras"; enOrden: readonly string[]; /** Los trozos, desordenados. */ trozos: readonly string[]; voz: SonidoId }
+  | { tipo: "juntar"; /** Sin ella, se junta una sílaba suelta. */ palabra: PalabraId | null; /** En sílabas o letra a letra. */ de: "silabas" | "letras"; enOrden: readonly string[]; /** Los trozos, desordenados; puede sobrar alguno. */ trozos: readonly string[]; voz: SonidoId }
+  /** Una palabra a mano, dibujando sus letras de una en una. */
+  | { tipo: "escribir"; palabra: PalabraId; letras: readonly string[]; voz: SonidoId }
   /** Un tablero de cartas boca abajo: cada letra y un dibujo que empieza por ella. */
   | { tipo: "parejas"; cartas: readonly Opcion[]; voz?: undefined }
   /** Una frase de la historia. No suena sola, que primero se lee; si aún no se puede, con `voz`, se escucha. */
-  | { tipo: "frase"; frase: SonidoId; escena: string; voz?: SonidoId };
+  | { tipo: "frase"; frase: SonidoId; escena: string; voz?: SonidoId; minuscula?: true };
 
 type Azar = () => number;
 
@@ -41,6 +45,9 @@ export function barajar<T>(lista: readonly T[], azar: Azar): T[] {
 const RONDAS = 5;
 /** Con menos palabras que se puedan leer, «Lee y toca» se hace de oído. */
 const MINIMO_PARA_LEER = 4;
+/** Las que se escriben a mano en una partida, y con cuántas letras, si hay bastantes. */
+const A_MANO = 3;
+const LARGO_A_MANO = 4;
 /** Letra a letra, las palabras cortas. */
 const LARGO_DEL_CORRAL = 5;
 
@@ -72,15 +79,25 @@ const RONDAS_DE: Readonly<Record<JuegoId, (libro: Libro, azar: Azar) => Ronda[]>
     const letra = barajar(sueltas, azar)[0];
     return [...conGuia, { tipo: "trazar", letra, guia: false, voz: sonidoDeLetra(letra) }];
   },
-  suena: (libro, azar) => barajar(libro.letras, azar).map((letra) => ({
-    tipo: "elegir", muestra: {}, ...entreOtras({ letra }, letras(libro.letras, letra), azar), voz: sonidoDeLetra(letra), alAcertar: [sonidoDeLetra(letra)],
-  })),
-  empieza: (libro, azar) => barajar(libro.letras, azar).map((letra) => {
-    const { empiezaPor } = catalogoDe(libro.idioma);
-    const buena = queEmpiezaPor(libro, letra, azar);
-    const otras = palabrasHasta(libro).filter((palabra) => empiezaPor(palabra) !== letra).map((palabra) => ({ palabra }));
-    return { tipo: "elegir", muestra: { letra }, ...entreOtras({ palabra: buena }, otras, azar), voz: sonidoDeLetra(letra), alAcertar: [sonidoDeLetra(letra), sonidoDePalabra(buena)] };
-  }),
+  suena: (libro, azar) => barajar(libro.letras, azar).map((letra) => laQueSuena(letra, libro.letras, azar)),
+  // Primero se oye y se elige entre las de la misma consonante; después se hacen dos con sus letras, y una vocal de más.
+  silabas: (libro, azar) => {
+    const { silabasCon } = catalogoDe(libro.idioma);
+    const consonantes = barajar(libro.letras.filter((letra) => silabasCon(letra).length), azar);
+    const sonidoDe = (silaba: string) => `silaba-${silaba}` as SonidoId;
+    const oidas = consonantes.map((letra): Ronda => {
+      const [silaba, ...otras] = barajar(silabasCon(letra), azar);
+      return { tipo: "elegir", muestra: {}, ...entreOtras({ silaba }, otras.map((otra) => ({ silaba: otra })), azar), voz: sonidoDe(silaba), alAcertar: [sonidoDe(silaba)] };
+    });
+    // La V va por su nombre, y «uve, a» no hace VA.
+    const hechas = consonantes.filter((letra) => letra !== "v").slice(0, 2).map((letra): Ronda => {
+      const [silaba, otra] = barajar(silabasCon(letra), azar);
+      const enOrden = [letra, silaba.slice(letra.length)].map((trozo) => trozo.toUpperCase());
+      return { tipo: "juntar", palabra: null, de: "letras", enOrden, trozos: barajar([...enOrden, otra.slice(letra.length).toUpperCase()], azar), voz: sonidoDe(silaba) };
+    });
+    return [...oidas.slice(0, RONDAS - hechas.length), ...hechas];
+  },
+  empieza: (libro, azar) => barajar(libro.letras, azar).map((letra) => elDibujoDe(libro, letra, azar)),
   juntar: (libro, azar) => {
     const { silabasDe } = catalogoDe(libro.idioma);
     return barajar(palabrasHasta(libro).filter((palabra) => silabasDe(palabra).length > 1), azar).slice(0, RONDAS).map((palabra) => ({
@@ -120,10 +137,24 @@ const RONDAS_DE: Readonly<Record<JuegoId, (libro: Libro, azar: Azar) => Ronda[]>
   },
   inicial: (libro, azar) => {
     const { empiezaPor } = catalogoDe(libro.idioma);
-    return barajar(libro.palabras.filter((palabra) => libro.letras.includes(empiezaPor(palabra))), azar).slice(0, RONDAS).map((palabra) => ({
-      tipo: "elegir", muestra: { dibujo: palabra }, ...entreOtras({ letra: empiezaPor(palabra) }, letras(libro.letras, empiezaPor(palabra)), azar), voz: sonidoDePalabra(palabra), alAcertar: [sonidoDeLetra(empiezaPor(palabra)), sonidoDePalabra(palabra)],
-    }));
+    return barajar(libro.palabras.filter((palabra) => libro.letras.includes(empiezaPor(palabra))), azar).slice(0, RONDAS).map((palabra) => laInicialDe(palabra, empiezaPor(palabra), libro.letras, azar));
   },
+  // Con cualquier letra que se sepa trazar: aquí se copian, no hace falta haberlas leído. En el primer libro, NOA la primera.
+  escribe: (libro, azar) => {
+    const { escrita } = catalogoDe(libro.idioma);
+    const conNoa = libro === LIBROS[libro.idioma][0] && libro.idioma !== "en";
+    const sePuede = (palabra: PalabraId) => palabra !== "noa" && escrita(palabra).length <= LARGO_DEL_CORRAL && [...escrita(palabra).toLowerCase()].every(tieneTrazo);
+    const cabe = (palabra: PalabraId) => Number(escrita(palabra).length > LARGO_A_MANO);
+    const elegidas = primeroLasSuyas(libro, barajar(palabrasHasta(libro).filter(sePuede), azar)).sort((una, otra) => cabe(una) - cabe(otra));
+    return [...(conNoa ? ["noa" as const] : []), ...elegidas].slice(0, A_MANO)
+      .map((palabra) => ({ tipo: "escribir", palabra, letras: [...escrita(palabra).toLowerCase()], voz: sonidoDePalabra(palabra) }));
+  },
+  // Como las parejas, pero de la misma letra.
+  minusculas: (libro, azar) => [3, Math.min(libro.letras.length, 4)].map((parejas) => ({
+    tipo: "parejas", cartas: barajar(barajar(libro.letras, azar).slice(0, parejas).flatMap((letra): Opcion[] => [{ letra }, { letra, minuscula: true }]), azar),
+  })),
+  cuentito: (libro, azar) => RONDAS_DE.cuento(libro, azar).map((ronda) =>
+    ronda.tipo === "frase" ? { ...ronda, minuscula: true } : ronda.tipo === "elegir" ? { ...ronda, muestra: { ...ronda.muestra, minuscula: true } } : ronda),
   perdido: (libro, azar) => {
     const { letrasDe, sonidoAlDeletrear } = catalogoDe(libro.idioma);
     return barajar(libro.palabras, azar).flatMap((palabra): Ronda[] => {
@@ -149,6 +180,19 @@ const RONDAS_DE: Readonly<Record<JuegoId, (libro: Libro, azar: Azar) => Ronda[]>
   },
 };
 
+const laQueSuena = (letra: string, entre: readonly string[], azar: Azar): Ronda => ({
+  tipo: "elegir", muestra: {}, ...entreOtras({ letra }, letras(entre, letra), azar), voz: sonidoDeLetra(letra), alAcertar: [sonidoDeLetra(letra)],
+});
+const laInicialDe = (palabra: PalabraId, letra: string, entre: readonly string[], azar: Azar): Ronda => ({
+  tipo: "elegir", muestra: { dibujo: palabra }, ...entreOtras({ letra }, letras(entre, letra), azar), voz: sonidoDePalabra(palabra), alAcertar: [sonidoDeLetra(letra), sonidoDePalabra(palabra)],
+});
+function elDibujoDe(libro: Libro, letra: string, azar: Azar): Ronda {
+  const { empiezaPor } = catalogoDe(libro.idioma);
+  const buena = queEmpiezaPor(libro, letra, azar);
+  const otras = palabrasHasta(libro).filter((palabra) => empiezaPor(palabra) !== letra).map((palabra) => ({ palabra }));
+  return { tipo: "elegir", muestra: { letra }, ...entreOtras({ palabra: buena }, otras, azar), voz: sonidoDeLetra(letra), alAcertar: [sonidoDeLetra(letra), sonidoDePalabra(buena)] };
+}
+
 /** La palabra con la que se enseña una letra: siempre la misma. */
 export const deEjemplo = (libro: Libro, letra: string) => libro.palabras.find((palabra) => catalogoDe(libro.idioma).empiezaPor(palabra) === letra)!;
 const queEmpiezaPor = (libro: Libro, letra: string, azar: Azar) => barajar(libro.palabras.filter((palabra) => catalogoDe(libro.idioma).empiezaPor(palabra) === letra), azar)[0];
@@ -158,3 +202,33 @@ const primeroLasSuyas = (libro: Libro, palabras: PalabraId[]) => palabras.sort((
 const palabrasHasta = (libro: Libro) => LIBROS[libro.idioma].slice(0, LIBROS[libro.idioma].indexOf(libro) + 1).flatMap(({ palabras }) => palabras);
 
 export const rondasDe = (libro: Libro, juego: JuegoId, azar: Azar = Math.random) => RONDAS_DE[juego](libro, azar);
+
+/** Una ronda con su libro y su juego: en el repaso van mezclados. */
+export type Turno = { libro: Libro; juego: JuegoId; ronda: Ronda };
+export const partidaDe = (libro: Libro, juego: JuegoId): readonly Turno[] => rondasDe(libro, juego).map((ronda) => ({ libro, juego, ronda }));
+
+/** Con menos letras vistas no hay qué repasar. */
+const MINIMO_DE_REPASO = 3;
+const RONDAS_DE_REPASO = 6;
+export type CuentasDeLetras = Readonly<Record<string, CuentaDeLetra>>;
+/** Las letras de un idioma que ya han salido, primero las que más cuestan y después las menos vistas. */
+export const letrasVistas = (idioma: Libro["idioma"], cuentas: CuentasDeLetras): { letra: string; cuesta: number; bien: number }[] =>
+  LIBROS[idioma].flatMap((libro) => libro.letras).flatMap((letra) => cuentas[`${idioma}:${letra}`] ? [{ letra, ...cuentas[`${idioma}:${letra}`] }] : [])
+    .sort((una, otra) => otra.cuesta - una.cuesta || una.bien - otra.bien);
+export const hayRepaso = (idioma: Libro["idioma"], cuentas: CuentasDeLetras) => letrasVistas(idioma, cuentas).length >= MINIMO_DE_REPASO;
+
+/** El repaso: las letras que más cuestan, de todos los libros, con un juego distinto cada vez. La que cuesta sale dos veces. */
+export function partidaDeRepaso(idioma: Libro["idioma"], cuentas: CuentasDeLetras, azar: Azar = Math.random): readonly Turno[] {
+  const vistas = letrasVistas(idioma, cuentas), todas = vistas.map(({ letra }) => letra);
+  const cuestan = vistas.filter(({ cuesta }) => cuesta > 0).slice(0, RONDAS_DE_REPASO / 2).map(({ letra }) => letra);
+  const resto = todas.filter((letra) => !cuestan.includes(letra));
+  const elegidas = [...cuestan, ...resto, ...barajar(todas, azar)].slice(0, RONDAS_DE_REPASO - cuestan.length);
+  return [...elegidas, ...cuestan].map((letra, n): Turno => {
+    const libro = LIBROS[idioma].find(({ letras: suyas }) => suyas.includes(letra))!;
+    const juego = (["suena", "trazar", "empieza", "inicial", "suena"] as const)[n % 5];
+    if (juego === "trazar" && letra.length === 1) return { libro, juego, ronda: { tipo: "trazar", letra, guia: true, voz: sonidoDeLetra(letra) } };
+    if (juego === "empieza") return { libro, juego, ronda: elDibujoDe(libro, letra, azar) };
+    if (juego === "inicial") return { libro, juego, ronda: laInicialDe(queEmpiezaPor(libro, letra, azar), letra, todas, azar) };
+    return { libro, juego: "suena", ronda: laQueSuena(letra, todas, azar) };
+  });
+}

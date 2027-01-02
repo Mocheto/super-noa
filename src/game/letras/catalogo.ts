@@ -9,6 +9,9 @@ export const sonidoDePalabra = (palabra: PalabraId): SonidoId => `palabra-${pala
 /** La letra por cómo suena: la vocal o la consonante suelta. */
 export const sonidoDeLetra = (letra: string) => `${VOCALES.includes(sinTilde(letra)) ? "vocal" : "sonido"}-${sinTilde(letra)}` as SonidoId;
 
+/** Las que ante E o I suenan de otra forma, o se escriben con otra letra. */
+const SIN_E_NI_I: Readonly<Record<Idioma, readonly string[]>> = { es: ["c", "g", "z"], ca: ["c", "g", "z", "j"], en: [] };
+
 /** Lo que se sabe de las letras, sílabas y palabras de un idioma, sin mirar cuál está puesto en el juego. */
 function crearCatalogo(idioma: Idioma) {
   const { sonidos, palabras }: TextosDeLetras = LETRAS_POR_IDIOMA[idioma];
@@ -65,6 +68,8 @@ function crearCatalogo(idioma: Idioma) {
     const suya = `silaba-${sinTilde(silaba)}` as SonidoId;
     return silaba.length > 1 || haySonido(suya) ? suya : sonidoDeLetra(silaba);
   };
+  /** Las sílabas de una consonante con cada vocal. Sin las que no suenan como ella (CE, GI) ni la H, que no suena. */
+  const silabasCon = (letra: string) => letra === "h" ? [] : VOCALES.filter((vocal) => !(SIN_E_NI_I[idioma].includes(letra) && "ei".includes(vocal))).map((vocal) => `${letra}${vocal}`);
   /** Una palabra despacio, por sílabas; si no se puede partir, letra a letra (`deletreada`) o entera. */
   const despacio = (palabra: PalabraId, deletreada = false): SonidoId[] => {
     const silabas = silabasDe(palabra).map(sonidoDeSilaba);
@@ -76,7 +81,7 @@ function crearCatalogo(idioma: Idioma) {
   const despacioYEntera = (palabra: PalabraId): SonidoId[] => [...new Set([...despacio(palabra), sonidoDePalabra(palabra)])];
   const rotuloDeLetra = (letra: string) => textoDe(sonidoDeLetra(letra)).rotulo;
 
-  return { idioma, silabasDe, escrita, dibujoDe, textoDe, letrasDe, empiezaPor, silabaDeCadaLetra, seLee, sonidoAlDeletrear, sonidoDeSilaba, despacio, despacioYEntera, rotuloDeLetra };
+  return { idioma, silabasDe, escrita, dibujoDe, textoDe, letrasDe, empiezaPor, silabaDeCadaLetra, silabasCon, seLee, sonidoAlDeletrear, sonidoDeSilaba, despacio, despacioYEntera, rotuloDeLetra };
 }
 export type Catalogo = ReturnType<typeof crearCatalogo>;
 

@@ -9,6 +9,7 @@ import { normalizeRegalos, regalosAtrasados, type RegalosProgress } from "./rega
 import { normalizePuesto, type PuestoProgress } from "./puesto.ts";
 import { normalizeTransformadas } from "./calderos.ts";
 import { normalizeEncargos, type EncargosProgress } from "./encargos.ts";
+import { normalizeLetrasSabidas, type LetrasSabidas } from "./letrasSabidas.ts";
 import { normalizeTraje, type TrajeId } from "./trajes.ts";
 
 export { completeSecretShop, visitSecretShop } from "../minijuegos/secretShopProgress.ts";
@@ -23,7 +24,7 @@ const normalizeLetras = (raw: unknown): string[] | undefined => {
   const marcas = Array.isArray(raw) ? [...new Set(raw.filter((marca): marca is string => typeof marca === "string" && /^[a-z-]+:[a-z]+$/.test(marca)))] : [];
   return marcas.length ? marcas : undefined;
 };
-export type Progress = { unlocked: number; levelStats: LevelStats; stickers: string[]; secretUnlocked: boolean; waterUnlocked: boolean; bossChallenges: Record<string, boolean>; totalApples?: number; achievedAt?: string | null; secretShops?: SecretShopVisits; detours?: DetourProgress; avioneta?: AvionetaProgress; casa?: CasaProgress; regalos?: RegalosProgress; puesto?: PuestoProgress; encargos?: EncargosProgress; traje?: TrajeId; transformadas?: string[]; letras?: string[] };
+export type Progress = { unlocked: number; levelStats: LevelStats; stickers: string[]; secretUnlocked: boolean; waterUnlocked: boolean; bossChallenges: Record<string, boolean>; totalApples?: number; achievedAt?: string | null; secretShops?: SecretShopVisits; detours?: DetourProgress; avioneta?: AvionetaProgress; casa?: CasaProgress; regalos?: RegalosProgress; puesto?: PuestoProgress; encargos?: EncargosProgress; traje?: TrajeId; transformadas?: string[]; letras?: string[]; letrasSabidas?: LetrasSabidas };
 
 export const emptyProgress: Progress = { unlocked: 0, levelStats: {}, stickers: [], secretUnlocked: false, waterUnlocked: false, bossChallenges: {}, totalApples: 0, achievedAt: null, secretShops: {}, detours: {} };
 
@@ -146,6 +147,7 @@ export function parseProgress(raw: string | null): Progress {
       ...(normalizeEncargos(saved.encargos) ? { encargos: normalizeEncargos(saved.encargos) } : {}),
       ...(normalizeTransformadas(saved.transformadas) ? { transformadas: normalizeTransformadas(saved.transformadas) } : {}),
       ...(normalizeLetras(saved.letras) ? { letras: normalizeLetras(saved.letras) } : {}),
+      ...(normalizeLetrasSabidas(saved.letrasSabidas) ? { letrasSabidas: normalizeLetrasSabidas(saved.letrasSabidas) } : {}),
       ...(normalizeTraje(saved.traje) ? { traje: normalizeTraje(saved.traje) } : {}),
     };
   } catch {

@@ -36,7 +36,7 @@ export const GRUPOS_DE_SONIDOS = {
   guia: [
     "guia-balda", "guia-bosque", "guia-mar", "guia-libro",
     "guia-trazar", "guia-suena", "guia-empieza", "guia-juntar", "guia-lee", "guia-inicial", "guia-perdido",
-    "guia-punto", "guia-sola", "guia-otra-vez", "guia-brilla", "guia-premio",
+    "guia-falta", "guia-fuera", "guia-sola", "guia-otra-vez", "guia-brilla", "guia-premio",
   ],
 } as const;
 

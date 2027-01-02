@@ -6,7 +6,7 @@ import { elegirVoz } from "./elegirVoz.ts";
 import { empiezaPor, escrita, JUEGOS, LIBROS, silabasDe, sonidoDeLetra, sonidoDePalabra, sonidoDeSilaba } from "./libros.ts";
 import { rondasDe } from "./rondas.ts";
 import { GRABADOS, todosLosSonidos } from "./sonidos.ts";
-import { avanzarTrazo, tieneTrazo, trazosDe } from "./trazos.ts";
+import { juzgarLetra, tieneTrazo, trazosDe } from "./trazos.ts";
 import { emptyProgress, parseProgress, serializeProgress } from "../progreso/progress.ts";
 import { hacerJuegoDeLetras } from "../progreso/progressAcciones.ts";
 
@@ -77,15 +77,41 @@ test("la voz guía en cada libro y cada juego, y al acertar dice la letra y su p
   }
 });
 
-test("el trazo avanza siguiendo el dedo, no a saltos ni por otro lado", () => {
-  for (const libro of LIBROS) for (const letra of libro.letras) for (const puntos of trazosDe(letra)) {
-    let llegado = 0;
-    for (const [x, y] of puntos) llegado = avanzarTrazo(puntos, llegado, x + 6, y - 6);
-    assert.equal(llegado, puntos.length, letra);
+const LETRAS_CON_TRAZO = LIBROS.flatMap(({ letras: suyas }) => suyas);
+type Dibujo = (readonly [number, number])[][];
+/** Como la haría una niña: torcida, temblona y movida. */
+const aMano = (letra: string, mueve = 5): Dibujo => trazosDe(letra).map((trazo) => trazo.map(([x, y], n) => [x + mueve + 4 * Math.sin(n / 3), y - mueve + 4 * Math.cos(n / 4)] as const));
+
+test("la letra a mano alzada vale torcida, al revés, de un solo trazo o a trocitos", () => {
+  for (const letra of LETRAS_CON_TRAZO) {
+    const modelo = trazosDe(letra);
+    assert.equal(juzgarLetra(modelo, aMano(letra)).como, "bien", letra);
+    assert.equal(juzgarLetra(modelo, aMano(letra).map((trazo) => [...trazo].reverse()).reverse()).como, "bien", `${letra} al revés`);
+    assert.equal(juzgarLetra(modelo, aMano(letra).flatMap((trazo) => [trazo.slice(0, 9), trazo.slice(8)])).como, "bien", `${letra} a trocitos`);
+    assert.equal(juzgarLetra(modelo, [...aMano(letra), [[90, 100], [91, 101]]]).como, "bien", `${letra} con un toque suelto`);
+    const pequena = aMano(letra, 2).map((trazo) => trazo.map(([x, y]) => [60 + x * 0.5, 5 + y * 0.45] as const));
+    assert.equal(juzgarLetra(modelo, pequena, true).como, "bien", `${letra} de memoria, pequeña y en una esquina`);
   }
-  const [palo] = trazosDe("i");
-  assert.equal(avanzarTrazo(palo, 0, ...palo[palo.length - 1]), 0, "tocar el final no vale");
-  assert.equal(avanzarTrazo(palo, 5, 95, 60), 5, "salirse no avanza ni borra");
+  const e = trazosDe("e");
+  const seguida = [[...e[1]].reverse(), e[0], e[3], [...e[3]].reverse(), [...e[0]].reverse().slice(0, 13), e[2]].flat();
+  assert.equal(juzgarLetra(e, [seguida]).como, "bien", "la E sin levantar el dedo");
+});
+
+test("no vale un garabato, ni otra letra, ni dejarla a medias", () => {
+  const garabato: Dibujo = [Array.from({ length: 30 }, (_, n) => [n % 2 ? 95 : 5, 8 + n * 3.5] as const)];
+  const flojo: Dibujo = [Array.from({ length: 7 }, (_, n) => [n % 2 ? 90 : 10, 10 + n * 16] as const)];
+  for (const letra of LETRAS_CON_TRAZO) {
+    const modelo = trazosDe(letra);
+    for (const deMemoria of [false, true]) {
+      assert.equal(juzgarLetra(modelo, garabato, deMemoria).como, "fuera", `${letra}: garabato`);
+      assert.notEqual(juzgarLetra(modelo, flojo, deMemoria).como, "bien", `${letra}: garabato flojo`);
+      for (const otra of LETRAS_CON_TRAZO) if (otra !== letra) assert.notEqual(juzgarLetra(modelo, aMano(otra, 0), deMemoria).como, "bien", `${letra}: no es una ${otra}`);
+      if (modelo.length > 1) for (const [n] of modelo.entries()) assert.notEqual(juzgarLetra(modelo, aMano(letra, 0).filter((_, k) => k !== n), deMemoria).como, "bien", `${letra} sin su trazo ${n + 1}`);
+    }
+    const medias = juzgarLetra(modelo, [aMano(letra, 0)[0].slice(0, 12)]);
+    assert.equal(medias.como, "falta", letra);
+  }
+  assert.equal(juzgarLetra(trazosDe("a"), []).como, "nada");
 });
 
 test("el progreso guarda los juegos acabados y tolera lo que no entiende", () => {

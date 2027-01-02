@@ -4,6 +4,7 @@ import { cssAssetUrl } from "../comun/assets";
 import { islaCatalog, estadoDeIsla, pantallaDeIslaAbierta, pantallasDeIsla, type Isla } from "../niveles/islas";
 import { nivelesIslas } from "../niveles/nivelesIndice";
 import { lifetimeApples, type Progress } from "../progreso/progress";
+import { saldoDe } from "../progreso/puesto";
 import { dibujoDeNoa, type TrajeId } from "../progreso/trajes";
 import { puntos, t } from "../../textos";
 import { Boton, BotonControl, Pictograma, Texto } from "../../textos/Texto";
@@ -43,8 +44,9 @@ export function MapaIslas({ progress, traje, onJugar, onVolver }: Props) {
   const siguiente = pantallas.find(({ id }) => pantallaDeIslaAbierta(id, stats) && !stats[id]?.completed) ?? pantallas[0];
   // Noa espera en la primera isla que le queda por acabar; si no, en la última hecha.
   const suya = islaCatalog.find((isla) => estadoDeIsla(isla, stats) === "abierta") ?? islaCatalog.findLast((isla) => estadoDeIsla(isla, stats) === "hecha");
+  const manzanas = saldoDe(progress.puesto, lifetimeApples(progress));
   return <section className="map-screen mapa-islas" aria-label={t("islas.titulo.oculto")}>
-    <div className="islas-cabecera"><h2 className="texto-noa titulo"><Texto clave="islas.titulo.rotulo" /></h2><span className="apple-total"><GameAssetIcon kind="apple" /> {lifetimeApples(progress)}</span></div>
+    <div className="islas-cabecera"><h2 className="texto-noa titulo"><Texto clave="islas.titulo.rotulo" /></h2><span className="apple-total" role="img" aria-label={t("mapa.manzanas.oculto", { n: manzanas })}><GameAssetIcon kind="apple" /> {manzanas}</span></div>
     {(["v", "h"] as const).map((giro) => <svg key={giro} className={`islas-ruta es-${giro}`} viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
       <polyline points={islaCatalog.map(({ id }) => SITIO[id][giro].join()).join(" ")} />
     </svg>)}

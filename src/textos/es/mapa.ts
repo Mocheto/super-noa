@@ -7,6 +7,7 @@ export const mapa = {
   cabecera: { rotulo: "{pictograma:mapa} MAPA" },
   abrirAlbum: { oculto: "Abrir álbum de pegatinas" },
   abrirJefes: { oculto: "Abrir jefes amigos" },
+  manzanas: { oculto: "{n} manzanas para gastar" },
   menuAdultos: { oculto: "Menú para adultos: ajustes, tablón, lista y zoom" },
   ajustes: "Ajustes",
   volverInicio: { oculto: "Volver al inicio" },

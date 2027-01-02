@@ -22,6 +22,7 @@ import { useMandoEnMenus, usePausaAutomatica } from "./game/interfaz/usePausaAut
 import { musicaDePantalla } from "./game/interfaz/musicaDePantalla";
 import { useEfectos, useMusicaDeFondo } from "./game/comun/useSonidoJuego";
 import { lifetimeApples } from "./game/progreso/progress";
+import { saldoDe } from "./game/progreso/puesto";
 import { worldCatalog } from "./game/mapa/worldMapData";
 import { useTablon } from "./game/progreso/useTablon";
 import type { GameSnapshot, Level } from "./game/comun/types";
@@ -174,7 +175,8 @@ export default function App() {
     };
   }, [paused, screen]);
 
-  const totalApples = lifetimeApples(progress);
+  // Las manzanas que Noa tiene para gastar: el mismo número en el mapa, los trajes y el puesto. El total de siempre, en el álbum.
+  const manzanas = saldoDe(progress.puesto, lifetimeApples(progress));
   const albumStickers = stickerCatalog.filter((sticker) => (sticker.world !== 7 || progress.secretUnlocked) && (sticker.world !== 8 || progress.waterUnlocked));
   const knownBosses = bossLevels.filter(({ level }) => progress.levelStats[level.id]?.completed).length;
   const completedLevels = campaignLevels.filter((level) => progress.levelStats[level.id]?.completed).length;
@@ -333,7 +335,7 @@ export default function App() {
           <header className="map-header">
             <h2 className="sr-only"><Texto clave="mapa.cabecera.rotulo" /></h2>
             <div className="map-actions">
-              <span className="apple-total"><GameAssetIcon kind="apple" /> {totalApples}</span>
+              <span className="apple-total" role="img" aria-label={t("mapa.manzanas.oculto", { n: manzanas })}><GameAssetIcon kind="apple" /> {manzanas}</span>
               <button className="album-button" type="button" onClick={() => openCollection("stickers")} aria-label={t("mapa.abrirAlbum.oculto")}><PixelIcon kind="sparkle" /> {progress.stickers.filter((id) => albumStickers.some((sticker) => sticker.id === id)).length}/{albumStickers.length}</button>
               <button className="album-button" type="button" onClick={() => openCollection("bosses")} aria-label={t("mapa.abrirJefes.oculto")}>★ {knownBosses}/{bossLevels.length}</button>
             </div>

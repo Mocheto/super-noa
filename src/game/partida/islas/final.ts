@@ -10,7 +10,7 @@ import { alcance, avanzarRoer, crearRoer, quesosEnteros } from "../roer.ts";
 import type { IslaEnPartida, MontarIsla } from "./islaEnPartida.ts";
 
 const SONIDO_MAR = { entra: null, sale: null, disparo: "cannon", rompe: "stomp", toc: "block" } as const satisfies Record<SucesoMar, string | null>;
-const SONIDO_POLEN = { polen: "apple", flor: "checkpoint", no: "block" } as const;
+const SONIDO_POLEN = { polen: "apple", flor: "checkpoint", no: "block", echa: "block", mezcla: "checkpoint" } as const;
 const LANA: Partial<Record<FormaIsla, "roe" | "fuego">> = { raton: "roe", dragona: "fuego" };
 
 /** La isla final: el queso, los globos, el polen y el mar a la vez, y Noa cambia de animal cuando quiere con sus cuatro botones. */

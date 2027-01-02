@@ -1,5 +1,6 @@
 /** Las pantallas de la isla de la abeja, en el jardín gigante: Noa es abeja de principio a fin y abre flores con polen de su color (`partida/polen.ts`). */
 import { conTextos } from "../../textos/index.ts";
+import { jardinDeNoche, laMiel, mezclarColores } from "./islaAbejaMas.ts";
 import type { ColorPolen, Enemy, FlorIsla, Level, Platform } from "../comun/types";
 
 const SUELO = 456;
@@ -121,4 +122,4 @@ const laPradera: Omit<Level, "title" | "subtitle"> = {
   },
 };
 
-export const abejaLevels: Level[] = [elPolen, laColmena, laPradera].map((nivel) => conTextos(nivel, { title: `pantallas.${nivel.id}.titulo.rotulo`, subtitle: `pantallas.${nivel.id}.pista.rotulo` }) as unknown as Level);
+export const abejaLevels: Level[] = [elPolen, laColmena, laPradera, laMiel, mezclarColores, jardinDeNoche].map((nivel) => conTextos(nivel, { title: `pantallas.${nivel.id}.titulo.rotulo`, subtitle: `pantallas.${nivel.id}.pista.rotulo` }) as unknown as Level);

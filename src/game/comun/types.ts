@@ -21,7 +21,7 @@ export type Platform = Rect & {
 
 /** Las islas de transformaciones (`niveles/islas.ts`). */
 export type IslaId = "ratoncita" | "dragoncita" | "abeja" | "pinguina" | "final";
-export type LetreroIsla = "escondete" | "roe" | "roeYEscondete" | "sube" | "salta" | "sopla" | "enciende" | "espera" | "llama" | "polen" | "lleva" | "vuela" | "vuelve" | "tirate" | "pulsa" | "hondo" | "rompe" | "cae" | "debajo" | "cuerda" | "campana" | "duerme" | "entra" | "llaves" | "tripa" | "nido" | "ballena" | "chorro";
+export type LetreroIsla = "escondete" | "roe" | "roeYEscondete" | "sube" | "salta" | "sopla" | "enciende" | "espera" | "llama" | "polen" | "lleva" | "vuela" | "vuelve" | "tirate" | "pulsa" | "hondo" | "rompe" | "cae" | "debajo" | "cuerda" | "campana" | "duerme" | "entra" | "llaves" | "tripa" | "nido" | "ballena" | "chorro" | "trepa" | "techo" | "pared" | "vuelaMiel" | "mezcla" | "dosColores" | "luces" | "flores";
 /** Un tobogán de hielo, de arriba abajo: lomas suaves entre punto y punto. Con `rampa`, el último trozo la lanza hacia arriba a esa velocidad. */
 export type Tobogan = { puntos: [number, number][]; rampa?: number };
 /** Lo que estrena una pantalla nueva de las islas (`partida/extra/`). */
@@ -32,18 +32,26 @@ export type ExtraDeIsla =
   | { tipo: "ratoneras"; puertas: { x: number; y: number; par: number }[]; llaves: { x: number; y: number }[] }
   | { tipo: "tobogan"; toboganes: Tobogan[]; munecos: { x: number; y: number }[] }
   | { tipo: "crias"; crias: { x: number; y: number }[]; nido: { x: number; y: number } }
-  | { tipo: "ballena"; x: number; /** Los trozos de mar por los que nada, separados por muros. */ tramos: [number, number][] };
+  | { tipo: "ballena"; x: number; /** Los trozos de mar por los que nada, separados por muros. */ tramos: [number, number][] }
+  | { tipo: "miel"; tiras: TiraMiel[] }
+  | { tipo: "noche"; luciernagas: { x: number; y: number }[]; flores: FlorDeLuz[] };
+/** Una tira de miel que pega, pegada a una cara de un panal: `izquierda` y `derecha` bajan desde `x`, `y`; la del `techo` va hacia la derecha. */
+export type TiraMiel = { x: number; y: number; largo: number; cara: "izquierda" | "derecha" | "techo"; /** Arriba del todo se sube encima del panal. */ cima?: boolean };
+/** Una flor de luz del jardín de noche: con `pide` luciérnagas se enciende para siempre y salen sus escalones. */
+export type FlorDeLuz = { x: number; y: number; pide: number; escalones: Rect[] };
 /** Globo de la isla de la dragoncita: la cesta fría está en `x`, `y`; con calor va a `hasta` y vuelve a `baja` píxeles por segundo. */
 export type GloboIsla = { x: number; y: number; hasta: { x: number; y: number }; baja?: number; /** Se calienta también de lejos: lleva un aro dorado, como los braseros. */ lejos?: boolean };
 /** Brasero de esa isla: una llama lo enciende y su reja se abre para siempre. */
 export type BraseroIsla = { x: number; y: number; pie: number; reja?: Rect };
 
 export type ColorPolen = "rosa" | "azul" | "amarillo";
+/** Lo que sale al juntar dos pólenes distintos en un cuenco. */
+export type ColorMezcla = "verde" | "naranja" | "morado";
 /** Una flor con polen de la isla de la abeja, con el pie en `x`, `y`. No se gasta. */
 export type PolenIsla = { x: number; y: number; color: ColorPolen };
 /** Un capullo de esa isla: con polen de su color se abre para siempre y pone `caja` (o, si es un seto, lo quita). */
-export type FlorIsla = { x: number; y: number; color: ColorPolen; da: "escalon" | "muelle" | "puente" | "seto"; caja: Rect };
-export type JardinIsla = { polenes: PolenIsla[]; flores: FlorIsla[]; /** Paredes de panal: no se atraviesan. */ panales: Rect[] };
+export type FlorIsla = { x: number; y: number; color: ColorPolen | ColorMezcla; da: "escalon" | "muelle" | "puente" | "seto"; caja: Rect };
+export type JardinIsla = { polenes: PolenIsla[]; flores: FlorIsla[]; /** Paredes de panal: no se atraviesan. */ panales: Rect[]; /** Flores cuenco donde se mezclan dos pólenes. */ cuencos?: { x: number; y: number }[] };
 
 /** El mar de la isla de la pingüina: todo es agua por debajo de `y` menos el hielo, el `fondo` y los hielos `finos`, que se rompen de un golpe. */
 export type MarIsla = { y: number; hielos: Rect[]; finos: Rect[]; fondo: Rect[]; /** Los finos empiezan rotos: los hiela la foca. */ abiertos?: boolean; /** Tanques de la torre: si los hay, solo ellos tienen agua. */ lagos?: Rect[]; /** Empujan a los lados por segundo; más de 300 no se remonta. */ corrientes?: (Rect & { empuja: number })[] };

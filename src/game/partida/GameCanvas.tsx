@@ -1219,7 +1219,7 @@ export function GameCanvas({ level, hud, running, onLoseLife, onComplete, onBoss
           drawSticker(context, x, y + bob, Math.floor(frame / 12) % 2, raster.collectibles, sticker ? level.isla ? getImage(sticker.src) : raster.stickerSheets[level.world] : undefined, sticker?.column);
         }
       });
-      if (extra) pintaExtra?.drawEnMedio(context, extra.estado, { x: cameraX, y: cameraY }, levelAge);
+      if (extra) pintaExtra?.drawEnMedio(context, extra.estado, { x: cameraX, y: cameraY }, levelAge, motionRef.current);
       if (perdido && laminaEncargos) drawEncargo(context, perdido, laminaEncargos, cameraX, frame, motionRef.current);
       enemies.forEach((enemy) => {
         // Halo rojizo en lo que hace daño (issue 325).
@@ -1286,7 +1286,7 @@ export function GameCanvas({ level, hud, running, onLoseLife, onComplete, onBoss
       }
       if (!player.oculta) drawPlayer();
       context.restore();
-      if (extra) pintaExtra?.drawDelante(context, extra.estado, player, { x: cameraX, y: cameraY }, levelAge, motionRef.current);
+      if (extra) pintaExtra?.drawDelante(context, extra.estado, player, { x: cameraX, y: cameraY }, levelAge, motionRef.current, level.isla!.letreros, { x: level.goalX, y: goalSurfaceY });
       isla?.pintarDelante?.(context, cameraX, levelAge);
       // Encima de Noa: las estrellas salen de donde estaba lo recogido, que es donde está ella.
       drawEfectos(context, efectos.lista, cameraX, motionRef.current);

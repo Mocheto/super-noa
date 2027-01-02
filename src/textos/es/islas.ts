@@ -53,5 +53,13 @@ export const islas = {
     nido: { rotulo: "TRAELOS AL NIDO" },
     ballena: { rotulo: "SUBE A LA BALLENA" },
     chorro: { rotulo: "SALTA EN SU LOMO" },
+    trepa: { rotulo: "TREPA POR LA MIEL" },
+    techo: { rotulo: "POR EL TECHO" },
+    pared: { rotulo: "DE PARED EN PARED" },
+    vuelaMiel: { rotulo: "VUELA Y PEGATE" },
+    mezcla: { rotulo: "MEZCLA AQUI" },
+    dosColores: { rotulo: "JUNTA DOS COLORES" },
+    luces: { rotulo: "BUSCA LUCIERNAGAS" },
+    flores: { rotulo: "LLEVALAS A LA FLOR" },
   },
 } as const;

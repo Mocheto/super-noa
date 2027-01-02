@@ -8,26 +8,23 @@ import type { SonidoId } from "./sonidos.ts";
  * Para añadir uno: su entrada aquí con sus letras y palabras, el trazo de sus letras en `trazos.ts` y sus textos en la
  * zona `letras` de ese idioma (el nombre, las sílabas y los sonidos nuevos).
  */
+/** El dibujo de cada palabra en la lámina (`arte.ts`), si no se llama igual. En inglés, los que no están en ella siguen en emoji. */
 const DIBUJOS: Readonly<Record<Idioma, Readonly<Record<string, string>>>> = {
-  es: {
-    abeja: "🐝", erizo: "🦔", iguana: "🦎", oso: "🐻", uva: "🍇", seta: "🍄", lobo: "🐺",
-    mar: "🌊", pez: "🐟", pulpo: "🐙", lancha: "🚤", sirena: "🧜‍♀️", sol: "☀️",
-    gato: "🐱", pato: "🦆", zapato: "👞", rana: "🐸", campana: "🔔", manzana: "🍎", caracol: "🐌", girasol: "🌻",
-    leon: "🦁", raton: "🐭", camion: "🚚", oveja: "🐑", oreja: "👂", fresa: "🍓", princesa: "👸",
-    noa: "👧", naranja: "🍊", tomate: "🍅", tortuga: "🐢", rosa: "🌹", flor: "🌸", cometa: "☄️", cohete: "🚀", dragon: "🐉", dado: "🎲", globo: "🎈", gota: "💧", luna: "🌙", nube: "☁️", barco: "⛵", ballena: "🐳", bandera: "🏴‍☠️", joya: "💎", jarra: "🏺", jirafa: "🦒", llave: "🔑", lluvia: "🌧️", isla: "🏝️", loro: "🦜", dino: "🦖", volcan: "🌋", vaca: "🐮", huevo: "🥚", hueso: "🦴", hoja: "🍃", zorro: "🦊", chocolate: "🍫",
-  },
+  es: {},
   ca: {
-    abella: "🐝", arbre: "🌳", esquirol: "🐿️", iguana: "🦎", os: "🐻", ulleres: "👓", bolet: "🍄", llop: "🐺", flor: "🌸",
-    mar: "🌊", peix: "🐟", pop: "🐙", tortuga: "🐢", tauro: "🦈", sirena: "🧜‍♀️", sol: "☀️",
-    cargol: "🐌", lleo: "🦁", camio: "🚚", melo: "🍈", ovella: "🐑", orella: "👂", granota: "🐸", pilota: "⚽",
-    sabata: "👞", patata: "🥔", maduixa: "🍓", bruixa: "🧙‍♀️", cavall: "🐴", gall: "🐓",
-    noa: "👧", nas: "👃", rosa: "🌹", rei: "🤴", formiga: "🐜", fulla: "🍃", gat: "🐱", gos: "🐶", cometa: "☄️", coet: "🚀", cor: "❤️", drac: "🐉", dau: "🎲", lupa: "🔍", globus: "🎈", nuvol: "☁️", lluna: "🌙", barca: "⛵", balena: "🐳", bandera: "🏴‍☠️", joia: "💎", joguina: "🧸", lloro: "🦜", llum: "💡", illa: "🏝️", mapa: "🗺️", clau: "🔑", dino: "🦖", volca: "🌋", vaca: "🐮", helicopter: "🚁", hipopotam: "🦛", zebra: "🦓", xocolata: "🍫", xai: "🐑", ou: "🥚",
+    abella: "abeja", arbre: "arbol", esquirol: "ardilla", os: "oso", ulleres: "gafas", bolet: "seta", llop: "lobo", peix: "pez",
+    pop: "pulpo", tauro: "tiburon", cargol: "caracol", lleo: "leon", camio: "camion", melo: "melon", ovella: "oveja", orella: "oreja",
+    granota: "rana", pilota: "pelota", sabata: "zapato", maduixa: "fresa", bruixa: "bruja", cavall: "caballo", gall: "gallo", nas: "nariz",
+    rei: "rey", formiga: "hormiga", fulla: "hoja", gat: "gato", gos: "perro", coet: "cohete", cor: "corazon", drac: "dragon",
+    dau: "dado", globus: "globo", nuvol: "nube", lluna: "luna", barca: "barco", balena: "ballena", joia: "joya", joguina: "peluche",
+    lloro: "loro", llum: "bombilla", illa: "isla", clau: "llave", volca: "volcan", helicopter: "helicoptero", hipopotam: "hipopotamo", zebra: "cebra",
+    xocolata: "chocolate", xai: "oveja", ou: "huevo",
   },
   en: {
-    ant: "🐜", egg: "🥚", iguana: "🦎", otter: "🦦", umbrella: "☂️", fox: "🦊", frog: "🐸", nut: "🌰",
-    map: "🗺️", mermaid: "🧜‍♀️", penguin: "🐧", lobster: "🦞", sun: "☀️", star: "⭐", crab: "🦀", fish: "🐟",
-    cat: "🐱", hat: "🎩", bat: "🦇", dog: "🐶", box: "📦", bee: "🐝", tree: "🌳", key: "🔑", moon: "🌙", spoon: "🥄",
-    car: "🚗", snake: "🐍", cake: "🎂", bear: "🐻", chair: "🪑", pear: "🍐",
+    ant: "hormiga", egg: "huevo", otter: "🦦", umbrella: "☂️", fox: "zorro", frog: "rana", nut: "🌰", map: "mapa",
+    mermaid: "sirena", penguin: "🐧", lobster: "🦞", sun: "sol", star: "⭐", crab: "🦀", fish: "pez", cat: "gato",
+    hat: "🎩", bat: "🦇", dog: "perro", box: "caja", bee: "abeja", tree: "arbol", key: "llave", moon: "luna",
+    spoon: "🥄", car: "🚗", snake: "🐍", cake: "🎂", bear: "oso", chair: "🪑", pear: "🍐",
   },
 };
 export type PalabraId = string;
@@ -44,8 +41,8 @@ export type Libro = { id: LibroId; idioma: Idioma; tapa: string; color: string; 
 
 /** Las tapas, en el orden de la balda. */
 const TAPAS: readonly Pick<Libro, "id" | "tapa" | "color">[] = [
-  { id: "bosque", tapa: "🌳", color: "#5fae4b" }, { id: "mar", tapa: "🌊", color: "#3aa4d8" }, { id: "jardin", tapa: "🌷", color: "#d9668f" },
-  { id: "cielo", tapa: "☁️", color: "#7c83d6" }, { id: "piratas", tapa: "🏴‍☠️", color: "#a8643a" }, { id: "dinos", tapa: "🦕", color: "#3f9c86" },
+  { id: "bosque", tapa: "arbol", color: "#5fae4b" }, { id: "mar", tapa: "mar", color: "#3aa4d8" }, { id: "jardin", tapa: "flor", color: "#d9668f" },
+  { id: "cielo", tapa: "nube", color: "#7c83d6" }, { id: "piratas", tapa: "bandera", color: "#a8643a" }, { id: "dinos", tapa: "dino", color: "#3f9c86" },
 ];
 type Contenido = Readonly<Partial<Record<LibroId, Pick<Libro, "letras" | "palabras">>>>;
 const libros = (idioma: Idioma, contenido: Contenido): readonly Libro[] => TAPAS.flatMap((tapa) => {
@@ -80,23 +77,23 @@ export const LIBROS: Readonly<Record<Idioma, readonly Libro[]>> = {
 /** Los que se ven cerrados en la balda: los que ese idioma aún no tiene. */
 export const librosPronto = (idioma: Idioma) => TAPAS.filter(({ id }) => !LIBROS[idioma].some((libro) => libro.id === id));
 
-/** La historia de cada libro: el dibujo de cada frase, que es el sonido `cuento-<libro>-<n>`. */
+/** La historia de cada libro: los dibujos de cada frase, que es el sonido `cuento-<libro>-<n>`. */
 export const CUENTOS: Readonly<Record<Idioma, Readonly<Partial<Record<LibroId, readonly string[]>>>>> = {
   es: {
-    bosque: ["👧 🐻", "🐻 🍇", "🐺 🍄", "👧 🐻 🐺"],
-    mar: ["🧜‍♀️ ❓", "🚤 ❌", "🐙 🐟", "🧜‍♀️ 🐟 🐙 ☀️"],
-    jardin: ["🐸 🍓", "🐢 🍅", "👧 🍊", "👧 🐸 🐢 ☀️"],
-    cielo: ["👧 🚀", "🚀 🌙", "🌙 🐉", "🐉 🎈 👧"],
-    piratas: ["⛵ 🏝️", "🦜 🔑", "🔑 📦", "💎 ✨"],
-    dinos: ["🥚 🍃", "🥚 💫", "🐣 🦖", "🦖 🍫"],
+    bosque: ["noa oso", "oso uva", "lobo seta", "noa oso lobo"],
+    mar: ["sirena lupa", "sirena lancha", "pulpo pez", "sirena pez pulpo sol"],
+    jardin: ["rana fresa", "tortuga tomate", "noa naranja", "noa rana tortuga sol"],
+    cielo: ["noa cohete", "cohete luna", "luna dragon", "dragon globo noa"],
+    piratas: ["barco isla", "loro llave", "llave caja", "caja joya"],
+    dinos: ["huevo hoja", "huevo", "pollito dino", "dino chocolate"],
   },
   ca: {
-    bosque: ["👧 🐻", "🐻 🌸", "🐺 🍄", "👧 🐻 🐺"],
-    mar: ["🧜‍♀️ ❓", "🐢 ❌", "🐙 🐟", "🧜‍♀️ 🐟 🐙 ☀️"],
-    jardin: ["🐱 🐸", "🐸 🌹", "🌹 🐶", "👧 😄 🐱 🐸 🐶"],
-    cielo: ["👧 🚀", "🚀 🌙", "🌙 🐉", "🐉 🎈 👧"],
-    piratas: ["⛵ 🏝️", "🦜 🔑", "🔑 📦", "💎 ✨"],
-    dinos: ["🥚 🌋", "🥚 💫", "🐣 🦖", "🦖 🍫"],
+    bosque: ["noa oso", "oso flor", "lobo seta", "noa oso lobo"],
+    mar: ["sirena lupa", "sirena tortuga", "pulpo pez", "sirena pez pulpo sol"],
+    jardin: ["gato rana", "rana rosa", "rosa perro", "noa gato rana perro"],
+    cielo: ["noa cohete", "cohete luna", "luna dragon", "dragon globo noa"],
+    piratas: ["barco isla", "loro llave", "llave caja", "caja joya"],
+    dinos: ["huevo volcan", "huevo", "pollito dino", "dino chocolate"],
   },
   en: {},
 };
@@ -120,7 +117,7 @@ export const LETRAS_JUNTAS: Readonly<Record<Idioma, RegExp>> = {
 export const sinTilde = (texto: string) => texto.toLowerCase().normalize("NFD").replace(/[\u0300\u0301\u0308]/g, "").normalize();
 
 // Lo de aquí abajo lee los textos del idioma puesto (`ponerIdiomaDeLetras`).
-export const dibujoDe = (palabra: PalabraId): string => DIBUJOS[idiomaDeLetras()][palabra];
+export const dibujoDe = (palabra: PalabraId): string => DIBUJOS[idiomaDeLetras()][palabra] ?? palabra;
 export const silabasDe = (palabra: PalabraId) => tClave(`letras.palabras.${palabra}.silabas`).split(" ");
 export const escrita = (palabra: PalabraId) => tClave(`letras.sonidos.${sonidoDePalabra(palabra)}.rotulo`);
 /** La palabra en letras, con las dobles juntas: «LL A V E». */

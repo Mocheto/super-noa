@@ -5,8 +5,10 @@
 export const sonidos = {
   titulo: "Los sonidos de las letras",
   explicacion: "Toca una letra para oírla con la voz de esta tableta. Si suena bien, márcala. Si no, prueba a escribirla de otra forma o grábala tú.",
+  idioma: "Idioma",
+  idiomas: { es: "castellano", ca: "catalán", en: "inglés" },
   voz: "Voz de esta tableta: {nombre} ({idioma})",
-  sinVoz: "Esta tableta no tiene ninguna voz en español. Se puede instalar en sus ajustes de texto a voz.",
+  sinVoz: "Esta tableta no tiene ninguna voz en {idioma}. Se puede instalar en sus ajustes de texto a voz.",
   sinSintesis: "Este navegador no sabe leer en voz alta. Abre la página con Chrome o Safari.",
   avance: "{bien} bien, {cambiar} por cambiar, {quedan} sin marcar",
   grupos: {

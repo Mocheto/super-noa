@@ -2,9 +2,9 @@ import type { Page } from "@playwright/test";
 import { boton, expect, irAlMapa, test } from "./comun.ts";
 
 /** Toca respuestas hasta acertar, ronda a ronda, como haría quien no sabe leer. */
-async function acabarJuego(page: Page, juego: string) {
+async function acabarJuego(page: Page, juego: string, textos = { bien: "¡MUY BIEN!", sigue: "SIGUE", hecho: "hecho" }) {
   await boton(page, juego).click();
-  const bien = page.getByRole("heading", { name: "¡MUY BIEN!" });
+  const bien = page.getByRole("heading", { name: textos.bien });
   await expect(async () => {
     if (await bien.isVisible()) return;
     // Sin esperar a que esté quieta: la buena late tras dos fallos.
@@ -13,8 +13,24 @@ async function acabarJuego(page: Page, juego: string) {
   }).toPass({ timeout: 40_000, intervals: [100] });
   // La ventana no acepta toques en su primer medio segundo.
   await page.waitForTimeout(600);
-  await boton(page, "SIGUE").click();
-  await expect(boton(page, `${juego.replace("?", "\\?")}: hecho`)).toBeVisible();
+  await boton(page, textos.sigue).click();
+  await expect(boton(page, `${juego.replace("?", "\\?")}: ${textos.hecho}`)).toBeVisible();
+}
+
+/** Gira todas las parejas posibles hasta acabar los tableros. */
+async function juntarParejas(page: Page) {
+  const tablero = () => page.locator(".letras-ronda:not([inert]) .letras-carta");
+  for (let ronda = 0; ronda < 2; ronda++) {
+    await expect(page.locator(".letras-ronda:not([inert]) .letras-carta.is-tapada").first()).toBeVisible();
+    const total = await tablero().count();
+    for (let a = 0; a < total; a++) for (let b = a + 1; b < total; b++) {
+      if (await page.locator(".letras-ronda[inert]").count()) break;
+      if (await page.locator(".letras-carta.is-hallada").and(tablero().nth(a).or(tablero().nth(b))).count()) continue;
+      for (const n of [a, b]) await tablero().nth(n).evaluate((nodo: HTMLElement) => nodo.click(), undefined, { timeout: 300 }).catch(() => {});
+    }
+    await expect(page.locator(".letras-carta:not(.is-hallada)")).toHaveCount(0);
+    if (ronda === 0) await expect(page.locator(".letras-ronda:not([inert]) .letras-carta.is-tapada").first()).toBeVisible({ timeout: 10_000 });
+  }
 }
 
 test("los libros de letras: elegir, juntar y trazar, y conservar las estrellas", async ({ page }) => {
@@ -65,5 +81,37 @@ test("los libros de letras: elegir, juntar y trazar, y conservar las estrellas",
   await expect.poll(async () => (await dicho()).slice(antes)).toEqual(["a", "e"]);
   await boton(page, "Volver al libro").click();
   await boton(page, "VUELVE").click();
-  await expect(boton(page, "Libro BOSQUE: 2 de 7 juegos hechos")).toBeVisible();
+  await expect(boton(page, "Libro BOSQUE: 2 de 10 juegos hechos")).toBeVisible();
+});
+
+test("los libros en catalán: juegos nuevos, su voz y sus estrellas aparte", async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem("super-noa-muted", "false");
+    const dicho: string[] = [];
+    Object.assign(window, { dicho });
+    Object.defineProperty(window, "speechSynthesis", { value: Object.assign(new EventTarget(), {
+      getVoices: () => [], cancel: () => {}, speak: (frase: SpeechSynthesisUtterance) => { dicho.push(`${frase.lang} ${frase.text}`); setTimeout(() => frase.onend?.(new Event("end") as SpeechSynthesisEvent), 10); },
+    }) });
+  });
+  const dicho = () => page.evaluate(() => (window as unknown as { dicho: string[] }).dicho);
+  await irAlMapa(page, "?funciones=letras");
+  await boton(page, "LETRAS").click();
+  await boton(page, "Català").click();
+  await expect.poll(dicho).toContain("ca-ES Tria un llibre.");
+  await boton(page, "Llibre BOSC").click();
+  await boton(page, "PARELLES").click();
+  await juntarParejas(page);
+  await expect(page.getByRole("heading", { name: "MOLT BE!" })).toBeVisible({ timeout: 10_000 });
+  await page.waitForTimeout(600);
+  await boton(page, "SEGUEIX").click();
+  for (const juego of ["GRANOTES QUE RIMEN", "LLETRA A LLETRA"]) await acabarJuego(page, juego, { bien: "MOLT BE!", sigue: "SEGUEIX", hecho: "fet" });
+  await boton(page, "TORNA").click();
+  await expect(boton(page, "Llibre BOSC: 3 de 10 jocs fets")).toBeVisible();
+  await boton(page, "Castellano").click();
+  await expect(boton(page, "Libro BOSQUE: 0 de 10 juegos hechos")).toBeVisible();
+  // El idioma elegido se recuerda.
+  await boton(page, "English").click();
+  await boton(page, "BACK").click();
+  await boton(page, "LETRAS").click();
+  await expect(boton(page, "FOREST book: 0 of 10 games done")).toBeVisible();
 });

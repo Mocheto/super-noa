@@ -99,6 +99,15 @@ export const GRABADOS: Readonly<Record<Idioma, Grabaciones>> = {
     "sonido-ch": "./assets/audio/letras/sonido-ch.mp3",
     "sonido-ll": "./assets/audio/letras/sonido-ll.mp3",
   },
-  ca: { ...COMUNES, "guia-mar": "./assets/audio/letras/ca/guia-mar.mp3" },
+  ca: {
+    ...COMUNES,
+    "sonido-p": "./assets/audio/letras/ca/sonido-p.mp3",
+    "sonido-j": "./assets/audio/letras/ca/sonido-j.mp3",
+    "sonido-v": "./assets/audio/letras/ca/sonido-v.mp3",
+    "sonido-h": "./assets/audio/letras/ca/sonido-h.mp3",
+    "sonido-z": "./assets/audio/letras/ca/sonido-z.mp3",
+    "sonido-x": "./assets/audio/letras/ca/sonido-x.mp3",
+    "guia-mar": "./assets/audio/letras/ca/guia-mar.mp3",
+  },
   en: {},
 };

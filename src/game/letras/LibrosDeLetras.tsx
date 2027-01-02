@@ -1,12 +1,14 @@
 import "../../textos/zonas/letras";
-import { useEffect, useState, type CSSProperties } from "react";
+import { useEffect, useState, useSyncExternalStore, type CSSProperties } from "react";
 import { t, tClave } from "../../textos/index.ts";
 import { Boton, Pictograma, Texto } from "../../textos/Texto";
+import { IDIOMAS, idiomaDeLetras, ponerIdiomaDeLetras, type Idioma } from "../../textos/zonas/letras";
 import { Ventana } from "../interfaz/Ventana";
 import type { SoundKind } from "../partida/GameCanvas";
+import { readStorage, writeStorage } from "../progreso/storage";
 import { JuegoDeLetras } from "./JuegoDeLetras";
 import { JUEGOS, JUEGOS_COMUNES, LIBROS, LIBROS_PRONTO, marcaDe, type JuegoId, type Libro } from "./libros";
-import { callar, decir } from "./voz";
+import { alCambiarLasVoces, callar, decir, faltaVoz } from "./voz";
 import "./letras.css";
 
 type Props = {
@@ -18,10 +20,17 @@ type Props = {
   onVolver: () => void;
 };
 
-const DIBUJO_DE_JUEGO: Readonly<Record<JuegoId, string>> = { trazar: "✏️", suena: "👂", empieza: "🔎", juntar: "🧩", lee: "📖", inicial: "🔤", perdido: "👻" };
+const DIBUJO_DE_JUEGO: Readonly<Record<JuegoId, string>> = { trazar: "✏️", suena: "👂", empieza: "🔎", juntar: "🧩", lee: "📖", inicial: "🔤", perdido: "👻", rimas: "🐸", parejas: "🃏", corral: "🧱" };
+const CLAVE_IDIOMA = "super-noa-letras-idioma";
 
 /** La balda de los libros de letras; dentro de cada uno, sus juegos, en el orden que Noa quiera. */
 export function LibrosDeLetras({ hechos, muted, playSound, onHecho, onVolver }: Props) {
+  const [idioma, setIdioma] = useState<Idioma>(() => {
+    const guardado = readStorage(CLAVE_IDIOMA);
+    ponerIdiomaDeLetras(IDIOMAS.find((uno) => uno === guardado) ?? "es");
+    return idiomaDeLetras();
+  });
+  const sinVoz = useSyncExternalStore(alCambiarLasVoces, faltaVoz);
   const [libro, setLibro] = useState<Libro | null>(null);
   const [juego, setJuego] = useState<JuegoId | null>(null);
   /** Cada partida nueva baraja otra vez. */
@@ -34,7 +43,13 @@ export function LibrosDeLetras({ hechos, muted, playSound, onHecho, onVolver }: 
     if (muted || !enLaBalda) return;
     const espera = window.setTimeout(() => void decir("guia-balda"), 350);
     return () => window.clearTimeout(espera);
-  }, [enLaBalda, muted]);
+  }, [enLaBalda, idioma, muted]);
+  const cambiarIdioma = (nuevo: Idioma) => {
+    callar();
+    ponerIdiomaDeLetras(nuevo);
+    writeStorage(CLAVE_IDIOMA, nuevo);
+    setIdioma(nuevo);
+  };
   const abrir = (este: Libro) => {
     setLibro(este);
     if (!muted) void decir([`guia-${este.id}`, "guia-libro"]);
@@ -45,12 +60,12 @@ export function LibrosDeLetras({ hechos, muted, playSound, onHecho, onVolver }: 
   const acabar = () => {
     if (!libro || !juego) return;
     playSound("goal");
-    onHecho(marcaDe(libro.id, juego));
+    onHecho(marcaDe(libro, juego));
     setAcabado(true);
     if (!muted) void decir("guia-premio", 500);
   };
 
-  if (libro && juego) return <section className="letras" style={{ "--libro": libro.color } as CSSProperties}>
+  if (libro && juego) return <section lang={idioma} className="letras" style={{ "--libro": libro.color } as CSSProperties}>
     <JuegoDeLetras key={vuelta} libro={libro} juego={juego} muted={muted} playSound={playSound} onAcabar={acabar} onSalir={alLibro} />
     {acabado && <Ventana id="letras-bien" titulo="letras.partida.bien.rotulo" celebracion esperaMs={500} onClose={alLibro}
       botones={<><Boton clave="letras.partida.repite.rotulo" onClick={() => jugar(juego)} /><Boton tipo="seguir" clave="letras.partida.sigue.rotulo" data-gamepad-default onClick={alLibro} /></>}>
@@ -59,10 +74,10 @@ export function LibrosDeLetras({ hechos, muted, playSound, onHecho, onVolver }: 
     </Ventana>}
   </section>;
 
-  const hecho = (en: Libro, cual: JuegoId) => hechos.includes(marcaDe(en.id, cual));
+  const hecho = (en: Libro, cual: JuegoId) => hechos.includes(marcaDe(en, cual));
   if (libro) {
     const siguiente = JUEGOS.find((cual) => !hecho(libro, cual)) ?? JUEGOS[0];
-    return <section className="letras" style={{ "--libro": libro.color } as CSSProperties}>
+    return <section lang={idioma} className="letras" style={{ "--libro": libro.color } as CSSProperties}>
       <h2 className="letras-cartel texto-noa titulo"><span aria-hidden="true">{libro.tapa}</span><Texto clave={`letras.libros.${libro.id}.rotulo`} /></h2>
       <div className="letras-pagina">
         {JUEGOS.map((cual) => <button key={cual} type="button" data-gamepad-default={cual === siguiente || undefined}
@@ -77,10 +92,14 @@ export function LibrosDeLetras({ hechos, muted, playSound, onHecho, onVolver }: 
     </section>;
   }
 
-  return <section className="letras" aria-label={t("letras.libros.titulo.oculto")}>
+  return <section lang={idioma} className="letras" aria-label={t("letras.libros.titulo.oculto")}>
     <h2 className="letras-cartel texto-noa titulo"><Texto clave="letras.libros.titulo.rotulo" /></h2>
+    <div className="letras-idiomas" role="group" aria-label={t("letras.idiomas.elige.oculto")}>
+      {IDIOMAS.map((uno) => <button key={uno} type="button" lang={uno} className="letras-idioma texto-noa" aria-pressed={uno === idioma} onClick={() => cambiarIdioma(uno)}>{t(`letras.idiomas.${uno}`)}</button>)}
+    </div>
+    {sinVoz && <p className="letras-sin-voz juntos">{t("letras.idiomas.sinVoz.juntos")}</p>}
     <div className="letras-balda">
-      {LIBROS.map((este, puesto) => {
+      {LIBROS[idioma].map((este, puesto) => {
         const n = JUEGOS.filter((cual) => hecho(este, cual)).length;
         const nombre = tClave(`letras.libros.${este.id}.rotulo`);
         return <button key={este.id} type="button" className="letras-tapa texto-noa" style={{ "--libro": este.color } as CSSProperties} data-gamepad-default={puesto === 0 || undefined}

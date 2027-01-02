@@ -1,9 +1,10 @@
 import "../../textos/zonas/letras";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { puntos, t, tClave } from "../../textos/index.ts";
-import { BotonControl, Texto } from "../../textos/Texto";
+import { BotonControl, Pictograma, Texto } from "../../textos/Texto";
 import type { SoundKind } from "../partida/GameCanvas";
-import { dibujoDe, escrita, silabasDe, sonidoDeLetra, sonidoDePalabra, sonidoDeSilaba, type JuegoId, type Libro } from "./libros";
+import { Escrito } from "./Escrito";
+import { dibujoDe, empiezaPor, escrita, sonidoAlDeletrear, sonidoDeLetra, sonidoDePalabra, sonidoDeSilaba, type JuegoId, type Libro } from "./libros";
 import { rondasDe, type Opcion, type Ronda } from "./rondas";
 import type { SonidoId } from "./sonidos";
 import { TrazarLetra } from "./TrazarLetra";
@@ -67,6 +68,7 @@ export function JuegoDeLetras({ libro, juego, muted, playSound, onAcabar, onSali
     <div key={puesto} className={`letras-ronda${bien ? " is-bien" : ""}`} inert={bien}>
       {ronda.tipo === "trazar" ? <TrazarLetra letra={ronda.letra} guia={ronda.guia} playSound={playSound} onFalta={() => decirAlgo("guia-falta")} onFuera={() => decirAlgo("guia-fuera", ronda.voz)} onBien={() => comun.onBien(ronda.voz)} />
         : ronda.tipo === "juntar" ? <Juntar ronda={ronda} {...comun} />
+          : ronda.tipo === "parejas" ? <Parejas ronda={ronda} {...comun} />
           : <Elegir ronda={ronda} bien={bien} onOir={() => void decir(ronda.voz!)} {...comun} />}
     </div>
   </div>;
@@ -88,9 +90,9 @@ function Elegir({ ronda, bien, decirAlgo, playSound, onBien, onOir }: PropsRonda
       {Object.keys(muestra).length === 0 && <BotonControl className="letras-altavoz" pictograma="sonido" etiqueta="letras.partida.oir.oculto" onClick={onOir} />}
       {muestra.dibujo && <span className="letras-dibujo" role="img" aria-label={bien ? escrita(muestra.dibujo) : undefined} aria-hidden={!bien}>{dibujoDe(muestra.dibujo)}</span>}
       {muestra.letra && <span className="letras-grande">{rotuloDeLetra(muestra.letra)}</span>}
-      {muestra.escrita && <span className="letras-palabra">{[...escrita(muestra.escrita)].map((letra, n) => n === muestra.falta && !bien ? <i key={n} className="letras-hueco" /> : <span key={n} className={n === muestra.falta ? "is-hallada" : undefined}>{letra}</span>)}</span>}
+      {muestra.escrita && <span className="letras-palabra">{[...escrita(muestra.escrita)].map((letra, n) => n === muestra.falta && !bien ? <i key={n} className="letras-hueco" /> : <span key={n} className={n === muestra.falta ? "is-hallada" : undefined}><Escrito texto={letra} /></span>)}</span>}
     </div>
-    <div className="letras-opciones">
+    <div className={`letras-opciones${ronda.ranas ? " is-charca" : ""}`}>
       {opciones.map((opcion, n) => <button key={n} type="button" disabled={fallos.includes(n)} data-gamepad-default={n === 0 || undefined}
         className={`letras-opcion texto-noa${n === buena && (bien || fallos.length >= FALLOS_CON_AYUDA) ? " is-buena" : ""}`}
         aria-label={nombreDe(opcion)} onClick={() => tocar(n)}>{"letra" in opcion ? rotuloDeLetra(opcion.letra) : <span className="letras-dibujo">{dibujoDe(opcion.palabra)}</span>}</button>)}
@@ -99,25 +101,79 @@ function Elegir({ ronda, bien, decirAlgo, playSound, onBien, onOir }: PropsRonda
 }
 
 function Juntar({ ronda, decirAlgo, playSound, onBien }: PropsRonda<"juntar">) {
-  const enOrden = silabasDe(ronda.palabra);
+  const { enOrden, trozos } = ronda;
+  const sonidoDelTrozo = ronda.de === "letras" ? sonidoAlDeletrear : sonidoDeSilaba;
   const [puestas, setPuestas] = useState<readonly number[]>([]);
   const [mal, setMal] = useState<number | null>(null);
+  /** Seguidos en la misma casilla. */
+  const [fallos, setFallos] = useState(0);
+  const toca = trozos.findIndex((trozo, n) => trozo === enOrden[puestas.length] && !puestas.includes(n));
   const tocar = (n: number) => {
-    const silaba = ronda.trozos[n];
-    if (silaba !== enOrden[puestas.length]) { setMal(n); playSound("stomp"); decirAlgo(sonidoDeSilaba(silaba), "guia-otra-vez"); return; }
+    const trozo = trozos[n];
+    if (trozo !== enOrden[puestas.length]) {
+      setMal(n);
+      setFallos(fallos + 1);
+      playSound("stomp");
+      decirAlgo(sonidoDelTrozo(trozo), fallos + 1 >= FALLOS_CON_AYUDA ? "guia-brilla" : "guia-otra-vez");
+      return;
+    }
     setMal(null);
+    setFallos(0);
     setPuestas([...puestas, n]);
-    if (puestas.length + 1 < enOrden.length) { decirAlgo(sonidoDeSilaba(silaba)); return; }
-    onBien(sonidoDeSilaba(silaba), sonidoDePalabra(ronda.palabra));
+    if (puestas.length + 1 < enOrden.length) { decirAlgo(sonidoDelTrozo(trozo)); return; }
+    onBien(sonidoDelTrozo(trozo), sonidoDePalabra(ronda.palabra));
   };
   return <>
     <div className="letras-muestra texto-noa">
       <span className="letras-dibujo" aria-hidden="true">{dibujoDe(ronda.palabra)}</span>
-      <span className="letras-palabra">{enOrden.map((silaba, n) => <span key={n} className="letras-casilla">{n < puestas.length ? silaba : <span className="letras-casilla-vacia">{silaba}</span>}</span>)}</span>
+      <span className="letras-palabra">{enOrden.map((trozo, n) => <span key={n} className="letras-casilla"><span className={n < puestas.length ? undefined : "letras-casilla-vacia"}><Escrito texto={trozo} /></span></span>)}</span>
     </div>
-    <div className="letras-opciones">
-      {ronda.trozos.map((silaba, n) => <button key={n} type="button" disabled={puestas.includes(n)} data-gamepad-default={n === 0 || undefined}
-        className={`letras-opcion texto-noa${mal === n ? " is-mal" : ""}`} onAnimationEnd={() => setMal(null)} onClick={() => tocar(n)}>{silaba}</button>)}
+    <div className={`letras-opciones${trozos.length > 3 ? " son-muchas" : ""}`}>
+      {trozos.map((trozo, n) => <button key={n} type="button" disabled={puestas.includes(n)} data-gamepad-default={n === 0 || undefined}
+        className={`letras-opcion texto-noa${mal === n ? " is-mal" : ""}${fallos >= FALLOS_CON_AYUDA && n === toca ? " is-buena" : ""}`} onAnimationEnd={() => setMal(null)} aria-label={trozo} onClick={() => tocar(n)}><span><Escrito texto={trozo} /></span></button>)}
     </div>
   </>;
+}
+
+/** Lo que se quedan a la vista dos cartas que no van juntas. */
+const SE_TAPAN_MS = 1500;
+const inicialDe = (carta: Opcion) => "letra" in carta ? carta.letra : empiezaPor(carta.palabra);
+
+/** Girar cartas de dos en dos hasta juntar cada letra con su dibujo. Equivocarse solo las vuelve a tapar. */
+function Parejas({ ronda, decirAlgo, playSound, onBien }: PropsRonda<"parejas">) {
+  const { cartas } = ronda;
+  const [giradas, setGiradas] = useState<readonly number[]>([]);
+  const [halladas, setHalladas] = useState<readonly number[]>([]);
+  const espera = useRef(0);
+  useEffect(() => () => window.clearTimeout(espera.current), []);
+  const girar = (n: number) => {
+    if (halladas.includes(n) || (giradas.length === 1 && giradas[0] === n)) return;
+    window.clearTimeout(espera.current);
+    // Con dos a la vista, tocar otra, o una de ellas, no espera a que se tapen.
+    if (giradas.length !== 1) { setGiradas([n]); playSound("yarn"); decirAlgo(sonidoDe(cartas[n])); return; }
+    const dos = [giradas[0], n];
+    if (inicialDe(cartas[dos[0]]) !== inicialDe(cartas[n])) {
+      setGiradas(dos);
+      playSound("yarn");
+      decirAlgo(sonidoDe(cartas[n]));
+      espera.current = window.setTimeout(() => setGiradas([]), SE_TAPAN_MS);
+      return;
+    }
+    setGiradas([]);
+    setHalladas([...halladas, ...dos]);
+    const dicho = dos.map((cual) => cartas[cual]).sort((carta) => "letra" in carta ? -1 : 1).map(sonidoDe);
+    if (halladas.length + 2 === cartas.length) { onBien(...dicho); return; }
+    playSound("yarn");
+    decirAlgo(...dicho);
+  };
+  return <div className={`letras-cartas${cartas.length > 6 ? " de-cuatro" : ""}`}>
+    {cartas.map((carta, n) => {
+      const vista = giradas.includes(n) || halladas.includes(n);
+      return <button key={n} type="button" data-gamepad-default={n === 0 || undefined} aria-disabled={halladas.includes(n) || undefined}
+        className={`letras-opcion letras-carta texto-noa${vista ? "" : " is-tapada"}${halladas.includes(n) ? " is-hallada" : ""}`}
+        aria-label={vista ? nombreDe(carta) : t("letras.partida.carta.oculto", { n: n + 1 })} onClick={() => girar(n)}>
+        {!vista ? <Pictograma nombre="por-descubrir" /> : "letra" in carta ? rotuloDeLetra(carta.letra) : <span className="letras-dibujo">{dibujoDe(carta.palabra)}</span>}
+      </button>;
+    })}
+  </div>;
 }

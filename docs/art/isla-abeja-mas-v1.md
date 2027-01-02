@@ -4,7 +4,9 @@ Dossier del arte de las pantallas B-4 a B-6, del mapa [Más pantallas en la isla
 
 ## Estado
 
-Prompt listo (2-1-2027). Las pantallas ya se juegan con dibujos provisionales, por código.
+Hecho (2-1-2027): la lámina está montada. Se recorta con `uv run --with pillow --with numpy --with scipy python prototypes/tools/isla-abeja-mas-recorte.py CARPETA_ORIGEN`.
+
+El cuenco sale vacío y con cada polen dentro; las mezclas tiñen las flores azul y rosa al cargar (`jardinRendering.ts`).
 
 ## La lámina
 

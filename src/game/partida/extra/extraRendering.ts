@@ -10,8 +10,7 @@ import type { EstadoCaen } from "./caen";
 import { pistaCrias, type EstadoCrias } from "./crias";
 import type { EstadoExtra } from "./extra";
 import { AVISA, type EstadoGato } from "./gato";
-import { ARTE_BALLENA, ARTE_GATO, BALLENA, GATO, pintar, PUERTAS } from "./extraArte";
-import { pintarJardin } from "../jardinRendering";
+import { ARTE_BALLENA, ARTE_GATO, ARTE_MIEL, BALLENA, GATO, MIEL, pintar, PUERTAS } from "./extraArte";
 import type { EstadoMiel } from "./miel";
 import { pistaNoche, type EstadoNoche } from "./noche";
 import { pareja, type EstadoRatoneras } from "./ratoneras";
@@ -197,21 +196,22 @@ function delanteBallena(c: C, e: EstadoBallena, player: Player, cam: Camara) {
   c.restore();
 }
 
-// ——— La miel que pega (PROVISIONAL, por código) ———
+// ——— La miel que pega ———
 function miel(c: C, e: EstadoMiel, cam: Camara, t: number, quieto: boolean) {
-  const MARRON = "#7a4312";
-  e.config.tiras.forEach((tira, n) => {
-    const techo = tira.cara === "techo", x = tira.x - cam.x;
-    if (x > VIEW_WIDTH + 60 || x + (techo ? tira.largo : 0) < -60) return;
-    // Se dibuja de arriba abajo por la pared, o de izquierda a derecha por el techo; el grueso va hacia el panal y unas gotas cuelgan hacia fuera.
-    c.save(); c.translate(x, tira.y); if (techo) c.transform(0, 1, 1, 0, 0, 0); else if (tira.cara === "izquierda") c.scale(-1, 1);
-    const onda = (a: number) => 7 + Math.sin(a / 17 + n) * 3 + Math.sin(a / 41 + (quieto ? 0 : t * 1.4)) * 2;
-    forma(c, "#ffb52e", () => { c.moveTo(-24, 0); for (let a = 0; a <= tira.largo; a += 8) c.lineTo(onda(a), a); c.lineTo(onda(tira.largo), tira.largo); c.lineTo(-24, tira.largo); for (let a = tira.largo; a >= 0; a -= 20) c.lineTo(-24 - Math.sin(a / 13) * 4, a); c.closePath(); }, 4, MARRON);
-    c.fillStyle = "#ffe08a"; for (let a = 14; a < tira.largo - 20; a += 46) { c.beginPath(); c.roundRect(-9, a, 6, 24, 3); c.fill(); }
-    c.fillStyle = "#e08a12"; for (let a = 36; a < tira.largo - 10; a += 46) { c.beginPath(); c.arc(-17, a, 4, 0, 7); c.fill(); }
+  for (const { x: px, y, largo, cara } of e.config.tiras) {
+    const techo = cara === "techo", x = px - cam.x;
+    if (x > VIEW_WIDTH + 60 || x + (techo ? largo : 0) < -60) continue;
+    // El borde recto va hacia el panal; los trozos se repiten y el último se corta donde acaba la tira.
+    const pieza = techo ? MIEL.techo : MIEL.pared, [sx, sy, sw, sh] = pieza, paso = techo ? 92 : 80, hondo = 26;
+    c.save(); c.translate(x, y); if (cara === "izquierda") c.scale(-1, 1);
+    for (let a = 0; a < largo; a += paso) {
+      const k = Math.min(1, (largo - a) / paso);
+      if (techo) pintar(c, ARTE_MIEL, [sx, sy, sw * k, sh], a, -hondo, paso * k + .5, paso * sh / sw); else pintar(c, ARTE_MIEL, [sx, sy, sw, sh * k], -hondo, a, paso * sw / sh, paso * k + .5);
+    }
+    c.fillStyle = "#7a4312"; for (const a of [0, largo - 3]) if (techo) c.fillRect(a, -hondo, 3, 36); else c.fillRect(-hondo, a, 38, 3);
     c.restore();
-    if (techo) for (let a = 40; a < tira.largo - 20; a += 120) { const p = quieto ? .3 : (t * .3 + a * .013) % 1; c.globalAlpha = 1 - p; elipse(c, x + a, tira.y + 16 + p * p * 150, 5, 8, "#ffb52e", 3); c.globalAlpha = 1; }
-  });
+    if (techo) for (let a = 78; a < largo - 20; a += 276) { const p = quieto ? .2 : (t * .3 + a * .013) % 1; c.globalAlpha = 1 - p; pintar(c, ARTE_MIEL, MIEL.gota, x + a - 7, y + 26 + p * p * 150, 14); c.globalAlpha = 1; }
+  }
 }
 /** Estando pegada, hacia dónde puede ir. */
 function avisosMiel(c: C, e: EstadoMiel, player: Player, cam: Camara, t: number) {
@@ -222,33 +222,30 @@ function avisosMiel(c: C, e: EstadoMiel, player: Player, cam: Camara, t: number)
   else { const lado = cara === "izquierda" ? -1 : 1; punta(x, y - 58 - late, -Math.PI / 2); punta(x + lado * (76 + late), y, lado < 0 ? Math.PI : 0); }
 }
 
-// ——— El jardín de noche (PROVISIONAL, por código) ———
+// ——— El jardín de noche ———
 function luciernaga(c: C, x: number, y: number, t: number, s = 1) {
-  const g = c.createRadialGradient(x, y, 2, x, y, 34 * s); g.addColorStop(0, "rgba(255,246,150,.95)"); g.addColorStop(1, "rgba(255,230,90,0)"); c.fillStyle = g; c.beginPath(); c.arc(x, y, 34 * s, 0, 7); c.fill();
-  const ala = Math.abs(Math.sin(t * 22)) * 6;
-  c.globalAlpha = .85; for (const lado of [-1, 1]) { c.fillStyle = "#e8f6ff"; c.beginPath(); c.ellipse(x + lado * 7 * s, y - 9 * s, 6 * s, (4 + ala * .5) * s, lado * .6, 0, 7); c.fill(); } c.globalAlpha = 1;
-  elipse(c, x, y + 4 * s, 9 * s, 11 * s, "#fff27a", 3); elipse(c, x, y - 7 * s, 7.500 * s, 6.500 * s, "#6a4a7c", 3);
-  c.fillStyle = "#fff"; c.fillRect(x - 4 * s, y - 9 * s, 3 * s, 3 * s); c.fillRect(x + 2 * s, y - 9 * s, 3 * s, 3 * s);
+  const g = c.createRadialGradient(x, y, 2, x, y, 38 * s); g.addColorStop(0, "rgba(255,246,150,.9)"); g.addColorStop(1, "rgba(255,230,90,0)"); c.fillStyle = g; c.beginPath(); c.arc(x, y, 38 * s, 0, 7); c.fill();
+  const pose = MIEL[Math.floor(t * 12) % 2 ? "luzArriba" : "luzAbajo"], ancho = pose[2] * .36 * s;
+  pintar(c, ARTE_MIEL, pose, x - ancho / 2, y - 24 * s, ancho);
 }
-function enMedioNoche(c: C, e: EstadoNoche, cam: Camara, t: number) {
+function enMedioNoche(c: C, e: EstadoNoche, cam: Camara, t: number, quieto: boolean) {
   e.config.flores.forEach((flor, i) => {
-    const pasa = e.encendidas[i], x = flor.x - cam.x, abre = pasa < 0 ? 0 : Math.min(1, pasa / .6);
+    const pasa = e.encendidas[i], x = flor.x - cam.x, abre = pasa < 0 ? 0 : Math.min(1, pasa / .45);
     flor.escalones.forEach((escalon, k) => {
       const a = escalon.x - cam.x, sale = pasa < 0 ? 0 : Math.max(0, Math.min(1, (pasa - k * .12) / .35));
       if (fuera(a + escalon.width / 2, 200)) return;
       if (sale <= 0) { c.globalAlpha = .55; c.strokeStyle = "#9fb4ff"; c.lineWidth = 3; c.setLineDash([8, 8]); c.beginPath(); c.roundRect(a + 3, escalon.y + 2, escalon.width - 6, 18, 9); c.stroke(); c.setLineDash([]); c.globalAlpha = 1; return; }
-      c.save(); c.beginPath(); c.rect(a, escalon.y - 10, escalon.width * sale, 80); c.clip();
-      for (let b = 0; b < escalon.width; b += 75) pintarJardin(c, "puente", a + b, escalon.y - 3, 75.5, 46);
-      c.restore();
+      const ancho = (escalon.width + 16) * sale;
+      pintar(c, ARTE_MIEL, MIEL.escalon, a + escalon.width / 2 - ancho / 2, escalon.y - 19 * sale, ancho);
     });
     if (fuera(x)) return;
-    c.strokeStyle = TINTA; c.lineWidth = 12; c.beginPath(); c.moveTo(x, flor.y); c.quadraticCurveTo(x - 10, flor.y - 40, x, flor.y - 74); c.stroke(); c.strokeStyle = "#4f9a6c"; c.lineWidth = 6; c.stroke();
-    for (let p = 0; p < 6; p += 1) { c.save(); c.translate(x, flor.y - 84); c.rotate(p * Math.PI / 3 + (abre ? t * .15 : 0)); elipse(c, 0, -17 - abre * 11, 11 + abre * 4, 17 + abre * 5, abre ? "#fff3b0" : "#8f86c9", 4); c.restore(); }
-    elipse(c, x, flor.y - 84, 15, 15, abre ? "#ffd23d" : "#5d5596", 4);
+    // El tallo de cada pose, en el mismo sitio.
+    const [pieza, tallo, alto] = abre ? [MIEL.despierta, .435, 150 * (.8 + .2 * abre)] as const : [MIEL.dormida, .38, 144] as const, ancho = pieza[2] * alto / pieza[3];
+    pintar(c, ARTE_MIEL, pieza, x - ancho * tallo, flor.y - alto + 3, ancho);
     if (abre) return;
     // Los huecos: cuántas luciérnagas pide y cuántas lleva ya.
-    const ancho = flor.pide * 26 + 14, y = flor.y - 156 + Math.sin(t * 2) * 2;
-    forma(c, "#2b1c3ae6", () => c.roundRect(x - ancho / 2, y - 19, ancho, 38, 12), 3, "#fff3dc");
+    const placa = flor.pide * 26 + 14, y = flor.y - 176 + (quieto ? 0 : Math.sin(t * 2) * 2);
+    forma(c, "#2b1c3ae6", () => c.roundRect(x - placa / 2, y - 19, placa, 38, 12), 3, "#fff3dc");
     for (let k = 0; k < flor.pide; k += 1) elipse(c, x + (k - (flor.pide - 1) / 2) * 26, y, 9, 9, k < e.lleva ? "#ffe34a" : "#584a74", 3);
   });
 }
@@ -272,7 +269,7 @@ function delanteNoche(c: C, e: EstadoNoche, player: Player, cam: Camara, t: numb
   for (const { x, y } of letreros) luz(x, y + 20, 230);
   e.config.flores.forEach((flor, i) => {
     const abre = Math.min(1, Math.max(0, e.encendidas[i]) / .6);
-    luz(flor.x, flor.y - 90, 130 + abre * 200, .75 + abre * .25);
+    luz(flor.x, flor.y - 100, 150 + abre * 200, .75 + abre * .25);
     if (abre) for (const escalon of flor.escalones) luz(escalon.x + escalon.width / 2, escalon.y, 150, abre);
   });
   if (e.encendidas.every((desde) => desde >= 0)) luz(meta.x + 60, meta.y - 90, 260);
@@ -288,7 +285,7 @@ function avisosNoche(c: C, e: EstadoNoche, cam: Camara, t: number) {
   c.save(); c.translate(a, b); c.scale(late, late);
   c.save(); c.rotate(giro); forma(c, "#ffd45f", () => { c.moveTo(48, 0); c.lineTo(28, -15); c.lineTo(28, 15); c.closePath(); }); c.restore();
   elipse(c, 0, 0, 31, 31, "#3b3277", 4);
-  if (pista.flor) { for (let p = 0; p < 6; p += 1) { const g = p * Math.PI / 3; elipse(c, Math.cos(g) * 13, Math.sin(g) * 13, 7, 7, "#fff3b0", 3); } elipse(c, 0, 0, 8, 8, "#ffd23d", 3); } else luciernaga(c, 0, 0, t, .9);
+  if (pista.flor) pintar(c, ARTE_MIEL, [MIEL.despierta[0], MIEL.despierta[1], 188, 172], -24, -22, 48); else luciernaga(c, 0, 0, t, .9);
   c.restore();
 }
 
@@ -317,7 +314,7 @@ export function drawEnMedio(c: C, e: EstadoExtra, cam: Camara, t: number, quieto
   if (e.tipo === "ratoneras") detrasRatoneras(c, e, cam, t);
   else if (e.tipo === "crias") detrasCrias(c, e, cam, t);
   else if (e.tipo === "miel") miel(c, e, cam, t, quieto);
-  else if (e.tipo === "noche") enMedioNoche(c, e, cam, t);
+  else if (e.tipo === "noche") enMedioNoche(c, e, cam, t, quieto);
   c.restore();
 }
 /** Pegado a la pantalla. */

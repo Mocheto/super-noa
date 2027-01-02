@@ -32,6 +32,8 @@ Mapa [Los cuentos de Noa: aprender a leer y escribir jugando](https://github.com
 - **Minúsculas** (`JUEGOS_DE_PROPINA`): se abren con el libro entero, y ni cuentan para el oro ni lo quitan. Parejas de grande y pequeña, y el cuento escrito como en un libro de papel: lo que se ve es su `voz`, con sus tildes.
 - **El repaso**, en la balda desde que hay tres letras vistas: seis rondas de varios libros, primero lo que cuesta, que sale dos veces (`partidaDeRepaso`). Cada letra lleva su cuenta en `letrasSabidas` del progreso (`src/game/progreso/letrasSabidas.ts`): un fallo pesa dos aciertos a la primera. Por eso una partida es una lista de `Turno`, cada uno con su libro y su juego. En Ajustes, la persona adulta ve cuáles salen ya y cuáles cuestan.
 
+**Que quepa todo:** la prueba «nada se pisa ni se sale» recorre tres libros, ronda a ronda, en siete tamaños de tableta, de pie y tumbada y con la barra del navegador a la vista. Tumbada y con menos de 780 px de alto, la pregunta va a un lado y las respuestas al otro. Un juego nuevo se añade a su lista.
+
 **Guiar con la voz** (mapa [Los libros de letras, guiados con la voz](https://github.com/Mocheto/super-noa/issues/905)):
 
 - **Dibujar la letra**, trazo a trazo: la voz dice el que toca (`frasesDe` en `trazos.ts`: 23 frases `guia-trazo-*` para todas las letras, en el orden de sus trazos) y la muestra lo repite encima hasta que se pone el dedo. El orden se enseña, pero `juzgarLetra` no lo exige. Al salirse se conserva lo anterior al último trazo, si valía. De memoria no se dice ninguno, y la letra se enseña en pequeño aparte (`.letras-ejemplo`).

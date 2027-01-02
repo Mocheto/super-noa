@@ -236,3 +236,32 @@ test("el álbum se lee (letra y contraste) y sus páginas se pasan", async ({ pa
   await expect(visible).not.toHaveAttribute("aria-label", primera ?? "");
   await expect(visible.locator(".sticker-card")).not.toHaveCount(0);
 });
+
+test("con mando se entra en la casa, se mueve el foco y B devuelve al mapa", async ({ page }) => {
+  await page.addInitScript(() => {
+    const mando = { index: 0, connected: true, mapping: "standard", axes: [0, 0, 0, 0], buttons: Array.from({ length: 17 }, () => ({ pressed: false, touched: false, value: 0 })) };
+    Object.defineProperty(navigator, "getGamepads", { value: () => [mando] });
+    Object.assign(window, { mando });
+  });
+  const pulsar = async (numero: number) => {
+    for (const pressed of [true, false]) {
+      await page.evaluate(({ numero, pressed }) => { (window as unknown as { mando: { buttons: { pressed: boolean }[] } }).mando.buttons[numero].pressed = pressed; }, { numero, pressed });
+      await page.waitForTimeout(80);
+    }
+  };
+  const A = 0, B = 1, ABAJO = 13;
+  await irALaCasa(page);
+  await cerrarLlegada(page);
+  await pulsar(ABAJO);
+  await expect(page.locator(".casa-gatitos .gamepad-focus")).toHaveCount(1);
+  await pulsarEnEscena(page, "Puerta: sal al jardín");
+  await pulsarEnEscena(page, "Portillo del bosque");
+  await cerrarLlegada(page);
+  await expect(page.locator(".bosque-escena")).toBeVisible();
+  for (let veces = 0; veces < 6 && !await boton(page, "TRAJES").isVisible(); veces++) await pulsar(B);
+  await expect(boton(page, "TRAJES")).toBeVisible();
+  // Y en el mapa, A sigue eligiendo.
+  await boton(page, "CASA").focus();
+  await pulsar(A);
+  await expect(page.locator(".casa-gatitos")).toBeVisible();
+});

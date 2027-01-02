@@ -1,5 +1,5 @@
 import "../../textos/zonas/islas";
-import { useLayoutEffect, useRef, useState, type Dispatch, type SetStateAction } from "react";
+import { useEffect, useRef, useState, type Dispatch, type SetStateAction } from "react";
 import { cssAssetUrl } from "../comun/assets";
 import { worldArtwork, worldCatalog } from "../mapa/worldMapData";
 import { pantallaDeIslaAbierta } from "../niveles/islas";
@@ -36,7 +36,8 @@ export function AlbumPegatinas({ progress, albumStickers, albumHints, setAlbumHi
   const [pagina, setPagina] = useState(() => Math.max(0, paginas.findIndex(({ pegatinas }) => pegatinas.some(({ id }) => !tiene(id) && abierta(id)))));
   const tira = useRef<HTMLDivElement>(null);
   const primera = useRef(pagina);
-  useLayoutEffect(() => { if (tira.current) tira.current.scrollLeft = primera.current * tira.current.clientWidth; }, []);
+  // Después de que la ventana se abra (`showModal`, en su propio efecto): antes, la tira no mide nada.
+  useEffect(() => { if (tira.current) tira.current.scrollLeft = primera.current * tira.current.clientWidth; }, []);
   const irA = (destino: number) => {
     const quieto = window.matchMedia("(prefers-reduced-motion: reduce)").matches || document.querySelector(".reduce-motion") || Math.abs(destino - pagina) > 1;
     tira.current?.scrollTo({ left: destino * tira.current.clientWidth, behavior: quieto ? "instant" : "smooth" });

@@ -208,6 +208,10 @@ test("los carteles del mapa caben en su marco y el menú para adultos, en la pan
 });
 
 test("el álbum se lee (letra y contraste) y sus páginas se pasan", async ({ page }, info) => {
+  await page.addInitScript(() => {
+    const progreso = JSON.parse(localStorage.getItem("super-noa-progress-v1")!) as Record<string, unknown>;
+    localStorage.setItem("super-noa-progress-v1", JSON.stringify({ ...progreso, stickers: ["sticker-1-1", "sticker-1-2", "sticker-1-3"] }));
+  });
   await irAlMapa(page);
   await boton(page, "Abrir álbum de pegatinas").click();
   const ventana = page.locator(".ventana-coleccion");
@@ -230,7 +234,10 @@ test("el álbum se lee (letra y contraste) y sus páginas se pasan", async ({ pa
     expect(pequenas, pestana).toEqual([]);
   }
   await boton(page, "PEGATINAS").click();
+  // Con el mundo 1 completo, se abre por el 2.
   const visible = page.locator(".album-pagina:not([inert])");
+  await expect(visible).toHaveAttribute("aria-label", "GATITOS");
+  await expect(visible).toBeInViewport({ ratio: .5 });
   const primera = await visible.getAttribute("aria-label");
   await boton(page, "Página siguiente").click();
   await expect(visible).not.toHaveAttribute("aria-label", primera ?? "");

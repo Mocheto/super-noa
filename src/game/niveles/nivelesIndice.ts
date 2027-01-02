@@ -70,7 +70,7 @@ export function conTaller(campana: readonly NivelResumenDatos[], taller: readonl
 /** Las pantallas de la campaña en el mismo orden que `levels`, más el taller si está encendido (`funciones.taller`). */
 export const nivelesCampana: NivelResumen[] = conTaller(datosCampana, funciones.taller ? datosTaller : []).map(conTextosDeResumen);
 /** Las islas no son mundos del mapa, pero sus gatitos y sus pegatinas llevan número como los demás. */
-export const MUNDO_DE_ISLA: Partial<Record<IslaId, number>> = { ratoncita: 19, dragoncita: 20, abeja: 21, pinguina: 22 };
+export const MUNDO_DE_ISLA: Partial<Record<IslaId, number>> = { ratoncita: 19, dragoncita: 20, abeja: 21, pinguina: 22, final: 23 };
 /**
  * Las pantallas que hacen falta para la postal y el gatito de un mundo: hasta su guardián. Los pisos que se añaden
  * después (el Taller crece de tres en tres) no quitan lo ya ganado.

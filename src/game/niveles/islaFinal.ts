@@ -8,6 +8,7 @@ const queso = (x: number, y: number, columnas: number, filas: number): Rect[] =>
 const hormiga = (n: number, x: number, hasta: number, pantalla = 1, pie = S): Enemy => ({ id: `z${pantalla}e${n}`, kind: "ant", x, y: pie - 36, width: 54, height: 36, minX: x, maxX: hasta, speed: 46 });
 const pinchon = (n: number, pantalla: number, x: number, y: number, hasta = x, speed = 0): Enemy => ({ id: `z${pantalla}u${n}`, kind: "urchin", x: x - 27, y: y - 27, width: 54, height: 54, minX: x - 27, maxX: hasta - 27, speed });
 const manzanas = (pantalla: number, sitios: number[][]) => sitios.map(([x, y], i) => ({ id: `z${pantalla}a${i + 1}`, kind: "apple" as const, x: x - 20, y }));
+const pegatina = (n: number, x: number, y: number) => ({ id: `sticker-z-${n}`, kind: "sticker" as const, x: x - 22, y });
 const seto = (x: number, color: ColorPolen, y = S): FlorIsla => ({ x, y, color, da: "seto", caja: { x: x + 80, y: -300, width: 56, height: 300 + y } });
 /** Un foso de pinchos entre dos orillas; el suelo de debajo va en `fondo` con `piso`. */
 const foso = (x: number, hasta: number): Rect => ({ x, y: S, width: hasta - x, height: 100 });
@@ -18,7 +19,7 @@ const losCuatro: Omit<Level, "title" | "subtitle"> = {
   id: "Z-1", world: 11, screen: 1, theme: "giant-valley", width: 6600, height: 1100, start: { x: 90, y: S - 60 }, goalX: 6340,
   beats: { development: 1300, twist: 3850, finale: 4900, twistKind: "combine" },
   platforms: [], rewardBlocks: [], enemies: [hormiga(1, 2110, 2240), hormiga(2, 3760, 3920)],
-  items: SITIOS.map(([x, y], i) => ({ id: `z1a${i + 1}`, kind: "apple", x: x - 20, y })),
+  items: [...SITIOS.map(([x, y], i) => ({ id: `z1a${i + 1}`, kind: "apple" as const, x: x - 20, y })), pegatina(1, 2340, 970)],
   checkpoints: [1150, 2100, 3030, 3960, 5960],
   isla: {
     id: "final", letreros: [],
@@ -63,7 +64,7 @@ const laTorre: Omit<Level, "title" | "subtitle"> = {
   id: "Z-2", world: 11, screen: 2, theme: "giant-valley", orientation: "vertical", width: 960, height: 2340, start: { x: 310, y: P[0] - 60 }, goalX: 300, goalY: P[4],
   beats: { development: P[1], twist: P[2], finale: P[3], twistKind: "combine" },
   platforms: [], rewardBlocks: [], enemies: [hormiga(1, 540, 660, 2, P[0]), hormiga(3, 270, 360, 2, P[3])],
-  items: manzanas(2, [[330, 2130], [700, 2130], [838, 1980], [838, 1830], [600, 1700], [420, 1700], [165, 1900], [165, 2060], [165, 1620], [365, 1450], [500, 1270], [700, 1270], [880, 1270], [120, 1150], [120, 1000], [330, 840], [640, 840], [838, 700], [838, 560], [560, 410]]),
+  items: [pegatina(2, 926, P[4] - 70), ...manzanas(2, [[330, 2130], [700, 2130], [838, 1980], [838, 1830], [600, 1700], [420, 1700], [165, 1900], [165, 2060], [165, 1620], [365, 1450], [500, 1270], [700, 1270], [880, 1270], [120, 1150], [120, 1000], [330, 840], [640, 840], [838, 700], [838, 560], [560, 410]])],
   checkpoints: [], verticalCheckpoints: [{ x: 640, y: P[1] }, { x: 840, y: P[2] }, { x: 260, y: P[3] }],
   isla: {
     id: "final", letreros: [],
@@ -101,7 +102,7 @@ const elRelevo: Omit<Level, "title" | "subtitle"> = {
   beats: { development: 1500, twist: 3000, finale: 4700, twistKind: "combine" },
   platforms: [], rewardBlocks: [], spikePits: [foso(3340, 3860)],
   enemies: [hormiga(1, 1040, 1180, 3), pinchon(1, 3, 2080, 900, 2440, 60), hormiga(2, 2660, 2700, 3), hormiga(3, 4400, 4560, 3), pinchon(2, 3, 4940, 780)],
-  items: manzanas(3, [[240, 470], [450, 400], [680, 470], [900, 505], [1160, 470], [1600, 470], [1780, 400], [2020, 700], [2180, 940], [2360, 940], [2500, 700], [2720, 470], [3050, 470], [3216, 505], [3440, 300], [3600, 250], [3760, 320], [3980, 470], [4480, 470], [4860, 900], [5020, 900], [4940, 400], [4940, 250], [5250, 210], [5420, 210], [5800, 470], [6020, 470]]),
+  items: [pegatina(3, 5040, 970), ...manzanas(3, [[240, 470], [450, 400], [680, 470], [900, 505], [1160, 470], [1600, 470], [1780, 400], [2020, 700], [2180, 940], [2360, 940], [2500, 700], [2720, 470], [3050, 470], [3216, 505], [3440, 300], [3600, 250], [3760, 320], [3980, 470], [4480, 470], [4860, 900], [5020, 900], [4940, 400], [4940, 250], [5250, 210], [5420, 210], [5800, 470], [6020, 470]])],
   checkpoints: [1480, 2920, 3900, 4260, 5640],
   isla: {
     id: "final", letreros: [], quesos: queso(3130, 396, 3, 3),
@@ -135,7 +136,7 @@ const enElAire: Omit<Level, "title" | "subtitle"> = {
   beats: { development: 2100, twist: 3200, finale: 4700, twistKind: "combine" },
   platforms: [], rewardBlocks: [], spikePits: [foso(1180, 1520), foso(5220, 5560)],
   enemies: [hormiga(1, 2200, 2340, 4), hormiga(2, 2960, 3100, 4), pinchon(1, 4, 3560, 800, 3760, 70), hormiga(3, 4380, 4540, 4), pinchon(2, 4, 5060, 760)],
-  items: manzanas(4, [[300, 470], [560, 470], [1020, 700], [1020, 950], [1020, 380], [1090, 240], [1230, 170], [1350, 210], [1460, 260], [1700, 350], [1900, 350], [2260, 470], [2538, 420], [2538, 300], [2680, 260], [3000, 470], [3460, 700], [3600, 960], [3800, 960], [3948, 800], [3948, 480], [4300, 470], [5060, 940], [5060, 380], [5130, 240], [5270, 170], [5390, 210], [5500, 260], [5900, 350], [6480, 470]]),
+  items: [pegatina(4, 1240, 104), ...manzanas(4, [[300, 470], [560, 470], [1020, 700], [1020, 950], [1020, 380], [1090, 240], [1230, 170], [1350, 210], [1460, 260], [1700, 350], [1900, 350], [2260, 470], [2538, 420], [2538, 300], [2680, 260], [3000, 470], [3460, 700], [3600, 960], [3800, 960], [3948, 800], [3948, 480], [4300, 470], [5060, 940], [5060, 380], [5130, 240], [5270, 170], [5390, 210], [5500, 260], [5900, 350], [6480, 470]])],
   checkpoints: [720, 2080, 2860, 4140, 4700, 6300],
   isla: {
     id: "final", letreros: [],
@@ -171,7 +172,7 @@ const laGranVuelta: Omit<Level, "title" | "subtitle"> = {
   beats: { development: 3300, twist: 5400, finale: 7700, twistKind: "combine" },
   platforms: [], rewardBlocks: [], spikePits: [foso(700, 1240), foso(2160, 2480), foso(8500, 9000)],
   enemies: [hormiga(1, 300, 440, 5), pinchon(1, 5, 1820, 760), hormiga(2, 3060, 3240, 5), pinchon(2, 5, 3820, 900, 4160, 80), pinchon(3, 5, 4240, 680), hormiga(3, 4480, 4560, 5), hormiga(4, 5900, 6080, 5), hormiga(5, 7560, 7740, 5), hormiga(6, 9180, 9300, 5)],
-  items: manzanas(5, [[260, 470], [528, 380], [528, 200], [700, 60], [880, 110], [1060, 170], [1300, 220], [1448, 480], [1448, 900], [1600, 970], [1760, 900], [1880, 380], [2080, 470], [2200, 330], [2320, 290], [2430, 330], [2700, 350], [3150, 470], [3460, 400], [3760, 700], [3930, 950], [4090, 950], [4330, 700], [4760, 505], [4980, 470], [5500, 470], [5760, 470], [6060, 470], [6500, 400], [6698, 380], [6698, 240], [6900, 190], [7300, 470], [7650, 470], [8168, 380], [8168, 250], [8320, 180], [8560, 90], [8780, 140], [9000, 210], [9280, 470]]),
+  items: [pegatina(5, 1950, 960), ...manzanas(5, [[260, 470], [528, 380], [528, 200], [700, 60], [880, 110], [1060, 170], [1300, 220], [1448, 480], [1448, 900], [1600, 970], [1760, 900], [1880, 380], [2080, 470], [2200, 330], [2320, 290], [2430, 330], [2700, 350], [3150, 470], [3460, 400], [3760, 700], [3930, 950], [4090, 950], [4330, 700], [4760, 505], [4980, 470], [5500, 470], [5760, 470], [6060, 470], [6500, 400], [6698, 380], [6698, 240], [6900, 190], [7300, 470], [7650, 470], [8168, 380], [8168, 250], [8320, 180], [8560, 90], [8780, 140], [9000, 210], [9280, 470]])],
   checkpoints: [2030, 3040, 4420, 5400, 6180, 7460, 7900, 9140],
   isla: {
     id: "final", letreros: [],

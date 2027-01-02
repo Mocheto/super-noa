@@ -5,7 +5,7 @@ import { conTextos } from "../../textos/index.ts";
 type StickerDatos = {
   id: string;
   icon: PixelIconKind;
-  world: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 | 20 | 21 | 22;
+  world: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 | 20 | 21 | 22 | 23;
 };
 export type StickerDefinition = StickerDatos & { name: string; hint: string };
 
@@ -94,6 +94,11 @@ const datosPegatinas: StickerDatos[] = [
   { id: "sticker-h-4", icon: "sparkle", world: 22 },
   { id: "sticker-h-5", icon: "gem", world: 22 },
   { id: "sticker-h-6", icon: "crown", world: 22 },
+  { id: "sticker-z-1", icon: "sparkle", world: 23 },
+  { id: "sticker-z-2", icon: "gem", world: 23 },
+  { id: "sticker-z-3", icon: "bee", world: 23 },
+  { id: "sticker-z-4", icon: "moon", world: 23 },
+  { id: "sticker-z-5", icon: "crown", world: 23 },
   { id: "sticker-s-1", icon: "sparkle", world: 7 },
   { id: "sticker-s-2", icon: "crown", world: 7 },
   { id: "sticker-s-3", icon: "gem", world: 7 },

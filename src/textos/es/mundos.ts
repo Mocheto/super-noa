@@ -77,6 +77,7 @@ export const mundos = {
   "20": { gato: { rotulo: "BRASA" } },
   "21": { gato: { rotulo: "MELOSA" } },
   "22": { gato: { rotulo: "ESCARCHA" } },
+  "23": { gato: { rotulo: "CORAL" } },
   "7": {
     nombre: { rotulo: "SECRETO", juntos: "El Reino Secreto. Nubes mágicas y columnas de aire para subir junto a pájaros y unicornios." },
     gato: { rotulo: "IRIS" },

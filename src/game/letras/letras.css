@@ -20,6 +20,18 @@
 .letras-tapa.is-pronto { --libro: #8d7d96; cursor: default; }
 .letras-tapa.is-pronto .letras-tapa-dibujo { filter: grayscale(.9); opacity: .6; }
 
+/* La balda está en la alcoba donde Noa lee. */
+.letras.es-balda { background: linear-gradient(#fff3, #fff3), var(--cuarto) center bottom / cover; image-rendering: pixelated; }
+.es-balda .letras-balda { width: auto; grid-template-columns: repeat(3, minmax(0, 210px)); padding: 42px 26px 34px; background: linear-gradient(90deg, #6b3a1c 14px, #0000 14px calc(100% - 14px), #6b3a1c calc(100% - 14px)), #8f5429; border: 5px solid var(--ciruela); border-radius: 14px; box-shadow: 0 10px 0 var(--ciruela); }
+/* Noa espera junto al que toca. */
+.letras-tapa.is-siguiente { outline: 6px solid #fff; }
+.letras-tapa-noa, .letras-tapa-amigo { position: absolute; z-index: 1; line-height: 1; text-shadow: none; pointer-events: none; }
+.letras-tapa-noa { right: -18px; top: -30px; font-size: 92px; animation: letras-salta .6s ease-out infinite alternate; }
+/* Acabado: de oro, y asoma alguien de su historia. */
+.letras-tapa.is-de-oro { color: var(--ciruela); text-shadow: none; background: linear-gradient(90deg, #0002 12px, #fff8 12px 15px, #0000 15px), linear-gradient(120deg, #ffd75e, #fff0a8 45%, #f0b32e); }
+.letras-tapa-amigo { top: -38px; right: 6px; font-size: 76px; }
+.letras-premio.es-entero { font-size: 130px; }
+.letras-premio.es-entero span { animation: letras-salta .5s ease-out infinite alternate; }
 
 .letras-partida { display: flex; flex: 1; flex-direction: column; gap: 20px; align-items: center; width: min(100%, 760px); }
 .letras-partida header { display: flex; align-items: center; justify-content: space-between; width: 100%; }
@@ -120,12 +132,26 @@
   .letras-frase { gap: 8px; padding: 14px 10px; }
   .letras-frase button { min-height: 56px; padding: 6px 8px; font-size: 28px; }
 }
+/* Tableta apaisada: los seis libros, a la vista. */
+@media (orientation: landscape) and (min-height: 501px) {
+  .letras.es-balda { background-position: center, center 40%; }
+  .es-balda .letras-balda { gap: 38px 28px; }
+  .es-balda .letras-tapa { min-height: min(196px, 25vh); gap: 6px; padding-block: 8px; }
+  .es-balda .letras-tapa-dibujo { font-size: 62px; }
+  .letras-tapa-noa { font-size: 76px; }
+}
 /* Móvil apaisado: la pregunta a un lado y las respuestas al otro. */
 @media (max-height: 500px) {
   .letras { gap: 12px; padding-top: 8px; padding-bottom: 12px; }
-  .letras-balda { grid-template-columns: repeat(6, minmax(0, 120px)); gap: 12px; padding-bottom: 20px; }
+  .letras.es-balda { flex-flow: row wrap; align-content: space-between; justify-content: center; }
+  .es-balda .letras-cartel { padding: 6px 16px; }
+  .es-balda .letras-idioma { min-height: 44px; padding: 4px 12px; }
+  .es-balda .letras-balda { grid-template-columns: repeat(6, minmax(0, 104px)); gap: 10px; width: 100%; box-sizing: border-box; margin: 0; padding: 14px 20px 24px; }
+  .es-balda .letras-vuelve { min-height: 44px; margin: 0; padding-block: 4px; }
+  .letras-tapa-noa { right: -10px; top: -12px; font-size: 46px; }
+  .letras-tapa-amigo { top: -14px; right: 0; font-size: 40px; }
   .letras-tapa-letras { font-size: 9px; }
-  .letras-tapa { min-height: 170px; padding-right: 4px; font-size: 10px; }
+  .letras-tapa { min-height: 150px; gap: 6px; padding: 6px 4px 6px 16px; font-size: 10px; }
   .letras-tapa-dibujo { font-size: 44px; }
   .letras-partida { gap: 6px; }
   .letras-partida header { position: absolute; inset: 8px 12px auto; width: auto; }

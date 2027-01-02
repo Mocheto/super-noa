@@ -54,6 +54,20 @@
 .letras-viva .letras-arte { width: auto; height: auto; flex: 0 1 220px; aspect-ratio: 1; min-height: 0; }
 .letras-viva b { color: #2f8f3a; font-weight: inherit; }
 
+/* El tablero: lo que se pregunta y sus respuestas, juntos y separados del paisaje. */
+.con-paisaje .letras-ronda.en-tablero { flex: 0 1 auto; gap: 36px; margin-block: auto; padding: 32px 18px 38px; box-sizing: border-box; background: #fffaf0; border: 6px solid var(--ciruela); border-radius: 30px; box-shadow: 0 10px 0 var(--ciruela); }
+.en-tablero .letras-muestra > :is(.letras-palabra, .letras-grande) { background: #ffeccb; }
+.con-paisaje .en-tablero .letras-muestra .letras-frase { padding: 0; background: none; border: 0; }
+
+/* La gatita que acompaña: el rótulo es su bocadillo. Dos poses: atenta y contenta, con la boca abierta. */
+.con-paisaje .letras-pregunta { display: flex; gap: 20px; align-items: center; max-width: 100%; padding: 0; background: none; border: 0; }
+.letras-gatita { --alto: 132px; flex: none; width: calc(var(--alto) * 12 / 17); height: var(--alto); background: var(--gatita) 0 0 / 200% 100% no-repeat; image-rendering: pixelated; }
+.letras-gatita.is-hablando { animation: letras-habla .36s steps(1) infinite; }
+.letras-gatita.is-contenta, .letras-gatita.is-senalando { background-position: 100% 0; animation: letras-salta .28s ease-out infinite alternate; }
+.letras-bocadillo { position: relative; padding: 14px 22px; background: var(--crema); border: 4px solid var(--ciruela); border-radius: 18px; }
+.letras-bocadillo::before { content: ""; position: absolute; left: -13px; top: 50%; width: 16px; height: 16px; background: inherit; border: solid var(--ciruela); border-width: 0 0 4px 4px; translate: 0 -50%; rotate: 45deg; }
+@keyframes letras-habla { 50% { background-position: 100% 0; } }
+
 /* Sílabas de dos colores; la que suena, encendida. */
 .con-paisaje .letras-silaba, .con-paisaje .en-silabas { color: #a3326c; }
 .con-paisaje .letras-silaba.es-par, .con-paisaje .letras-palabra > .es-par { color: #1c64a6; }
@@ -73,6 +87,8 @@
   /* Las cartas miden lo que su columna: con el ancho de los botones se pisan. */
   .con-paisaje .letras-cartas .letras-carta { min-width: 0; min-height: 0; }
   .con-paisaje .letras-cartas .letras-dibujo { font-size: min(110px, 13vw); }
+  .con-paisaje .letras-opciones.is-charca { flex-wrap: nowrap; gap: 14px; }
+  .con-paisaje .is-charca .letras-opcion { min-width: 200px; min-height: 200px; }
   .con-paisaje .is-charca .letras-opcion .letras-dibujo { font-size: 92px; }
 }
 
@@ -86,6 +102,8 @@
   .con-paisaje .letras-lienzo { max-height: calc(100vh - 150px); }
   .con-paisaje .letras-lienzo .letras-trazar { height: calc(100vh - 150px); }
   .con-paisaje .letras-palabra { font-size: clamp(30px, calc(((650px - var(--casillas, 0) * 24px) / var(--largo) - 8px) * 1.3), 92px); }
+  .con-paisaje .letras-ronda.en-tablero { gap: 22px; margin-block: auto; padding-block: 20px 26px; }
+  .letras-gatita { --alto: 96px; }
   .letras-lamina { height: 42vh; }
   .letras-hoja { gap: 16px; padding-bottom: 40px; }
 }
@@ -99,6 +117,10 @@
   .letras-parada-nombre { padding: 5px 4px; font-size: 12px; }
   .letras-hoja { gap: 14px; padding: 12px 12px 40px; }
   .letras-lamina { height: 28vh; }
+  .con-paisaje .letras-pregunta { gap: 14px; }
+  .letras-gatita { --alto: 84px; }
+  .letras-bocadillo { padding: 8px 12px; }
+  .con-paisaje .letras-ronda.en-tablero { gap: 22px; padding: 18px 8px 24px; }
 }
 @media (max-height: 500px) {
   .con-paisaje .letras-cartel { padding: 5px 14px; }
@@ -106,6 +128,9 @@
   .letras-camino { --hueco: 8px; --disco: 50px; --ancho: 20px; gap: 10px var(--hueco); }
   .letras-parada { gap: 6px; }
   .letras-parada-nombre { padding: 4px; font-size: 11px; }
+  .letras-gatita { --alto: 50px; }
+  .letras-bocadillo { padding: 6px 14px; }
+  .con-paisaje .letras-ronda.en-tablero { width: auto; gap: 24px; margin-block: auto; padding: 12px 20px 18px; }
   .letras-hoja { flex: 1; flex-direction: row; gap: 12px; align-items: center; padding: 10px 24px 10px 10px; }
   .letras-lamina { flex: 1; height: 180px; }
   .letras-hoja .letras-frase { flex: 1; }

@@ -95,11 +95,11 @@ export const sePisanOSeSalen = (page: Page, zona: string) => page.locator(zona).
   await Promise.all(document.getAnimations().filter((una) => una.effect?.getComputedTiming().endTime !== Infinity).map((una) => una.finished.catch(() => {})));
   const mal: string[] = [], margen = 1;
   const nombre = (nodo: Element) => (nodo.getAttribute("aria-label") ?? nodo.textContent ?? "").trim() || nodo.className;
-  // Las paradas del camino llevan su tramo, que sale hasta la siguiente.
+  // De las paradas del camino sale el tramo hasta la siguiente, y de las tapas asoma alguien.
   const botones = [...raiz.querySelectorAll("button")].filter((nodo) => nodo.checkVisibility({ visibilityProperty: true })).map((nodo) => ({ nodo, caja: nodo.getBoundingClientRect() }));
   botones.forEach(({ nodo, caja }, n) => {
     if (caja.left < -margen || caja.right > innerWidth + margen || caja.top < -margen || caja.bottom > innerHeight + margen) mal.push(`${nombre(nodo)} se sale`);
-    if (!nodo.querySelector(".letras-tramo") && nodo.scrollWidth > nodo.clientWidth + margen) mal.push(`${nombre(nodo)} no cabe`);
+    if (!nodo.querySelector(".letras-tramo, .letras-tapa-noa, .letras-tapa-amigo") && nodo.scrollWidth > nodo.clientWidth + margen) mal.push(`${nombre(nodo)} no cabe`);
     for (const otro of botones.slice(n + 1)) {
       const ancho = Math.min(caja.right, otro.caja.right) - Math.max(caja.left, otro.caja.left), alto = Math.min(caja.bottom, otro.caja.bottom) - Math.max(caja.top, otro.caja.top);
       if (ancho > margen && alto > margen) mal.push(`${nombre(nodo)} pisa ${nombre(otro.nodo)}`);

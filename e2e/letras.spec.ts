@@ -2,9 +2,9 @@ import type { Page } from "@playwright/test";
 import { boton, expect, irAlMapa, sePisanOSeSalen, test, vozDeMentira } from "./comun.ts";
 
 /** Toca respuestas hasta acertar, ronda a ronda, como haría quien no sabe leer. */
-async function acabarJuego(page: Page, juego: string, textos = { bien: "¡MUY BIEN!", sigue: "SIGUE", hecho: "hecho" }) {
+async function acertarTodo(page: Page, juego: string, titulo: string) {
   await boton(page, juego).click();
-  const bien = page.getByRole("heading", { name: textos.bien });
+  const bien = page.getByRole("heading", { name: titulo });
   await expect(async () => {
     if (await bien.isVisible()) return;
     // Sin esperar a que esté quieta: la buena late tras dos fallos.
@@ -13,6 +13,9 @@ async function acabarJuego(page: Page, juego: string, textos = { bien: "¡MUY BI
   }).toPass({ timeout: 40_000, intervals: [100] });
   // La ventana no acepta toques en su primer medio segundo.
   await page.waitForTimeout(600);
+}
+async function acabarJuego(page: Page, juego: string, textos = { bien: "¡MUY BIEN!", sigue: "SIGUE", hecho: "hecho" }) {
+  await acertarTodo(page, juego, textos.bien);
   await boton(page, textos.sigue).click();
   await expect(boton(page, `${juego.replace("?", "\\?")}: ${textos.hecho}`)).toBeVisible();
 }
@@ -114,9 +117,10 @@ async function mirarLibro(page: Page, libro: string) {
   await page.addInitScript(() => { let semilla = 7919; Math.random = () => (semilla = (semilla * 48271) % 2147483647) / 2147483647; });
   await irAlMapa(page, "");
   await boton(page, "LETRAS").click();
+  const mal = await sePisanOSeSalen(page, ".letras");
   await boton(page, `Libro ${libro}`).click();
   await expect(page.locator(".letras-parada").first()).toBeVisible();
-  const mal = await sePisanOSeSalen(page, ".letras");
+  mal.push(...await sePisanOSeSalen(page, ".letras"));
   for (const juego of JUEGOS) {
     await boton(page, juego.replace("?", "\\?")).click();
     await expect(page.locator(".letras-partida :is(.letras-opcion, .letras-trazar, .letras-hoja)").first()).toBeVisible();
@@ -130,6 +134,21 @@ for (const libro of ["BOSQUE", "DINOS"]) test(`nada se pisa ni se sale en el lib
 test.describe("con la tableta tumbada", () => {
   test.use({ viewport: { width: 1280, height: 800 } });
   test("nada se pisa ni se sale", ({ page }, info) => { test.skip(info.project.name !== "tableta", "el tamaño es el mismo"); return mirarLibro(page, "DINOS"); });
+});
+
+test("con la última estrella, el libro es de oro", async ({ page }) => {
+  await page.addInitScript(() => {
+    const guardado = JSON.parse(localStorage.getItem("super-noa-progress-v1")!);
+    guardado.letras ??= ["conoce", "trazar", "suena", "empieza", "parejas", "juntar", "rimas", "inicial", "perdido", "corral", "cuento"].map((juego) => `bosque:${juego}`);
+    localStorage.setItem("super-noa-progress-v1", JSON.stringify(guardado));
+  });
+  await irAlMapa(page, "");
+  await boton(page, "LETRAS").click();
+  await boton(page, "Libro BOSQUE").click();
+  await acertarTodo(page, "LEE Y TOCA", "¡LIBRO ENTERO!");
+  await boton(page, "SIGUE").click();
+  await expect(boton(page, "Libro BOSQUE: 12 de 12 juegos hechos")).toHaveClass(/is-de-oro/);
+  await expect(boton(page, "Libro MAR")).toHaveClass(/is-siguiente/);
 });
 
 test("los libros en catalán: juegos nuevos, su voz y sus estrellas aparte", async ({ page }) => {

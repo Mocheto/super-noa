@@ -59,6 +59,14 @@ export function salidaAbierta(bosque: BosqueProgress | undefined, levelStats: Es
   return vista === "lobitos" || delaVista(vista, ANIMALES_BOSQUE).some((id) => hayAnimal(bosque, id) || mundoCompleto(levelStats, ANIMALES[id].mundo));
 }
 
+/** Los sitios del bosque a los que aún les faltan amigos, con quién vive allí: una ficha por sitio, con su silueta. */
+export function sitiosPorConocer(bosque: BosqueProgress | undefined, levelStats: Estadisticas): { vista: Exclude<Vista, "claro">; cara: IdAnimalBosque; abierta: boolean }[] {
+  return (["lobitos", "zorritos", "copas", "ciervos", "osos"] as const).flatMap((vista) => {
+    const cara = delaVista(vista, ANIMALES_BOSQUE).find((id) => !hayAnimal(bosque, id));
+    return cara ? [{ vista, cara, abierta: vista === "copas" || salidaAbierta(bosque, levelStats, vista) }] : [];
+  });
+}
+
 export const animalNuevo = (ahora: Date): AnimalBosque => ({
   necesidades: { comer: 0, mimos: 0, jugar: 0 }, corazones: 0, corazonesHoy: 0, dia: fechaLocal(ahora), lanzamientos: 0, favoritaDescubierta: false,
 });

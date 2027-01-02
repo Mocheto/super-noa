@@ -512,8 +512,8 @@ export function BosqueCasa({ casa, onCambiar, levelStats, noche, acostando, pued
 
   return <>
     <BotonControl className="casa-salir" pictograma="vuelve" etiqueta="casa.bosque.volver.oculto" onClick={onSalir} />
-    {medidas.retrato && <div className="casa-modos" />}
-    {medidas.retrato && <TableroBosque bosque={bosque} presentes={presentes} acostando={acostando} onVer={verAnimal} />}
+    {medidas.retrato && <div className="casa-modos"><h2 className="bosque-titulo texto-noa titulo"><Texto clave="casa.bosque.titulo.rotulo" /></h2></div>}
+    {medidas.retrato && <TableroBosque bosque={bosque} presentes={presentes} levelStats={levelStats} acostando={acostando} onVer={verAnimal} onVista={irAVista} />}
     <div className="casa-marco game-frame" style={estiloMarco}>
       <div className="casa-visor" ref={visorRef} style={{ width: medidas.anchoVisor, height: ESCENA_BOSQUE.alto * medidas.escala }}>
         <div className={`casa-escena bosque-escena${reduceMotion ? " is-quieta" : ""}`} role="group" aria-label={t(`casa.bosque.${vista}.oculto`)}

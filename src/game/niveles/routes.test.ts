@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { levels } from "./levels.ts";
-import { campaignLevels, campaignUnlockIndex, levelIndex, nextLevelIndex } from "./routes.ts";
+import { nivelesCampana } from "./nivelesIndice.ts";
+import { campaignLevels, campaignUnlockIndex, levelIndex, nextLevelIndex, pantallaPorJugar } from "./routes.ts";
 
 test("todas las rutas declaradas llevan a pantallas existentes", () => {
   for (const level of levels) {
@@ -35,4 +36,18 @@ test("la ruta normal evita el agua y la laguna vuelve al bosque de los jabalíes
   assert.equal(nextLevelIndex(levels[levelIndex("16-3")]), levelIndex("17-1"));
   assert.equal(campaignLevels[campaignUnlockIndex(campaignLevels.find(({ id }) => id === "17-3")!)].id, "18-1");
   assert.equal(campaignLevels.at(-1)!.id, "18-13");
+});
+
+test("SIGUE lleva a la primera pantalla de la campaña sin terminar y, con ella hecha, a las demás abiertas", () => {
+  const id = (hechas: string[], cerradas: string[] = []) => {
+    const index = pantallaPorJugar(nivelesCampana, (n) => !cerradas.includes(nivelesCampana[n].id), Object.fromEntries(hechas.map((hecha) => [hecha, { completed: true }])));
+    return nivelesCampana[index]?.id;
+  };
+  const campana = campaignLevels.map((level) => level.id);
+  const todas = nivelesCampana.map((level) => level.id);
+  assert.equal(id([]), "1-1");
+  assert.equal(id(["1-1", "1-3"]), "1-2");
+  assert.equal(id(["1-1"], ["1-2", "1-3"]), todas.find((otra) => !["1-1", "1-2", "1-3"].includes(otra) && campana.includes(otra)));
+  assert.ok(!campana.includes(id(campana) ?? ""));
+  assert.equal(id(todas), undefined);
 });

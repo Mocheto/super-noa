@@ -19,3 +19,13 @@ export function campaignUnlockIndex(level: NivelResumen): number {
   const next = levels[nextLevelIndex(level)];
   return next ? campaignLevels.findIndex((candidate) => candidate.id === next.id) : -1;
 }
+
+/**
+ * Por dónde sigue Noa desde el inicio: la primera pantalla de la campaña abierta y sin terminar y, con la campaña hecha,
+ * la primera de las demás (agua, secreto o islas). -1 si no queda ninguna. Los desvíos no cuentan.
+ */
+export function pantallaPorJugar(pantallas: readonly NivelResumen[], abierta: (index: number) => boolean, hechas: Readonly<Record<string, { completed?: boolean } | undefined>>): number {
+  const queda = (level: NivelResumen, index: number) => !level.detour && !hechas[level.id]?.completed && abierta(index);
+  const campana = pantallas.findIndex((level, index) => campaignLevels.includes(level) && queda(level, index));
+  return campana >= 0 ? campana : pantallas.findIndex(queda);
+}

@@ -5,7 +5,7 @@ import { bossCatalog } from "./game/duelos/bosses";
 import { GameAssetIcon } from "./game/interfaz/GameAssetIcon";
 import { PixelIcon } from "./game/interfaz/PixelIcon";
 import { nivelesCampana as levels, nivelesIslas, type NivelResumen } from "./game/niveles/nivelesIndice";
-import { campaignLevels, levelIndex, nextLevelIndex } from "./game/niveles/routes";
+import { campaignLevels, levelIndex, nextLevelIndex, pantallaPorJugar } from "./game/niveles/routes";
 import { testScreens } from "./game/niveles/testScreens";
 
 /** Solo en desarrollo: `?prueba=salas` abre una pantalla de prueba de los motores de formato y `?prueba=12-2`, una
@@ -22,6 +22,7 @@ import { useMandoEnMenus, usePausaAutomatica } from "./game/interfaz/usePausaAut
 import { musicaDePantalla } from "./game/interfaz/musicaDePantalla";
 import { useEfectos, useMusicaDeFondo } from "./game/comun/useSonidoJuego";
 import { lifetimeApples } from "./game/progreso/progress";
+import { saldoDe } from "./game/progreso/puesto";
 import { worldCatalog } from "./game/mapa/worldMapData";
 import { useTablon } from "./game/progreso/useTablon";
 import type { GameSnapshot, Level } from "./game/comun/types";
@@ -87,6 +88,7 @@ type Completar = Extract<AccionPartida, { tipo: "completar" }>;
 // Los índices del guardado conservan las 18 pantallas originales y continúan con las nuevas aventuras.
 /** Dónde empiezan las pantallas de las islas en la lista de la partida. */
 const primeraIsla = levels.length + detourLevels.length;
+const todasLasPantallas: readonly NivelResumen[] = [...levels, ...detourLevels, ...nivelesIslas];
 const campaignLevelCount = campaignLevels.length;
 const bossLevels = [...levels.map((level, index) => ({ level, index })), ...(funciones.islas ? nivelesIslas.map((level, n) => ({ level, index: primeraIsla + n })) : [])]
   .flatMap(({ level, index }) => level.boss ? [{ level, index, boss: bossCatalog[level.boss] }] : []);
@@ -173,7 +175,8 @@ export default function App() {
     };
   }, [paused, screen]);
 
-  const totalApples = lifetimeApples(progress);
+  // Las manzanas que Noa tiene para gastar: el mismo número en el mapa, los trajes y el puesto. El total de siempre, en el álbum.
+  const manzanas = saldoDe(progress.puesto, lifetimeApples(progress));
   const albumStickers = stickerCatalog.filter((sticker) => (sticker.world !== 7 || progress.secretUnlocked) && (sticker.world !== 8 || progress.waterUnlocked));
   const knownBosses = bossLevels.filter(({ level }) => progress.levelStats[level.id]?.completed).length;
   const completedLevels = campaignLevels.filter((level) => progress.levelStats[level.id]?.completed).length;
@@ -197,6 +200,8 @@ export default function App() {
     if (level.world === 8) return progress.waterUnlocked && (!level.route?.required || Boolean(progress.levelStats[level.route.required]?.completed));
     return campaignLevels.findIndex((entry) => entry.id === level.id) <= progress.unlocked;
   };
+
+  const porJugar = screen === "home" ? pantallaPorJugar(todasLasPantallas, isLevelUnlocked, progress.levelStats) : -1;
 
   const replayBoss = (index: number) => {
     const level = bossLevels.find((jefe) => jefe.index === index)?.level;
@@ -321,7 +326,7 @@ export default function App() {
       ]} />
       {screen === "home" && <PantallaInicio albumFound={albumFound} albumTotal={albumStickers.length} knownBosses={knownBosses} jefesTotal={bossLevels.length} muted={muted}
         partidaEmpezada={progress.unlocked > 0} secretUnlocked={progress.secretUnlocked} saveError={saveError} completedLevels={completedLevels} campaignLevelCount={campaignLevelCount}
-        onJugar={() => irA("map")} onAyuda={() => abrir("ayuda")} onColeccion={openCollection} onSonido={alternarSonido}
+        porJugar={porJugar >= 0 ? todasLasPantallas[porJugar] : undefined} onSeguir={() => beginLevel(porJugar)} onMapa={() => irA("map")} onAyuda={() => abrir("ayuda")} onColeccion={openCollection} onSonido={alternarSonido}
         onAjustes={() => abrir("ajustes")} onTablon={tablon.activo ? tablon.abrirTablon : undefined} onCreditos={() => abrir("creditos")} />}
 
       {screen === "map" && (
@@ -330,7 +335,7 @@ export default function App() {
           <header className="map-header">
             <h2 className="sr-only"><Texto clave="mapa.cabecera.rotulo" /></h2>
             <div className="map-actions">
-              <span className="apple-total"><GameAssetIcon kind="apple" /> {totalApples}</span>
+              <span className="apple-total" role="img" aria-label={t("mapa.manzanas.oculto", { n: manzanas })}><GameAssetIcon kind="apple" /> {manzanas}</span>
               <button className="album-button" type="button" onClick={() => openCollection("stickers")} aria-label={t("mapa.abrirAlbum.oculto")}><PixelIcon kind="sparkle" /> {progress.stickers.filter((id) => albumStickers.some((sticker) => sticker.id === id)).length}/{albumStickers.length}</button>
               <button className="album-button" type="button" onClick={() => openCollection("bosses")} aria-label={t("mapa.abrirJefes.oculto")}>★ {knownBosses}/{bossLevels.length}</button>
             </div>
@@ -338,16 +343,12 @@ export default function App() {
               <button className="icon-button" type="button" aria-expanded={menuMapa} onClick={() => setMenuMapa((abierto) => !abierto)} aria-label={t("mapa.menuAdultos.oculto")}>⚙</button>
               <button className="icon-button" type="button" data-gamepad-back onClick={() => irA("home")} aria-label={t("mapa.volverInicio.oculto")}>⌂</button>
             </div>
-            {menuMapa && <div className="map-menu-adultos">
-              <button className="album-button" type="button" onClick={() => abrir("ajustes")}>{t("mapa.ajustes")}</button>
-              {tablon.activo && <button className="album-button" type="button" onClick={tablon.abrirTablon}>{t("adultos.app.tablon")}</button>}
-            </div>}
           </header>
           <Suspense fallback={<p className="lazy-loading" role="status"><Texto clave="partida.hud.cargando.rotulo" /></p>}>
             <WorldMap key={progress.unlocked === 0 ? "new-adventure" : "adventure"} progress={progress} startingWorld={partida.mundoDelMapa ?? (levelRun > 0 ? displayedLevel.world : undefined)} summaries={worldProgress} isLevelUnlocked={isLevelUnlocked} onBeginLevel={beginLevel} onOpenCatParty={openCatParty} onOpenAvioneta={() => mandar({ tipo: "avioneta" })} reduceMotion={reduceMotion} onDetourReveal={handleDetourReveal}
               onDevolverEncargo={funciones.encargos ? () => acciones.devolverEncargo(new Date()) : undefined}
               onVerRecuerdos={funciones.casa && casaAbierta(progress.levelStats) ? () => { setAbrirRecuerdos(true); irA("casa"); } : undefined}
-              onOpenCasa={funciones.casa && casaAbierta(progress.levelStats) ? () => { setAbrirRecuerdos(false); irA("casa"); } : undefined} regaloEnCasa={funciones.regalos && regaloEsperando(progress.regalos)} onPonerTraje={funciones.trajes ? acciones.ponerTraje : undefined} onComprarTraje={funciones.puesto ? acciones.comprarTraje : undefined} menuAdultos={menuMapa}
+              onOpenCasa={funciones.casa && casaAbierta(progress.levelStats) ? () => { setAbrirRecuerdos(false); irA("casa"); } : undefined} regaloEnCasa={funciones.regalos && regaloEsperando(progress.regalos)} onPonerTraje={funciones.trajes ? acciones.ponerTraje : undefined} onComprarTraje={funciones.puesto ? acciones.comprarTraje : undefined} menuAdultos={menuMapa} onAjustes={() => abrir("ajustes")} onTablon={tablon.activo ? tablon.abrirTablon : undefined}
               onOpenIslas={funciones.islas && hayIslaAbierta(progress.levelStats) ? () => irA("islas") : undefined} onOpenLetras={funciones.letras ? () => irA("letras") : undefined} />
           </Suspense>
         </section>

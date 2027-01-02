@@ -7,6 +7,7 @@ export const mapa = {
   cabecera: { rotulo: "{pictograma:mapa} MAPA" },
   abrirAlbum: { oculto: "Abrir álbum de pegatinas" },
   abrirJefes: { oculto: "Abrir jefes amigos" },
+  manzanas: { oculto: "{n} manzanas para gastar" },
   menuAdultos: { oculto: "Menú para adultos: ajustes, tablón, lista y zoom" },
   ajustes: "Ajustes",
   volverInicio: { oculto: "Volver al inicio" },
@@ -25,7 +26,7 @@ export const mapa = {
   noaEsta: { oculto: "Noa está en {lugar}" },
   avioneta: { oculto: "La avioneta de las nubes: mejor marca {n} de {total} estrellas" },
   casa: { rotulo: "{pictograma:inicio} CASA" },
-  islas: { rotulo: "{pictograma:isla} ISLAS" },
+  islas: { rotulo: "{pictograma:isla} ISLAS", oculto: "Las islas de los animales" },
   letras: { rotulo: "{pictograma:album} LETRAS" },
   caldero: {
     nuevo: { oculto: "Aquí Noa se transforma" },

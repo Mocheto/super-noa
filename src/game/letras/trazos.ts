@@ -34,6 +34,14 @@ const TRAZOS: Readonly<Record<string, readonly Trazo[]>> = {
   x: [[[16, 12], [84, 108]], [[84, 12], [16, 108]]],
 };
 
+/** Qué dice la voz en cada trazo de `TRAZOS`, en su orden: unas pocas frases para todas las letras. */
+const FRASES: Readonly<Record<string, string>> = {
+  a: "lado otro medio", e: "baja arriba medio abajo", i: "baja", o: "redonda", u: "taza", m: "baja valle", p: "baja barriga",
+  l: "ele", t: "arriba bajamedio", s: "ese", n: "baja torcida", r: "baja barriga pata", f: "baja arriba medio",
+  c: "curva", d: "baja barrigota", g: "ge", b: "baja barriga otrabarriga", j: "gancho", v: "uve", h: "baja bajaotra medio", z: "zeta", x: "lado otro",
+};
+export const frasesDe = (letra: string) => FRASES[letra].split(" ").map((frase) => `guia-trazo-${frase}` as const);
+
 export const tieneTrazo = (letra: string) => Object.hasOwn(TRAZOS, letra);
 
 /** Separación entre los puntos con los que se compara. */
@@ -52,15 +60,7 @@ function seguido(trazo: Trazo): Punto[] {
 
 export const trazosDe = (letra: string) => TRAZOS[letra].map(seguido);
 
-/** Lo que se separan dos puntos de salida, para que no se tapen: la A empieza dos trazos en el mismo sitio. */
-const ENTRE_SALIDAS = 19;
-/** Dónde se pone el número de cada trazo: en su principio o, si ya hay otro ahí, un poco más adelante. */
-export function salidasDe(trazos: readonly Trazo[]): Punto[] {
-  const salidas: Punto[] = [];
-  for (const trazo of trazos) salidas.push(trazo.find(([x, y]) => salidas.every(([a, b]) => Math.hypot(x - a, y - b) >= ENTRE_SALIDAS)) ?? trazo[0]);
-  return salidas;
-}
-/** Si ese trazo ya está pintado casi entero, para quitarle su número. */
+/** Si ese trazo ya está pintado casi entero, para pasar al siguiente. */
 export const trazoHecho = (trazo: Trazo, tinta: readonly Trazo[]) =>
   trazo.filter(([x, y]) => tinta.some((linea) => linea.some(([a, b]) => Math.hypot(x - a, y - b) <= CERCA))).length >= trazo.length * 0.85;
 

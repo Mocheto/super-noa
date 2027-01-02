@@ -4,10 +4,9 @@
 /* El camino: en vertical, de tres en tres. */
 .letras-camino { --hueco: 14px; --disco: 132px; --ancho: 38px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px var(--hueco); flex: 1; align-content: space-evenly; width: min(100%, 760px); isolation: isolate; }
 .letras-parada { position: relative; grid-area: var(--fila3) / var(--columna3); display: grid; align-content: start; justify-items: center; gap: 10px; padding: 0; color: var(--ciruela); background: none; border: 0; cursor: pointer; touch-action: manipulation; }
-.letras-parada.is-cuento { grid-column: 1 / span 2; }
 .letras-parada-dibujo { position: relative; display: grid; place-items: center; width: var(--disco); height: var(--disco); box-sizing: border-box; font-size: calc(var(--disco) * .55); line-height: 1; background: var(--crema); border: 5px solid var(--ciruela); border-radius: 50%; box-shadow: 0 7px 0 var(--ciruela); }
 .letras-parada:active .letras-parada-dibujo { translate: 0 5px; box-shadow: 0 2px 0 var(--ciruela); }
-.letras-parada.is-cuento .letras-parada-dibujo { width: calc(var(--disco) * 1.7); background: #d9efff; border-radius: 28px; }
+.letras-parada.is-cuento .letras-parada-dibujo { background: #d9efff; border-radius: 28px; }
 .letras-parada.is-hecha .letras-parada-dibujo { background: #c9efb0; }
 .letras-parada.is-siguiente .letras-parada-dibujo { background: var(--dorado); outline: 6px solid #fff; }
 .letras-parada-nombre { padding: 8px 10px; font-size: 14px; line-height: 1.4; text-align: center; background: var(--crema); border-radius: 10px; }
@@ -46,10 +45,6 @@
 .letras-folio { position: absolute; right: 22px; bottom: 16px; font-size: 18px; }
 
 /* La letra que cobra vida. */
-.letras-salida circle { fill: #fff; stroke: var(--ciruela); stroke-width: 1.5; }
-.letras-salida text { font: 8px var(--letra-noa); text-anchor: middle; fill: var(--ciruela); }
-.letras-salida.is-toca { transform-box: fill-box; transform-origin: center; animation: letras-late-mas .55s ease-in-out infinite alternate; }
-.letras-salida.is-toca circle { fill: var(--dorado); }
 .con-paisaje .letras-pintado { transition: transform .5s ease-out; }
 .con-paisaje .letras-trazar.is-bien .letras-pintado { transform: translate(25px, -1px) scale(.5); }
 .con-paisaje .letras-trazar.is-bien .letras-guia { opacity: 0; }
@@ -92,7 +87,6 @@
 
 @keyframes letras-pagina { from { transform: perspective(1400px) rotateY(-75deg); opacity: 0; } }
 @keyframes letras-entra { from { scale: .3; opacity: 0; } 70% { scale: 1.1; } }
-@keyframes letras-late-mas { to { scale: 1.25; } }
 @keyframes letras-enciende { 0%, 100% { background: #0000; } 25%, 75% { background: var(--dorado); } }
 
 @media (max-width: 600px) {

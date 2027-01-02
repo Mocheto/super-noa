@@ -1,5 +1,5 @@
 import "../../textos/zonas/letras";
-import { useEffect, useState, useSyncExternalStore, type CSSProperties } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
 import { t, tClave } from "../../textos/index.ts";
 import { Boton, Pictograma, Texto } from "../../textos/Texto";
 import { Bandera } from "../../textos/Bandera";
@@ -26,7 +26,7 @@ type Props = {
 };
 
 /** «¿Por cuál empieza?» lleva una letra. */
-const DIBUJO_DE_JUEGO: Readonly<Record<Exclude<JuegoId, "inicial">, string>> = { trazar: "lapiz", suena: "oreja", empieza: "lupa", juntar: "puzle", lee: "libro", perdido: "fantasma", rimas: "rana", parejas: "cartas", corral: "bloques", cuento: "pergamino" };
+const DIBUJO_DE_JUEGO: Readonly<Record<Exclude<JuegoId, "inicial">, string>> = { conoce: "gafas", trazar: "lapiz", suena: "oreja", empieza: "lupa", juntar: "puzle", lee: "libro", perdido: "fantasma", rimas: "rana", parejas: "cartas", corral: "bloques", cuento: "pergamino" };
 
 /** El color del libro y, con `librosVivos`, su paisaje detrás. */
 const ambiente = (libro: Libro) => ({ className: `letras${funciones.librosVivos ? " con-paisaje" : ""}`, style: { "--libro": libro.color, "--paisaje": cssAssetUrl(paisajeDe(libro.paisaje)) } as CSSProperties });
@@ -50,8 +50,20 @@ export function LibrosDeLetras({ hechos, muted, playSound, onHecho, onVolver }: 
   }, [enLaBalda, idioma, muted]);
   const abrir = (este: Libro) => {
     setLibro(este);
-    if (!muted) void decir([`guia-${este.id}`, "guia-libro"]);
+    recienAbierto.current = true;
   };
+  const hecho = (en: Libro, cual: JuegoId) => hechos.includes(marcaDe(en, cual));
+  /** El primero sin su estrella. */
+  const leToca = libro ? juegosDe(libro).find((cual) => !hecho(libro, cual)) : undefined;
+  // En la página del libro, la voz dice cuál es y qué juego toca ahora.
+  const recienAbierto = useRef(false);
+  const enElLibro = libro && !juego ? libro.id : null;
+  useEffect(() => {
+    if (!enElLibro) return;
+    const abierto = recienAbierto.current ? [`guia-${enElLibro}`] as const : [];
+    recienAbierto.current = false;
+    if (!muted) void decir([...abierto, ...(leToca ? ["guia-ahora", `guia-juego-${leToca}`] as const : ["guia-libro"] as const)]);
+  }, [enElLibro, leToca, muted]);
 
   const jugar = (cual: JuegoId) => { setJuego(cual); setAcabado(false); setVuelta((antes) => antes + 1); };
   const alLibro = () => { callar(); setJuego(null); setAcabado(false); };
@@ -72,10 +84,9 @@ export function LibrosDeLetras({ hechos, muted, playSound, onHecho, onVolver }: 
     </Ventana>}
   </section>;
 
-  const hecho = (en: Libro, cual: JuegoId) => hechos.includes(marcaDe(en, cual));
   if (libro) {
     const juegos = juegosDe(libro);
-    const siguiente = juegos.find((cual) => !hecho(libro, cual)) ?? juegos[0];
+    const siguiente = leToca ?? juegos[0];
     return <section lang={idioma} {...ambiente(libro)}>
       <h2 className="letras-cartel texto-noa titulo"><span aria-hidden="true"><Dibujo nombre={libro.tapa} /></span><Texto clave={`letras.libros.${libro.id}.rotulo`} /></h2>
       {funciones.librosVivos ? <CaminoDelLibro libro={libro} siguiente={siguiente} hecho={(cual) => hecho(libro, cual)} dibujoDe={(cual) => cual === "inicial" ? "" : DIBUJO_DE_JUEGO[cual]} onJugar={jugar} /> : <div className="letras-pagina">

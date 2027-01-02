@@ -9,6 +9,8 @@ export type Ronda =
     /** Lo que se enseña arriba: una letra, una palabra (sin su letra número `falta`, de `letrasDe`) o un dibujo. */
     muestra: { letra?: string; escrita?: PalabraId; falta?: number; dibujo?: PalabraId };
     opciones: readonly Opcion[];
+    /** Antes de preguntar se enseña esta letra con su palabra. */
+    presenta?: { letra: string; palabra: PalabraId };
     /** Cada opción, encima de una rana. */
     ranas?: boolean;
     buena: number;
@@ -39,9 +41,9 @@ const RONDAS = 5;
 /** Letra a letra, las palabras cortas. */
 const LARGO_DEL_CORRAL = 5;
 
-/** La buena entre otras dos, en cualquier sitio. */
-function entreOtras(buena: Opcion, otras: readonly Opcion[], azar: Azar) {
-  const opciones = barajar([buena, ...barajar(otras, azar).slice(0, 2)], azar);
+/** La buena entre otras `cuantas`, en cualquier sitio. */
+function entreOtras(buena: Opcion, otras: readonly Opcion[], azar: Azar, cuantas = 2) {
+  const opciones = barajar([buena, ...barajar(otras, azar).slice(0, cuantas)], azar);
   return { opciones, buena: opciones.indexOf(buena) };
 }
 /** Los trozos de una palabra, desordenados: nunca salen ya en orden. */
@@ -55,6 +57,11 @@ const letras = (lista: readonly string[], menos: string): Opcion[] => lista.filt
 
 /** Las rondas de un juego de un libro. Cada juego nuevo es una entrada más. */
 const RONDAS_DE: Readonly<Record<JuegoId, (libro: Libro, azar: Azar) => Ronda[]>> = {
+  // En su orden, no al azar: aquí se aprenden.
+  conoce: (libro, azar) => libro.letras.map((letra) => {
+    const palabra = deEjemplo(libro, letra);
+    return { tipo: "elegir", presenta: { letra, palabra }, muestra: { dibujo: palabra }, ...entreOtras({ letra }, letras(libro.letras, letra), azar, 1), voz: sonidoDeLetra(letra), alAcertar: [sonidoDeLetra(letra), "guia-de", sonidoDePalabra(palabra)] };
+  }),
   trazar: (libro, azar) => {
     // Las dobles son dos letras: CH y LL no se trazan.
     const sueltas = libro.letras.filter((letra) => letra.length === 1);
@@ -109,6 +116,8 @@ const RONDAS_DE: Readonly<Record<JuegoId, (libro: Libro, azar: Azar) => Ronda[]>
   cuento: ({ id, idioma }) => (CUENTOS[idioma][id] ?? []).map((escena, n) => ({ tipo: "frase", frase: `cuento-${id}-${n + 1}`, escena })),
 };
 
+/** La palabra con la que se enseña una letra: siempre la misma. */
+export const deEjemplo = (libro: Libro, letra: string) => libro.palabras.find((palabra) => empiezaPor(palabra) === letra)!;
 const queEmpiezaPor = (libro: Libro, letra: string, azar: Azar) => barajar(libro.palabras.filter((palabra) => empiezaPor(palabra) === letra), azar)[0];
 /** Las palabras del libro y de los anteriores. */
 const palabrasHasta = (libro: Libro) => LIBROS[libro.idioma].slice(0, LIBROS[libro.idioma].indexOf(libro) + 1).flatMap(({ palabras }) => palabras);

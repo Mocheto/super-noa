@@ -30,7 +30,7 @@ const DIBUJOS: Readonly<Record<Idioma, Readonly<Record<string, string>>>> = {
 export type PalabraId = string;
 
 /** Los del propio libro, con sus letras, y los comunes a todos, con sus palabras. Uno nuevo se añade aquí y en `rondas.ts`. */
-export const JUEGOS_DEL_LIBRO = ["trazar", "suena", "empieza", "parejas", "juntar"] as const;
+export const JUEGOS_DEL_LIBRO = ["conoce", "trazar", "suena", "empieza", "parejas", "juntar"] as const;
 export const JUEGOS_COMUNES = ["rimas", "lee", "inicial", "perdido", "corral"] as const;
 /** El último, la historia del libro: lo aprendido, en frases. */
 export const JUEGOS = [...JUEGOS_DEL_LIBRO, ...JUEGOS_COMUNES, "cuento"] as const;
@@ -155,6 +155,17 @@ export const sonidoDeSilaba = (silaba: string): SonidoId => {
   const suya: SonidoId = `silaba-${sinTilde(silaba)}`;
   return silaba.length > 1 || haySonido(suya) ? suya : sonidoDeLetra(silaba);
 };
+
+/** Una palabra despacio, por sílabas; si no se puede partir, letra a letra (`deletreada`) o entera. */
+export function despacio(palabra: PalabraId, deletreada = false): SonidoId[] {
+  const silabas = silabasDe(palabra).map(sonidoDeSilaba);
+  if (silabas.length > 1 && silabas.every(haySonido)) return silabas;
+  const letras = letrasDe(palabra).map(sonidoAlDeletrear);
+  return deletreada && letras.every(haySonido) ? letras : [sonidoDePalabra(palabra)];
+}
+
+/** Despacio y luego entera. */
+export const despacioYEntera = (palabra: PalabraId): SonidoId[] => [...new Set([...despacio(palabra), sonidoDePalabra(palabra)])];
 
 /** Lo guardado de cada juego acabado, en el campo opcional `letras` del progreso. En castellano, sin idioma delante. */
 export const marcaDe = ({ id, idioma }: Libro, juego: JuegoId) => `${idioma === "es" ? "" : `${idioma}-`}${id}:${juego}`;

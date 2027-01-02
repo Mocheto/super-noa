@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dibuja la letra, con voz</title>
+<meta name="claude:search" content="Boceto jugable para aprender a dibujar letras con el dedo mientras una voz dice cada trazo. Se elige la letra, el idioma (castellano o catalán) y una de tres formas de guiar, y se dibuja sobre la letra clara.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap">
+<style>
+/* BOCETO (#906), de usar y tirar. */
+:root{color-scheme:light;--t:#3d1430;--c:#fff8e9;--d:#ffd45f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;height:100dvh;min-height:560px;display:flex;flex-direction:column;gap:12px;align-items:center;padding:14px;background:#5fae4b;color:var(--t);font:17px/1.4 system-ui,sans-serif;overflow-x:clip}
+button{font:13px/1.3 "Press Start 2P",monospace;color:var(--t);background:var(--c);border:4px solid var(--t);border-radius:12px;box-shadow:0 4px 0 var(--t);min-height:48px;padding:8px 12px;cursor:pointer}
+button[aria-pressed=true]{background:var(--d);translate:0 3px;box-shadow:0 1px 0 var(--t)}
+button:focus-visible{outline:4px solid #fff}
+.fila{display:flex;gap:8px;max-width:100%;justify-content:center;flex-wrap:wrap}
+#letras{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;padding:2px 2px 8px}
+#letras button{flex:none;min-width:48px;font-size:18px}
+#lienzo{position:relative;flex:1;width:100%;max-width:660px;min-height:240px;display:flex}
+svg{flex:1;width:100%;background:var(--c);border:5px solid var(--t);border-radius:22px;touch-action:none;cursor:crosshair}
+polyline{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.guia{stroke:#e9cfa0;stroke-width:15}
+.toca{stroke:#ffc93c;stroke-width:15}
+.demo{stroke:#2f8f3a;stroke-width:6}
+.tinta{stroke:#b0457c;stroke-width:9}
+.bien .tinta{stroke:#2f8f3a}.fuera .tinta{stroke:#8b7a86}
+.bien svg{animation:salta .35s ease-in-out 4 alternate}
+.punto{fill:#2f8f3a;stroke:#fff;stroke-width:1.5;animation:late .6s ease-in-out infinite alternate}
+@keyframes late{to{r:8.5px}}@keyframes salta{to{translate:0 -14px}}
+#pie{position:absolute;inset:auto 14px 14px;display:flex;justify-content:space-between;pointer-events:none}#pie button{pointer-events:auto;min-height:60px}
+#dice{width:100%;max-width:660px;min-height:3.4em;margin:0;padding:10px 14px;background:#25532b;color:#fff;border-radius:12px;display:flex;align-items:center}
+#aviso{margin:0;padding:8px 12px;background:var(--d);border-radius:10px}
+#inicio{position:fixed;inset:0;z-index:5;background:#25532be8;color:#fff;display:flex;flex-direction:column;gap:18px;align-items:center;justify-content:center;text-align:center;padding:24px}
+#inicio h1{font:22px/1.5 "Press Start 2P",monospace;margin:0}#inicio p{max-width:44ch;margin:0;font-size:18px}#inicio button{font-size:18px;min-height:72px;padding:14px 26px;background:var(--d)}
+[hidden]{display:none!important}
+@media(max-width:600px){svg{padding-bottom:72px}}
+@media(max-height:700px){#dice{min-height:2.4em;padding:6px 12px}body{gap:8px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style></head><body>
+<div class="fila" id="modos"></div>
+<div class="fila" id="letras"></div>
+<div id="lienzo"><svg viewBox="-8 -4 116 128" role="img" aria-label="Letra para dibujar con el dedo"></svg>
+<div id="pie"><button id="mira">MIRA</button><button id="borra">BORRAR</button></div></div>
+<p id="aviso" hidden></p>
+<p id="dice" aria-live="polite"></p>
+<div class="fila" id="idiomas"><button data-i="es">Castellano</button><button data-i="ca">Català</button></div>
+<div id="inicio"><h1>DIBUJA LA LETRA</h1><p>Sube el volumen. Arriba se cambia entre tres formas de guiar; el botón MIRA repite la ayuda.</p><button id="empieza">EMPEZAR</button></div>
+<script type="module">
+/*TRAZOS*/
+const AUDIO=/*AUDIO*/;
+// Qué frase acompaña a cada trazo, en el orden de trazos.ts: unas pocas comunes a todas las letras.
+const DE={a:["lado","otro","medio"],e:["baja","arriba","medio","abajo"],i:["baja"],o:["redonda"],u:["taza"],m:["baja","valle"],p:["baja","barriga"],l:["ele"],t:["arriba","bajamedio"],s:["ese"],n:["baja","torcida"],r:["baja","barriga","pata"],f:["baja","arriba","medio"],c:["curva"],d:["baja","barrigota"],g:["ge"],b:["baja","barriga","otrabarriga"],j:["gancho"],v:["uve"],h:["baja","bajaotra","medio"],z:["zeta"],x:["lado","otro"]};
+const T={
+es:{acento:"es-ES",modos:["TRAZO A TRAZO","MIRA Y DIBUJA","COMO AHORA"],sinVoz:"Esta tableta no tiene voz en castellano: lee la frase de abajo.",
+ f:{lado:"Baja torcido por un lado.",otro:"Ahora, por el otro lado.",medio:"Una raya en medio.",baja:"Baja recto.",arriba:"Una raya arriba.",abajo:"Una raya abajo.",bajamedio:"Y baja recto por el medio.",bajaotra:"Baja otra vez, al otro lado.",redonda:"Da la vuelta entera, hasta cerrarla.",taza:"Baja, da la curva y sube.",valle:"Baja al medio, sube, y baja recto.",barriga:"Ahora, la barriga.",barrigota:"Ahora, una barriga muy grande.",otrabarriga:"Y otra barriga debajo.",pata:"Y una pata hacia fuera.",ele:"Baja recto, y sigue por el suelo.",ese:"Una curva, y otra al revés, como una serpiente.",torcida:"Baja torcido, y sube recto.",curva:"Da la vuelta, pero no la cierres.",ge:"Da la vuelta, y al final entra.",gancho:"Baja recto, y haz un gancho.",uve:"Baja, y sube.",zeta:"Una raya arriba, baja torcido, y otra raya abajo."},
+ dibuja:"Vamos a dibujar la…",tu:"Ahora tú.",pon:"Pon el dedo en el punto verde.",falta:"¡Vas bien! Te falta un trozo.",fuera:"¡Casi! Te has salido. Otra vez.",ahora:"Dibuja con el dedo, encima de la letra.",de:"de",muy:"¡Muy bien!",
+ s:{c:"k",v:"uve",h:"hache",x:"equis",y:"i griega"},
+ p:{a:"abeja",e:"erizo",i:"iguana",o:"oso",u:"uva",m:"mar",p:"pez",l:"lancha",s:"sol",t:"tortuga",n:"naranja",r:"rana",f:"flor",c:"cometa",d:"dado",g:"gato",b:"barco",j:"jirafa",v:"vaca",h:"huevo",z:"zapato",x:"xilófono"}},
+ca:{acento:"ca-ES",modos:["TRAÇ A TRAÇ","MIRA I DIBUIXA","COM ARA"],sinVoz:"Aquesta tauleta no té veu en català: llegeix la frase de sota.",
+ f:{lado:"Baixa tort per un costat.",otro:"Ara, per l'altre costat.",medio:"Una ratlla al mig.",baja:"Baixa recte.",arriba:"Una ratlla a dalt.",abajo:"Una ratlla a baix.",bajamedio:"I baixa recte pel mig.",bajaotra:"Baixa una altra vegada, a l'altre costat.",redonda:"Fes tota la volta, fins a tancar-la.",taza:"Baixa, fes la corba i puja.",valle:"Baixa al mig, puja, i baixa recte.",barriga:"Ara, la panxa.",barrigota:"Ara, una panxa molt gran.",otrabarriga:"I una altra panxa a sota.",pata:"I una pota cap enfora.",ele:"Baixa recte, i segueix per terra.",ese:"Una corba, i una altra al revés, com una serp.",torcida:"Baixa tort, i puja recte.",curva:"Fes la volta, però no la tanquis.",ge:"Fes la volta, i al final entra.",gancho:"Baixa recte, i fes un ganxo.",uve:"Baixa, i puja.",zeta:"Una ratlla a dalt, baixa tort, i una altra ratlla a baix."},
+ dibuja:"Dibuixarem la…",tu:"Ara tu.",pon:"Posa el dit al punt verd.",falta:"Vas bé! Et falta un tros.",fuera:"Gairebé! N'has sortit. Una altra vegada.",ahora:"Dibuixa amb el dit, a sobre de la lletra.",de:"de",muy:"Molt bé!",
+ s:{c:"k",v:"ve baixa",h:"hac",j:"jota",z:"zeta",x:"xeix"},
+ p:{a:"abella",e:"esquirol",i:"illa",o:"os",u:"ulleres",m:"mar",p:"peix",l:"làmpada",s:"sol",t:"tauró",n:"nas",r:"rei",f:"formiga",c:"coet",d:"drac",g:"gat",b:"barca",j:"joguina",v:"volcà",h:"helicòpter",z:"zebra",x:"xocolata"}}};
+const $=id=>document.getElementById(id),svg=document.querySelector("svg"),caja=$("lienzo"),quieto=matchMedia("(prefers-reduced-motion: reduce)").matches;
+let idioma="es",modo=0,letra="a",trazos,tinta=[],dedo=null,cual=-1,demo=null,hecha=false,mal=false,turno=0,lento=0,parado=0,ayudas=0,audio=null;
+const L=()=>T[idioma],ms=n=>new Promise(r=>setTimeout(r,n));
+// --- Voz: cada petición nueva corta la anterior.
+const hay="speechSynthesis" in window;
+const vozDe=()=>{const a=L().acento.toLowerCase(),n=v=>v.lang.replace("_","-").toLowerCase();return hay?speechSynthesis.getVoices().filter(v=>n(v).startsWith(idioma)).sort((x,y)=>((n(y)===a)*2+y.localService)-((n(x)===a)*2+x.localService))[0]:undefined};
+const avisa=()=>{$("aviso").hidden=!!vozDe();$("aviso").textContent=L().sinVoz};
+if(hay)speechSynthesis.addEventListener("voiceschanged",avisa);
+function callar(){turno++;audio?.pause();audio=null;if(hay&&(speechSynthesis.speaking||speechSynthesis.pending))speechSynthesis.cancel();return turno}
+const escrito=texto=>{$("dice").textContent=texto};
+const lee=texto=>new Promise(r=>{const tope=800+texto.length*90;if(!vozDe()){setTimeout(r,tope);return}
+ const u=new SpeechSynthesisUtterance(texto);u.voice=vozDe();u.lang=u.voice.lang;u.rate=.8;const t=setTimeout(r,2000+texto.length*120);u.onend=u.onerror=()=>{clearTimeout(t);r()};speechSynthesis.speak(u)});
+const suena=src=>new Promise(r=>{audio=new Audio(src);audio.onended=()=>r(true);audio.onerror=()=>r(false);audio.play().catch(()=>r(false))});
+async function sonido(l){const g=(idioma==="es"||!"jz".includes(l))&&AUDIO[l];if(g&&await suena(g))return;await lee(L().s[l]??l)}
+/** Dice una lista: textos o {l: letra}. false si otra cosa lo ha cortado. */
+async function di(lista,mio=callar()){await ms(90);escrito(lista.map(x=>x.l?x.l.toUpperCase():x).join(" "));
+ for(const x of lista){if(mio!==turno)return false;await(x.l?sonido(x.l):lee(x));if(mio!==turno)return false;await ms(180)}return mio===turno}
+// --- Dibujo
+const linea=p=>p.map(([x,y])=>x.toFixed(1)+","+y.toFixed(1)).join(" "),poli=(c,p)=>`<polyline class="${c}" points="${linea(p)}"/>`;
+function pinta(){let h=trazos.map(p=>poli("guia",p)).join("");
+ if(!hecha&&cual>=0)h+=poli("toca",trazos[cual]);
+ h+=tinta.map(p=>poli("tinta",p)).join("");
+ if(demo)h+=poli("demo",demo);
+ if(!hecha&&cual>=0&&dedo===null){const[x,y]=demo?demo.at(-1):trazos[cual][0];h+=`<circle class="punto" cx="${x}" cy="${y}" r="6"/>`}
+ svg.innerHTML=h;caja.className=hecha?"bien":mal?"fuera":""}
+/** Enseña un trazo mientras la voz lo dice; acaba cuando acaban los dos. */
+async function ensena(k,hablando){const mio=turno,p=trazos[k],dura=quieto?0:Math.max(900,p.length*38);cual=k;
+ const anima=(async()=>{const t0=performance.now();for(;;){const a=dura?Math.min(1,(performance.now()-t0)/dura):1;if(mio!==turno)return;demo=p.slice(0,Math.max(2,Math.ceil(a*p.length)));pinta();if(a===1)return;await new Promise(requestAnimationFrame)}})();
+ await Promise.all([anima,hablando&&lee(L().f[DE[letra][k]])]);if(mio!==turno)return false;await ms(250);return mio===turno}
+async function todos(conVoz){for(let k=0;k<trazos.length;k++){if(conVoz)escrito(L().f[DE[letra][k]]);if(!await ensena(k,conVoz))return false}return true}
+/** La ayuda del trazo que toca, o la letra entera, según la forma de guiar. */
+async function guia(antes=[],desde=0){clearTimeout(parado);const mio=callar();demo=null;cual=modo===0?desde:-1;pinta();
+ if(antes.length&&!await di(antes,mio))return;await ms(90);if(mio!==turno)return;
+ if(modo===0){escrito(L().f[DE[letra][desde]]);if(!await ensena(desde,true))return;demo=null;pinta()}
+ else{if(!await todos(modo===1))return;demo=null;cual=modo===1?0:-1;pinta();if(modo===1&&!await di([L().tu],mio))return}
+ vigila()}
+function vigila(){clearTimeout(parado);if(hecha||modo===2)return;parado=setTimeout(async()=>{if(dedo!==null||hecha)return;const k=Math.max(0,cual);
+ // Parado: primero solo la voz; después, otra vez la muestra.
+ if(ayudas++%2===0){if(await di([L().pon,L().f[DE[letra][k]]]))vigila()}else if(modo===0)guia([],k);else guia()},8000)}
+function nueva(l=letra){letra=l;trazos=trazosDe(l);tinta=[];hecha=mal=false;ayudas=0;clearTimeout(lento);botones();avisa();guia(modo===2?[L().ahora,{l}]:[L().dibuja,{l}])}
+const faltan=j=>trazos.map((p,k)=>j.trozos.some(t=>p.includes(t[0]))?k:-1).filter(k=>k>=0);
+const sitio=e=>{const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse());return[p.x,p.y]};
+svg.onpointerdown=e=>{if(hecha||dedo!==null)return;callar();clearTimeout(lento);clearTimeout(parado);demo=null;if(mal){mal=false;tinta=[]}dedo=e.pointerId;try{svg.setPointerCapture(dedo)}catch{}tinta=[...tinta,[sitio(e)]];pinta()};
+svg.onpointermove=e=>{if(e.pointerId!==dedo)return;tinta.at(-1).push(sitio(e));pinta()};
+svg.onpointerup=svg.onpointercancel=e=>{if(e.pointerId!==dedo)return;dedo=null;pinta();const j=juzgarLetra(trazos,tinta);
+ if(j.como==="bien")return bien();
+ if(j.como==="nada"){tinta=[];pinta();return vigila()}
+ if(j.como==="falta"&&modo===0){const k=faltan(j)[0];if(k!==cual)return guia([],k)}
+ lento=setTimeout(()=>{if(j.como==="falta"){const k=faltan(j)[0];if(modo===2){di([L().falta]);return}
+   cual=k;pinta();di([L().falta,L().f[DE[letra][k]]]).then(ok=>ok&&vigila());return}
+  mal=true;cual=-1;pinta();if(modo===2){di([L().fuera,{l:letra}]);return}
+  // Trazo a trazo solo se quita el último, si con eso lo demás valía.
+  const mio=callar();di([L().fuera],mio).then(async ok=>{if(!ok)return;const sin=tinta.slice(0,-1),j2=juzgarLetra(trazos,sin);mal=false;
+   if(modo===0&&j2.como==="falta"){tinta=sin;guia([],faltan(j2)[0])}else{tinta=[];guia()}})},modo===0?1200:2200)};
+async function bien(){clearTimeout(parado);hecha=true;cual=-1;pinta();await di(modo===2?[{l:letra}]:[L().muy,{l:letra},L().de+" "+L().p[letra]])}
+$("borra").onclick=()=>nueva();
+$("mira").onclick=()=>{if(hecha||mal)return nueva();guia([],Math.max(0,cual))};
+function botones(){$("modos").innerHTML=L().modos.map((m,n)=>`<button data-n="${n}" aria-pressed="${n===modo}">${m}</button>`).join("");
+ const x=$("letras").scrollLeft;$("letras").innerHTML=Object.keys(DE).map(l=>`<button data-l="${l}" aria-pressed="${l===letra}">${l.toUpperCase()}</button>`).join("");$("letras").scrollLeft=x;
+ document.querySelectorAll("#idiomas button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.i===idioma))}
+$("modos").onclick=e=>{const b=e.target.closest("button");if(b){modo=+b.dataset.n;nueva()}};
+$("letras").onclick=e=>{const b=e.target.closest("button");if(b)nueva(b.dataset.l)};
+$("idiomas").onclick=e=>{const b=e.target.closest("button");if(b){idioma=b.dataset.i;document.documentElement.lang=idioma;nueva()}};
+$("empieza").onclick=()=>{$("inicio").hidden=true;nueva()};
+trazos=trazosDe(letra);botones();pinta();
+</script></body></html>

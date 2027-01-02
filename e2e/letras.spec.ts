@@ -47,7 +47,7 @@ test("los libros de letras: elegir, juntar y trazar, y conservar las estrellas",
   await irAlMapa(page, "");
   await boton(page, "LETRAS").click();
   await boton(page, "Libro BOSQUE").click();
-  await expect.poll(dicho).toContain("¿A qué jugamos?");
+  await expect.poll(async () => (await dicho()).slice(-3)).toEqual(["El bosque.", "Ahora toca…", "Conoce las letras."]);
   await acabarJuego(page, "LEE Y TOCA");
   expect(await dicho()).toContain("¡Muy bien! Has ganado una estrella.");
   await acabarJuego(page, "JUNTA LA PALABRA");
@@ -65,23 +65,53 @@ test("los libros de letras: elegir, juntar y trazar, y conservar las estrellas",
     for (const sitio of sitios) await page.mouse.move(...sitio);
     await page.mouse.up();
   };
-  await expect.poll(async () => (await dicho()).slice(-2)).toEqual(["Dibuja con el dedo, encima de la letra.", "a"]);
+  await expect.poll(async () => (await dicho()).slice(-3)).toEqual(["Dibuja con el dedo, encima de la letra.", "a", "Baja torcido por un lado."]);
   // Un garabato no vale, y se dice.
   const { x, y, width, height } = (await lienzo.boundingBox())!;
   await dibujar(Array.from({ length: 16 }, (_, n) => [x + width * (n % 2 ? 0.9 : 0.1), y + height * (0.1 + n * 0.05)] as const));
-  await expect.poll(async () => (await dicho()).slice(-2)).toEqual(["¡Casi! Te has salido de la letra. Prueba otra vez.", "a"]);
-  // La A a medias: falta un trozo. Entera y algo torcida: se dice la letra, antes de pasar a la siguiente.
+  await expect.poll(async () => (await dicho()).slice(-3)).toEqual(["¡Casi! Te has salido de la letra. Prueba otra vez.", "a", "Baja torcido por un lado."]);
+  // Trazo a trazo: al hacer uno, dice el siguiente. Entera y algo torcida: se dice la letra, antes de pasar a la siguiente.
   const torcidos = trazos.map((trazo) => trazo.map(([a, b], n) => [a + 6 * Math.sin(n / 3), b + 5] as const));
   await dibujar(torcidos[0]);
-  await expect.poll(async () => (await dicho()).at(-1)).toBe("¡Vas bien! Te falta un trozo.");
+  await expect.poll(async () => (await dicho()).at(-1)).toBe("Ahora, por el otro lado.");
   const antes = (await dicho()).length;
   await dibujar(torcidos[1]);
   await dibujar(torcidos[2]);
   await expect(page.getByRole("img", { name: "2 de 6" })).toBeVisible();
-  await expect.poll(async () => (await dicho()).slice(antes)).toEqual(["a", "e"]);
+  await expect.poll(async () => (await dicho()).slice(antes).filter((frase) => !frase.startsWith("Una raya en medio"))).toEqual(["¡Muy bien!", "a", "de…", "abeja", "e", "Baja recto."]);
   await boton(page, "Volver al libro").click();
   await boton(page, "VUELVE").click();
-  await expect(boton(page, "Libro BOSQUE: 2 de 11 juegos hechos")).toBeVisible();
+  await expect(boton(page, "Libro BOSQUE: 2 de 12 juegos hechos")).toBeVisible();
+});
+
+test("conocer las letras: la presenta, la pide, explica el fallo y ayuda a quien se queda parado", async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem("super-noa-muted", "false");
+    const dicho: string[] = [];
+    Object.assign(window, { dicho });
+    Object.defineProperty(window, "speechSynthesis", { value: Object.assign(new EventTarget(), {
+      getVoices: () => [], cancel: () => {}, speak: (frase: SpeechSynthesisUtterance) => { dicho.push(frase.text); setTimeout(() => frase.onend?.(new Event("end") as SpeechSynthesisEvent), 10); },
+    }) });
+  });
+  const dicho = (ultimas: number) => page.evaluate((n) => (window as unknown as { dicho: string[] }).dicho.slice(-n), ultimas);
+  await irAlMapa(page, "");
+  await boton(page, "LETRAS").click();
+  await boton(page, "Libro BOSQUE").click();
+  await boton(page, "CONOCE LAS LETRAS").click();
+  await expect.poll(() => dicho(6)).toEqual(["Esta es la…", "a", "de…", "abeja", "Toca la…", "a"]);
+  await page.locator(".letras-opcion").filter({ hasNotText: /^A$/ }).click();
+  await expect.poll(async () => (await dicho(4)).filter((_, n) => n !== 1)).toEqual(["Esa es la…", "Buscamos la…", "a"]);
+  await expect.poll(() => dicho(2), { timeout: 12_000 }).toEqual(["Toca la…", "a"]);
+  await page.locator(".letras-opcion").filter({ hasText: /^A$/ }).click();
+  await expect.poll(() => dicho(4), { timeout: 10_000 }).toEqual(["Esta es la…", "e", "de…", "erizo"]);
+  await boton(page, "Volver al libro").click();
+  // Los dibujos entre los que se elige dicen su nombre; en «Lee y toca», no.
+  await boton(page, "BUSCA EL DIBUJO").click();
+  await expect.poll(async () => (await dicho(5))[0]).toBe("Busca el dibujo que empieza por esta letra.");
+  await boton(page, "Volver al libro").click();
+  await boton(page, "LEE Y TOCA").click();
+  await page.waitForTimeout(900);
+  expect(await dicho(1)).toEqual(["Lee la palabra y toca su dibujo."]);
 });
 
 test("los libros en catalán: juegos nuevos, su voz y sus estrellas aparte", async ({ page }) => {
@@ -106,16 +136,16 @@ test("los libros en catalán: juegos nuevos, su voz y sus estrellas aparte", asy
   await boton(page, "SEGUEIX").click();
   for (const juego of ["GRANOTES QUE RIMEN", "LLETRA A LLETRA"]) await acabarJuego(page, juego, { bien: "MOLT BE!", sigue: "SEGUEIX", hecho: "fet" });
   await boton(page, "TORNA").click();
-  await expect(boton(page, "Llibre BOSC: 3 de 11 jocs fets")).toBeVisible();
+  await expect(boton(page, "Llibre BOSC: 3 de 12 jocs fets")).toBeVisible();
   await boton(page, "Castellano").click();
-  await expect(boton(page, "Libro BOSQUE: 0 de 11 juegos hechos")).toBeVisible();
+  await expect(boton(page, "Libro BOSQUE: 0 de 12 juegos hechos")).toBeVisible();
   // El inglés, hecho pero escondido. El idioma elegido se recuerda.
   await expect(boton(page, "English")).toHaveCount(0);
   await boton(page, "Català").click();
   await boton(page, "TORNA").click();
   // El idioma es el de todo el juego: el mapa también ha cambiado.
   await boton(page, "LLETRES").click();
-  await expect(boton(page, "Llibre BOSC: 3 de 11 jocs fets")).toBeVisible();
+  await expect(boton(page, "Llibre BOSC: 3 de 12 jocs fets")).toBeVisible();
 });
 
 test("un libro nuevo: la historia se lee frase a frase, con la voz de cada palabra, y las letras dobles van juntas", async ({ page }) => {
@@ -150,14 +180,14 @@ test("los libros vivos: el camino, la página del cuento y la letra que trae su 
   await irAlMapa(page, "?funciones=librosVivos");
   await boton(page, "LETRAS").click();
   await boton(page, "Libro BOSQUE").click();
-  await expect(page.locator(".letras-parada")).toHaveCount(11);
+  await expect(page.locator(".letras-parada")).toHaveCount(12);
   await expect(page.locator(".is-siguiente .letras-parada-noa")).toBeVisible();
   // Se puede ir al último sin pasar por los demás.
   await boton(page, "LEE EL CUENTO").click();
   await expect(page.locator(".letras-hoja .letras-personaje")).toHaveCount(2);
   await boton(page, "Volver al libro").click();
   await boton(page, "DIBUJA LA LETRA").click();
-  await expect(page.locator(".letras-salida")).toHaveCount(3);
+  await expect(page.locator(".letras-punto")).toHaveCount(1);
   const trazos = await page.locator(".letras-guia").evaluateAll((lineas: SVGPolylineElement[]) => lineas.map((linea) => [...linea.points].map((punto) => {
     const sitio = punto.matrixTransform(linea.getScreenCTM()!);
     return [sitio.x, sitio.y] as const;
@@ -167,7 +197,7 @@ test("los libros vivos: el camino, la página del cuento y la letra que trae su 
     await page.mouse.down();
     for (const sitio of trazo) await page.mouse.move(...sitio);
     await page.mouse.up();
-    if (n < 2) await expect(page.locator(".letras-salida")).toHaveCount(2 - n);
+    await expect(page.locator(".letras-punto")).toHaveCount(n < 2 ? 1 : 0);
   }
   await expect(page.locator(".letras-viva")).toHaveText("ABEJA");
 });

@@ -5,10 +5,10 @@ import { hojas } from "../../textos/index.ts";
 import { IDIOMAS, IDIOMAS_A_LA_VISTA, LETRAS_POR_IDIOMA, ponerIdiomaDeLetras, type Idioma } from "../../textos/zonas/letras.ts";
 import { ARTE } from "./arte.ts";
 import { elegirVoz } from "./elegirVoz.ts";
-import { dibujoDe, empiezaPor, escrita, CUENTOS, JUEGOS, juegosDe, letrasDe, LIBROS, paisajeDe, RIMAS, silabaDeCadaLetra, silabasDe, sonidoAlDeletrear, sonidoDeLetra, sonidoDePalabra, sonidoDeSilaba } from "./libros.ts";
+import { despacio, dibujoDe, empiezaPor, escrita, CUENTOS, JUEGOS, juegosDe, letrasDe, LIBROS, paisajeDe, RIMAS, silabaDeCadaLetra, silabasDe, sonidoAlDeletrear, sonidoDeLetra, sonidoDePalabra, sonidoDeSilaba } from "./libros.ts";
 import { rondasDe } from "./rondas.ts";
 import { GRABADOS, todosLosSonidos } from "./sonidos.ts";
-import { juzgarLetra, salidasDe, tieneTrazo, trazoHecho, trazosDe } from "./trazos.ts";
+import { frasesDe, juzgarLetra, tieneTrazo, trazoHecho, trazosDe } from "./trazos.ts";
 import { emptyProgress, parseProgress, serializeProgress } from "../progreso/progress.ts";
 import { hacerJuegoDeLetras } from "../progreso/progressAcciones.ts";
 
@@ -97,7 +97,7 @@ test("todos los juegos de todos los libros tienen rondas con una sola respuesta 
           for (const letra of iniciales) assert.equal(iniciales.filter((otra) => otra === letra).length, 2, donde);
         }
         if (ronda.tipo !== "elegir") continue;
-        assert.equal(new Set(ronda.opciones.map((opcion) => JSON.stringify(opcion))).size, 3, donde);
+        assert.equal(new Set(ronda.opciones.map((opcion) => JSON.stringify(opcion))).size, juego === "conoce" ? 2 : 3, donde);
         assert.ok(ronda.buena >= 0);
         if (juego === "lee") assert.equal(ronda.voz, undefined, "leer no da la respuesta de oído");
         if (juego === "empieza") assert.equal(ronda.opciones.filter((opcion) => "palabra" in opcion && empiezaPor(opcion.palabra) === ronda.muestra.letra).length, 1);
@@ -121,8 +121,29 @@ test("«Lee y toca» pone otra palabra que empieza igual, si la hay", () => {
 test("la voz guía en cada libro y cada juego, y al acertar dice la letra y su palabra", () => {
   enCada((idioma, conocidos) => {
     for (const sitio of [...LIBROS[idioma].map(({ id }) => id), ...JUEGOS]) assert.ok(conocidos.has(`guia-${sitio}`), sitio);
+    for (const juego of JUEGOS) assert.ok(conocidos.has(`guia-juego-${juego}`), juego);
     for (const libro of LIBROS[idioma]) for (const juego of ["empieza", "inicial", "perdido"] as const) for (const ronda of rondasDe(libro, juego)) {
       assert.ok(ronda.tipo === "elegir" && ronda.alAcertar.length === 2 && ronda.alAcertar[1].startsWith("palabra-"), juego);
+    }
+  });
+});
+
+test("cada trazo de cada letra tiene su frase, y cada frase, su voz", () => {
+  enCada((idioma, conocidos) => {
+    for (const letra of "aeioumplstnrfcdgbjvhzx") {
+      assert.equal(frasesDe(letra).length, trazosDe(letra).length, letra);
+      for (const frase of frasesDe(letra)) assert.ok(conocidos.has(frase), `${idioma}: ${frase}`);
+    }
+    for (const libro of LIBROS[idioma]) for (const palabra of libro.palabras) for (const trozo of [...despacio(palabra), ...despacio(palabra, true)]) assert.ok(conocidos.has(trozo), `${idioma} ${palabra}: ${trozo}`);
+  });
+});
+
+test("«Conoce las letras» presenta cada letra del libro, en orden, con una palabra que empieza por ella", () => {
+  enCada((idioma) => {
+    for (const libro of LIBROS[idioma]) {
+      const rondas = rondasDe(libro, "conoce", conSemilla(5));
+      assert.deepEqual(rondas.map((ronda) => ronda.tipo === "elegir" && ronda.presenta?.letra), libro.letras);
+      for (const ronda of rondas) assert.ok(ronda.tipo === "elegir" && ronda.presenta && empiezaPor(ronda.presenta.palabra) === ronda.presenta.letra);
     }
   });
 });
@@ -221,11 +242,9 @@ test("las sílabas de cada palabra forman la palabra, también en las rimas, y c
   assert.deepEqual(silabaDeCadaLetra("ballena"), [0, 0, 1, 1, 2, 2]);
 });
 
-test("el número de cada trazo no tapa a otro y se quita al pintarlo", () => {
+test("cada trazo se da por hecho al pintarlo, y no al pintar los demás", () => {
   for (const letra of "aeioumplstnrfcdgbjvhzx") {
     const trazos = trazosDe(letra);
-    const salidas = salidasDe(trazos);
-    salidas.forEach(([x, y], n) => salidas.slice(n + 1).forEach(([a, b]) => assert.ok(Math.hypot(x - a, y - b) >= 15, letra)));
     trazos.forEach((trazo, n) => {
       assert.ok(trazoHecho(trazo, [trazo]), letra);
       assert.ok(!trazoHecho(trazo, trazos.filter((_, otro) => otro !== n)), `${letra} ${n + 1}`);

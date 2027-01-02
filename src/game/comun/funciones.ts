@@ -11,7 +11,7 @@
  * - `encargos`: un amigo pide en el mapa algo que ha perdido, y sus recuerdos en la casa. Encendido desde que tiene su arte.
  * - `transformaciones`: los tramos con caldero en pantallas de los demás mundos (`niveles/transformaciones.ts`). Encendidos.
  * - `islas`: el mapa de las islas de transformaciones (botón ISLAS del mapa) y sus pantallas. Encendido: la ratoncita, la dragoncita, la abeja y la pingüina.
- * - `letras`: los libros para aprender a leer (botón LETRAS del mapa). Encendidos desde que hay seis, con dibujos provisionales.
+ * - `letras`: los libros para aprender a leer (botón LETRAS del mapa). Encendidos desde que hay seis.
  */
 export type Funcion = "casa" | "regalos" | "trajes" | "taller" | "puesto" | "encargos" | "transformaciones" | "islas" | "letras";
 

@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { puntos, t, tClave } from "../../textos/index.ts";
 import { Boton, BotonControl, Pictograma, Texto } from "../../textos/Texto";
 import type { SoundKind } from "../partida/GameCanvas";
+import { Dibujo } from "./Dibujo";
 import { Escrito } from "./Escrito";
 import { dibujoDe, empiezaPor, escrita, letrasDe, sonidoAlDeletrear, sonidoDeLetra, sonidoDePalabra, sonidoDeSilaba, type JuegoId, type Libro } from "./libros";
 import { rondasDe, type Opcion, type Ronda } from "./rondas";
@@ -89,14 +90,14 @@ function Elegir({ ronda, bien, decirAlgo, playSound, onBien, onOir }: PropsRonda
     <div className="letras-muestra texto-noa">
       {/* Sin nada que enseñar, lo que hay que mirar es el altavoz. */}
       {Object.keys(muestra).length === 0 && <BotonControl className="letras-altavoz" pictograma="sonido" etiqueta="letras.partida.oir.oculto" onClick={onOir} />}
-      {muestra.dibujo && <span className="letras-dibujo" role="img" aria-label={bien ? escrita(muestra.dibujo) : undefined} aria-hidden={!bien}>{dibujoDe(muestra.dibujo)}</span>}
+      {muestra.dibujo && <span className="letras-dibujo" role="img" aria-label={bien ? escrita(muestra.dibujo) : undefined} aria-hidden={!bien}><Dibujo nombre={dibujoDe(muestra.dibujo)} /></span>}
       {muestra.letra && <span className="letras-grande">{rotuloDeLetra(muestra.letra)}</span>}
       {muestra.escrita && <span className="letras-palabra">{letrasDe(muestra.escrita).map((letra, n) => n === muestra.falta && !bien ? <i key={n} className="letras-hueco" /> : <span key={n} className={n === muestra.falta ? "is-hallada" : undefined}><Escrito texto={letra} /></span>)}</span>}
     </div>
     <div className={`letras-opciones${ronda.ranas ? " is-charca" : ""}`}>
       {opciones.map((opcion, n) => <button key={n} type="button" disabled={fallos.includes(n)} data-gamepad-default={n === 0 || undefined}
         className={`letras-opcion texto-noa${n === buena && (bien || fallos.length >= FALLOS_CON_AYUDA) ? " is-buena" : ""}`}
-        aria-label={nombreDe(opcion)} onClick={() => tocar(n)}>{"letra" in opcion ? rotuloDeLetra(opcion.letra) : <span className="letras-dibujo">{dibujoDe(opcion.palabra)}</span>}</button>)}
+        aria-label={nombreDe(opcion)} onClick={() => tocar(n)}>{"letra" in opcion ? rotuloDeLetra(opcion.letra) : <span className="letras-dibujo"><Dibujo nombre={dibujoDe(opcion.palabra)} /></span>}{ronda.ranas && <span className="letras-rana"><Dibujo nombre="rana" /></span>}</button>)}
     </div>
   </>;
 }
@@ -126,7 +127,7 @@ function Juntar({ ronda, decirAlgo, playSound, onBien }: PropsRonda<"juntar">) {
   };
   return <>
     <div className="letras-muestra texto-noa">
-      <span className="letras-dibujo" aria-hidden="true">{dibujoDe(ronda.palabra)}</span>
+      <span className="letras-dibujo" aria-hidden="true"><Dibujo nombre={dibujoDe(ronda.palabra)} /></span>
       <span className="letras-palabra">{enOrden.map((trozo, n) => <span key={n} className="letras-casilla"><span className={n < puestas.length ? undefined : "letras-casilla-vacia"}><Escrito texto={trozo} /></span></span>)}</span>
     </div>
     <div className={`letras-opciones${trozos.length > 3 ? " son-muchas" : ""}`}>
@@ -173,7 +174,7 @@ function Parejas({ ronda, decirAlgo, playSound, onBien }: PropsRonda<"parejas">)
       return <button key={n} type="button" data-gamepad-default={n === 0 || undefined} aria-disabled={halladas.includes(n) || undefined}
         className={`letras-opcion letras-carta texto-noa${vista ? "" : " is-tapada"}${halladas.includes(n) ? " is-hallada" : ""}`}
         aria-label={vista ? nombreDe(carta) : t("letras.partida.carta.oculto", { n: n + 1 })} onClick={() => girar(n)}>
-        {!vista ? <Pictograma nombre="por-descubrir" /> : "letra" in carta ? rotuloDeLetra(carta.letra) : <span className="letras-dibujo">{dibujoDe(carta.palabra)}</span>}
+        {!vista ? <Pictograma nombre="por-descubrir" /> : "letra" in carta ? rotuloDeLetra(carta.letra) : <span className="letras-dibujo"><Dibujo nombre={dibujoDe(carta.palabra)} /></span>}
       </button>;
     })}
   </div>;
@@ -184,7 +185,7 @@ function Frase({ ronda, onBien }: PropsRonda<"frase">) {
   const de = (hoja: "rotulo" | "voz") => tClave(`letras.sonidos.${ronda.frase}.${hoja}`).split(" ");
   const voces = de("voz");
   return <>
-    <div className="letras-muestra"><span className="letras-escena" aria-hidden="true">{ronda.escena.split(" ").map((dibujo, n) => <span key={n}>{dibujo}</span>)}</span></div>
+    <div className="letras-muestra"><span className="letras-escena" aria-hidden="true">{ronda.escena.split(" ").map((dibujo, n) => <Dibujo key={n} nombre={dibujo} />)}</span></div>
     <p className="letras-frase texto-noa">{de("rotulo").map((palabra, n) => <button key={n} type="button" onClick={() => void decirTexto(voces[n])}><Escrito texto={palabra} /></button>)}</p>
     <Boton tipo="seguir" clave="letras.partida.leida.rotulo" data-gamepad-default onClick={() => onBien(ronda.frase)} />
   </>;

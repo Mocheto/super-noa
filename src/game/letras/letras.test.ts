@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import test from "node:test";
 import { hojas } from "../../textos/index.ts";
-import { IDIOMAS, LETRAS_POR_IDIOMA, ponerIdiomaDeLetras, type Idioma } from "../../textos/zonas/letras.ts";
+import { IDIOMAS, IDIOMAS_A_LA_VISTA, LETRAS_POR_IDIOMA, ponerIdiomaDeLetras, type Idioma } from "../../textos/zonas/letras.ts";
+import { ARTE } from "./arte.ts";
 import { elegirVoz } from "./elegirVoz.ts";
 import { dibujoDe, empiezaPor, escrita, CUENTOS, JUEGOS, juegosDe, LIBROS, RIMAS, silabasDe, sonidoAlDeletrear, sonidoDeLetra, sonidoDePalabra, sonidoDeSilaba } from "./libros.ts";
 import { rondasDe } from "./rondas.ts";
@@ -192,4 +193,14 @@ test("las letras dobles van juntas: al empezar una palabra y al quitarle una let
   for (let semilla = 1; semilla <= 20; semilla++) for (const ronda of rondasDe(dinos, "perdido", conSemilla(semilla))) {
     if (ronda.tipo === "elegir" && ronda.muestra.escrita === "chocolate") assert.deepEqual(ronda.opciones[ronda.buena], { letra: "ch" });
   }
+});
+
+test("cada palabra y cada escena a la vista tiene su dibujo en la lámina", () => {
+  assert.equal(new Set(ARTE).size, ARTE.length);
+  for (const idioma of IDIOMAS_A_LA_VISTA) {
+    ponerIdiomaDeLetras(idioma);
+    const pedidos = [...LIBROS[idioma].flatMap(({ palabras, tapa }) => [...palabras.map(dibujoDe), tapa]), ...RIMAS[idioma].flat().map(dibujoDe), ...Object.values(CUENTOS[idioma]).flat().flatMap((escena) => escena.split(" "))];
+    for (const dibujo of pedidos) assert.ok(ARTE.includes(dibujo), `${idioma}: ${dibujo}`);
+  }
+  ponerIdiomaDeLetras("es");
 });

@@ -1,4 +1,5 @@
-/* Los libros de letras. Dibujos provisionales (emoji) hasta que tengan su lámina. */
+/* Los libros de letras. */
+.letras-arte { display: inline-block; width: 1.15em; height: 1.15em; vertical-align: middle; background: var(--lamina) 0 0 / 1000% 1000% no-repeat; }
 .letras { position: fixed; inset: 0; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; gap: 24px; overflow-y: auto; padding: max(16px, env(safe-area-inset-top, 0px)) 16px max(24px, env(safe-area-inset-bottom, 0px)); color: var(--ciruela); background: linear-gradient(#0000 60%, #3d143022), var(--libro, #b9713a); }
 .letras-cartel { display: flex; gap: 12px; align-items: center; margin: 0; padding: 12px 22px; background: var(--crema); border: 4px solid var(--ciruela); border-radius: 12px; box-shadow: 0 5px 0 var(--ciruela); }
 .letras .letras-vuelve { flex: none; margin-top: auto; }
@@ -65,7 +66,7 @@
 /* Las ranas: cada dibujo lo lleva una rana en su hoja de nenúfar. */
 .letras-opciones.is-charca { padding: 24px 20px 30px; background: #7fd0e6; border: 5px solid var(--ciruela); border-radius: 40px; }
 .is-charca .letras-opcion { aspect-ratio: 1; align-content: center; background: radial-gradient(#a6e07a 55%, #63b552); border-radius: 50%; }
-.is-charca .letras-opcion::after { content: "🐸"; margin-top: -14px; font-size: 54px; line-height: 1; }
+.letras-rana { margin-top: -14px; font-size: 54px; line-height: 1; }
 .is-charca .letras-opcion .letras-dibujo { font-size: 84px; }
 .is-charca .letras-opcion.is-buena { background: var(--dorado); }
 .letras-ronda.is-bien .is-charca .is-buena { animation: letras-salta .45s ease-out infinite alternate; }
@@ -116,7 +117,7 @@
   .letras-opciones.son-muchas .letras-opcion { min-width: 84px; min-height: 90px; }
   .letras-opciones.is-charca { flex-wrap: nowrap; gap: 8px; padding: 16px 8px 20px; border-radius: 28px; }
   .is-charca .letras-opcion .letras-dibujo { font-size: 46px; }
-  .is-charca .letras-opcion::after { margin-top: -8px; font-size: 28px; }
+  .letras-rana { margin-top: -8px; font-size: 28px; }
   .letras-cartas { gap: 12px; }
   .letras-carta .letras-dibujo { font-size: 48px; }
   .letras-grande { font-size: 80px; }
@@ -151,7 +152,7 @@
   .letras-opciones.is-charca { flex-wrap: nowrap; gap: 8px; padding: 12px 10px 16px; border-radius: 28px; }
   .is-charca .letras-opcion { min-width: 110px; }
   .is-charca .letras-opcion .letras-dibujo { font-size: 48px; }
-  .is-charca .letras-opcion::after { margin-top: -8px; font-size: 28px; }
+  .letras-rana { margin-top: -8px; font-size: 28px; }
   .letras-cartas { grid-template-columns: repeat(3, 100px); gap: 12px; }
   .letras-cartas.de-cuatro { grid-template-columns: repeat(4, 100px); }
   .letras-carta .letras-dibujo { font-size: 50px; }

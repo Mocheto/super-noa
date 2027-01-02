@@ -1,4 +1,4 @@
-import type { IslaId, Level, Platform, Rect } from "../../comun/types";
+import type { FormaIsla, IslaId, Level, Platform, Rect } from "../../comun/types";
 import type { DueloEnPartida } from "../dueloEnPartida.ts";
 import type { LiveEnemy, Player } from "../gameState.ts";
 import type { Llama } from "../transformacion.ts";
@@ -10,20 +10,23 @@ type DatosDelDuelo = Parameters<DueloEnPartida["avanzar"]>[0];
 /** Lo que una isla puede pedir a la partida. */
 export type MandosDeIsla = {
   player: Player;
-  sonar: (sonido: "apple" | "block" | "checkpoint" | "cannon" | "stomp") => void;
+  sonar: (sonido: "apple" | "block" | "checkpoint" | "cannon" | "stomp" | "cat") => void;
   /** Una fuente de chispas. */
   lanzar: (x: number, y: number) => void;
   /** Con «reducir movimiento». */
   quieto: () => boolean;
 };
 
+/** Las cuatro caras de la isla final: qué animal es, cuál late, cuál no cabe aquí y qué hace el botón de la lana. */
+export type BotonesDeForma = { forma: FormaIsla; pide: FormaIsla | null; no: FormaIsla | null; lana: "roe" | "fuego" | null };
+
 /**
  * Lo propio de una isla dentro de la partida: su estado, sus reglas y sus dibujos. `GameCanvas` llama a cada gancho en
  * su momento del cuadro y no sabe de qué isla se trata; lo que una isla no necesita, no lo pone.
  */
 export type IslaEnPartida = {
-  /** Lámina de Noa transformada, que lo está de principio a fin. */
-  lamina: string;
+  /** Lámina de Noa transformada, que lo está de principio a fin. En la isla final cambia con ella. */
+  readonly lamina: string;
   /** Dibujos que se adelantan al empezar. */
   arte?: readonly string[];
 
@@ -32,11 +35,15 @@ export type IslaEnPartida = {
   antesDeMover?: (paso: { dispara: boolean; delta: number }) => void;
   /** Lo que ahora mismo es sólido, además de las plataformas de la pantalla. */
   solidos: () => Platform[];
+  /** Solo en la isla final: cambia de animal si ha pedido uno y cabe, y dice cómo quedan los botones. */
+  cambiar?: (quiere: FormaIsla | undefined, solidos: readonly Platform[], delta: number) => BotonesDeForma;
   /** Si está bajo el agua de la isla: entonces la mueve `nadar`, sin gravedad. */
   buceando?: () => boolean;
   nadar?: (mando: { left: boolean; right: boolean; jump: boolean; pulsado: boolean }, ancho: number, delta: number) => void;
+  /** En el agua sin saber bucear: la sube a flote, sin gravedad. Devuelve si está en el agua. */
+  flotar?: (delta: number) => boolean;
   /** Dispara con el botón de la lana, también si se mantiene. Devuelve si empieza algo que suena cada vez. */
-  disparar?: () => boolean;
+  readonly disparar?: () => boolean;
   /** Si sigue disparando aunque no haya vuelto a pulsar. */
   disparando?: () => boolean;
   /** Velocidad de caída al planear, si no es la de siempre. */
@@ -64,12 +71,14 @@ export type IslaEnPartida = {
   pintarDetras?: (context: C, camara: { x: number; y: number }, t: number) => void;
   /** En lugar del agua, la lava… del mundo. */
   pintarPozo?: (context: C, zona: Rect, cameraX: number, t: number) => void;
+  /** En lugar de los pinchos del mundo. */
+  pintarPinchos?: (context: C, foso: Rect, cameraX: number) => void;
   /** En lugar de las plataformas del mundo. `hundido`, el muelle que acaba de pisar. */
   pintarSuelo?: (context: C, cameraX: number, t: number, hundido: (plataforma: Platform) => boolean) => void;
   /** Sobre las plataformas. */
   pintarEscenario?: (context: C, cameraX: number, t: number) => void;
-  /** Lo que aquí hace de manzana. */
-  pintarFruta: (context: C, x: number, y: number) => void;
+  /** Lo que aquí hace de manzana, si no es una manzana. */
+  pintarFruta?: (context: C, x: number, y: number) => void;
   /** Un enemigo a su manera. Devuelve si es cosa suya (si no, se dibuja el del mundo). */
   pintarEnemigo?: (context: C, enemy: LiveEnemy, cameraX: number, t: number) => boolean;
   /** Noa a su manera, en `x` del lienzo. Devuelve si la ha dibujado. */

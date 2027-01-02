@@ -1,11 +1,15 @@
 import { useEffect, useRef, type MouseEvent, type PointerEvent } from "react";
+import type { FormaIsla } from "./types";
 
 export type InputState = {
   left: boolean; right: boolean; jump: boolean; shoot: boolean;
   jumpQueued: boolean; shootQueued: boolean;
   enterQueued?: boolean;
+  /** Isla final: el animal que acaba de elegir. */
+  formaQueued?: FormaIsla;
 };
 
+const TECLA_FORMA: Record<string, FormaIsla> = { Digit1: "raton", Digit2: "dragona", Digit3: "abeja", Digit4: "pinguina" };
 type TouchKey = "left" | "right" | "jump" | "shoot";
 
 export function useGameInput(running: boolean) {
@@ -27,6 +31,7 @@ export function useGameInput(running: boolean) {
       if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Space"].includes(event.code)) event.preventDefault();
       if (event.code === "ArrowUp" && !event.repeat && !heldKeys.has(event.code)) input.enterQueued = true;
       heldKeys.add(event.code);
+      if (TECLA_FORMA[event.code] && !event.repeat) input.formaQueued = TECLA_FORMA[event.code];
       syncDirections();
       if (["ArrowUp", "KeyW", "Space"].includes(event.code)) {
         if (!input.jump) input.jumpQueued = true;

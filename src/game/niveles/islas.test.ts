@@ -7,7 +7,7 @@ import { ARTE_ISLA } from "../partida/despensaRendering.ts";
 import { getStickerSprite } from "../progreso/stickers.ts";
 import { completarPantalla } from "../progreso/progressAcciones.ts";
 import { emptyProgress, parseProgress } from "../progreso/progress.ts";
-import { estadoDeIsla, hayIslaAbierta, islaCatalog, pantallaDeIslaAbierta, siguienteDeIsla } from "./islas.ts";
+import { estadoDeIsla, hayIslaAbierta, islaCatalog, islasDeForma, pantallaDeIslaAbierta, siguienteDeIsla } from "./islas.ts";
 import { islaLevels } from "./islaRatoncita.ts";
 import { nivelCompleto } from "./nivelCompleto.ts";
 import { nivelesCampana, nivelesIslas } from "./nivelesIndice.ts";
@@ -19,11 +19,11 @@ test("las islas están encendidas para todos", () => {
 });
 
 test("cada isla la abre la pantalla de la campaña donde Noa ya usa su forma", () => {
-  for (const isla of islaCatalog) {
+  for (const isla of islasDeForma) {
     assert.equal(calderoDe(isla.abre, true)?.forma, isla.forma);
     assert.equal(nivelesCampana.find(({ id }) => id === isla.abre)?.world, isla.mundo);
   }
-  const [ratoncita, dragoncita] = islaCatalog;
+  const [ratoncita, dragoncita] = islasDeForma;
   assert.equal(estadoDeIsla(ratoncita, {}), "cerrada");
   assert.equal(hayIslaAbierta({}), false);
   assert.equal(estadoDeIsla(ratoncita, { "6-1": hecha }), "abierta");
@@ -40,6 +40,16 @@ test("cada isla la abre la pantalla de la campaña donde Noa ya usa su forma", (
   assert.ok(pantallaDeIslaAbierta("D-1", { "10-1": hecha }), "sin hacer la ratoncita");
   assert.equal(estadoDeIsla(ratoncita, { "6-1": hecha, ...Object.fromEntries(nivelesIslas.map(({ id }) => [id, hecha])) }), "hecha");
   assert.equal(siguienteDeIsla(nivelesIslas.at(-1)!.id), -1);
+});
+
+test("la isla final se abre al ganar a los cuatro guardianes, sin pedir las pantallas de detrás", () => {
+  const final = islaCatalog.at(-1)!, guardianes = nivelesIslas.filter(({ boss, isla }) => boss && isla?.id !== "final").map(({ id }) => id);
+  assert.equal(final.id, "final"); assert.deepEqual(final.abre, guardianes);
+  const con = (...ids: string[]) => Object.fromEntries(ids.map((id) => [id, hecha]));
+  assert.equal(estadoDeIsla(final, con(...guardianes.slice(0, 3))), "cerrada");
+  assert.equal(pantallaDeIslaAbierta("Z-1", con(...guardianes.slice(1))), false);
+  assert.equal(estadoDeIsla(final, con(...guardianes)), "abierta");
+  assert.ok(pantallaDeIslaAbierta("Z-1", con(...guardianes))); assert.equal(pantallaDeIslaAbierta("Z-2", con(...guardianes)), false);
 });
 
 test("superar una pantalla de isla se guarda sin mover la campaña", () => {

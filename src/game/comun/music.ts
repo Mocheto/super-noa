@@ -27,6 +27,7 @@ export const musicaDeIsla: Partial<Record<IslaId, string>> = {
   dragoncita: "./assets/music/isla-dragoncita.mp3",
   abeja: "./assets/music/isla-abeja.mp3",
   pinguina: "./assets/music/isla-pinguina.mp3",
+  final: "./assets/music/isla-final.mp3",
 };
 
 export type MusicAudio = Pick<HTMLAudioElement, "loop" | "volume" | "paused" | "play" | "pause">;

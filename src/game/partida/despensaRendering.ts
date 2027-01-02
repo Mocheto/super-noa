@@ -90,11 +90,11 @@ export function drawBordes(c: C, moles: readonly Rect[], cameraX: number) {
   }
 }
 
-export function drawQuesos(c: C, quesos: readonly Rect[], estado: EstadoRoer, diana: number, cameraX: number, t: number) {
+export function drawQuesos(c: C, quesos: readonly Rect[], estado: EstadoRoer, diana: number, cameraX: number, t: number, huecos = true) {
   const enteros = quesos.filter((q, i) => !estado.comidos.has(i) && q.x - cameraX > -60 && q.x - cameraX < VIEW_WIDTH + 60);
   // Lo ya roído queda en sombra: se ve el túnel.
   c.fillStyle = "#6b3f1f99";
-  quesos.forEach((q, i) => { if (estado.comidos.has(i)) c.fillRect(Math.round(q.x - cameraX), q.y, 48, 48); });
+  if (huecos) quesos.forEach((q, i) => { if (estado.comidos.has(i)) c.fillRect(Math.round(q.x - cameraX), q.y, 48, 48); });
   for (const q of enteros) {
     c.fillStyle = "#ffcf45"; c.fillRect(Math.round(q.x - cameraX), q.y, 48, 48);
     rellena(c, DESPENSA.queso, 96, 96, q, cameraX);

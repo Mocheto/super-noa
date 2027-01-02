@@ -1,7 +1,7 @@
 import "../../textos/zonas/islas";
 import { useState, type CSSProperties } from "react";
 import { cssAssetUrl } from "../comun/assets";
-import { islaCatalog, estadoDeIsla, pantallaDeIslaAbierta, pantallasDeIsla, type Isla } from "../niveles/islas";
+import { islaCatalog, islasDeForma, estadoDeIsla, pantallaDeIslaAbierta, pantallasDeIsla, type Isla, type IslaDeForma } from "../niveles/islas";
 import { nivelesIslas } from "../niveles/nivelesIndice";
 import { lifetimeApples, type Progress } from "../progreso/progress";
 import { saldoDe } from "../progreso/puesto";
@@ -14,18 +14,23 @@ import "./mapaIslas.css";
 
 /** Centro de cada isla, en porcentaje del mar: en vertical (`v`) y apaisado (`h`). */
 const SITIO: Record<Isla["id"], { v: [number, number]; h: [number, number] }> = {
-  ratoncita: { v: [29, 27], h: [18, 46] },
-  dragoncita: { v: [70, 40], h: [43, 64] },
-  abeja: { v: [29, 56], h: [60, 32] },
-  pinguina: { v: [70, 71], h: [83, 50] },
+  ratoncita: { v: [27, 20], h: [14, 42] },
+  dragoncita: { v: [73, 31], h: [32, 66] },
+  abeja: { v: [27, 49], h: [50, 38] },
+  pinguina: { v: [73, 60], h: [66, 62] },
+  final: { v: [38, 81], h: [86, 40] },
 };
-const COLUMNA: Record<Isla["forma"], number> = { raton: 0, abeja: 1, pinguina: 2, dragona: 3 };
+const COLUMNA: Record<IslaDeForma["forma"], number> = { raton: 0, abeja: 1, pinguina: 2, dragona: 3 };
 
 /** Las cuatro islas, en fila en su lámina y en el orden de `COLUMNA_ISLA`. */
-const COLUMNA_ISLA: Record<Isla["id"], number> = { ratoncita: 0, dragoncita: 1, abeja: 2, pinguina: 3 };
-const DibujoIsla = ({ isla }: { isla: Isla }) => <i className="isla-dibujo" aria-hidden="true" style={{ backgroundImage: cssAssetUrl("./assets/sprites/isla-islas-v1.webp"), backgroundPosition: `${COLUMNA_ISLA[isla.id] / 3 * 100}% 0%` }} />;
+const COLUMNA_ISLA: Record<IslaDeForma["id"], number> = { ratoncita: 0, dragoncita: 1, abeja: 2, pinguina: 3 };
+/** La final va en su propia lámina: dormida y, ya ganada, sonriendo. */
+const DibujoIsla = ({ isla, hecha }: { isla: Isla; hecha: boolean }) => isla.id === "final" ? <i className="isla-dibujo es-final" aria-hidden="true" style={{ backgroundImage: cssAssetUrl("./assets/sprites/isla-final-v1.webp"), backgroundPosition: `${hecha ? 100 : 0}% 0%` }} />
+  : <i className="isla-dibujo" aria-hidden="true" style={{ backgroundImage: cssAssetUrl("./assets/sprites/isla-islas-v1.webp"), backgroundPosition: `${COLUMNA_ISLA[isla.id] / 3 * 100}% 0%` }} />;
 
-const Cabeza = ({ isla }: { isla: Isla }) => <i className="isla-cabeza" aria-hidden="true" style={{ backgroundImage: cssAssetUrl("./assets/sprites/taller-calderos-v1.webp"), backgroundPosition: `${COLUMNA[isla.forma] / 3 * 100}% 0%` }} />;
+/** La cara de su animal; en la isla final, las cuatro. */
+const Cabeza = ({ isla }: { isla: Isla }) => isla.forma === undefined ? <span className="isla-cabezas" aria-hidden="true">{islasDeForma.map((una) => <Cabeza key={una.id} isla={una} />)}</span>
+  : <i className="isla-cabeza" aria-hidden="true" style={{ backgroundImage: cssAssetUrl("./assets/sprites/taller-calderos-v1.webp"), backgroundPosition: `${COLUMNA[isla.forma] / 3 * 100}% 0%` }} />;
 
 type Props = {
   progress: Progress;
@@ -35,7 +40,7 @@ type Props = {
   onVolver: () => void;
 };
 
-/** El mapa de las islas (boceto 781): un mar con todas a la vista; las que faltan, en la bruma. Tocar una abre sus pantallas o dice cómo llegar. */
+/** El mapa de las islas (boceto 781): un mar con las cinco a la vista; las que faltan, en la bruma. Tocar una abre sus pantallas o dice cómo llegar. */
 export function MapaIslas({ progress, traje, onJugar, onVolver }: Props) {
   const [abierta, setAbierta] = useState<Isla | null>(null);
   const stats = progress.levelStats;
@@ -56,7 +61,7 @@ export function MapaIslas({ progress, traje, onJugar, onVolver }: Props) {
       return <button key={isla.id} type="button" className={`isla is-${como}`} data-gamepad-default={isla === suya || undefined}
         style={{ "--vx": `${v[0]}%`, "--vy": `${v[1]}%`, "--hx": `${h[0]}%`, "--hy": `${h[1]}%` } as CSSProperties}
         aria-label={cerrada ? t("islas.cerrada.oculto") : t(`islas.isla.${isla.id}.oculto`, { n: hechas, total: suyas.length })} onClick={() => setAbierta(isla)}>
-        <span className="isla-flota"><DibujoIsla isla={isla} /><Cabeza isla={isla} /></span>
+        <span className="isla-flota"><DibujoIsla isla={isla} hecha={como === "hecha"} /><Cabeza isla={isla} /></span>
         {cerrada && <span className="isla-bruma" />}
         {isla === suya && <span className="isla-noa" style={{ backgroundImage: cssAssetUrl(dibujoDeNoa(traje, "hoja").src) }} />}
         <span className="isla-cartel texto-noa">{cerrada ? <Pictograma nombre="cerrado" /> : <><Texto clave={`islas.isla.${isla.id}.rotulo`} /> {puntos(hechas, suyas.length)}</>}</span>
@@ -67,8 +72,8 @@ export function MapaIslas({ progress, traje, onJugar, onVolver }: Props) {
       botones={<BotonControl className="ventana-cerrar" pictograma="cerrar" etiqueta="islas.ventana.cerrar.oculto" data-gamepad-back onClick={() => setAbierta(null)} />}>
       {estado === "cerrada" || estado === "pronto"
         ? <div className="isla-pista"><Cabeza isla={abierta} /><div className="rotulo-con-frase">
-          <p className="texto-noa">{estado === "pronto" ? <Texto clave="islas.ventana.pronto.rotulo" /> : <Texto clave="islas.ventana.gana.rotulo" variables={{ mundo: t(`mundos.${abierta.mundo}.nombre.rotulo`) }} />}</p>
-          <p className="juntos">{estado === "pronto" ? t("islas.ventana.pronto.juntos") : t("islas.ventana.gana.juntos")}</p></div></div>
+          <p className="texto-noa">{estado === "pronto" ? <Texto clave="islas.ventana.pronto.rotulo" /> : abierta.mundo === undefined ? <Texto clave="islas.ventana.guardianes.rotulo" /> : <Texto clave="islas.ventana.gana.rotulo" variables={{ mundo: t(`mundos.${abierta.mundo}.nombre.rotulo`) }} />}</p>
+          <p className="juntos">{estado === "pronto" ? t("islas.ventana.pronto.juntos") : abierta.mundo === undefined ? t("islas.ventana.guardianes.juntos") : t("islas.ventana.gana.juntos")}</p></div></div>
         : <div className="isla-pantallas">{pantallas.map((nivel) => {
           const libre = pantallaDeIslaAbierta(nivel.id, stats), hecha = Boolean(stats[nivel.id]?.completed);
           return <button key={nivel.id} type="button" className={`isla-pantalla texto-noa${nivel === siguiente ? " is-siguiente" : ""}`} disabled={!libre} data-gamepad-default={nivel === siguiente || undefined}

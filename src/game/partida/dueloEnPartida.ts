@@ -1,4 +1,5 @@
 /** Un duelo que se juega dentro de la partida, con sus mandos y su cámara. `GameCanvas` lo llama y las reglas se quedan en el bloque del duelo. */
+import type { FormaIsla } from "../comun/types";
 import type { LiveEnemy, Player } from "./gameState.ts";
 import type { EstadoGlobos } from "./globos.ts";
 import type { EstadoMar } from "./bucear.ts";
@@ -13,4 +14,6 @@ export type DueloEnPartida = {
   dibujar: (context: CanvasRenderingContext2D, vista: { x: number; ancho: number; camara: number }, segundos: number) => void;
   /** Por delante del escenario y de Noa. */
   rotular?: DueloEnPartida["dibujar"];
+  /** Isla final: el animal cuyo botón late. En ese duelo, `rotular` pinta con el mundo, no con la pantalla. */
+  pide?: () => FormaIsla | null;
 };

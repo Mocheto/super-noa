@@ -20,7 +20,7 @@ export type Platform = Rect & {
 };
 
 /** Las islas de transformaciones (`niveles/islas.ts`). */
-export type IslaId = "ratoncita" | "dragoncita" | "abeja" | "pinguina";
+export type IslaId = "ratoncita" | "dragoncita" | "abeja" | "pinguina" | "final";
 export type LetreroIsla = "escondete" | "roe" | "roeYEscondete" | "sube" | "salta" | "sopla" | "enciende" | "espera" | "llama" | "polen" | "lleva" | "vuela" | "vuelve" | "tirate" | "pulsa" | "hondo" | "rompe" | "cae" | "debajo" | "cuerda" | "campana" | "duerme" | "entra" | "llaves" | "tripa" | "nido" | "ballena" | "chorro" | "trepa" | "techo" | "pared" | "vuelaMiel" | "mezcla" | "dosColores" | "luces" | "flores";
 /** Un tobogán de hielo, de arriba abajo: lomas suaves entre punto y punto. Con `rampa`, el último trozo la lanza hacia arriba a esa velocidad. */
 export type Tobogan = { puntos: [number, number][]; rampa?: number };
@@ -55,6 +55,10 @@ export type JardinIsla = { polenes: PolenIsla[]; flores: FlorIsla[]; /** Paredes
 
 /** El mar de la isla de la pingüina: todo es agua por debajo de `y` menos el hielo, el `fondo` y los hielos `finos`, que se rompen de un golpe. */
 export type MarIsla = { y: number; hielos: Rect[]; finos: Rect[]; fondo: Rect[]; /** Los finos empiezan rotos: los hiela la foca. */ abiertos?: boolean; /** Tanques de la torre: si los hay, solo ellos tienen agua. */ lagos?: Rect[]; /** Empujan a los lados por segundo; más de 300 no se remonta. */ corrientes?: (Rect & { empuja: number })[] };
+
+export type FormaIsla = "raton" | "abeja" | "pinguina" | "dragona";
+/** Cartel con la cara del animal que resuelve un reto: el botón late entre `desde` y `hasta` (y con los pies entre `arriba` y `abajo`). Con `tarda`, no sale hasta que Noa se atasca. */
+export type PistaForma = { x: number; y: number; desde: number; hasta: number; arriba?: number; abajo?: number; forma: FormaIsla; tarda?: boolean };
 
 /** Símbolo que comparten un activador y la puerta que abre. */
 export type PuzzleSymbol = "paw" | "star" | "moon";
@@ -192,7 +196,7 @@ export type ChainGuardian = {
   delay: number;
 };
 
-export type BossId = "bramble-king" | "mist-countess" | "great-wolf" | "great-boar" | "sky-captain" | "vampire-count" | "rainbow-queen" | "shark-captain" | "triceratops-queen" | "ruby-dragon" | "queen-bee" | "polar-bear" | "santa-claus" | "siroco" | "don-silbato" | "maestra-armonia" | "aurora-celeste" | "mago-puf" | "mago-puf-2" | "mago-puf-3" | "rat-queen" | "cold-dragon" | "honey-bear" | "ball-seal";
+export type BossId = "bramble-king" | "mist-countess" | "great-wolf" | "great-boar" | "sky-captain" | "vampire-count" | "rainbow-queen" | "shark-captain" | "triceratops-queen" | "ruby-dragon" | "queen-bee" | "polar-bear" | "santa-claus" | "siroco" | "don-silbato" | "maestra-armonia" | "aurora-celeste" | "mago-puf" | "mago-puf-2" | "mago-puf-3" | "rat-queen" | "cold-dragon" | "honey-bear" | "ball-seal" | "island-turtle";
 
 export type ShopMatchCount = 0 | 1 | 2 | 3;
 export type SecretShop = Rect & { id: string };
@@ -304,7 +308,7 @@ export type Level = {
   /** Tramo que solo se pasa transformada (`partida/transformacion.ts`). */
   transformacion?: TramoTransformacion;
   /** Pantalla de una isla: Noa juega transformada de principio a fin. Los bloques que se roen y los letreros (`islas.letrero.<letrero>`). */
-  isla?: { id: IslaId; quesos: Rect[]; globos?: GloboIsla[]; braseros?: BraseroIsla[]; jardin?: JardinIsla; mar?: MarIsla; extra?: ExtraDeIsla; /** La cámara sigue a Noa hacia los cuatro lados. */ libre?: boolean; letreros: { x: number; y: number; letrero: LetreroIsla }[] };
+  isla?: { id: IslaId; quesos: Rect[]; globos?: GloboIsla[]; braseros?: BraseroIsla[]; jardin?: JardinIsla; mar?: MarIsla; extra?: ExtraDeIsla; /** La cámara sigue a Noa hacia los cuatro lados. */ libre?: boolean; /** La isla final: todo a la vez, y Noa cambia de animal con sus botones. */ formas?: { primera: FormaIsla; pistas: PistaForma[]; /** Los `hielos` son el caparazón de la tortuga, que los dibuja ella. */ tortuga?: boolean }; letreros: { x: number; y: number; letrero: LetreroIsla }[] };
   /** Pantalla de persecución amable. */
   chase?: Chase;
   /** Exploración: puerta de los gatitos (la meta), los tres gatitos perdidos y el atajo del remate, que se abre

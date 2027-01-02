@@ -14,6 +14,7 @@ import { puente } from "./minijuegos/puente.ts";
 import { mago } from "./minijuegos/mago.ts";
 import { dragon } from "./minijuegos/dragon.ts";
 import { foca } from "./minijuegos/foca.ts";
+import { tortuga } from "./minijuegos/tortuga.ts";
 import { oso } from "./minijuegos/oso.ts";
 import { suelo } from "./minijuegos/suelo.ts";
 import { rata } from "./minijuegos/rata.ts";
@@ -28,4 +29,4 @@ import { ruta } from "./minijuegos/ruta.ts";
  * Las claves salen del propio texto (`minijuegos.abeja.practica.rotulo`). Hojas reservadas: `rotulo` (texto para Noa), `juntos` (para leer juntos) y `oculto` (lector de pantalla).
  * Cada minijuego tiene su archivo en `minijuegos/`, para que sus textos viajen solo en el bloque de su pantalla.
  */
-export const minijuegos = { comun, abeja, tambor, merienda, vuelo, nido, fruta, cofres, tiovivo, puente, nieve, rueda, lava, ruta, mago, dragon, foca, oso, suelo, rata, gatitos, avioneta, tienda } as const;
+export const minijuegos = { comun, abeja, tambor, merienda, vuelo, nido, fruta, cofres, tiovivo, puente, nieve, rueda, lava, ruta, mago, dragon, foca, tortuga, oso, suelo, rata, gatitos, avioneta, tienda } as const;

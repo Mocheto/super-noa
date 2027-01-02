@@ -45,6 +45,7 @@ Las siguientes composiciones se han creado específicamente para Super Noa media
 | `isla-dragoncita.mp3` | Dragoncita en globo | 4/4, 108 BPM | Re mayor / Si menor; flauta que sube, bajo que se mece, tambores de lava y ascuas que chispean | 71,111 s | 696,0 KiB |
 | `isla-abeja.mp3` | Abeja de flor en flor | 3/4, 108 BPM | Fa mayor / Re menor; vals de campanillas y arpa de pétalos, bajo con andares de oso y un zumbido que va y viene | 53,333 s | 522,3 KiB |
 | `isla-pinguina.mp3` | Pingüina bajo el hielo | 4/4, 104 BPM | La mayor / Fa# menor; caja de música que patina, bajo que se hunde, burbujas que suben y cascabeles de escarcha | 73,846 s | 722,7 KiB |
+| `isla-final.mp3` | Los cuatro y la isla dormida | 4/4, 116 BPM | Re mayor / Si menor; marcha de caja de música sobre un bajo que respira, con un animal por frase: pasitos, ascuas, zumbido y burbujas | 66,207 s | 648,0 KiB |
 
 - Composición y síntesis: originales de Super Noa, generadas localmente con Node.js; codificación con FFmpeg y `libmp3lame`. No se han empleado servicios externos ni recursos musicales ajenos.
 - Cada pieza tiene su propia melodía y progresión, 32 compases y dos vueltas con pequeñas variaciones de arreglo. Ningún mundo reutiliza una pista. Las ondas contienen pocos armónicos, con ataques y salidas suaves, sin ruido explosivo ni efectos de susto.

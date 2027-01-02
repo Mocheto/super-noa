@@ -1,11 +1,11 @@
 /** Un jugador automático para las pruebas: lleva a la ratoncita paso a paso con los mandos de Noa, sin dibujar nada. */
 import assert from "node:assert/strict";
-import type { Level } from "../comun/types.ts";
+import type { FormaIsla, Level } from "../comun/types.ts";
 import type { DueloEnPartida } from "./dueloEnPartida.ts";
 import { mountEngine } from "./engineTestHarness.ts";
 import { esErizo } from "./roer.ts";
 
-export type Paso = { a?: number; /** Hasta tener los pies a esta altura o más arriba. */ sube?: number; /** Y, ya por encima, aterriza hacia aquí. */ luego?: number; roe?: boolean; salta?: boolean; /** Mantiene el salto: la abeja planea. */ vuela?: boolean; /** En el mar: se hunde, o mantiene el salto para subir. */ nada?: "baja" | "sube"; /** Parada, roe el suelo hasta esta altura. */ cava?: number; /** Espera a que el erizo vaya por aquí: `true`, puede salir. */ /** Se da por hecho en cuanto se cumple. */ hasta?: (donde: { x: number; pies: number; /** Cuántas veces ha sonado, y pasos desde que empezó este. */ suena: (sonido: string) => number; tics: number }) => boolean; /** Entra por la ratonera en la que está. */ entra?: boolean; si?: (erizos: { x: number; vx: number }[]) => boolean };
+export type Paso = { /** Isla final: cambia de animal. */ forma?: FormaIsla; a?: number; /** Hasta tener los pies a esta altura o más arriba. */ sube?: number; /** Y, ya por encima, aterriza hacia aquí. */ luego?: number; roe?: boolean; salta?: boolean; /** Mantiene el salto: la abeja planea. */ vuela?: boolean; /** En el mar: se hunde, o mantiene el salto para subir. */ nada?: "baja" | "sube"; /** Parada, roe el suelo hasta esta altura. */ cava?: number; /** Espera a que el erizo vaya por aquí: `true`, puede salir. */ /** Se da por hecho en cuanto se cumple. */ hasta?: (donde: { x: number; pies: number; /** Cuántas veces ha sonado, y pasos desde que empezó este. */ suena: (sonido: string) => number; tics: number }) => boolean; /** Entra por la ratonera en la que está. */ entra?: boolean; si?: (erizos: { x: number; vx: number }[]) => boolean };
 const TIC = 1000 / 60;
 
 export function recorrer(nivel: Level, pasos: Iterable<Paso>, { limite = 900, duelo }: { limite?: number; duelo?: DueloEnPartida } = {}) {
@@ -19,6 +19,7 @@ export function recorrer(nivel: Level, pasos: Iterable<Paso>, { limite = 900, du
     for (const paso of pasos) {
       n += 1;
       let tics = 0;
+      if (paso.forma) { input.formaQueued = paso.forma; for (let k = 0; k < 2; k += 1) motor.tick(ahora += TIC); continue; }
       const suena = (sonido: string) => motor.events.filter((evento) => evento === sonido).length;
       for (; tics < limite && motor.pending.size && !acabada(); tics++) {
         const { x, pies } = donde(), firme = Math.abs(pies - antes.pies) < .01;
@@ -40,7 +41,10 @@ export function recorrer(nivel: Level, pasos: Iterable<Paso>, { limite = 900, du
         if (empuja && pisa > 2) input.jumpQueued = true;
         // Doble salto al caer, si aún no ha llegado.
         if (empuja && enElAire === 24 && (paso.sube === undefined ? !llega : pies > paso.sube)) input.jumpQueued = true;
-        input.jump = paso.vuela && pisa < 1 || empuja && (pisa > 2 || enElAire > 0 && enElAire < 40) && !(paso.sube !== undefined && pies <= paso.sube + 1);
+        // Flotando en el agua de la isla final, salta para salir.
+        const flota = Boolean(nivel.isla?.formas?.tortuga) && enElAire > 60;
+        if (empuja && flota && enElAire % 30 === 0) input.jumpQueued = true;
+        input.jump = paso.vuela && pisa < 1 || empuja && (pisa > 2 || enElAire > 0 && (enElAire < 40 || flota && enElAire % 30 < 20)) && !(paso.sube !== undefined && pies <= paso.sube + 1);
         input.shoot = Boolean(paso.roe);
         if (paso.entra && tics === 1) input.enterQueued = true;
         if (paso.nada) { input.jump = paso.nada === "sube"; input.jumpQueued = false; }

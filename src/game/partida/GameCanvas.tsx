@@ -16,7 +16,9 @@ import { drawPlatform, drawAdventurePrecipices } from "./terrainRendering.ts";
 import { drawBloomBridge, drawCannon, drawCannonball, drawDeadlyWater, drawLavaJet, drawSkyLift, drawUpdraft, drawWaterEntrance, drawWaterJumper, drawWindZone } from "./hazardRendering.ts";
 import type { DueloEnPartida } from "./dueloEnPartida";
 import { crearExtra } from "./extra/extra";
-import { BOTON_DE_ISLA, montarIsla } from "./islas";
+import { BotonesForma } from "./BotonesForma";
+import { FORMAS } from "./formas";
+import { BOTON_DE_ISLA, montarIsla, type BotonesDeForma } from "./islas";
 import { LAMINAS_TALLER } from "../taller/tallerArte";
 import { drawApple, drawBossGate, drawCatPower, drawCaveEntrance, drawCheckpoint, drawGoalCat, drawRewardBlock, drawSecretBlock, drawSecretVine, drawSticker } from "./pickupRendering.ts";
 import { drawChainGuardian, drawSecretShopDoor, drawStarAura } from "./playerFxRendering.ts";
@@ -109,7 +111,7 @@ type Interaccion = "entrar" | "explorar" | "subir" | "activar";
 
 
 const CLAVE_PALABRA = { apple: "partida.lienzo.recoger.manzana.rotulo", sticker: "partida.lienzo.recoger.pegatina.rotulo", cat: "partida.lienzo.recoger.gato.rotulo", flag: "partida.lienzo.recoger.bandera.rotulo" } as const;
-const CLAVE_FRUTA = { ratoncita: "partida.lienzo.recoger.queso.rotulo", dragoncita: "partida.lienzo.recoger.guindilla.rotulo", abeja: "partida.lienzo.recoger.miel.rotulo", pinguina: "partida.lienzo.recoger.pez.rotulo" } as const satisfies Record<IslaId, string>;
+const CLAVE_FRUTA = { ratoncita: "partida.lienzo.recoger.queso.rotulo", dragoncita: "partida.lienzo.recoger.guindilla.rotulo", abeja: "partida.lienzo.recoger.miel.rotulo", pinguina: "partida.lienzo.recoger.pez.rotulo", final: CLAVE_PALABRA.apple } as const satisfies Record<IslaId, string>;
 
 /** Etiqueta crema con el dibujo y la palabra del objeto recogido, sobre la cabeza de Noa sin salirse de la pantalla. */
 function drawPalabraRecogida(context: CanvasRenderingContext2D, capa: CapaPalabra, x: number, cabeza: number, techo = CARTEL_ARRIBA, isla?: IslaId) {
@@ -178,6 +180,9 @@ export function GameCanvas({ level, hud, running, onLoseLife, onComplete, onBoss
   const [interaction, setInteraction] = useState<Interaccion>("entrar");
   const [roomHint, setRoomHint] = useState(false);
   const [soplaFuego, setSoplaFuego] = useState(level.isla !== undefined && BOTON_DE_ISLA[level.isla.id] === "fuego");
+  const primera = level.isla?.formas?.primera;
+  /** La isla final: las caras para cambiar de animal. */
+  const [botones, setBotones] = useState<BotonesDeForma | null>(primera ? { forma: primera, pide: null, no: null, lana: null } : null);
   const restartRoomRef = useRef<(() => void) | null>(null);
   const interactionRef = useRef<Interaccion | "">("");
   const returnFromDetourRef = useRef<(() => void) | null>(null);
@@ -263,7 +268,7 @@ export function GameCanvas({ level, hud, running, onLoseLife, onComplete, onBoss
     let respawnY = level.start.y;
     let previousJump = false;
     let previousShoot = false;
-    let previousUp = false;
+    let previousUp = false, previousCambia = 0;
     let shopUsed = false;
     let starRemaining = 0;
     let starDuration = 0;
@@ -477,6 +482,15 @@ export function GameCanvas({ level, hud, running, onLoseLife, onComplete, onBoss
       const delTramo = level.transformacion && transformacion ? solidosDelTramo(level.transformacion, transformacion) : isla?.solidos() ?? [];
       if (extra?.solidos) delTramo.push(...extra.solidos());
       platforms.push(...delTramo);
+      if (isla?.cambiar) {
+        const giro = pad.cambia && !previousCambia ? pad.cambia : 0, antes = player.forma;
+        previousCambia = pad.cambia;
+        const nuevos = isla.cambiar(giro ? FORMAS[(FORMAS.indexOf(player.forma!) + giro + FORMAS.length) % FORMAS.length] : input.formaQueued, [...level.platforms, ...delTramo], delta);
+        input.formaQueued = undefined;
+        const late = dueloPartida?.pide?.() ?? nuevos.pide, puestos = { ...nuevos, pide: late === nuevos.forma ? null : late };
+        setBotones((ya) => ya && ya.forma === puestos.forma && ya.pide === puestos.pide && ya.no === puestos.no && ya.lana === puestos.lana ? ya : puestos);
+        if (player.forma !== antes && player.forma && statusRef.current) statusRef.current.textContent = t(`partida.avisos.caldero.${player.forma}.oculto`);
+      }
       if (puzzle) {
         if (slideCrates(puzzle, delta, player).length) callbacksRef.current.playSound("block");
         platforms.push(...puzzlePlatforms(level, puzzle, levelAge));
@@ -505,6 +519,7 @@ export function GameCanvas({ level, hud, running, onLoseLife, onComplete, onBoss
       // La entrada consume la pulsación: el paso pone `jumpQueued` a cero.
       input.jumpQueued = false;
       previousJump = jump;
+      const flotando = !buceando && Boolean(isla?.flotar?.(delta));
       if (buceando) isla?.nadar?.({ left, right, jump, pulsado: newStroke }, level.width, delta);
       else if (resolverSalto(player, { jump, pulsado: newStroke, swimming: Boolean(swimming), inUpdraft: Boolean(inUpdraft) }, delta)) callbacksRef.current.playSound("jump");
 
@@ -554,7 +569,7 @@ export function GameCanvas({ level, hud, running, onLoseLife, onComplete, onBoss
       const previousBottom = previousY + player.height;
       const wasGrounded = player.grounded;
       const caida = player.vy;
-      if (!swimming && !buceando) player.vy += GRAVITY * delta;
+      if (!swimming && !buceando && !flotando) player.vy += GRAVITY * delta;
       planear(player, jump, isla?.planeo);
       if (!swimming && liftZones?.length) {
         player.vy = updraftVelocity(player.vy, liftZones.filter((zone) => intersects(player, zone)), delta);
@@ -947,6 +962,7 @@ export function GameCanvas({ level, hud, running, onLoseLife, onComplete, onBoss
       if (player.forma && laminasForma) {
         context.save();
         context.globalAlpha = starRemaining <= 0 ? opacidadInvencible(player.invincible, motionRef.current) : 1;
+        if (isla?.cambiar) laminasForma.forma = getImage(isla.lamina);
         if (!isla?.pintarNoa?.(context, laminasForma.forma, x, levelAge)) drawNoaTransformada(context, laminasForma, player, { x, paso: walkCycleTime, t: levelAge, polen: Boolean(transformacion?.polen && transformacion.abierta === null) }, level.platforms);
         context.restore();
         isla?.pintarCarga?.(context, x, levelAge);
@@ -1155,6 +1171,7 @@ export function GameCanvas({ level, hud, running, onLoseLife, onComplete, onBoss
       if (level.secretShop) drawSecretShopDoor(context, level.secretShop, cameraX, shopUsed, doorAvailableRef.current, raster);
       if (level.world === 11) level.bloomBridges?.forEach((bridge) => drawBloomBridge(context, bridge, cameraX, levelAge, raster));
       level.spikePits?.forEach((pit) => {
+        if (isla?.pintarPinchos) { isla.pintarPinchos(context, pit, cameraX); return; }
         const x = pit.x - cameraX;
         context.fillStyle = "#09091b";
         context.fillRect(x, pit.y, pit.width, pit.height);
@@ -1194,7 +1211,7 @@ export function GameCanvas({ level, hud, running, onLoseLife, onComplete, onBoss
         if (x < -60 || x > VIEW_WIDTH + 20) return;
         const y = item.y + (1 - item.rise) * 48;
         const bob = Math.round(Math.sin(frame * 0.08 + item.x) * 4);
-        if (isla && item.kind === "apple") isla.pintarFruta(context, x, y + bob);
+        if (isla?.pintarFruta && item.kind === "apple") isla.pintarFruta(context, x, y + bob);
         else if (item.kind === "apple") drawApple(context, x + 4, y + bob, raster.collectibles);
         else if (item.kind === "cat") drawCatPower(context, x, y + bob, raster.collectibles);
         else {
@@ -1303,7 +1320,7 @@ export function GameCanvas({ level, hud, running, onLoseLife, onComplete, onBoss
       if (perdido && laminaEncargos && !completed) drawPistaEncargo(context, perdido, pistaDelEncargo(perdido, player), laminaEncargos,
         { x: player.x + player.width / 2 - cameraX, cabeza: player.y - cameraY }, { x: cameraX, y: cameraY }, techoCartel, frame, motionRef.current);
       const ocupadas: Caja[] = [];
-      const pista = pistaDeLaPartida({
+      const pista = level.isla?.formas ? null : pistaDeLaPartida({
         levelId: level.id, world: level.world, screen: level.screen, vertical: level.orientation === "vertical", detour: Boolean(level.detour),
         bloomBridges: Boolean(level.bloomBridges?.length), mecanicas: !isla?.sinPistasDelMundo && hasWorldMechanics(level), cameraX, levelAge, playerX: player.x, playerY: player.y, completed,
       });
@@ -1331,7 +1348,9 @@ export function GameCanvas({ level, hud, running, onLoseLife, onComplete, onBoss
       }
 
       if (extra) pintaExtra?.drawAvisos(context, extra.estado, player, { x: cameraX, y: cameraY }, levelAge);
+      if (level.isla?.formas) { context.save(); context.translate(0, -cameraY); }
       dueloPartida?.rotular?.(context, { x: vista.izquierda, ancho: vista.derecha - vista.izquierda, camara: cameraX }, levelAge);
+      if (level.isla?.formas) context.restore();
       const palabra = palabras.capa(motionRef.current);
       if (palabra) drawPalabraRecogida(context, palabra, player.x + player.width / 2 - cameraX, player.y - cameraY, techoCartel, level.isla?.id);
       const radioMaximo = Math.hypot(VIEW_WIDTH, VIEW_HEIGHT);
@@ -1400,7 +1419,8 @@ export function GameCanvas({ level, hud, running, onLoseLife, onComplete, onBoss
         // También se puede salir desde la pantalla previa, sin jugar: entonces no hay estrellas.
         returnFromShopRef.current?.();
       }} />}
-      <TouchControls fuego={soplaFuego} roe={level.isla !== undefined && BOTON_DE_ISLA[level.isla.id] === "roe"} onPress={handleTouchStart} onRelease={handleTouchEnd} onCancel={handleTouchCancel} />
+      {botones && <BotonesForma {...botones} disabled={!running} onElige={(forma) => { inputRef.current.formaQueued = forma; }} />}
+      <TouchControls fuego={botones ? botones.lana === "fuego" : soplaFuego} roe={botones ? botones.lana === "roe" : level.isla !== undefined && BOTON_DE_ISLA[level.isla.id] === "roe"} showYarn={!botones || botones.lana !== null} onPress={handleTouchStart} onRelease={handleTouchEnd} onCancel={handleTouchCancel} />
     </div>
     {excursion && <GameCanvas traje={trajePartida} level={detourLevel(excursion)} hud={hud} running={running} reduceMotion={reduceMotion}
       onLoseLife={onLoseLife} onSnapshot={onSnapshot} onAppleCollected={onAppleCollected} playSound={playSound}

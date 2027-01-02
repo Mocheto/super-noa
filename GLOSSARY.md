@@ -73,7 +73,7 @@ _Avoid_: Puerta, meta
 Mundo de las transformaciones, después del Reino Celeste. Es ampliable: cada pantalla nueva es más larga o más difícil que la anterior.
 
 **Isla**:
-Lugar del mapa de las islas, aparte de la campaña, donde Noa juega transformada de principio a fin, con una sola forma. Se abre al superar la primera pantalla de la campaña con esa transformación. En la de la ratoncita los **quesos** hacen de manzanas: suman, protegen y se gastan igual.
+Lugar del mapa de las islas, aparte de la campaña, donde Noa juega transformada de principio a fin, con una sola forma. Se abre al superar la primera pantalla de la campaña con esa transformación. En la **isla final**, que abren los cuatro guardianes, Noa cambia de animal cuando quiere. En la de la ratoncita los **quesos** hacen de manzanas: suman, protegen y se gastan igual.
 _Avoid_: Mundo (son los de la campaña), nivel
 
 **Suelo**:

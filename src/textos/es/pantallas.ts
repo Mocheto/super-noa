@@ -371,6 +371,26 @@ export const pantallas = {
     titulo: { rotulo: "JARDIN DE NOCHE", juntos: "El jardín de noche" },
     pista: { rotulo: "BUSCA LUCIERNAGAS", juntos: "Las luciérnagas te siguen y te dan luz. Con bastantes, las flores de luz se encienden y sacan escalones." },
   },
+  "Z-1": {
+    titulo: { rotulo: "LOS CUATRO", juntos: "Los cuatro animales juntos" },
+    pista: { rotulo: "TOCA UNA CARA", juntos: "Toca una cara y Noa cambia de animal cuando quieras. Cada reto necesita el suyo." },
+  },
+  "Z-2": {
+    titulo: { rotulo: "LA TORRE", juntos: "La torre de los cuatro" },
+    pista: { rotulo: "SUBE PISO A PISO", juntos: "En cada piso hace falta un animal distinto. Mira bien antes de cambiar." },
+  },
+  "Z-3": {
+    titulo: { rotulo: "EL RELEVO", juntos: "El relevo de los animales" },
+    pista: { rotulo: "UNO AYUDA A OTRO", juntos: "La abeja coge el polen, pero quizá no quepa por el agujero. El polen no se pierde al cambiar de animal." },
+  },
+  "Z-4": {
+    titulo: { rotulo: "EN EL AIRE", juntos: "Cambiar en el aire" },
+    pista: { rotulo: "CAMBIA SALTANDO", juntos: "También se puede cambiar en pleno salto: sal del agua como pingüina y planea como abeja." },
+  },
+  "Z-5": {
+    titulo: { rotulo: "LA GRAN VUELTA", juntos: "La gran vuelta a la isla" },
+    pista: { rotulo: "TODO SEGUIDO", juntos: "Ahora los cambios van en cadena. Al final, la isla tiene una sorpresa." },
+  },
   "H-1": {
     titulo: { rotulo: "LOS AGUJEROS", juntos: "Los agujeros del hielo" },
     pista: { rotulo: "BAJA Y SAL DISPARADA", juntos: "Húndete y mantén saltar: cuanto más hondo cojas impulso, más alto sales." },

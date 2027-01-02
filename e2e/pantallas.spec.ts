@@ -49,7 +49,7 @@ test("las pantallas con transformación abren sin errores", async ({ page }) => 
 test("las pantallas de las islas se abren desde su mapa", async ({ page }) => {
   await irAlMapa(page);
   await boton(page, "ISLAS").click();
-  // Las cuatro tienen ya sus pantallas: ninguna queda en la bruma.
+  // Las cinco tienen ya sus pantallas: ninguna queda en la bruma.
   await expect(boton(page, "Isla de la pingüina")).toBeVisible();
   await expect(page.getByRole("button", { name: /^Isla en la bruma/ })).toHaveCount(0);
   await boton(page, "Isla de la ratoncita").click();
@@ -80,6 +80,21 @@ test("las pantallas de las islas se abren desde su mapa", async ({ page }) => {
   await boton(page, "Isla de la pingüina").click();
   await page.getByRole("button", { name: /^Jugar / }).first().click();
   await expect(page.locator("canvas").first()).toBeVisible();
+  await page.keyboard.down("ArrowRight");
+  await page.waitForTimeout(1_500);
+  await page.keyboard.up("ArrowRight");
+  await boton(page, "Pausa").click();
+  await boton(page, "MAPA").click();
+  // La isla final: se cambia de animal con su cara y con la tecla.
+  await boton(page, "Isla final").click();
+  await page.getByRole("button", { name: /^Jugar / }).first().click();
+  await expect(page.locator("canvas").first()).toBeVisible();
+  const caras = page.locator(".boton-forma");
+  await expect(caras).toHaveCount(4);
+  await caras.nth(2).click();
+  await expect(caras.nth(2)).toHaveAttribute("aria-pressed", "true");
+  await page.keyboard.press("Digit4");
+  await expect(caras.nth(3)).toHaveAttribute("aria-pressed", "true");
   await page.keyboard.down("ArrowRight");
   await page.waitForTimeout(1_500);
   await page.keyboard.up("ArrowRight");

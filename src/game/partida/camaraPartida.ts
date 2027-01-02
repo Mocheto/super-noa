@@ -28,7 +28,8 @@ export function metaAlcanzada(level: Level, player: Player, goalSurfaceY: number
 }
 
 /** Altura a la que la cámara vertical quiere estar para ver a Noa a 250 px del borde de arriba. */
-export const encuadreVertical = (level: Level, y: number) => Math.max(0, Math.min((level.height ?? VIEW_HEIGHT) - VIEW_HEIGHT, y - 250));
+/** En la isla final, en tierra, Noa va más abajo: se ve lo alto de los retos. */
+export const encuadreVertical = (level: Level, y: number) => Math.max(level.isla?.formas ? -240 : 0, Math.min((level.height ?? VIEW_HEIGHT) - VIEW_HEIGHT, y - (level.isla?.formas && y < level.isla.mar!.y ? 330 : 250)));
 
 /** Cámara al empezar: abajo del todo en vertical, sobre Noa en exploración y arriba en el resto. */
 export function camaraInicial(level: Level, player: Player): Camara {

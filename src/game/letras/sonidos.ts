@@ -79,6 +79,6 @@ export const GRABADOS: Readonly<Record<Idioma, Grabaciones>> = {
     "sonido-ch": "./assets/audio/letras/sonido-ch.mp3",
     "sonido-ll": "./assets/audio/letras/sonido-ll.mp3",
   },
-  ca: COMUNES,
+  ca: { ...COMUNES, "guia-mar": "./assets/audio/letras/ca/guia-mar.mp3" },
   en: {},
 };

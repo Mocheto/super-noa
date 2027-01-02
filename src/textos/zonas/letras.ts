@@ -12,6 +12,8 @@ export type TextosDeLetras = Omit<Catalogo["letras"], "sonidos" | "palabras"> & 
 export const LETRAS_POR_IDIOMA = { es: letras, ca, en } as const satisfies Record<string, TextosDeLetras>;
 export type Idioma = keyof typeof LETRAS_POR_IDIOMA;
 export const IDIOMAS = Object.keys(LETRAS_POR_IDIOMA) as Idioma[];
+/** Los que se pueden elegir. El inglés está hecho, pero Moche lo deja para más adelante: para enseñarlo, añádelo aquí. */
+export const IDIOMAS_A_LA_VISTA: readonly Idioma[] = ["es", "ca"];
 
 let idioma: Idioma = "es";
 export const idiomaDeLetras = () => idioma;

@@ -6,6 +6,7 @@ type Color = ColorPolen | ColorMezcla;
 const suelo = (x: number, width: number, y: number): Platform => ({ x, y, width, height: 160, kind: "garden-ground" });
 const repisa = (x: number, y: number, width: number): Platform => ({ x, y, width, height: 24, kind: "garden-ledge" });
 const gota = (id: string, x: number, y: number) => ({ id, kind: "apple" as const, x: x - 20, y });
+const pegatina = (n: number, x: number, y: number) => ({ id: `sticker-b-${n}`, kind: "sticker" as const, x: x - 22, y });
 const fila = (id: string, x: number, y: number, cuantas: number, paso: number, sube = 0) => Array.from({ length: cuantas }, (_, n) => gota(`${id}${n}`, x + n * paso, y - n * sube));
 const bicho = (id: string, kind: "ant" | "snail", x: number, minX: number, maxX: number, y: number): Enemy => ({ id, kind, x, y: y - 36, width: kind === "ant" ? 54 : 58, height: 36, minX, maxX, speed: kind === "ant" ? 46 : 28 });
 
@@ -22,7 +23,7 @@ export const laMiel: Base = {
   items: [
     ...fila("b4a", 300, F4 - 70, 3, 90), ...fila("b4b", 590, F4 - 120, 3, 0, 80), gota("b4c", 760, 690), gota("b4d", 860, 690),
     ...fila("b4e", 1310, F4 - 110, 2, 0, 80), ...fila("b4f", 1600, 905, 7, 130), ...fila("b4g", 2540, F4 - 70, 2, 90),
-    gota("b4h", 2960, 900), gota("b4i", 2990, 740), gota("b4j", 2940, 560), gota("b4k", 2990, 400), gota("b4l", 3160, 190),
+    gota("b4h", 2960, 900), gota("b4i", 2990, 740), gota("b4j", 2940, 560), gota("b4k", 2990, 400), gota("b4l", 3160, 190), pegatina(4, 2815, 185),
     ...fila("b4m", 3400, 210, 6, 120, -50), gota("b4n", 4160, 560), gota("b4o", 4270, 330), ...fila("b4p", 4520, F4 - 70, 2, 90),
   ],
   rewardBlocks: [], checkpoints: [],
@@ -68,7 +69,7 @@ export const mezclarColores: Base = {
   enemies: [bicho("b5e1", "snail", 1550, 1480, 1640, F5), bicho("b5e2", "ant", 5500, 5420, 5620, F5)],
   items: [
     gota("b5a", 220, 390), gota("b5b", 430, 390), gota("b5c", 560, 390), gota("b5d", 1040, 390), ...fila("b5e", 1420, 390, 3, 90), gota("b5f", 1940, 250), gota("b5g", 2240, 130), gota("b5h", 2540, 390),
-    ...fila("b5i", 3080, 390, 6, 130), gota("b5j", 4240, 250), gota("b5k", 4240, 150), gota("b5l", 4000, 70), gota("b5m", 4620, 390), ...fila("b5n", 5260, 390, 4, 90),
+    ...fila("b5i", 3080, 390, 6, 130), gota("b5j", 4240, 250), gota("b5k", 4240, 150), pegatina(5, 4000, 65), gota("b5m", 4620, 390), ...fila("b5n", 5260, 390, 4, 90),
   ],
   rewardBlocks: [{ id: "b5r1", x: 1420, y: 330, reward: "apple" }, { id: "b5r2", x: 5320, y: 330, reward: "apple" }],
   checkpoints: [1380, 2760, 3900, 5240],
@@ -98,7 +99,7 @@ export const jardinDeNoche: Base = {
   platforms: [suelo(0, 4300, F6), repisa(480, 790, 260), repisa(1240, 660, 280), repisa(3720, 690, 260), repisa(2940, 560, 240), repisa(2050, 400, 480)],
   enemies: [],
   items: [
-    ...fila("b6a", 1700, F6 - 70, 2, 100), ...fila("b6b", 2450, F6 - 70, 2, 100), ...fila("b6c", 300, F6 - 70, 3, 100), gota("b6d", 1130, 960), gota("b6e", 930, 840), gota("b6f", 1120, 720), gota("b6g", 580, 720), gota("b6h", 1460, 590),
+    pegatina(6, 110, F6 - 75), ...fila("b6a", 1700, F6 - 70, 2, 100), ...fila("b6b", 2450, F6 - 70, 2, 100), ...fila("b6c", 300, F6 - 70, 3, 100), gota("b6d", 1130, 960), gota("b6e", 930, 840), gota("b6f", 1120, 720), gota("b6g", 580, 720), gota("b6h", 1460, 590),
     gota("b6i", 3170, 960), gota("b6j", 3370, 840), gota("b6k", 3570, 720), gota("b6l", 3890, 620), gota("b6m", 3350, 590), gota("b6n", 3000, 490), ...fila("b6o", 3800, F6 - 70, 3, 100), gota("b6p", 1900, 950), gota("b6q", 2120, 820), gota("b6r", 1900, 690), gota("b6s", 2120, 560),
   ],
   rewardBlocks: [], checkpoints: [],

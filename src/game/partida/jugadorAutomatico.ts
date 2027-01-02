@@ -55,7 +55,7 @@ export function recorrer(nivel: Level, pasos: Iterable<Paso>, { limite = 900, du
       if (acabada()) break;
       assert.ok(tics < limite, `${nivel.id}: atascada en el paso ${n} ${JSON.stringify(paso)}, en ${JSON.stringify(donde())}`);
     }
-    return { acabada: acabada(), vidas: motor.events.filter((evento) => evento === "life").length, perdida };
+    return { acabada: acabada(), vidas: motor.events.filter((evento) => evento === "life").length, perdida, pegatinas: [...motor.snapshots.at(-1)?.stickers ?? []] };
   } finally { motor.unmount(); }
 }
 

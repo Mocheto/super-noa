@@ -11,6 +11,12 @@ export const PUERTAS: readonly Recorte[] = [[280, 225, 150, 172], [434, 225, 150
 export const BALLENA = {
   cuerpo: [0, 0, 239, 157], cola: [243, 0, 182, 168], chorro: [429, 0, 203, 212], muneco: [636, 0, 162, 170], anda: [802, 0, 90, 108], triste: [896, 0, 78, 104], contento: [978, 0, 95, 108], nada: [1077, 0, 113, 70], nido: [0, 216, 230, 139],
 } as const satisfies Record<string, Recorte>;
+/** La miel, el cuenco y la noche de la abeja (docs/art/isla-abeja-mas-v1.md, `isla-abeja-mas-recorte.py`). */
+export const ARTE_MIEL = "./assets/atlases/isla-miel-v1.webp";
+export const MIEL = {
+  pared: [0, 0, 113, 216], techo: [117, 0, 216, 140], gota: [337, 0, 39, 60], cuenco: [380, 0, 216, 207], cuenco_rosa: [600, 0, 216, 207], cuenco_azul: [820, 0, 216, 207], cuenco_amarillo: [0, 220, 216, 207],
+  luzArriba: [220, 220, 125, 120], luzAbajo: [349, 220, 114, 120], dormida: [467, 220, 207, 224], despierta: [678, 220, 188, 234], escalon: [870, 220, 224, 134],
+} as const satisfies Record<string, Recorte>;
 
 /** Dibuja un recorte con la esquina en `x`, `y`; el alto sale del ancho si no se da. */
 export function pintar(c: CanvasRenderingContext2D, lamina: string, [sx, sy, sw, sh]: Recorte, x: number, y: number, w: number, h = w * sh / sw) {

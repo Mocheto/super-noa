@@ -2,6 +2,7 @@
 import type { ColorMezcla, ColorPolen, FlorIsla, JardinIsla, Rect } from "../comun/types";
 import { getImage } from "../comun/assets";
 import { VIEW_WIDTH } from "./constants";
+import { ARTE_MIEL, MIEL, pintar } from "./extra/extraArte";
 import { esMezcla, RECETAS, type EstadoPolen } from "./polen";
 
 type C = CanvasRenderingContext2D;
@@ -19,7 +20,7 @@ type Color = ColorPolen | ColorMezcla;
 type DeColor = `${"flor" | "capullo" | "escalon" | "muelle" | "polen"}_${Color}`;
 export const COLORES_POLEN: Record<Color, readonly [string, string, string]> = { rosa: ["#ff8fbd", "#e0558f", "#ffd3e5"], azul: ["#6fb8ff", "#3a7fd0", "#d2eaff"], amarillo: ["#ffd45f", "#e0a021", "#fff2c0"], verde: ["#7fdc6a", "#3f9a3c", "#d9f8cf"], naranja: ["#ffa24f", "#d9691c", "#ffe0c2"], morado: ["#c08bff", "#7d48cf", "#e9dbff"] };
 
-/** PROVISIONAL, hasta que lleguen los dibujos: las piezas de las mezclas son las de su primer color, con otro tono. */
+/** Las piezas de las mezclas son las de su primer color, con otro tono. */
 const TONOS: Record<ColorMezcla, readonly [desde: number, hasta: number, tono: number]> = { verde: [170, 265, 135], naranja: [290, 372, 25], morado: [170, 265, 277] };
 const tenidas = new Map<string, HTMLCanvasElement>();
 function tenida(pieza: DeColor, hoja: HTMLImageElement): HTMLCanvasElement | null {
@@ -135,16 +136,11 @@ function drawPanal(c: C, { x, y, width, height }: Rect) {
   c.strokeStyle = "#7a4312"; c.lineWidth = 4; c.beginPath(); c.roundRect(x, y, width, height, 10); c.stroke(); c.restore();
 }
 
-/** PROVISIONAL: la flor cuenco, con lo que lleva dentro y el hueco del segundo polen. */
+/** La flor cuenco, con el primer polen dentro y el hueco del segundo. */
 function drawCuenco(c: C, x: number, y: number, dentro: ColorPolen | null, t: number, quieto: boolean) {
-  const late = quieto ? 0 : Math.sin(t * 2.4) * 2, tono = dentro ? COLORES_POLEN[dentro] : ["#fff3dc", "#d8b98a", "#ffffff"] as const;
-  c.strokeStyle = TINTA; c.lineWidth = 12; c.beginPath(); c.moveTo(x, y); c.lineTo(x, y - 40); c.stroke(); c.strokeStyle = "#5aa84c"; c.lineWidth = 6; c.stroke();
-  for (const lado of [-1, 1]) { c.fillStyle = "#6fc05c"; c.strokeStyle = TINTA; c.lineWidth = 4; c.beginPath(); c.ellipse(x + lado * 24, y - 10, 22, 8, lado * -.4, 0, 7); c.fill(); c.stroke(); }
-  c.fillStyle = "#b98cf0"; c.beginPath(); c.moveTo(x - 62, y - 92); c.bezierCurveTo(x - 58, y - 22, x + 58, y - 22, x + 62, y - 92); c.closePath(); c.fill(); c.stroke();
-  for (const k of [-1, 0, 1]) { c.strokeStyle = "#8c5fd0"; c.beginPath(); c.moveTo(x + k * 30, y - 84); c.lineTo(x + k * 16, y - 48); c.stroke(); }
-  c.fillStyle = tono[0]; c.strokeStyle = TINTA; c.beginPath(); c.ellipse(x, y - 92, 62, 17, 0, 0, 7); c.fill(); c.stroke();
-  c.fillStyle = tono[2]; c.globalAlpha = .7; c.beginPath(); c.ellipse(x - 20, y - 95, 20, 5, 0, 0, 7); c.fill(); c.globalAlpha = 1;
-  const alto = y - 142 + late;
+  const late = quieto ? 0 : Math.sin(t * 2.4) * 2;
+  pintar(c, ARTE_MIEL, MIEL[dentro ? (`cuenco_${dentro}` as "cuenco_rosa") : "cuenco"], x - 66, y - 124, 136);
+  const alto = y - 152 + late;
   // Dos huecos: se ve cuál falta.
   for (const lado of [-1, 1]) {
     if (lado < 0 && dentro) { pintarPolen(c, dentro, x - 28, alto, 20); continue; }

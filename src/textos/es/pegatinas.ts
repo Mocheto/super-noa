@@ -296,6 +296,18 @@ export const pegatinas = {
     nombre: { rotulo: "OSITO GOLOSO", juntos: "Osito goloso" },
     pista: { juntos: "Está en la repisa más alta, al lado del polen azul. Rebota y vuela." },
   },
+  "sticker-b-4": {
+    nombre: { rotulo: "PANAL CONTENTO", juntos: "Panal contento" },
+    pista: { juntos: "Está encima de la pared de la izquierda. Trepa hasta arriba y vuela hacia atrás." },
+  },
+  "sticker-b-5": {
+    nombre: { rotulo: "CUENCO DE POLEN", juntos: "Cuenco de polen" },
+    pista: { juntos: "Está en la repisa más alta. Abre la flor morada y rebota en ella." },
+  },
+  "sticker-b-6": {
+    nombre: { rotulo: "LUCIERNAGA EN LA LUNA", juntos: "Luciérnaga en la luna" },
+    pista: { juntos: "Está en el rincón más oscuro, a la izquierda del todo." },
+  },
   "sticker-h-1": {
     nombre: { rotulo: "PEZ CON BUFANDA", juntos: "Pez con bufanda" },
     pista: { juntos: "Está debajo de la segunda placa de hielo. Pasa buceando." },

@@ -29,3 +29,17 @@ prueba("de noche: dos, cuatro y seis luciérnagas encienden las tres flores", ja
   { a: 2860 }, { a: 3140, sube: 1030 }, { a: 3350, sube: 910 }, { a: 3550, sube: 800 }, { a: 3770, sube: 690 }, { a: 3850 }, { a: 3590 }, { a: 3380, sube: 660 }, { a: 3130, sube: 560 }, { a: 3060 },
   { a: 2240, hasta: ({ x, pies }) => x < 2260 && pies > 1150 }, { a: 1930, sube: 1030 }, { a: 2100, sube: 900 }, { a: 1930, sube: 770 }, { a: 2100, sube: 640 }, { a: 1930, sube: 510 }, { a: 2120, sube: 400 }, { a: 2380 },
 ]);
+
+/** La pegatina de cada pantalla se coge yendo a por ella. */
+const coge = (base: Omit<Level, "title" | "subtitle">, id: string, pasos: Paso[]) => test(`${id} se alcanza`, () => {
+  assert.deepEqual(recorrer({ ...base, title: "", subtitle: "" }, pasos, { limite: 1200 }).pegatinas, [id]);
+});
+coge(laMiel, "sticker-b-4", [
+  trepa(700, 761), { a: 1000 }, { a: 1480 }, { a: 1520, salta: true, hasta: ({ pies }) => pies < 930 }, { a: 2540, hasta: ({ x }) => x > 2520 }, { a: 2620, salta: true, hasta: ({ pies }) => pies > 1030 },
+  { a: 2960 }, trepa(3060, 870), cruza(2901), trepa(2870, 710), cruza(3029), trepa(3060, 540), cruza(2901), trepa(2870, 400), cruza(3029), trepa(3060, 251), { a: 3100 }, { a: 2815, salta: true, vuela: true },
+]);
+coge(mezclarColores, "sticker-b-5", [
+  { a: 400 }, { a: 700 }, { a: 940 }, { a: 700 }, { a: 1160 }, { a: 1700 }, { a: 1940 }, { a: 1840 }, { a: 1930, sube: 306 }, { a: 2170, sube: 190 }, { a: 2170 }, { a: 2420 }, { a: 2640 }, { a: 2420 }, { a: 2880 }, { a: 3900 },
+  { a: 3990 }, { a: 4480 }, { a: 4740 }, { a: 4480 }, { a: 4240 }, bota(150), { a: 4120, sube: 130 }, { a: 4000 },
+]);
+coge(jardinDeNoche, "sticker-b-6", [{ a: 110 }]);

@@ -182,3 +182,9 @@ test("un encargo encontrado: darlo en el mapa y ver el recuerdo en la casa", asy
   await recuerdos.getByRole("button", { name: "VUELVE" }).click();
   await expect(boton(page, "Estantería de recuerdos de los amigos: 1 de 10")).toBeAttached();
 });
+
+test("desde el inicio, SIGUE abre de un toque la pantalla que toca", async ({ page }) => {
+  await page.goto("");
+  await boton(page, "Seguir jugando:").click();
+  await expect(page.locator("canvas").first()).toBeVisible();
+});

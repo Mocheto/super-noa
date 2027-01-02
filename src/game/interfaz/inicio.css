@@ -1,0 +1,71 @@
+/* Inicio (issues 144, 838 y 839): la ilustración llena la pantalla y los botones de Noa van grandes donde llega el pulgar.
+   En vertical, dibujo arriba y botones abajo; apaisada, botones a la izquierda sobre el dibujo oscurecido. */
+.home-screen {
+  --hueco: 16px;
+  position: relative; isolation: isolate; overflow: hidden; min-height: 100dvh;
+  display: grid; grid-template-rows: minmax(240px, 1fr) auto auto; gap: var(--hueco);
+  padding: calc(20px + env(safe-area-inset-top, 0px)) 24px calc(14px + env(safe-area-inset-bottom, 0px)); background: #2a1b45;
+}
+.inicio-arte { position: absolute; z-index: -1; inset: 0 0 auto; height: 66%; margin: 0; }
+.inicio-arte img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 52% 50%; image-rendering: pixelated; }
+.inicio-arte::after { content: ""; position: absolute; inset: 0; background: linear-gradient(rgba(42, 27, 69, 0) 62%, #2a1b45 96%); }
+.inicio-titulo { display: grid; align-content: start; justify-items: center; gap: 12px; margin: 0; font-family: var(--letra-noa); font-size: clamp(56px, 14vw, 116px); font-weight: 400; line-height: 1; letter-spacing: 0; color: #fff; text-shadow: 6px 6px 0 var(--rojo-boton), 12px 12px 0 var(--ciruela); }
+.inicio-titulo span { display: block; margin: 0; color: var(--dorado); font-size: max(20px, .26em); letter-spacing: 0; text-shadow: 3px 3px 0 var(--ciruela); }
+.inicio-botones { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--hueco); width: 100%; max-width: 760px; margin-inline: auto; }
+.inicio-botones .boton { grid-column: 1 / -1; --boton-alto: 105px; font-size: 26px; }
+.inicio-botones .inicio-sigue { --boton-alto: 168px; display: flex; align-items: center; justify-content: center; gap: 24px; padding: 14px 20px; font-size: 42px; }
+.inicio-sigue img { flex: none; height: 132px; aspect-ratio: 3 / 2; border: 4px solid var(--ciruela); border-radius: 8px; object-fit: cover; image-rendering: pixelated; }
+.inicio-sigue > span { display: grid; gap: 14px; justify-items: center; }
+.inicio-sigue .pictograma { margin-right: .3em; }
+.inicio-sigue small { font-size: 18px; color: var(--crema); }
+.inicio-novedades { grid-column: 1 / -1; display: grid; gap: 4px; justify-items: center; text-align: center; }
+.inicio-novedades p { margin: 0; text-shadow: 0 2px 0 #2a1b45, 0 0 8px #2a1b45, 0 0 8px #2a1b45; }
+.inicio-novedades .texto-noa { color: var(--dorado); }
+.inicio-novedades .juntos { color: #e9dcf0; }
+.baldosa { display: grid; justify-items: center; align-content: center; gap: 8px; min-height: 124px; padding: 10px 6px; border: 4px solid var(--ciruela); border-radius: 8px; color: var(--ciruela); background: var(--crema); box-shadow: 0 6px 0 var(--ciruela); cursor: pointer; }
+.baldosa .texto-noa { display: grid; justify-items: center; gap: 8px; line-height: 1.3; }
+.baldosa .pictograma { margin: 0; }
+.baldosa:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--ciruela); }
+.baldosa-cuenta { font-family: var(--letra-noa); font-size: 14px; color: #6b4a7a; }
+.inicio-sonido { position: absolute; top: calc(16px + env(safe-area-inset-top, 0px)); right: calc(16px + env(safe-area-inset-right, 0px)); z-index: 6; }
+.inicio-adultos { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 18px; align-items: center; font-family: var(--letra-adultos); font-size: 14px; color: #c9b8d6; }
+.inicio-adultos button { min-height: 44px; padding: 6px 2px; border: 0; background: none; color: #e6d8ef; font: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+
+/* Móvil vertical. */
+@media (max-width: 599px) and (orientation: portrait) {
+  .home-screen { --hueco: 10px; padding-inline: 14px; }
+  .inicio-botones .boton { --boton-alto: 60px; font-size: var(--rotulo); }
+  .inicio-botones .inicio-sigue { --boton-alto: 108px; gap: 12px; padding: 8px; font-size: 26px; }
+  .inicio-sigue img { height: 78px; }
+  .inicio-sigue small { font-size: 14px; }
+  .inicio-novedades { display: none; }
+  .baldosa { min-height: 96px; }
+  .baldosa .texto-noa { font-size: 14px; }
+  .inicio-adultos { gap: 0 14px; }
+}
+/* Apaisada (tableta, escritorio y móvil): la ilustración, entera de fondo. */
+@media (orientation: landscape) {
+  .home-screen { grid-template: auto 1fr auto / minmax(0, 620px); align-content: stretch; padding-inline: max(4vw, env(safe-area-inset-left, 0px)); }
+  .inicio-arte { height: auto; inset: 0 0 0 30%; }
+  .inicio-arte::after { background: linear-gradient(90deg, #2a1b45, rgba(42, 27, 69, 0) 55%); }
+  .inicio-titulo { justify-items: start; font-size: clamp(56px, 8vw, 110px); }
+  .inicio-botones { align-self: center; margin: 0; }
+  .inicio-botones .boton { --boton-alto: 92px; }
+  .inicio-botones .inicio-sigue { --boton-alto: 140px; font-size: 36px; }
+  .inicio-sigue img { height: 108px; }
+  .baldosa { min-height: 112px; }
+  .inicio-adultos { justify-content: flex-start; }
+}
+@media (orientation: landscape) and (max-height: 540px) {
+  .home-screen { --hueco: 8px; grid-template: 1fr auto / minmax(0, 420px); padding-block: 12px 6px; }
+  .inicio-titulo { position: absolute; top: 14px; right: 84px; gap: 4px; justify-items: end; font-size: 34px; text-shadow: 3px 3px 0 var(--rojo-boton), 6px 6px 0 var(--ciruela); }
+  .inicio-titulo span { font-size: 14px; }
+  .inicio-botones .boton { --boton-alto: 52px; font-size: var(--rotulo); }
+  .inicio-botones .inicio-sigue { --boton-alto: 100px; gap: 14px; padding: 8px; font-size: 26px; }
+  .inicio-sigue img { height: 74px; }
+  .inicio-sigue small { font-size: 14px; }
+  .inicio-sigue > span { gap: 8px; }
+  .inicio-novedades { display: none; }
+  .baldosa { min-height: 84px; gap: 4px; padding: 6px; }
+  .baldosa .texto-noa { gap: 4px; font-size: 14px; }
+}

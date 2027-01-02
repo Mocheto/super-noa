@@ -57,7 +57,7 @@ export async function pulsarEnEscena(page: Page, nombre: string) {
 /** Abre el juego y llega al mapa. */
 export async function irAlMapa(page: Page, busqueda = "") {
   await page.goto(busqueda);
-  await boton(page, "¡A JUGAR!").click();
+  await boton(page, "MAPA").click();
   await expect(boton(page, "CASA")).toBeVisible();
 }
 

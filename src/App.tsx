@@ -5,7 +5,7 @@ import { bossCatalog } from "./game/duelos/bosses";
 import { GameAssetIcon } from "./game/interfaz/GameAssetIcon";
 import { PixelIcon } from "./game/interfaz/PixelIcon";
 import { nivelesCampana as levels, nivelesIslas, type NivelResumen } from "./game/niveles/nivelesIndice";
-import { campaignLevels, levelIndex, nextLevelIndex } from "./game/niveles/routes";
+import { campaignLevels, levelIndex, nextLevelIndex, pantallaPorJugar } from "./game/niveles/routes";
 import { testScreens } from "./game/niveles/testScreens";
 
 /** Solo en desarrollo: `?prueba=salas` abre una pantalla de prueba de los motores de formato y `?prueba=12-2`, una
@@ -87,6 +87,7 @@ type Completar = Extract<AccionPartida, { tipo: "completar" }>;
 // Los índices del guardado conservan las 18 pantallas originales y continúan con las nuevas aventuras.
 /** Dónde empiezan las pantallas de las islas en la lista de la partida. */
 const primeraIsla = levels.length + detourLevels.length;
+const todasLasPantallas: readonly NivelResumen[] = [...levels, ...detourLevels, ...nivelesIslas];
 const campaignLevelCount = campaignLevels.length;
 const bossLevels = [...levels.map((level, index) => ({ level, index })), ...(funciones.islas ? nivelesIslas.map((level, n) => ({ level, index: primeraIsla + n })) : [])]
   .flatMap(({ level, index }) => level.boss ? [{ level, index, boss: bossCatalog[level.boss] }] : []);
@@ -197,6 +198,8 @@ export default function App() {
     if (level.world === 8) return progress.waterUnlocked && (!level.route?.required || Boolean(progress.levelStats[level.route.required]?.completed));
     return campaignLevels.findIndex((entry) => entry.id === level.id) <= progress.unlocked;
   };
+
+  const porJugar = screen === "home" ? pantallaPorJugar(todasLasPantallas, isLevelUnlocked, progress.levelStats) : -1;
 
   const replayBoss = (index: number) => {
     const level = bossLevels.find((jefe) => jefe.index === index)?.level;
@@ -321,7 +324,7 @@ export default function App() {
       ]} />
       {screen === "home" && <PantallaInicio albumFound={albumFound} albumTotal={albumStickers.length} knownBosses={knownBosses} jefesTotal={bossLevels.length} muted={muted}
         partidaEmpezada={progress.unlocked > 0} secretUnlocked={progress.secretUnlocked} saveError={saveError} completedLevels={completedLevels} campaignLevelCount={campaignLevelCount}
-        onJugar={() => irA("map")} onAyuda={() => abrir("ayuda")} onColeccion={openCollection} onSonido={alternarSonido}
+        porJugar={porJugar >= 0 ? todasLasPantallas[porJugar] : undefined} onSeguir={() => beginLevel(porJugar)} onMapa={() => irA("map")} onAyuda={() => abrir("ayuda")} onColeccion={openCollection} onSonido={alternarSonido}
         onAjustes={() => abrir("ajustes")} onTablon={tablon.activo ? tablon.abrirTablon : undefined} onCreditos={() => abrir("creditos")} />}
 
       {screen === "map" && (

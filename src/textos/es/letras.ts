@@ -248,6 +248,18 @@ export const letras = {
   },
   /** Las palabras de los libros, partidas en sílabas; su rótulo y su voz son los del sonido `palabra-<id>`. */
   palabras: {
+    gato: { silabas: "GA TO" },
+    pato: { silabas: "PA TO" },
+    campana: { silabas: "CAM PA NA" },
+    manzana: { silabas: "MAN ZA NA" },
+    caracol: { silabas: "CA RA COL" },
+    girasol: { silabas: "GI RA SOL" },
+    leon: { silabas: "LE ON" },
+    raton: { silabas: "RA TON" },
+    camion: { silabas: "CA MION" },
+    oveja: { silabas: "O VE JA" },
+    oreja: { silabas: "O RE JA" },
+    princesa: { silabas: "PRIN CE SA" },
     abeja: { silabas: "A BE JA" },
     erizo: { silabas: "E RI ZO" },
     iguana: { silabas: "I GUA NA" },

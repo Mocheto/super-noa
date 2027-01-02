@@ -52,6 +52,18 @@ function seguido(trazo: Trazo): Punto[] {
 
 export const trazosDe = (letra: string) => TRAZOS[letra].map(seguido);
 
+/** Lo que se separan dos puntos de salida, para que no se tapen: la A empieza dos trazos en el mismo sitio. */
+const ENTRE_SALIDAS = 19;
+/** Dónde se pone el número de cada trazo: en su principio o, si ya hay otro ahí, un poco más adelante. */
+export function salidasDe(trazos: readonly Trazo[]): Punto[] {
+  const salidas: Punto[] = [];
+  for (const trazo of trazos) salidas.push(trazo.find(([x, y]) => salidas.every(([a, b]) => Math.hypot(x - a, y - b) >= ENTRE_SALIDAS)) ?? trazo[0]);
+  return salidas;
+}
+/** Si ese trazo ya está pintado casi entero, para quitarle su número. */
+export const trazoHecho = (trazo: Trazo, tinta: readonly Trazo[]) =>
+  trazo.filter(([x, y]) => tinta.some((linea) => linea.some(([a, b]) => Math.hypot(x - a, y - b) <= CERCA))).length >= trazo.length * 0.85;
+
 /** Lo que puede separarse lo dibujado de la letra, y lo que se perdona al hacerla de memoria. Es un dedo de cinco años. */
 const CERCA = 14;
 const CERCA_DE_MEMORIA = 15;

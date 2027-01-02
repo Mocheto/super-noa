@@ -1,0 +1,114 @@
+/* El aspecto nuevo de los libros de letras (`funciones.librosVivos`). Todo cuelga de `.con-paisaje`. */
+.letras.con-paisaje { background: linear-gradient(#fff6, #fff6), var(--paisaje) center / cover, var(--libro); }
+
+/* El camino: en vertical, de tres en tres. */
+.letras-camino { --hueco: 14px; --disco: 132px; --ancho: 38px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px var(--hueco); flex: 1; align-content: space-evenly; width: min(100%, 760px); isolation: isolate; }
+.letras-parada { position: relative; grid-area: var(--fila3) / var(--columna3); display: grid; align-content: start; justify-items: center; gap: 10px; padding: 0; color: var(--ciruela); background: none; border: 0; cursor: pointer; touch-action: manipulation; }
+.letras-parada.is-cuento { grid-column: 1 / span 2; }
+.letras-parada-dibujo { position: relative; display: grid; place-items: center; width: var(--disco); height: var(--disco); box-sizing: border-box; font-size: calc(var(--disco) * .55); line-height: 1; background: var(--crema); border: 5px solid var(--ciruela); border-radius: 50%; box-shadow: 0 7px 0 var(--ciruela); }
+.letras-parada:active .letras-parada-dibujo { translate: 0 5px; box-shadow: 0 2px 0 var(--ciruela); }
+.letras-parada.is-cuento .letras-parada-dibujo { width: calc(var(--disco) * 1.7); background: #d9efff; border-radius: 28px; }
+.letras-parada.is-hecha .letras-parada-dibujo { background: #c9efb0; }
+.letras-parada.is-siguiente .letras-parada-dibujo { background: var(--dorado); outline: 6px solid #fff; }
+.letras-parada-nombre { padding: 8px 10px; font-size: 14px; line-height: 1.4; text-align: center; background: var(--crema); border-radius: 10px; }
+.letras-parada-estrella, .letras-parada-noa { position: absolute; line-height: 1; }
+.letras-parada-estrella { top: -12px; left: -8px; font-size: calc(var(--disco) * .36); }
+.letras-parada-noa { right: calc(var(--disco) * -.42); bottom: -6px; font-size: calc(var(--disco) * .74); animation: letras-salta .6s ease-out infinite alternate; }
+/* El tramo hasta la siguiente, por detrás de todas las paradas. */
+.letras-tramo { position: absolute; z-index: -1; top: calc((var(--disco) - var(--ancho)) / 2); left: calc(50% - var(--ancho) / 2); box-sizing: border-box; width: var(--ancho); height: var(--ancho); background: #f4dcab; border: 5px solid var(--ciruela); border-radius: 99px; }
+.is-hecha .letras-tramo { background: var(--dorado); }
+@media (orientation: portrait) {
+  [data-sigue3="derecha"] .letras-tramo { width: calc(100% + var(--hueco) + var(--ancho)); }
+  [data-sigue3="izquierda"] .letras-tramo { right: calc(50% - var(--ancho) / 2); left: auto; width: calc(100% + var(--hueco) + var(--ancho)); }
+  [data-sigue3="abajo"] .letras-tramo { height: calc(100% + 60px); }
+  [data-sigue3=""] .letras-tramo { display: none; }
+}
+/* En apaisado, dos filas de seis. */
+@media (orientation: landscape) {
+  .letras-camino { --disco: min(112px, 12vw); grid-template-columns: repeat(6, minmax(0, 1fr)); width: min(100%, 1180px); }
+  .letras-parada { grid-area: var(--fila6) / var(--columna6); }
+  [data-sigue6="derecha"] .letras-tramo { width: calc(100% + var(--hueco) + var(--ancho)); }
+  [data-sigue6="izquierda"] .letras-tramo { right: calc(50% - var(--ancho) / 2); left: auto; width: calc(100% + var(--hueco) + var(--ancho)); }
+  [data-sigue6="abajo"] .letras-tramo { height: calc(100% + 60px); }
+  [data-sigue6=""] .letras-tramo { display: none; }
+}
+
+/* El cuento: una página con su lámina y la frase debajo. */
+.letras-hoja { position: relative; display: flex; flex-direction: column; gap: 24px; width: 100%; box-sizing: border-box; padding: 22px 22px 56px; background: #fffaf0; border: 6px solid var(--ciruela); border-radius: 12px 26px 26px 12px; box-shadow: 9px 9px 0 -1px #e9cfa0, 13px 13px 0 0 var(--ciruela); transform-origin: left center; animation: letras-pagina .55s ease-out; }
+.letras-lamina { position: relative; container-type: size; display: flex; align-items: flex-end; justify-content: space-evenly; height: min(46vh, 540px); padding: 0 2% 5%; box-sizing: border-box; overflow: hidden; background: var(--escena) center / cover; border: 4px solid var(--ciruela); border-radius: 12px; }
+/* La bahía, de cerca: el barco, en el agua. */
+.letras-lamina.de-piratas { background-size: 200%; background-position: 48% 66%; }
+.letras-personaje { --lado: min(58cqh, 27cqw); font-size: calc(var(--lado) * var(--talla) / 1.15); line-height: 1; animation: letras-entra .45s ease-out both; animation-delay: calc(.35s + var(--n) * .15s); }
+.letras-personaje .letras-arte { display: block; }
+.letras-personaje.va-alto { align-self: flex-start; margin-top: 4%; }
+.con-paisaje .letras-frase { padding: 0; background: none; border: 0; }
+.letras-frase button.is-encendida { background: var(--dorado); border-color: var(--ciruela); }
+.letras-folio { position: absolute; right: 22px; bottom: 16px; font-size: 18px; }
+
+/* La letra que cobra vida. */
+.letras-salida circle { fill: #fff; stroke: var(--ciruela); stroke-width: 1.5; }
+.letras-salida text { font: 8px var(--letra-noa); text-anchor: middle; fill: var(--ciruela); }
+.letras-salida.is-toca { transform-box: fill-box; transform-origin: center; animation: letras-late-mas .55s ease-in-out infinite alternate; }
+.letras-salida.is-toca circle { fill: var(--dorado); }
+.con-paisaje .letras-pintado { transition: transform .5s ease-out; }
+.con-paisaje .letras-trazar.is-bien .letras-pintado { transform: translate(25px, -1px) scale(.5); }
+.con-paisaje .letras-trazar.is-bien .letras-guia { opacity: 0; }
+.letras-viva { position: absolute; inset: 50% 0 3%; display: flex; flex-direction: column; gap: 10px; align-items: center; justify-content: center; margin: 0; font-size: min(44px, 7vw, 9vh); pointer-events: none; animation: letras-entra .5s .2s ease-out both; }
+.letras-viva .letras-arte { width: auto; height: auto; flex: 0 1 220px; aspect-ratio: 1; min-height: 0; }
+.letras-viva b { color: #2f8f3a; font-weight: inherit; }
+
+/* Sílabas de dos colores; la que suena, encendida. */
+.con-paisaje .letras-silaba, .con-paisaje .en-silabas { color: #a3326c; }
+.con-paisaje .letras-silaba.es-par, .con-paisaje .letras-palabra > .es-par { color: #1c64a6; }
+.letras-silaba, .letras-casilla { border-radius: 10px; }
+.letras-silaba.is-sonando, .letras-casilla.is-sonando { animation: letras-enciende .5s both; animation-delay: calc(var(--n) * .24s); }
+.letras-casilla.is-encendida { background: var(--dorado); }
+
+/* Palabras y dibujos más grandes, lo que quepa. */
+@media (min-height: 501px) {
+  .con-paisaje .letras-palabra { font-size: clamp(24px, calc((min(100vw, 760px) - 90px - var(--casillas, 0) * 24px) / var(--largo) - 8px), 104px); }
+}
+@media (min-height: 901px) and (min-width: 601px) {
+  .con-paisaje .letras-muestra .letras-dibujo { font-size: 200px; }
+  .con-paisaje .letras-opcion { min-width: 220px; min-height: 220px; }
+  .con-paisaje .letras-opciones.son-muchas .letras-opcion { min-width: 128px; min-height: 150px; }
+  .con-paisaje .letras-opcion .letras-dibujo { font-size: 140px; }
+  .con-paisaje .is-charca .letras-opcion .letras-dibujo { font-size: 92px; }
+}
+
+/* Tableta apaisada: todo a la vista, sin desplazarse. */
+@media (orientation: landscape) and (min-height: 501px) {
+  .con-paisaje:has(.letras-partida) { gap: 0; padding-bottom: 14px; }
+  .con-paisaje .letras-partida { gap: 12px; min-height: 0; }
+  .con-paisaje .letras-partida header { position: absolute; inset: 16px 24px auto; width: auto; }
+  .con-paisaje .letras-avance { position: absolute; left: 92px; }
+  .con-paisaje .letras-ronda { gap: 18px; min-height: 0; }
+  .con-paisaje .letras-lienzo { max-height: calc(100vh - 150px); }
+  .con-paisaje .letras-lienzo .letras-trazar { height: calc(100vh - 150px); }
+  .con-paisaje .letras-palabra { font-size: clamp(24px, calc((650px - var(--casillas, 0) * 24px) / var(--largo) - 8px), 72px); }
+  .letras-lamina { height: 42vh; }
+  .letras-hoja { gap: 16px; padding-bottom: 40px; }
+}
+
+@keyframes letras-pagina { from { transform: perspective(1400px) rotateY(-75deg); opacity: 0; } }
+@keyframes letras-entra { from { scale: .3; opacity: 0; } 70% { scale: 1.1; } }
+@keyframes letras-late-mas { to { scale: 1.25; } }
+@keyframes letras-enciende { 0%, 100% { background: #0000; } 25%, 75% { background: var(--dorado); } }
+
+@media (max-width: 600px) {
+  .letras-camino { --hueco: 6px; --disco: 78px; --ancho: 26px; }
+  .letras-parada-nombre { padding: 5px 4px; font-size: 12px; }
+  .letras-hoja { gap: 14px; padding: 12px 12px 40px; }
+  .letras-lamina { height: 28vh; }
+}
+@media (max-height: 500px) {
+  .con-paisaje .letras-cartel { padding: 5px 14px; }
+  .con-paisaje .letras-vuelve { min-height: 44px; padding-block: 6px; }
+  .letras-camino { --hueco: 8px; --disco: 50px; --ancho: 20px; gap: 10px var(--hueco); }
+  .letras-parada { gap: 6px; }
+  .letras-parada-nombre { padding: 4px; font-size: 11px; }
+  .letras-hoja { flex: 1; flex-direction: row; gap: 12px; align-items: center; padding: 10px 24px 10px 10px; }
+  .letras-lamina { flex: 1; height: 180px; }
+  .letras-hoja .letras-frase { flex: 1; }
+  .letras-folio { bottom: 6px; right: 10px; font-size: 12px; }
+}

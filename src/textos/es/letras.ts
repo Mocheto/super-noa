@@ -399,6 +399,7 @@ export const letras = {
     cuento: { rotulo: "LEE EL CUENTO", juntos: "Lee la frase. Toca una palabra para oírla." },
   },
   partida: {
+    sola: { juntos: "Mira la letra pequeña y dibújala en el papel." },
     oir: { oculto: "Oír otra vez" },
     avance: { oculto: "{n} de {total}" },
     borrar: { oculto: "Borrar y empezar otra vez" },

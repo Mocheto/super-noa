@@ -117,7 +117,7 @@ export function JuegoDeLetras({ libro, juego, muted, playSound, onAcabar, onSali
     </header>
     <div className="letras-pregunta">{guia === "guia-pregunta"
       ? <><h2 className="texto-noa">{tClave(`letras.sonidos.${guia}.rotulo`)}</h2><p className="juntos">{tClave(`letras.sonidos.${guia}.voz`)}</p></>
-      : <><h2 className="texto-noa"><Texto clave={`letras.juegos.${juego}.rotulo`} /></h2><p className="juntos">{tClave(`letras.juegos.${juego}.juntos`)}</p></>}</div>
+      : <><h2 className="texto-noa"><Texto clave={`letras.juegos.${juego}.rotulo`} /></h2><p className="juntos">{ronda.tipo === "trazar" && !ronda.guia ? t("letras.partida.sola.juntos") : tClave(`letras.juegos.${juego}.juntos`)}</p></>}</div>
     <div key={presentando ? `${puesto}-presenta` : puesto} className={`letras-ronda${bien ? " is-bien" : ""}`} inert={bien}>
       {presentando ? <Presenta {...presentando} muted={muted} onFin={() => setPresentada(puesto)} />
         : ronda.tipo === "trazar" ? <TrazarLetra letra={ronda.letra} palabra={deEjemplo(libro, ronda.letra)} guia={ronda.guia} playSound={playSound} onTrazo={alTrazo} frases={frasesDe(ronda.letra)} decirAlgo={decirAlgo} voz={ronda.voz} onBien={() => comun.onBien("guia-bien", ronda.voz, "guia-de", sonidoDePalabra(deEjemplo(libro, ronda.letra)))} />

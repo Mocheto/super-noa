@@ -6,8 +6,7 @@
 export const inicio = {
   titulo: { super: { rotulo: "SUPER" }, noa: { rotulo: "NOA" } },
   mundosNuevos: { rotulo: "{pictograma:pegatina} MUNDOS NUEVOS", juntos: "El Taller de las Pociones y las cuatro islas de los animales." },
-  jugar: { rotulo: "{pictograma:jugar} ¡A JUGAR!" },
-  sigue: { rotulo: "{pictograma:jugar} SIGUE", oculto: "Sigue: {mundo}, pantalla {pantalla}" },
+  continuar: { rotulo: "{pictograma:jugar} CONTINUAR", oculto: "Continuar: {mundo}, pantalla {pantalla}" },
   mapa: { rotulo: "{pictograma:mapa} MAPA" },
   comoSeJuega: { rotulo: "{pictograma:ayuda} ¿COMO SE JUEGA?" },
   partidaGuardada: "Partida guardada · {hechas}/{total}",

@@ -77,3 +77,11 @@ test("los retos de las pantallas difíciles no se saltan con otro animal", () =>
   }
   no(laGranVuelta, [...VUELTA.slice(0, VUELTA.findIndex(({ a }) => a === 6220) + 1), { a: 6560 }, { forma: "dragona" }, { a: 6698, salta: true }, calienta(6698, 254), { a: 6840, salta: true }, { forma: "abeja" }, { a: 7300 }], "cima sin polen");
 });
+
+/** La pegatina de cada pantalla se coge yendo a por ella. */
+const coge = (nivel: Level, id: string, pasos: Paso[]) => test(`${id} se alcanza`, () => { const r = recorrer(nivel, pasos, { limite: 900 }); assert.deepEqual(r.pegatinas, [id]); assert.equal(r.vidas, 0); });
+coge(islaFinalLevels[0], "sticker-z-1", [...QUESO, ...GLOBO, { a: 2270 }, { forma: "pinguina" }, baja(2340, 1036)]);
+coge(laTorre, "sticker-z-2", [...TORRE.slice(0, -2), { a: 926, salta: true }]);
+coge(elRelevo, "sticker-z-3", [...RELEVO.slice(0, RELEVO.findIndex(({ a }) => a === 4880) + 1), { a: 5040, nada: "baja", hasta: ({ x }) => x > 5030 }]);
+coge(enElAire, "sticker-z-4", [...AIRE.slice(0, 4), { a: 1900, nada: "sube", hasta: ({ x }) => x > 1290 }, { forma: "abeja" }]);
+coge(laGranVuelta, "sticker-z-5", [...VUELTA.slice(0, VUELTA.findIndex(({ a }) => a === 1800) + 1), { a: 1950, nada: "baja", hasta: ({ x }) => x > 1936 }]);

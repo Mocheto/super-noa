@@ -14,8 +14,8 @@ import { paginasDelAlbum } from "./paginasAlbum";
 import "./albumPegatinas.css";
 
 const nivelDe = new Map([...nivelesCampana, ...nivelesIslas].flatMap((level) => level.items.map((item) => [item.id, level] as const)));
-/** Las islas, en el orden de su lámina (`isla-islas-v1`), que es el de sus mundos de pegatinas, del 19 al 22. */
-const ISLAS = ["ratoncita", "dragoncita", "abeja", "pinguina"] as const;
+/** Las islas, en el orden de su lámina (`isla-islas-v1`), que es el de sus mundos de pegatinas, del 19 al 23; la final trae la suya (`isla-final-v1`). */
+const ISLAS = ["ratoncita", "dragoncita", "abeja", "pinguina", "final"] as const;
 
 type Props = {
   progress: Progress;
@@ -55,7 +55,8 @@ export function AlbumPegatinas({ progress, albumStickers, albumHints, setAlbumHi
           return <section className={`album-pagina${visitada ? "" : " is-cerrada"}`} key={mundo} inert={indice !== pagina} aria-label={visitada ? rotuloDe(mundo) : t("mapa.mundo.cerrado.rotulo")}>
             {Math.abs(indice - pagina) <= 1 && <>
               <header>
-                {mundo > 18 ? <i className="album-isla" style={{ backgroundImage: cssAssetUrl("./assets/sprites/isla-islas-v1.webp"), backgroundPosition: `${(mundo - 19) / 3 * 100}% 0%` }} />
+                {mundo === 23 ? <i className="album-isla es-final" style={{ backgroundImage: cssAssetUrl("./assets/sprites/isla-final-v1.webp") }} />
+                  : mundo > 18 ? <i className="album-isla" style={{ backgroundImage: cssAssetUrl("./assets/sprites/isla-islas-v1.webp"), backgroundPosition: `${(mundo - 19) / 3 * 100}% 0%` }} />
                   : <img src={worldArtwork(mundo as Parameters<typeof worldArtwork>[0])} alt="" />}
                 <h3 className="texto-noa">{visitada ? rotuloDe(mundo) : <Pictograma nombre="cerrado" />} <span aria-label={t("coleccion.pegatinas.progreso.oculto", { n: suyas, total: pegatinas.length })}><Pictograma nombre="pegatina" />{suyas}/{pegatinas.length}</span></h3>
               </header>

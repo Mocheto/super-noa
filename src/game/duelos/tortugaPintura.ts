@@ -1,4 +1,4 @@
-/** La tortuga de la isla final, dibujada por código mientras no tenga lámina: caparazón con hierba, cabeza, patas, hielo de la nariz y erizos. */
+/** La tortuga de la isla final, con las piezas de la lámina `isla-tortuga-v1` (docs/art/isla-final-v1.md): caparazón con hierba, cabeza, patas, hielo de la nariz y erizos. */
 import { getImage } from "../comun/assets";
 import { LAMINAS_TALLER, pintarCara } from "../taller/tallerArte";
 import { CABEZA_X, CAPARAZON, despierta, donde, FORMA_DE, guia, PATAS, type EstadoTortuga } from "./tortuga";
@@ -6,47 +6,48 @@ import { pintarMar } from "../partida/marRendering";
 
 type C = CanvasRenderingContext2D;
 type Vista = { x: number; ancho: number; camara: number };
-const TINTA = "#2f1d33", PIEL = "#8fcf7a", PIEL_OSCURA = "#5fa257";
-
-const caja = (c: C, x: number, y: number, w: number, h: number, r: number, color: string) => { c.fillStyle = color; c.strokeStyle = TINTA; c.lineWidth = 5; c.beginPath(); c.roundRect(x, y, w, h, r); c.fill(); c.stroke(); };
-const bola = (c: C, x: number, y: number, a: number, b: number, color: string, raya = 5) => { c.fillStyle = color; c.beginPath(); c.ellipse(x, y, a, b, 0, 0, 7); c.fill(); if (raya) { c.strokeStyle = TINTA; c.lineWidth = raya; c.stroke(); } };
+const TINTA = "#2f1d33";
+export const ARTE_TORTUGA = "./assets/sprites/isla-tortuga-v1.webp";
+/** Recortes de la lámina: x, y, ancho y alto. */
+const TORTUGA_ARTE = {
+  dormida: [0, 0, 239, 220], pena: [243, 0, 240, 220], risa: [487, 0, 239, 223], cuello: [730, 0, 124, 232], pata: [858, 0, 162, 242],
+  cola: [0, 246, 214, 144], placa: [218, 246, 180, 108], hierba: [402, 246, 280, 107], hielo: [686, 246, 215, 255],
+} as const;
+/** Una pieza de la lámina en su caja. */
+function pieza(c: C, cual: keyof typeof TORTUGA_ARTE, x: number, y: number, ancho: number, alto: number) {
+  const hoja = getImage(ARTE_TORTUGA), [sx, sy, sw, sh] = TORTUGA_ARTE[cual];
+  if (hoja.complete && hoja.naturalWidth) c.drawImage(hoja, sx, sy, sw, sh, x, y, ancho, alto);
+}
+/** La cabeza y el cuello se reducen igual. */
+const CABEZA = .72;
 
 /** Detrás de Noa y del queso: patas, cola, cabeza y caparazón. */
 export function drawTortuga(c: C, e: EstadoTortuga, { camara }: Vista, t: number, quieto: boolean) {
   const nada = quieto ? 0 : Math.sin(t * (e.fase === "fiesta" ? 5 : 1.3)), contenta = e.fase === "calma" || e.fase === "fiesta" || e.fase === "fin", y = e.cabezaY;
   c.save(); c.translate(-Math.round(camara), 0); c.lineJoin = "round"; c.lineCap = "round";
-  // La cola y las patas.
-  c.fillStyle = PIEL; c.strokeStyle = TINTA; c.lineWidth = 5; c.beginPath(); c.moveTo(372, 590); c.quadraticCurveTo(300, 600 + nada * 8, 272, 640 + nada * 10); c.quadraticCurveTo(330, 645, 380, 636); c.closePath(); c.fill(); c.stroke();
-  for (const { x, y: pie } of PATAS) {
-    c.fillStyle = PIEL; c.beginPath(); c.moveTo(x - 52, 620); c.quadraticCurveTo(x - 62, 720, x - 44, pie - 14); c.quadraticCurveTo(x, pie + 10, x + 44, pie - 14); c.quadraticCurveTo(x + 62, 720, x + 52, 620); c.closePath(); c.fill(); c.stroke();
-    for (const lado of [-22, 0, 22]) bola(c, x + lado, pie - 10, 9, 7, "#fff3dc", 3);
-    for (const [a, b] of [[-18, 690], [16, 660], [8, 730]]) bola(c, x + a, b, 11, 9, PIEL_OSCURA, 0);
-  }
-  // El cuello y la cabeza, mirando a la derecha.
-  for (const [grosor, color] of [[92, TINTA], [82, PIEL]] as const) { c.strokeStyle = color; c.lineWidth = grosor; c.beginPath(); c.moveTo(1080, 590); c.quadraticCurveTo(1170, 610, CABEZA_X - 20, y + 6); c.stroke(); }
-  bola(c, CABEZA_X, y, 74, 62, PIEL); c.fillStyle = PIEL; c.fillRect(CABEZA_X - 64, y - 6, 40, 52);
-  bola(c, CABEZA_X + 46, y + 16, 40, 32, "#a9e092");
-  bola(c, CABEZA_X + 22, y + 26, 13, 8, "#ff9fae", 0);
-  c.strokeStyle = TINTA; c.lineWidth = 5;
-  const parpadea = !quieto && t % 4 < .14;
-  if (!despierta(e) && !contenta || parpadea) { c.beginPath(); c.arc(CABEZA_X + 22, y - 14, 13, .3, Math.PI - .3); c.stroke(); }
-  else if (contenta) { c.beginPath(); c.arc(CABEZA_X + 22, y - 6, 13, Math.PI + .2, -.2); c.stroke(); }
-  else { bola(c, CABEZA_X + 22, y - 14, 15, 17, "#fff8e9", 4); bola(c, CABEZA_X + 27, y - 12, 8, 10, TINTA, 0); bola(c, CABEZA_X + 30, y - 16, 3, 3, "#fff", 0); }
-  c.beginPath(); if (contenta) c.arc(CABEZA_X + 50, y + 22, 18, .2, Math.PI - .4); else { c.moveTo(CABEZA_X + 36, y + 34); c.quadraticCurveTo(CABEZA_X + 50, y + 28, CABEZA_X + 64, y + 34); } c.stroke();
+  c.save(); c.translate(390, 590); c.rotate(nada * .07); pieza(c, "cola", -140, -40, 161, 108); c.restore();
+  for (const { x, y: pie } of PATAS) pieza(c, "pata", x - 68, pie - 195, 136, 203);
+  // El cuello va del caparazón a la nuca y se estira lo que haga falta.
+  const nuca = { x: CABEZA_X - 42, y: y + 34 }, base = { x: 1072, y: 602 }, largo = Math.hypot(nuca.x - base.x, nuca.y - base.y), grueso = 124 * CABEZA;
+  c.save(); c.translate(base.x, base.y); c.rotate(Math.atan2(nuca.y - base.y, nuca.x - base.x) + Math.PI / 2); pieza(c, "cuello", -grueso / 2, -largo, grueso, largo + 20); c.restore();
+  const cara = contenta ? "risa" : despierta(e) && (quieto || t % 4 > .14) ? "pena" : "dormida", [, , ancho, alto] = TORTUGA_ARTE[cara];
+  pieza(c, cara, CABEZA_X - 92, y - 88, ancho * CABEZA, alto * CABEZA);
   const hielo = e.cosas.find(({ tipo, sale }) => tipo === "nariz" && sale >= 0);
   if (hielo && hielo.hecha < .5) {
     const queda = hielo.hecha < 0 ? 1 : 1 - hielo.hecha * 2, tiembla = quieto ? 0 : Math.sin(t * 26) * 2;
-    c.save(); c.globalAlpha = .92 * queda; c.translate(CABEZA_X + 64 + tiembla, y); caja(c, -30, -32, 60, 58, 12, "#bfeaff");
-    c.fillStyle = "#fff"; c.fillRect(-20, -24, 9, 24); c.fillStyle = "#bfeaff"; for (const a of [-20, 0, 18]) { c.beginPath(); c.moveTo(a - 8, 25); c.lineTo(a, 46); c.lineTo(a + 8, 25); c.fill(); c.stroke(); } c.restore();
+    c.save(); c.globalAlpha = .94 * queda; pieza(c, "hielo", CABEZA_X + 28 + tiembla, y - 42, 76, 90); c.restore();
   }
-  // El caparazón: cada anillo, con su hierba. Dormida, parece una isla.
+  // El caparazón es uno solo: el borde va por fuera de los cuatro anillos y las placas siguen de uno a otro. Dormida, parece una isla.
+  c.strokeStyle = TINTA; c.lineWidth = 10; c.beginPath(); for (const r of CAPARAZON) c.roundRect(r.x, r.y, r.width, r.height, 26); c.stroke();
+  c.save(); c.clip(); c.fillStyle = "#a96f4a"; c.fillRect(350, 262, 760, 378);
+  for (let b = 262; b < 640; b += 70) for (let a = 324; a < 1110; a += 116) pieza(c, "placa", a, b, 117, 71);
+  c.restore();
   CAPARAZON.forEach((r, i) => {
-    caja(c, r.x, r.y, r.width, r.height, 26, ["#8a5a3a", "#9b6844", "#ab764e", "#bb8558"][i]);
-    c.save(); c.beginPath(); c.roundRect(r.x + 3, r.y + 3, r.width - 6, r.height - 6, 24); c.clip();
-    c.strokeStyle = "rgba(47,29,51,.28)"; c.lineWidth = 5;
-    for (let a = r.x + 46; a < r.x + r.width; a += 92) { c.beginPath(); for (let k = 0; k <= 6; k += 1) c.lineTo(a + Math.cos(k * Math.PI / 3) * 40, r.y + 62 + Math.sin(k * Math.PI / 3) * 34); c.stroke(); }
-    c.fillStyle = "#5fb04f"; c.fillRect(r.x, r.y, r.width, 16); for (let a = r.x; a < r.x + r.width; a += 22) { c.beginPath(); c.arc(a + 11, r.y + 16, 11, 0, Math.PI); c.fill(); }
-    c.fillStyle = "#9be07a"; c.fillRect(r.x, r.y, r.width, 6); c.restore();
+    const encima = CAPARAZON[i + 1], tramos = encima ? [[r.x, encima.x - 5], [encima.x + encima.width + 5, r.x + r.width]] : [[r.x, r.x + r.width]];
+    c.save(); c.beginPath(); c.roundRect(r.x, r.y, r.width, r.height, 26); c.clip();
+    for (const [de, hasta] of tramos) { c.fillStyle = "#5f8f34"; c.fillRect(de, r.y, hasta - de, 16); c.fillStyle = "#8fc04a"; c.fillRect(de, r.y, hasta - de, 6); }
+    c.restore();
+    for (const [de, hasta] of tramos) for (let a = de + 4; a + 66 <= hasta; a += 88) pieza(c, "hierba", a, r.y - 12, 72, 28);
   });
   for (const cosa of e.cosas) {
     if (cosa.tipo !== "pata" || cosa.sale < 0 || cosa.hecha > 1) continue;

@@ -332,6 +332,26 @@ export const pegatinas = {
     nombre: { rotulo: "BALLENA FELIZ", juntos: "Ballena feliz" },
     pista: { juntos: "Está muy arriba. Salta en el lomo de la ballena para que te suba su chorro." },
   },
+  "sticker-z-1": {
+    nombre: { rotulo: "CUATRO AMIGOS", juntos: "Cuatro amigos" },
+    pista: { juntos: "Está en el fondo del primer lago, a la izquierda. Baja buceando." },
+  },
+  "sticker-z-2": {
+    nombre: { rotulo: "TORRE CON GLOBO", juntos: "Torre con globo" },
+    pista: { juntos: "Está arriba del todo, a la derecha del hueco. Sube en globo." },
+  },
+  "sticker-z-3": {
+    nombre: { rotulo: "POLEN ENTRE DOS", juntos: "Polen entre dos" },
+    pista: { juntos: "Está en el fondo del último lago, al lado de la pared." },
+  },
+  "sticker-z-4": {
+    nombre: { rotulo: "PINGUINA VOLADORA", juntos: "Pingüina voladora" },
+    pista: { juntos: "Está muy alta, encima del primer foso de pinchos. Sal del agua con mucho impulso." },
+  },
+  "sticker-z-5": {
+    nombre: { rotulo: "TORTUGUITA", juntos: "Tortuguita" },
+    pista: { juntos: "Está en el fondo del primer pozo, en el rincón de la derecha." },
+  },
   "sticker-s-1": {
     nombre: { rotulo: "PLUMA CELESTE", juntos: "Pluma celeste" },
     pista: { juntos: "Sube con la primera columna de aire y salta a la nube de la derecha." },

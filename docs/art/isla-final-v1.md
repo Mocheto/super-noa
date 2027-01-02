@@ -4,7 +4,9 @@ Dossier del arte de la isla final y su guardiana, de la issue [Una isla final co
 
 ## Estado
 
-Pendiente (2-1-2027): el juego lleva dibujos provisionales por código, sin pegatinas ni gatita. Faltan dos láminas. Al montarlas se sustituyen `sprites/isla-final-v1` (el mapa: dormida y sonriendo) y `sprites/boss-tortuga-isla-v1-0` y `-1` (los retratos), y se añaden cinco pegatinas y la gatita.
+Hecho (2-1-2027): las dos láminas están montadas. Se recortan con `uv run --with pillow --with numpy --with scipy python prototypes/tools/isla-final-recorte.py CARPETA_ORIGEN`.
+
+Se arregló con los propios dibujos: la placa del caparazón no casaba al repetirla, así que se repite medio hexágono con su reflejo; el cuello se estira hasta la cabeza, que sube y baja; y los retratos del guardián son las dos islas del mapa. La bufanda de la gatita Coral en la casa sale de la de Estrella, con una conchita.
 
 ## Las dos láminas
 

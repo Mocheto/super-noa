@@ -386,7 +386,7 @@ function normalizeGatitoEnFoto(raw: unknown): GatitoEnFoto | null {
   const mundo = Number(raw.mundo);
   const x = entre(raw.x, -AMPLIACION_ESCENA, ANCHO_ESCENA + AMPLIACION_PORTILLO);
   const y = entre(raw.y, 0, ALTO_ESCENA);
-  if (!Number.isInteger(mundo) || mundo < 1 || mundo > 22 || x === null || y === null) return null;
+  if (!Number.isInteger(mundo) || mundo < 1 || mundo > 23 || x === null || y === null) return null;
   const animacion = typeof raw.animacion === "string" && Object.hasOwn(ANIMACIONES_GATO, raw.animacion) ? raw.animacion as AnimacionGato : "sentado";
   const cuadro = Math.floor(entre(raw.cuadro, 0, ANIMACIONES_GATO[animacion].cuadros - 1) ?? 0);
   const ropa = normalizeRopa(raw.ropa);

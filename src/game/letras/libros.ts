@@ -18,7 +18,7 @@ const DIBUJOS: Readonly<Record<Idioma, Readonly<Record<string, string>>>> = {
     rei: "rey", formiga: "hormiga", fulla: "hoja", gat: "gato", gos: "perro", coet: "cohete", cor: "corazon", drac: "dragon",
     dau: "dado", globus: "globo", nuvol: "nube", lluna: "luna", barca: "barco", balena: "ballena", joia: "joya", joguina: "peluche",
     lloro: "loro", llum: "bombilla", illa: "isla", clau: "llave", volca: "volcan", helicopter: "helicoptero", hipopotam: "hipopotamo", zebra: "cebra",
-    xocolata: "chocolate", xai: "oveja", ou: "huevo",
+    xocolata: "chocolate", xai: "oveja", ou: "huevo", poma: "manzana",
   },
   en: {
     ant: "hormiga", egg: "huevo", otter: "🦦", umbrella: "☂️", fox: "zorro", frog: "rana", nut: "🌰", map: "mapa",
@@ -58,19 +58,19 @@ const VOCALES = ["a", "e", "i", "o", "u"];
 export const LIBROS: Readonly<Record<Idioma, readonly Libro[]>> = {
   es: libros("es", {
     bosque: { letras: VOCALES, palabras: ["abeja", "erizo", "iguana", "oso", "uva", "seta", "lobo"] },
-    mar: { letras: ["m", "p", "l", "s"], palabras: ["mar", "pez", "pulpo", "lancha", "sirena", "sol"] },
+    mar: { letras: ["m", "p", "l", "s"], palabras: ["mar", "pez", "pulpo", "lancha", "sirena", "sol", "mapa", "lupa", "isla"] },
     jardin: { letras: ["t", "n", "r", "f"], palabras: ["noa", "naranja", "tomate", "tortuga", "rana", "rosa", "flor", "fresa"] },
     cielo: { letras: ["c", "d", "g"], palabras: ["cometa", "cohete", "dragon", "dado", "globo", "gota", "luna", "nube"] },
-    piratas: { letras: ["b", "j", "ll"], palabras: ["barco", "ballena", "bandera", "joya", "jarra", "jirafa", "llave", "lluvia", "isla", "loro"] },
+    piratas: { letras: ["b", "j", "ll"], palabras: ["barco", "ballena", "bandera", "joya", "jarra", "jirafa", "llave", "lluvia", "loro"] },
     dinos: { letras: ["v", "h", "z", "ch"], palabras: ["dino", "volcan", "vaca", "huevo", "hueso", "hoja", "zapato", "zorro", "chocolate"] },
   }),
   // La T y no la L: las palabras del mar con L empiezan por LL, que es otro sonido.
   ca: libros("ca", {
     bosque: { letras: VOCALES, palabras: ["abella", "arbre", "esquirol", "iguana", "os", "ulleres", "bolet", "llop", "flor"] },
-    mar: { letras: ["m", "p", "t", "s"], palabras: ["mar", "peix", "pop", "tortuga", "tauro", "sirena", "sol"] },
+    mar: { letras: ["m", "p", "t", "s"], palabras: ["mar", "peix", "pop", "tortuga", "tauro", "sirena", "sol", "mapa", "patata", "poma"] },
     jardin: { letras: ["n", "r", "f", "g"], palabras: ["noa", "nas", "rosa", "rei", "formiga", "fulla", "granota", "gat", "gos"] },
     cielo: { letras: ["c", "d", "l"], palabras: ["cometa", "coet", "cor", "drac", "dau", "lupa", "globus", "nuvol", "lluna"] },
-    piratas: { letras: ["b", "j", "ll"], palabras: ["barca", "balena", "bandera", "joia", "joguina", "lloro", "llum", "illa", "mapa", "clau"] },
+    piratas: { letras: ["b", "j", "ll"], palabras: ["barca", "balena", "bandera", "joia", "joguina", "lloro", "llum", "illa", "clau"] },
     dinos: { letras: ["v", "h", "z", "x"], palabras: ["dino", "volca", "vaca", "helicopter", "hipopotam", "zebra", "xocolata", "xai", "ou"] },
   }),
   en: libros("en", {
@@ -87,19 +87,19 @@ export const librosPronto = (idioma: Idioma) => TAPAS.filter(({ id }) => !LIBROS
 export const CUENTOS: Readonly<Record<Idioma, Readonly<Partial<Record<LibroId, readonly string[]>>>>> = {
   es: {
     bosque: ["noa oso", "oso uva", "lobo seta", "noa oso lobo"],
-    mar: ["sirena lupa", "sirena lancha", "pulpo pez", "sirena pez pulpo sol"],
-    jardin: ["rana fresa", "tortuga tomate", "noa naranja", "noa rana tortuga sol"],
-    cielo: ["noa cohete", "cohete luna", "luna dragon", "dragon globo noa"],
-    piratas: ["barco isla", "loro llave", "llave caja", "caja joya"],
+    mar: ["pulpo sol", "pulpo mapa", "isla", "pulpo isla sol"],
+    jardin: ["rana fresa", "raton tomate", "noa flor", "noa rana raton sol"],
+    cielo: ["noa luna", "dragon luna", "dragon cometa", "dragon cometa noa"],
+    piratas: ["barco isla", "loro mapa", "mapa caja", "caja bandera"],
     dinos: ["huevo hoja", "huevo", "pollito dino", "dino chocolate"],
   },
   ca: {
     bosque: ["noa oso", "oso flor", "lobo seta", "noa oso lobo"],
     mar: ["sirena lupa", "sirena tortuga", "pulpo pez", "sirena pez pulpo sol"],
-    jardin: ["gato rana", "rana rosa", "rosa perro", "noa gato rana perro"],
-    cielo: ["noa cohete", "cohete luna", "luna dragon", "dragon globo noa"],
+    jardin: ["noa rana", "gato rosa", "perro manzana", "noa gato rana perro"],
+    cielo: ["noa cometa", "dragon cohete", "noa dragon cohete", "noa corazon dragon"],
     piratas: ["barco isla", "loro llave", "llave caja", "caja joya"],
-    dinos: ["huevo volcan", "huevo", "pollito dino", "dino chocolate"],
+    dinos: ["huevo hoja", "huevo", "pollito dino", "dino chocolate"],
   },
   en: {},
 };
@@ -108,19 +108,19 @@ type Pregunta = { buena: PalabraId; otras: readonly [PalabraId, PalabraId]; fras
 export const PREGUNTAS: Readonly<Record<Idioma, Readonly<Partial<Record<LibroId, Pregunta>>>>> = {
   es: {
     bosque: { buena: "lobo", otras: ["oso", "noa"], frase: 3 },
-    mar: { buena: "pulpo", otras: ["lancha", "sol"], frase: 3 },
-    jardin: { buena: "noa", otras: ["rana", "tortuga"], frase: 3 },
-    cielo: { buena: "globo", otras: ["cohete", "luna"], frase: 4 },
-    piratas: { buena: "joya", otras: ["llave", "loro"], frase: 4 },
+    mar: { buena: "mapa", otras: ["sol", "isla"], frase: 2 },
+    jardin: { buena: "noa", otras: ["rana", "raton"], frase: 3 },
+    cielo: { buena: "cometa", otras: ["luna", "noa"], frase: 3 },
+    piratas: { buena: "bandera", otras: ["mapa", "loro"], frase: 4 },
     dinos: { buena: "chocolate", otras: ["hoja", "huevo"], frase: 4 },
   },
   ca: {
     bosque: { buena: "llop", otras: ["os", "noa"], frase: 3 },
     mar: { buena: "pop", otras: ["tortuga", "sol"], frase: 3 },
     jardin: { buena: "gos", otras: ["gat", "granota"], frase: 3 },
-    cielo: { buena: "globus", otras: ["coet", "lluna"], frase: 4 },
+    cielo: { buena: "coet", otras: ["cometa", "cor"], frase: 2 },
     piratas: { buena: "joia", otras: ["clau", "lloro"], frase: 4 },
-    dinos: { buena: "xocolata", otras: ["ou", "volca"], frase: 4 },
+    dinos: { buena: "xocolata", otras: ["ou", "fulla"], frase: 4 },
   },
   en: {},
 };
@@ -181,6 +181,14 @@ export const sonidoDeSilaba = (silaba: string): SonidoId => {
   const suya: SonidoId = `silaba-${sinTilde(silaba)}`;
   return silaba.length > 1 || haySonido(suya) ? suya : sonidoDeLetra(silaba);
 };
+
+/** Si un texto se puede leer con las letras de ese libro y de los anteriores; las que van juntas (RR, QU) cuentan como otra letra. */
+export function seLee({ id, idioma }: Libro, texto: string) {
+  const hasta = LIBROS[idioma].findIndex((libro) => libro.id === id) + 1;
+  const sabidas = new Set(LIBROS[idioma].slice(0, hasta).flatMap(({ letras }) => letras));
+  const trozos = texto.toLowerCase().match(new RegExp(`${LETRAS_JUNTAS[idioma].source}|\\p{L}`, "gu")) ?? [];
+  return trozos.every((trozo) => sabidas.has(sinTilde(trozo)));
+}
 
 /** Una palabra despacio, por sílabas; si no se puede partir, letra a letra (`deletreada`) o entera. */
 export function despacio(palabra: PalabraId, deletreada = false): SonidoId[] {

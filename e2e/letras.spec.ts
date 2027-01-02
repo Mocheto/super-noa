@@ -1,5 +1,5 @@
 import type { Page } from "@playwright/test";
-import { boton, expect, irAlMapa, test } from "./comun.ts";
+import { boton, expect, irAlMapa, sePisanOSeSalen, test, vozDeMentira } from "./comun.ts";
 
 /** Toca respuestas hasta acertar, ronda a ronda, como haría quien no sabe leer. */
 async function acabarJuego(page: Page, juego: string, textos = { bien: "¡MUY BIEN!", sigue: "SIGUE", hecho: "hecho" }) {
@@ -34,16 +34,7 @@ async function juntarParejas(page: Page) {
 }
 
 test("los libros de letras: elegir, juntar y trazar, y conservar las estrellas", async ({ page }) => {
-  // Con sonido y voz de mentira: el navegador de las pruebas no tiene.
-  await page.addInitScript(() => {
-    localStorage.setItem("super-noa-muted", "false");
-    const dicho: string[] = [];
-    Object.assign(window, { dicho });
-    Object.defineProperty(window, "speechSynthesis", { value: Object.assign(new EventTarget(), {
-      getVoices: () => [], cancel: () => {}, speak: (frase: SpeechSynthesisUtterance) => { dicho.push(frase.text); setTimeout(() => frase.onend?.(new Event("end") as SpeechSynthesisEvent), 10); },
-    }) });
-  });
-  const dicho = () => page.evaluate(() => (window as unknown as { dicho: string[] }).dicho);
+  const dicho = await vozDeMentira(page);
   await irAlMapa(page, "");
   await boton(page, "LETRAS").click();
   await boton(page, "Libro BOSQUE").click();
@@ -85,15 +76,8 @@ test("los libros de letras: elegir, juntar y trazar, y conservar las estrellas",
 });
 
 test("conocer las letras: la presenta, la pide, explica el fallo y ayuda a quien se queda parado", async ({ page }) => {
-  await page.addInitScript(() => {
-    localStorage.setItem("super-noa-muted", "false");
-    const dicho: string[] = [];
-    Object.assign(window, { dicho });
-    Object.defineProperty(window, "speechSynthesis", { value: Object.assign(new EventTarget(), {
-      getVoices: () => [], cancel: () => {}, speak: (frase: SpeechSynthesisUtterance) => { dicho.push(frase.text); setTimeout(() => frase.onend?.(new Event("end") as SpeechSynthesisEvent), 10); },
-    }) });
-  });
-  const dicho = (ultimas: number) => page.evaluate((n) => (window as unknown as { dicho: string[] }).dicho.slice(-n), ultimas);
+  const todo = await vozDeMentira(page);
+  const dicho = async (ultimas: number) => (await todo()).slice(-ultimas);
   await irAlMapa(page, "");
   await boton(page, "LETRAS").click();
   await boton(page, "Libro BOSQUE").click();
@@ -111,32 +95,45 @@ test("conocer las letras: la presenta, la pide, explica el fallo y ayuda a quien
   await boton(page, "Volver al libro").click();
   await boton(page, "LEE Y TOCA").click();
   await page.waitForTimeout(900);
+  // Con las vocales solas aún no se puede leer: se escucha. Desde el segundo libro, no dice la palabra.
+  expect((await dicho(2))[0]).toBe("Escucha la palabra, mira cómo se escribe y toca su dibujo.");
+  await boton(page, "Volver al libro").click();
+  await boton(page, "VUELVE").click();
+  await boton(page, "Libro MAR").click();
+  await boton(page, "LEE Y TOCA").click();
+  await page.waitForTimeout(900);
   expect(await dicho(1)).toEqual(["Lee la palabra y toca su dibujo."]);
 });
 
-test("las cartas de las parejas no se pisan ni se salen", async ({ page }) => {
+const JUEGOS = ["CONOCE LAS LETRAS", "DIBUJA LA LETRA", "¿QUE LETRA SUENA", "BUSCA EL DIBUJO", "PAREJAS", "JUNTA LA PALABRA", "RANAS QUE RIMAN", "LEE Y TOCA", "¿POR CUAL EMPIEZA", "EL SONIDO PERDIDO", "LETRA A LETRA", "LEE EL CUENTO"];
+
+/** Abre la balda, el camino y todos los juegos de un libro, mirando que nada se pise ni se salga. */
+async function mirarLibro(page: Page, libro: string) {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  // Siempre las mismas palabras.
+  await page.addInitScript(() => { let semilla = 7919; Math.random = () => (semilla = (semilla * 48271) % 2147483647) / 2147483647; });
   await irAlMapa(page, "");
   await boton(page, "LETRAS").click();
-  await boton(page, "Libro BOSQUE").click();
-  await boton(page, "PAREJAS").click();
-  const cartas = await page.locator(".letras-carta").evaluateAll((todas) => todas.map((carta) => { const { left, right, top, bottom } = carta.getBoundingClientRect(); return { left, right, top, bottom }; }));
-  expect(cartas).toHaveLength(6);
-  for (const [n, una] of cartas.entries()) {
-    expect(una.left >= 0 && una.right <= page.viewportSize()!.width).toBe(true);
-    for (const otra of cartas.slice(n + 1)) expect(una.right <= otra.left || otra.right <= una.left || una.bottom <= otra.top || otra.bottom <= una.top, JSON.stringify([una, otra])).toBe(true);
+  await boton(page, `Libro ${libro}`).click();
+  await expect(page.locator(".letras-parada").first()).toBeVisible();
+  const mal = await sePisanOSeSalen(page, ".letras");
+  for (const juego of JUEGOS) {
+    await boton(page, juego.replace("?", "\\?")).click();
+    await expect(page.locator(".letras-partida :is(.letras-opcion, .letras-trazar, .letras-hoja)").first()).toBeVisible();
+    mal.push(...(await sePisanOSeSalen(page, ".letras")).map((que) => `${juego}: ${que}`));
+    await boton(page, "Volver al libro").click();
   }
+  expect(mal).toEqual([]);
+}
+// El de las palabras más cortas y el de las más largas.
+for (const libro of ["BOSQUE", "DINOS"]) test(`nada se pisa ni se sale en el libro ${libro}`, ({ page }) => mirarLibro(page, libro));
+test.describe("con la tableta tumbada", () => {
+  test.use({ viewport: { width: 1280, height: 800 } });
+  test("nada se pisa ni se sale", ({ page }, info) => { test.skip(info.project.name !== "tableta", "el tamaño es el mismo"); return mirarLibro(page, "DINOS"); });
 });
 
 test("los libros en catalán: juegos nuevos, su voz y sus estrellas aparte", async ({ page }) => {
-  await page.addInitScript(() => {
-    localStorage.setItem("super-noa-muted", "false");
-    const dicho: string[] = [];
-    Object.assign(window, { dicho });
-    Object.defineProperty(window, "speechSynthesis", { value: Object.assign(new EventTarget(), {
-      getVoices: () => [], cancel: () => {}, speak: (frase: SpeechSynthesisUtterance) => { dicho.push(`${frase.lang} ${frase.text}`); setTimeout(() => frase.onend?.(new Event("end") as SpeechSynthesisEvent), 10); },
-    }) });
-  });
-  const dicho = () => page.evaluate(() => (window as unknown as { dicho: string[] }).dicho);
+  const dicho = await vozDeMentira(page, true);
   await irAlMapa(page, "");
   await boton(page, "LETRAS").click();
   await boton(page, "Català").click();
@@ -162,15 +159,7 @@ test("los libros en catalán: juegos nuevos, su voz y sus estrellas aparte", asy
 });
 
 test("un libro nuevo: la historia se lee frase a frase, con la voz de cada palabra, y las letras dobles van juntas", async ({ page }) => {
-  await page.addInitScript(() => {
-    localStorage.setItem("super-noa-muted", "false");
-    const dicho: string[] = [];
-    Object.assign(window, { dicho });
-    Object.defineProperty(window, "speechSynthesis", { value: Object.assign(new EventTarget(), {
-      getVoices: () => [], cancel: () => {}, speak: (frase: SpeechSynthesisUtterance) => { dicho.push(frase.text); setTimeout(() => frase.onend?.(new Event("end") as SpeechSynthesisEvent), 10); },
-    }) });
-  });
-  const dicho = () => page.evaluate(() => (window as unknown as { dicho: string[] }).dicho);
+  const dicho = await vozDeMentira(page);
   await irAlMapa(page);
   await boton(page, "LETRAS").click();
   await boton(page, "Libro PIRATAS").click();
@@ -178,16 +167,16 @@ test("un libro nuevo: la historia se lee frase a frase, con la voz de cada palab
   await expect.poll(async () => (await dicho()).at(-1)).toBe("Lee el cuento. Si una palabra te cuesta, tócala y la oirás. Al acabar, toca el botón verde.");
   await boton(page, "BARCO").click();
   await expect.poll(async () => (await dicho()).at(-1)).toBe("barco");
-  for (const frase of ["El barco llega a la isla.", "El loro tiene una llave.", "La llave abre una caja.", "¡Hay una joya!"]) {
+  for (const frase of ["El barco llega a la isla.", "El loro tiene un mapa.", "El mapa marca una caja.", "¡La caja tiene una bandera!"]) {
     await page.locator(".letras-ronda:not([inert])").getByRole("button", { name: "LEIDO" }).click();
     await expect.poll(dicho).toContain(frase);
   }
   // La pregunta del final: fallar la repite, y al acertar se oye la frase que lo contaba.
   await expect.poll(dicho).toContain("¿Qué hay en la caja?");
-  await page.locator(".letras-ronda:not([inert]) .letras-opcion[aria-label='LLAVE']").click();
+  await page.locator(".letras-ronda:not([inert]) .letras-opcion[aria-label='MAPA']").click();
   await expect.poll(async () => (await dicho()).slice(-2)).toEqual(["Prueba otra vez.", "¿Qué hay en la caja?"]);
-  await boton(page, "JOYA").click();
-  await expect.poll(async () => (await dicho()).slice(-2)).toEqual(["joya", "¡Hay una joya!"]);
+  await boton(page, "BANDERA").click();
+  await expect.poll(async () => (await dicho()).slice(-2)).toEqual(["bandera", "¡La caja tiene una bandera!"]);
   await expect(page.getByRole("heading", { name: "¡MUY BIEN!" })).toBeVisible({ timeout: 10_000 });
   await page.waitForTimeout(600);
   await boton(page, "SIGUE").click();

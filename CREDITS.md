@@ -95,3 +95,5 @@ El primer comando genera las dieciséis pistas y las verifica; el segundo solo v
 ## Tipografía
 
 El texto para Noa usa [Press Start 2P](https://fonts.google.com/specimen/Press+Start+2P), de CodeMan38, bajo la [SIL Open Font License 1.1](https://openfontlicense.org/). Se sirve desde el propio juego con el paquete `@fontsource/press-start-2p`, que incluye la licencia; no se ha modificado ni recortado.
+
+Lo que se lee en los libros de letras usa [Quicksand](https://fonts.google.com/specimen/Quicksand), de Andrew Paglinawan, bajo la misma licencia, con el paquete `@fontsource/quicksand`, también sin modificar.

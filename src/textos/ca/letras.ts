@@ -376,6 +376,7 @@ export const letras = {
     cuento: { rotulo: "LLEGEIX EL CONTE", juntos: "Llegeix la frase. Toca una paraula per sentir-la." },
   },
   partida: {
+    sola: { juntos: "Mira la lletra petita i dibuixa-la al paper." },
     oir: { oculto: "Torna-ho a sentir" },
     avance: { oculto: "{n} de {total}" },
     borrar: { oculto: "Esborra i torna a començar" },

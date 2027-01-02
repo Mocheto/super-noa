@@ -176,6 +176,18 @@ test("un libro nuevo: la historia se lee frase a frase, con la voz de cada palab
   await expect(page.locator(".letras-opcion", { hasText: "LL" })).toBeVisible();
 });
 
+/** Los trazos de la letra que se ve debajo, en la pantalla. */
+const trazosALaVista = (page: Page) => page.locator(".letras-ronda:not([inert]) .letras-guia").evaluateAll((lineas: SVGPolylineElement[]) => lineas.map((linea) => [...linea.points].map((punto) => {
+  const sitio = punto.matrixTransform(linea.getScreenCTM()!);
+  return [sitio.x, sitio.y] as const;
+})));
+async function dibujar(page: Page, trazo: readonly (readonly [number, number])[]) {
+  await page.mouse.move(...trazo[0]);
+  await page.mouse.down();
+  for (const sitio of trazo) await page.mouse.move(...sitio);
+  await page.mouse.up();
+}
+
 test("los libros vivos: el camino, la página del cuento y la letra que trae su dibujo", async ({ page }) => {
   await irAlMapa(page, "?funciones=librosVivos");
   await boton(page, "LETRAS").click();
@@ -188,16 +200,18 @@ test("los libros vivos: el camino, la página del cuento y la letra que trae su 
   await boton(page, "Volver al libro").click();
   await boton(page, "DIBUJA LA LETRA").click();
   await expect(page.locator(".letras-punto")).toHaveCount(1);
-  const trazos = await page.locator(".letras-guia").evaluateAll((lineas: SVGPolylineElement[]) => lineas.map((linea) => [...linea.points].map((punto) => {
-    const sitio = punto.matrixTransform(linea.getScreenCTM()!);
-    return [sitio.x, sitio.y] as const;
-  })));
+  const trazos = await trazosALaVista(page);
   for (const [n, trazo] of trazos.entries()) {
-    await page.mouse.move(...trazo[0]);
-    await page.mouse.down();
-    for (const sitio of trazo) await page.mouse.move(...sitio);
-    await page.mouse.up();
+    await dibujar(page, trazo);
     await expect(page.locator(".letras-punto")).toHaveCount(n < 2 ? 1 : 0);
   }
   await expect(page.locator(".letras-viva")).toHaveText("ABEJA");
+  // La última es de memoria: no está debajo, pero sí en pequeño, para saber cuál es.
+  await expect(page.locator(".letras-ejemplo")).toHaveCount(0);
+  for (const letra of ["E", "I", "O", "U"]) {
+    await expect(page.locator(".letras-ronda:not([inert])").getByRole("img", { name: `letra ${letra} ` })).toBeVisible({ timeout: 10_000 });
+    for (const trazo of await trazosALaVista(page)) await dibujar(page, trazo);
+  }
+  await expect(page.locator(".letras-ejemplo")).toBeVisible({ timeout: 10_000 });
+  await expect(page.locator(".letras-guia")).toHaveCount(0);
 });

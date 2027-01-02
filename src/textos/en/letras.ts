@@ -211,6 +211,7 @@ export const letras = {
     cuento: { rotulo: "READ THE STORY", juntos: "Read the sentence. Tap a word to hear it." },
   },
   partida: {
+    sola: { juntos: "Look at the small letter and draw it on the paper." },
     oir: { oculto: "Listen again" },
     avance: { oculto: "{n} of {total}" },
     borrar: { oculto: "Rub it out and start again" },

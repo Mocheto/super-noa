@@ -124,7 +124,9 @@ export function TrazarLetra({ letra, palabra, guia, voz, frases, decirAlgo, onTr
   const ensena = seVe && juicio.como !== "bien" && leToca >= 0;
   const [primera, ...resto] = letrasDe(palabra);
 
-  return <div className="letras-lienzo">
+  return <div className={`letras-lienzo${guia ? "" : " de-memoria"}`}>
+    {/* De memoria, en pequeño y aparte: qué letra es, sin poder repasarla. */}
+    {!guia && <svg className="letras-ejemplo" viewBox="-8 -4 116 128" aria-hidden="true">{trazos.map((puntos, n) => <polyline key={n} points={linea(puntos)} />)}</svg>}
     <svg className={`letras-trazar is-${juicio.como}`} viewBox="-8 -4 116 128" role="img" aria-label={t("letras.partida.lienzo.oculto", { letra: letra.toUpperCase() })}
       onPointerDown={empezar} onPointerMove={seguir} onPointerUp={soltar} onPointerCancel={soltar}>
       {seVe && trazos.map((puntos, n) => <polyline key={n} className="letras-guia" points={linea(puntos)} />)}

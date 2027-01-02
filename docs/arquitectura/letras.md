@@ -19,7 +19,7 @@ Mapa [Los cuentos de Noa: aprender a leer y escribir jugando](https://github.com
 
 **Guiar con la voz** (mapa [Los libros de letras, guiados con la voz](https://github.com/Mocheto/super-noa/issues/905)):
 
-- **Dibujar la letra**, trazo a trazo: la voz dice el que toca (`frasesDe` en `trazos.ts`: 23 frases `guia-trazo-*` para todas las letras, en el orden de sus trazos) y la muestra lo repite encima hasta que se pone el dedo. El orden se enseña, pero `juzgarLetra` no lo exige. Al salirse se conserva lo anterior al último trazo, si valía. De memoria no se dice ninguno.
+- **Dibujar la letra**, trazo a trazo: la voz dice el que toca (`frasesDe` en `trazos.ts`: 23 frases `guia-trazo-*` para todas las letras, en el orden de sus trazos) y la muestra lo repite encima hasta que se pone el dedo. El orden se enseña, pero `juzgarLetra` no lo exige. Al salirse se conserva lo anterior al último trazo, si valía. De memoria no se dice ninguno, y la letra se enseña en pequeño aparte (`.letras-ejemplo`).
 - **Conoce las letras** (`conoce`), el primero de cada libro: cada ronda presenta la letra con su palabra (`presenta`) y después la pide entre dos.
 - **Quien se queda parado** (`usePista.ts`): ocho segundos desde que calla la voz o se deja de tocar. Primero la pregunta, luego una pista (`pistaDe`, la palabra despacio) y al final brilla la buena. «Parejas» y el trazo no pasan de la segunda; el cuento, que se lee, espera el doble y solo recuerda que las palabras se pueden tocar. En silencio solo brilla la buena.
 - **Los dibujos entre los que se elige** los nombra la voz al empezar la ronda, y cada uno salta al oírse; en «Lee y toca» no, que daría la respuesta. En la página del libro dice qué juego toca ahora (`guia-juego-*`).

@@ -88,6 +88,18 @@ _Avoid_: Portal, túnel, trampa
 La que lleva a Noa en el lomo por el mar helado. Al saltar sobre ella, su **chorro** la sube muy alto.
 _Avoid_: Barco, montura
 
+**Miel que pega**:
+Tira de miel en la pared o el techo de un panal, a la que la abeja se queda agarrada y por la que trepa. Solo la abeja, en su isla.
+_Avoid_: Pegamento, escalera
+
+**Cuenco**:
+Flor en la que la abeja junta dos pólenes distintos y saca una **mezcla**: verde, naranja o morado. El capullo de una mezcla enseña encima su receta.
+_Avoid_: Caldero (es el de las transformaciones), olla
+
+**Flor de luz**:
+La que se enciende para siempre cuando Noa llega con las **luciérnagas** que pide, en el jardín de noche, y saca sus escalones. No es el desvío de las luciérnagas.
+_Avoid_: Farol, lámpara
+
 **Roer**:
 Quitar bloques de queso a mordiscos, con el botón de la lana, para abrir camino o hacerse un escondite. Solo la ratoncita, en su isla.
 _Avoid_: Cavar, romper

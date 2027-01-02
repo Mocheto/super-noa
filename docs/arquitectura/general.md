@@ -7,6 +7,15 @@
 - `public/assets/`: ilustraciones por mundo, atlas, sprites, hojas de animación, música y arte de la tienda.
 - `src/game/comun/arteDeMundo.ts`: qué fondo, losetas, terreno, personajes y láminas propias usa cada mundo, con lo que cambian el decorado (`ARTE_DE_TEMA`) y la isla. `assets.ts` los carga; un mundo nuevo se añade en la tabla, no con otra condición por su número.
 
+## Dependencias
+
+Dependabot (`.github/dependabot.yml`) abre cada lunes una PR con las versiones menores juntas, otra con React y una por cada versión mayor; las acciones de GitHub van en la suya. Pasan la misma CI que cualquier cambio. Estas se quedan atrás a propósito, y al quitar el motivo se quita su `ignore`:
+
+- `react` y `react-dom` 19.3, con sus tipos: añade 9 kB al arranque (el trozo `vendor` se pasa de su límite) y el juego no usa nada nuevo suyo. De la 19.2 sí entran los parches.
+- `eslint` y `@eslint/js` 10: `eslint-plugin-react` y `eslint-plugin-jsx-a11y` solo admiten ESLint hasta la 9.
+- `typescript` 7: `typescript-eslint` pide una versión menor que la 6.1.
+- `@types/node`: sigue a la versión de Node de la CI (22).
+
 ## Arte y música que salen de un programa
 
 Cada generador de `scripts/` reescribe sus archivos de `public/assets/`; casi todos, con `--check`, solo comprueban que coinciden. Los de dibujos necesitan `cwebp`/`dwebp` (libwebp), y los de música, FFmpeg.

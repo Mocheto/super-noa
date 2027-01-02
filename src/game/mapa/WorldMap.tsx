@@ -294,7 +294,7 @@ export function WorldMap({ progress, startingWorld, summaries, isLevelUnlocked, 
               className={`map-node map-node-${world.id} ${available ? "is-open" : "is-locked"} ${summary.remembered ? "is-remembered" : ""}${available && summary.complete < summary.total ? " is-next" : ""}`}
               style={{ left: `${world.x}%`, top: `${world.y}%` }}
               type="button"
-              aria-label={`Ver ${world.name}: ${available ? `${summary.complete} de ${summary.total} pantallas completadas` : "todavía cerrado"}${shop ? `. ${shop.label}` : ""}${caldero ? `. ${t(caldero.burbujea ? "mapa.caldero.nuevo.oculto" : "mapa.caldero.hecho.oculto")}` : ""}`}
+              aria-label={`${t(available ? "mapa.verMundo.abierto.oculto" : "mapa.verMundo.cerrado.oculto", { mundo: world.name, n: summary.complete, total: summary.total })}${shop ? `. ${shop.label}` : ""}${caldero ? `. ${t(caldero.burbujea ? "mapa.caldero.nuevo.oculto" : "mapa.caldero.hecho.oculto")}` : ""}`}
               data-gamepad-default={world.id === noaWorld || undefined}
               onFocus={() => camera.ensureVisible(world)}
               onClick={(event) => camera.overview ? camera.showNear(world) : openWorld(world, event.currentTarget)}
@@ -314,7 +314,7 @@ export function WorldMap({ progress, startingWorld, summaries, isLevelUnlocked, 
           {discoveredDetours.map((entry) => <button key={entry.id} type="button"
             className={`map-detour map-detour-${entry.id} ${progress.detours?.[entry.id]?.completed ? "is-completed" : ""} ${newDetours.includes(entry.id) ? "is-new" : ""}`}
             style={{ left: `${entry.x}%`, top: `${entry.y}%` }} disabled={moving} onFocus={() => camera.ensureVisible(entry)} onClick={() => camera.overview ? camera.showNear(entry) : beginDetour(entry.id)}
-            aria-label={`${entry.title}: ${progress.detours?.[entry.id]?.completed ? "completado, volver a visitar" : "descubierto, explorar"}`}>
+            aria-label={t(progress.detours?.[entry.id]?.completed ? "mapa.sendero.completado.oculto" : "mapa.sendero.descubierto.oculto", { titulo: entry.title })}>
             {detourIcon(entry.icon)}<span>{entry.shortName}{progress.detours?.[entry.id]?.completed ? " ✓" : ""}</span>
           </button>)}
           {onOpenAvioneta && progress.levelStats["S-1"]?.completed && (() => {
@@ -339,7 +339,7 @@ export function WorldMap({ progress, startingWorld, summaries, isLevelUnlocked, 
           const available = worldAvailable(world.id, progress);
           const summary = summaries[world.id];
           return <button className={`map-card ${available ? "is-open" : "is-locked"} ${world.id === noaWorld ? "is-current" : ""}`} type="button"
-            aria-label={`Ver ${world.name}: ${available ? `${summary.complete} de ${summary.total} pantallas completadas` : "todavía cerrado"}`}
+            aria-label={t(available ? "mapa.verMundo.abierto.oculto" : "mapa.verMundo.cerrado.oculto", { mundo: world.name, n: summary.complete, total: summary.total })}
             data-gamepad-default={world.id === noaWorld || undefined}
             onClick={(event) => openWorld(world, event.currentTarget, false)} key={world.id}>
             <span className="map-card-art"><img src={worldArtwork(world.id)} alt="" loading="lazy" /></span>

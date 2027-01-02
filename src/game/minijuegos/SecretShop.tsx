@@ -28,8 +28,8 @@ const kittenColors: Record<Level["world"], string> = {
   17: "#84cce9",
   18: "#a97fd6",
 };
-const partNames = ["orejas", "carita", "patitas"];
-const prompts = [t("minijuegos.tienda.parte.orejas.rotulo"), t("minijuegos.tienda.parte.carita.rotulo"), t("minijuegos.tienda.parte.patitas.rotulo")];
+const franjas = ["minijuegos.tienda.franja.orejas.oculto", "minijuegos.tienda.franja.carita.oculto", "minijuegos.tienda.franja.patitas.oculto"] as const;
+const prompts = ["minijuegos.tienda.parte.orejas.rotulo", "minijuegos.tienda.parte.carita.rotulo", "minijuegos.tienda.parte.patitas.rotulo"] as const;
 
 export function SecretShop({ world, paused, reduceMotion, onResult, onLeave, playSound }: SecretShopProps) {
   const catSet = getSecretShopCatSet(world);
@@ -144,7 +144,7 @@ export function SecretShop({ world, paused, reduceMotion, onResult, onLeave, pla
                 key={row}
                 className={`secret-shop-band${locked !== undefined ? " is-stopped" : ""}${stopped.length === row ? " is-current" : ""}`}
                 role="img"
-                aria-label={`${partNames[row]}: ${catSet.kittens[selected].name}${locked !== undefined ? ", listo" : ""}`}
+                aria-label={t(locked === undefined ? franjas[row] : "minijuegos.tienda.franja.parada.oculto", { gatito: catSet.kittens[selected].name })}
                 data-testid={`shop-band-${row}`}
                 data-cat={selected}
                 data-stopped={locked !== undefined}
@@ -170,7 +170,7 @@ export function SecretShop({ world, paused, reduceMotion, onResult, onLeave, pla
           })}
         </div>
         <div className="secret-shop-feedback texto-noa" role="status" aria-live="polite" aria-atomic="true">
-          {result === null && empezado && <p>{frozen ? <Texto clave="minijuegos.tienda.pausa.rotulo" /> : `${prompts[stopped.length]} ${stopped.length + 1}/3`}</p>}
+          {result === null && empezado && <p>{frozen ? <Texto clave="minijuegos.tienda.pausa.rotulo" /> : `${t(prompts[stopped.length])} ${stopped.length + 1}/3`}</p>}
         </div>
         <div className="secret-shop-controls">
           {result === null && <Boton tipo="seguir" className="secret-shop-action" data-gamepad-default data-testid="shop-stop" disabled={frozen} clave="minijuegos.tienda.boton.para.rotulo" onClick={stopBand} />}

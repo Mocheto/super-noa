@@ -3,6 +3,7 @@ import type { NivelResumen } from "../niveles/nivelesIndice";
 import { mapLandscape, worldArtwork, worldCatalog } from "../mapa/worldMapData";
 import { t } from "../../textos";
 import { BotonControl, Texto } from "../../textos/Texto";
+import { SelectorIdioma } from "./SelectorIdioma";
 import "./inicio.css";
 
 type Props = {
@@ -52,6 +53,7 @@ export function PantallaInicio({ albumFound, albumTotal, knownBosses, jefesTotal
         <button type="button" className="baldosa" onClick={onAyuda}><span className="texto-noa pequeno pictograma-doble"><Texto clave="inicio.comoSeJuega.rotulo" /></span></button>
       </div>
       <BotonControl className="inicio-sonido" pictograma={muted ? "sin-sonido" : "sonido"} etiqueta={muted ? "partida.hud.sonido.oculto" : "partida.hud.silencio.oculto"} aria-pressed={!muted} onClick={onSonido} />
+      <SelectorIdioma />
       <nav className="inicio-adultos" aria-label={t("inicio.opciones.oculto")}>
         {partidaEmpezada && !saveError && <span>{t(secretUnlocked ? "inicio.partidaGuardadaConSecreto" : "inicio.partidaGuardada", { hechas: completedLevels, total: campaignLevelCount })}</span>}
         <button type="button" onClick={onAjustes}>{t("adultos.app.ajustes")}</button>

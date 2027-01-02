@@ -1,12 +1,14 @@
 # Catálogo de textos
 
-Todo texto visible de Super Noa vive en `src/textos/es/` y se pide por **clave**. Esta guía explica cómo nombrar claves, cómo añadir textos y qué comprueban las pruebas. Es el resultado del mapa [Textos centralizados: un catálogo en español listo para otros idiomas](https://github.com/Mocheto/super-noa/issues/109). La redacción de los textos para Noa sigue la [guía de escritura](guia-texto-noa.md) y los pictogramas, [pictogramas.md](pictogramas.md).
+Todo texto visible de Super Noa vive en `src/textos/es/` (castellano, el de referencia) y `src/textos/ca/` (catalán), y se pide por **clave**. Esta guía explica cómo nombrar claves, cómo añadir textos y qué comprueban las pruebas. Es el resultado del mapa [Textos centralizados: un catálogo en español listo para otros idiomas](https://github.com/Mocheto/super-noa/issues/109). La redacción de los textos para Noa sigue la [guía de escritura](guia-texto-noa.md) y los pictogramas, [pictogramas.md](pictogramas.md).
 
 ## Dónde está cada cosa
 
 | Pieza | Para qué sirve |
 |---|---|
 | `src/textos/es/<zona>.ts` | Los textos en español, una zona por archivo (los minijuegos, uno por juego en `es/minijuegos/`). `es/index.ts` las une para los tipos; `es/base.ts` reúne las que van en el bloque principal. |
+| `src/textos/ca/<zona>.ts` | Los mismos en catalán, archivo por archivo. `satisfies Catalogo[…]` hace que no compile si falta o sobra una clave. |
+| `src/textos/idioma.ts` | Qué idiomas se pueden elegir, de dónde se carga cada uno, cuál está guardado, `cambiarIdioma()` y `useIdioma()`. |
 | `src/textos/zonas/<ruta>.ts` | Una zona diferida: registra sus textos con `registrarZona(ruta, textos)` al importarse. |
 | `src/textos/todo.ts` | Registra el catálogo entero; lo importan `textos:json` y `completitud.test.ts`. |
 | `src/textos/index.ts` | `t()`, `tClave()`, `partes()`, `textoLienzo()`, `sinPictogramas()`, `puntos()`, `conTextos()`, `existeClave()` y `hojas()`. |
@@ -94,6 +96,18 @@ El `rotulo` de un nombre es la palabra corta («ERIZOS»); su `juntos` conserva 
 2. Sigue la guía de escritura: rótulos de una a cuatro palabras y el título largo en `juntos`.
 3. Ejecuta `npm run test:logic`: `completitud.test.ts` falla si a un dato le falta un texto o si sobra uno sin dato.
 
+## Idiomas
+
+Se elige en la portada (`SelectorIdioma.tsx`) o en LETRAS, cambia todo el juego sin recargar y se recuerda en ese navegador (`super-noa-idioma`). Sin elegir, vale el que tuvieran los libros de letras y, si no, el catalán con el navegador en catalán; en los demás casos, castellano.
+
+- El castellano viaja con cada pantalla, por zonas. Los demás idiomas van enteros en un trozo propio (`idioma-ca`), que solo baja quien lo elige y llega antes de pintar nada. Lo que falte, o si el trozo no llega, sale en castellano.
+- **Texto nuevo:** se escribe en `es/` y en `ca/`, en el mismo archivo y con la misma clave. Sin el catalán no compila.
+- **Nada de leer textos al cargar un módulo** (`const TITULO = t("…")`): se quedarían en el idioma de ese momento. Se leen dentro de una función o con `conTextos()`.
+- Las fechas, con `localeActivo()`.
+- **En catalán**, los rótulos siguen las reglas del castellano: sin tildes (la Ç se mantiene), sin `¡` ni `¿` y hasta doce letras por palabra. Una palabra con «l·l» no vale como rótulo, y «pol·len» va como POLLEN. Los personajes se llaman igual en todas partes: los nombres están en `guardianes.ts`, `mundos.ts` y `casa.ts`.
+
+**Añadir un idioma** (el inglés, cuando toque): copia `ca/` en `src/textos/<idioma>/` y tradúcela, añade su línea en `CATALOGOS` e `IDIOMAS_A_LA_VISTA` (`idioma.ts`), su nombre de trozo en `vite.github.config.ts` con su límite en `scripts/tamanos-trozos.mjs`, y súmalo a `idioma.test.ts` y `textos.test.ts`. La bandera (`Bandera.tsx`) y los libros de letras en inglés ya están.
+
 ## Qué comprueban las pruebas
 
 | Prueba | Falla si… |
@@ -101,6 +115,7 @@ El `rotulo` de un nombre es la palabra corta («ERIZOS»); su `juntos` conserva 
 | `textos.test.ts` | un `rotulo` incumple las reglas de la guía (mayúsculas, tildes, palabras, signos) o usa un pictograma que no existe. |
 | `completitud.test.ts` | a una pantalla, mundo, camino, pegatina, amigo, guardián o juego le falta un texto, sobra uno sin dato, o una clave de `minijuegos` no la usa ningún archivo. |
 | `textoSuelto.test.ts` | aparece texto visible escrito en el código fuera del catálogo. Detecta textos en JSX, atributos, cadenas y plantillas, con sus excepciones fijas en `extraerTextos.ts`. |
+| `idioma.test.ts` | al catalán le falta o le sobra una clave, no usa las mismas variables y pictogramas, un dato no pasa al idioma nuevo o un módulo lee un texto al cargarse. |
 | `exportar.test.ts` | la exportación a JSON no incluye todas las hojas. |
 | `zonas.test.ts` | un módulo usa una clave de una zona diferida sin importarla, una zona diferida se alcanza desde `main.tsx` sin `import()`, una zona no la registra su archivo o está también en la base, o la base y las zonas no forman el catálogo entero. |
 
@@ -116,7 +131,7 @@ Genera `dist-textos/es.json`, un objeto plano `clave → mensaje`, sin guardarlo
 
 ## Límites conocidos
 
-- Hay un solo idioma (`es`). `usarIdioma()` existe, pero los textos de nivel de módulo (leyendas y resultados de los minijuegos, nombres de fase) se leen al cargar el módulo, así que cambiar de idioma en caliente no los refrescaría; los datos declarativos sí se resuelven al leerlos. Eso queda para el mapa del idioma.
+- Las páginas aparte para la persona adulta (`revision.html` y `sonidos.html`) siguen en castellano.
 - El catálogo entero va en el paquete principal: unos 15 kB más comprimidos (158 kB frente a 144 kB). Si importa, se puede partir por zona con `import()` dinámico, que de todos modos hará falta para cargar un idioma bajo demanda.
 - Las claves antiguas de `minijuegos` salen del propio texto. Las nuevas siguen `minijuegos.<juego>.<momento>.<elemento>.<capa>`, con el momento `previa`, `practica`, `compas` (una palabra, dura un pulso), `fase` (hasta dos palabras con dibujo, dura un compás) o `resultado`; `textos.test.ts` vigila las reglas de compás y fase. Las piezas comunes están en `minijuegos.comun`. Cada minijuego pasa a las claves nuevas al adoptar la guía en su propia issue.
 - Algunas frases de los ajustes y los créditos están partidas en varios fragmentos; conviene unirlas antes de traducir.

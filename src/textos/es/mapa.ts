@@ -23,6 +23,8 @@ export const mapa = {
   mapaIlustrado: { oculto: "Mapa ilustrado de los mundos de Noa" },
   senderos: { oculto: "Senderos secretos descubiertos" },
   explorarSendero: { oculto: "Explorar {titulo}" },
+  verMundo: { abierto: { oculto: "Ver {mundo}: {n} de {total} pantallas completadas" }, cerrado: { oculto: "Ver {mundo}: todavía cerrado" } },
+  sendero: { completado: { oculto: "{titulo}: completado, volver a visitar" }, descubierto: { oculto: "{titulo}: descubierto, explorar" } },
   noaEsta: { oculto: "Noa está en {lugar}" },
   avioneta: { oculto: "La avioneta de las nubes: mejor marca {n} de {total} estrellas" },
   casa: { rotulo: "{pictograma:inicio} CASA" },

@@ -30,12 +30,21 @@
 .baldosa:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--ciruela); }
 .baldosa-cuenta { font-family: var(--letra-noa); font-size: 14px; color: #6b4a7a; }
 .inicio-sonido { position: absolute; top: calc(16px + env(safe-area-inset-top, 0px)); right: calc(16px + env(safe-area-inset-right, 0px)); z-index: 6; }
+/* El idioma: en vertical, a la izquierda; en apaisado el título ocupa ese sitio y va junto al sonido. */
+.inicio-idioma { position: absolute; top: calc(16px + env(safe-area-inset-top, 0px)); left: calc(16px + env(safe-area-inset-left, 0px)); z-index: 7; }
+.inicio-idioma button { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 52px; padding: 6px 14px 6px 10px; color: var(--ciruela); font: 700 17px/1 var(--letra-adultos); white-space: nowrap; background: var(--crema); border: 4px solid var(--ciruela); border-radius: 10px; cursor: pointer; }
+.inicio-idioma-flecha { margin-left: auto; border: 7px solid transparent; border-top-color: currentColor; border-bottom-width: 0; }
+.inicio-idioma button[aria-expanded="true"] .inicio-idioma-flecha { rotate: 180deg; }
+.inicio-idioma-lista { position: absolute; top: calc(100% + 6px); left: 0; display: grid; gap: 6px; min-width: 100%; }
+.inicio-idioma button[aria-pressed="true"] { background: var(--dorado); }
 .inicio-adultos { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 18px; align-items: center; font-family: var(--letra-adultos); font-size: 14px; color: #c9b8d6; }
 .inicio-adultos button { min-height: 44px; padding: 6px 2px; border: 0; background: none; color: #e6d8ef; font: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 
 /* Móvil vertical. */
 @media (max-width: 599px) and (orientation: portrait) {
   .home-screen { --hueco: 10px; padding-inline: 14px; }
+  /* Debajo del idioma y el sonido, que no dejan sitio a los lados. */
+  .inicio-titulo { margin-top: 58px; }
   .inicio-botones .boton { --boton-alto: 60px; font-size: var(--rotulo); }
   .inicio-botones .inicio-grande { --boton-alto: 108px; gap: 12px; padding: 8px; font-size: 26px; }
   .inicio-mapa { height: 78px; }
@@ -51,6 +60,7 @@
 @media (orientation: landscape) {
   .home-screen { grid-template: auto 1fr auto / minmax(0, 620px); align-content: stretch; padding-inline: max(4vw, env(safe-area-inset-left, 0px)); }
   .inicio-arte { height: auto; inset: 0 0 0 30%; }
+  .inicio-idioma { left: auto; right: calc(92px + env(safe-area-inset-right, 0px)); }
   .inicio-arte::after { background: linear-gradient(90deg, #2a1b45, rgba(42, 27, 69, 0) 55%); }
   .inicio-titulo { justify-items: start; font-size: clamp(56px, 8vw, 110px); }
   .inicio-botones { align-self: center; margin: 0; }
@@ -62,6 +72,7 @@
   .inicio-adultos { justify-content: flex-start; }
 }
 @media (orientation: landscape) and (max-height: 540px) {
+  .inicio-idioma { top: 88px; right: calc(16px + env(safe-area-inset-right, 0px)); }
   .home-screen { --hueco: 8px; grid-template: 1fr auto / minmax(0, 420px); padding-block: 12px 6px; }
   .inicio-titulo { position: absolute; top: 14px; right: 84px; gap: 4px; justify-items: end; font-size: 34px; text-shadow: 3px 3px 0 var(--rojo-boton), 6px 6px 0 var(--ciruela); }
   .inicio-titulo span { font-size: 14px; }

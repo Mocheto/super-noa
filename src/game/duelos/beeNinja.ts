@@ -3,7 +3,7 @@ import { outputLatencySeconds } from "../minijuegos/rhythmEngine.ts";
 import { avanzarRelojFotogramas, flanco, inicioTrasPausa, practicaPrimero, pulsoDeAudio, type Tempo } from "../minijuegos/ritmoNucleo.ts";
 import type { PerfilSintesis } from "../minijuegos/ritmoAudio.ts";
 import { ajustesRitmo, anotarAcierto, anotarVacia, esRebote, nuevaRaya, type Raya } from "../minijuegos/pulsacionVacia.ts";
-import { t } from "../../textos/index.ts";
+import { conTextos } from "../../textos/index.ts";
 
 export { outputLatencySeconds };
 
@@ -43,8 +43,8 @@ export const beeScores: Record<BeeMode, Score> = {
     closingBars: 2,
     ladybugFromBar: 19,
     phases: [
-      { fromBar: 2, name: t("minijuegos.abeja.fase.flor.rotulo"), piece: "flower" }, { fromBar: 11, name: t("minijuegos.abeja.fase.duo.rotulo"), piece: "duo" },
-      { fromBar: 19, name: t("minijuegos.abeja.fase.mariquita.rotulo"), piece: "ladybug" },
+      conTextos({ fromBar: 2, name: "", piece: "flower" }, { name: "minijuegos.abeja.fase.flor.rotulo" }), conTextos({ fromBar: 11, name: "", piece: "duo" }, { name: "minijuegos.abeja.fase.duo.rotulo" }),
+      conTextos({ fromBar: 19, name: "", piece: "ladybug" }, { name: "minijuegos.abeja.fase.mariquita.rotulo" }),
     ],
     items: [
       at(2, 3),

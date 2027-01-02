@@ -37,6 +37,7 @@ import { encargoDeHoy, sitioDelEncargo } from "./game/progreso/encargos";
 import { regaloEsperando } from "./game/progreso/regalos";
 import "./game/casa/regaloArte";
 import { t } from "./textos";
+import { useIdioma } from "./textos/idioma";
 import { Boton, BotonControl, Texto } from "./textos/Texto";
 import { Ventana } from "./game/interfaz/Ventana";
 import { Avisos } from "./game/interfaz/Avisos";
@@ -95,6 +96,8 @@ const bossLevels = [...levels.map((level, index) => ({ level, index })), ...(fun
 vigilarAudio();
 
 export default function App() {
+  // Al cambiar de idioma se vuelve a pintar todo lo que hay debajo.
+  useIdioma();
   const [partida, mandar] = useReducer(pasoDePartida, devTestLevel ? (devDuel && devTestLevel.boss ? "boss" : "game") : devTestName === "fiesta" ? "cat-party" : devTestName === "casa" ? "casa" : "home", partidaInicial);
   const { pantalla: screen, nivel: activeIndex, intento: levelRun, vidas: lives, pausa: paused, marcador: snapshot, revancha: bossReplay, desvio: activeDetour } = partida;
   const irA = (a: Extract<AccionPartida, { tipo: "ir" }>["a"]) => mandar({ tipo: "ir", a });

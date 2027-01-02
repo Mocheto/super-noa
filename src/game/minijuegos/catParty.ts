@@ -2,7 +2,7 @@ import "../../textos/zonas/minijuegos.gatitos.ts";
 import { outputLatencySeconds } from "./rhythmEngine.ts";
 import type { PerfilSintesis } from "./ritmoAudio.ts";
 import { ajustesRitmo, anotarAcierto, anotarVacia, esRebote, nuevaRaya, type Raya } from "./pulsacionVacia.ts";
-import { t } from "../../textos/index.ts";
+import { conTextos } from "../../textos/index.ts";
 
 export { outputLatencySeconds };
 
@@ -39,8 +39,8 @@ export const partyScores: Record<PartyMode, Score> = {
     closingBars: 2,
     yarnFromBar: 21,
     phases: [
-      { fromBar: 2, name: t("minijuegos.gatitos.fase.troncos.rotulo"), piece: "small" }, { fromBar: 13, name: t("minijuegos.gatitos.fase.dos.rotulo"), piece: "medium" },
-      { fromBar: 21, name: t("minijuegos.gatitos.fase.ovillo.rotulo"), piece: "yarn" },
+      conTextos({ fromBar: 2, name: "", piece: "small" }, { name: "minijuegos.gatitos.fase.troncos.rotulo" }), conTextos({ fromBar: 13, name: "", piece: "medium" }, { name: "minijuegos.gatitos.fase.dos.rotulo" }),
+      conTextos({ fromBar: 21, name: "", piece: "yarn" }, { name: "minijuegos.gatitos.fase.ovillo.rotulo" }),
     ],
     pieces: [
       piece(2, 3), piece(3, 3), piece(4, 3),

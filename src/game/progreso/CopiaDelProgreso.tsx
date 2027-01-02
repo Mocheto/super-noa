@@ -2,12 +2,12 @@ import { useState, type ChangeEvent } from "react";
 import { apartarAnterior, apuntarUltimaCopia, crearCopia, leerAnterior, leerCopia, olvidarAnterior, resumenDe, ultimaCopia } from "./copiaProgreso";
 import type { Progress } from "./progress";
 import { PuertaParaAdultos } from "../interfaz/PuertaParaAdultos";
-import { t } from "../../textos";
+import { localeActivo, t } from "../../textos";
 
 type Pendiente = { fecha: string; progress: Progress };
 type Aviso = "guardada" | "cargada" | "deshecha" | "no-es-copia" | "mas-nueva" | "rota" | "sin-sitio";
 
-const dia = (fecha: Date | string) => new Date(fecha).toLocaleDateString("es-ES");
+const dia = (fecha: Date | string) => new Date(fecha).toLocaleDateString(localeActivo());
 
 /** Comparte el archivo si el aparato sabe; si no, lo descarga. `false` si la persona cierra el panel de compartir. */
 async function entregar(nombre: string, texto: string): Promise<boolean> {

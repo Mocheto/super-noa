@@ -3,7 +3,7 @@ import { outputLatencySeconds } from "../minijuegos/rhythmEngine.ts";
 import { avanzarRelojFotogramas, flanco, inicioTrasPausa, practicaPrimero, pulsoDeAudio, type Tempo } from "../minijuegos/ritmoNucleo.ts";
 import type { PerfilSintesis } from "../minijuegos/ritmoAudio.ts";
 import { ajustesRitmo, anotarAcierto, anotarVacia, esRebote, nuevaRaya, type Raya } from "../minijuegos/pulsacionVacia.ts";
-import { t } from "../../textos/index.ts";
+import { conTextos } from "../../textos/index.ts";
 
 export { outputLatencySeconds };
 
@@ -26,7 +26,7 @@ export type CallPair = { phase: Phase; hits: readonly number[] };
 export type DrumScore = { pairs: readonly CallPair[]; closingBars: number; auto: boolean };
 
 /** Cartel de fase: solo cuando cambia la forma de los golpes (la primera fase no lleva cartel). */
-export const PHASE_NAMES: Record<Phase, string | null> = { 1: null, 2: t("minijuegos.tambor.fase.seguidos.rotulo"), 3: t("minijuegos.tambor.fase.cuatro.rotulo") };
+export const PHASE_NAMES: Record<Phase, string | null> = conTextos({ 1: null, 2: "", 3: "" }, { 2: "minijuegos.tambor.fase.seguidos.rotulo", 3: "minijuegos.tambor.fase.cuatro.rotulo" });
 
 const pair = (phase: Phase, ...hits: number[]): CallPair => ({ phase, hits });
 

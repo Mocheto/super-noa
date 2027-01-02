@@ -7,7 +7,7 @@ import { t } from "../../textos/index.ts";
 import { RANKING_URL } from "./rankingServidor.ts";
 
 const DEVICE_KEY = "super-noa-ranking-device-v1";
-export const rankingConnectionMessage = t("adultos.ranking.sin-conexion");
+export const rankingConnectionMessage = () => t("adultos.ranking.sin-conexion");
 
 export type RankingDevice = { id: string; token: string; alias: string; registrationPending?: boolean };
 export type RankingPlayer = { alias: string; world: number; campaignWorld: number | null; completedLevels: number; stickers: number; bossChallenges: number; totalApples: number | null; achievedAt: string | null };
@@ -130,7 +130,7 @@ async function request(path: string, init?: RequestInit) {
   } catch (error) {
     if (error instanceof RankingError) throw error;
     const timeout = error instanceof Error && (error.name === "TimeoutError" || error.name === "AbortError");
-    throw new RankingError(timeout ? "timeout" : "network", timeout ? t("adultos.ranking.tardando") : rankingConnectionMessage, true);
+    throw new RankingError(timeout ? "timeout" : "network", timeout ? t("adultos.ranking.tardando") : rankingConnectionMessage(), true);
   }
 }
 

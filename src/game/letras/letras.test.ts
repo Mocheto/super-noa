@@ -5,7 +5,7 @@ import { hojas } from "../../textos/index.ts";
 import { IDIOMAS, IDIOMAS_A_LA_VISTA, LETRAS_POR_IDIOMA, ponerIdiomaDeLetras, type Idioma } from "../../textos/zonas/letras.ts";
 import { ARTE } from "./arte.ts";
 import { elegirVoz } from "./elegirVoz.ts";
-import { despacio, dibujoDe, empiezaPor, escrita, CUENTOS, JUEGOS, juegosDe, letrasDe, LIBROS, paisajeDe, RIMAS, silabaDeCadaLetra, silabasDe, sonidoAlDeletrear, sonidoDeLetra, sonidoDePalabra, sonidoDeSilaba } from "./libros.ts";
+import { despacio, dibujoDe, empiezaPor, escrita, CUENTOS, JUEGOS, juegosDe, letrasDe, LIBROS, paisajeDe, PREGUNTAS, RIMAS, silabaDeCadaLetra, silabasDe, sonidoAlDeletrear, sonidoDeLetra, sonidoDePalabra, sonidoDeSilaba } from "./libros.ts";
 import { rondasDe } from "./rondas.ts";
 import { GRABADOS, todosLosSonidos } from "./sonidos.ts";
 import { frasesDe, juzgarLetra, tieneTrazo, trazoHecho, trazosDe } from "./trazos.ts";
@@ -197,7 +197,7 @@ test("el progreso guarda los juegos acabados y tolera lo que no entiende", () =>
 test("cada frase de las historias tiene su dibujo y nombra algo del libro, y cada palabra, su voz", () => {
   enCada((idioma, conocidos) => {
     const textos: Readonly<Record<string, { rotulo: string; voz: string }>> = LETRAS_POR_IDIOMA[idioma].sonidos;
-    const frases = Object.entries(CUENTOS[idioma]).flatMap(([libro, escenas]) => escenas.map((_, n) => `cuento-${libro}-${n + 1}`));
+    const frases = Object.entries(CUENTOS[idioma]).flatMap(([libro, escenas]) => [...escenas.map((_, n) => `cuento-${libro}-${n + 1}`), `cuento-${libro}-pregunta`]);
     assert.deepEqual([...conocidos].filter((id) => id.startsWith("cuento-")).sort(), [...frases].sort());
     for (const frase of frases) assert.equal(textos[frase].rotulo.split(" ").length, textos[frase].voz.split(" ").length, frase);
     for (const libro of LIBROS[idioma].filter(({ id }) => CUENTOS[idioma][id])) {
@@ -250,4 +250,21 @@ test("cada trazo se da por hecho al pintarlo, y no al pintar los demás", () => 
       assert.ok(!trazoHecho(trazo, trazos.filter((_, otro) => otro !== n)), `${letra} ${n + 1}`);
     });
   }
+});
+
+test("cada historia acaba con una pregunta, y se responde con dibujos del cuento", () => {
+  enCada((idioma, conocidos) => {
+    for (const libro of LIBROS[idioma]) {
+      const escenas = CUENTOS[idioma][libro.id];
+      const pregunta = PREGUNTAS[idioma][libro.id];
+      assert.equal(!!pregunta, !!escenas, `${idioma}: ${libro.id}`);
+      if (!escenas || !pregunta) continue;
+      const ronda = rondasDe(libro, "cuento", conSemilla(1)).at(-1)!;
+      assert.ok(ronda.tipo === "elegir" && ronda.opciones.length === 3);
+      assert.deepEqual(ronda.opciones[ronda.buena], { palabra: pregunta.buena });
+      assert.ok(escenas[pregunta.frase - 1].split(" ").includes(dibujoDe(pregunta.buena)), `${idioma}: ${libro.id}`);
+      for (const palabra of pregunta.otras) assert.ok(escenas.join(" ").split(" ").includes(dibujoDe(palabra)), `${idioma}: ${palabra}`);
+      for (const id of [ronda.voz!, ...ronda.alAcertar, ...pregunta.otras.map(sonidoDePalabra)]) assert.ok(conocidos.has(id), id);
+    }
+  });
 });

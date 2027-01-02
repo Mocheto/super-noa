@@ -2,9 +2,9 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { FUNCIONES_POR_DEFECTO, leerFunciones } from "./funciones.ts";
 
-const TODAS = { casa: true, regalos: true, trajes: true, taller: true, puesto: true, encargos: true, transformaciones: true, islas: true, letras: true, librosVivos: false };
+const TODAS = { casa: true, regalos: true, trajes: true, taller: true, puesto: true, encargos: true, transformaciones: true, islas: true, letras: true };
 
-test("todo está encendido por defecto, menos lo que espera el visto bueno", () => {
+test("todo está encendido por defecto", () => {
   assert.deepEqual(FUNCIONES_POR_DEFECTO, TODAS);
   assert.deepEqual(leerFunciones(null), TODAS);
 });

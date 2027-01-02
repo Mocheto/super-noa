@@ -1,7 +1,6 @@
 import "../../textos/zonas/letras";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
 import { puntos, t, tClave } from "../../textos/index.ts";
-import { funciones } from "../comun/funciones";
 import { cssAssetUrl } from "../comun/assets";
 import { Boton, BotonControl, Pictograma, Texto } from "../../textos/Texto";
 import type { SoundKind } from "../partida/GameCanvas";
@@ -28,7 +27,7 @@ const CELEBRA_MAXIMO_MS = 6000;
 const FALLOS_CON_AYUDA = 2;
 
 const rotuloDeLetra = (letra: string) => tClave(`letras.sonidos.${sonidoDeLetra(letra)}.rotulo`);
-const guiaDe = (juego: JuegoId, ronda: Ronda): SonidoId => ronda.tipo === "trazar" && !ronda.guia ? "guia-sola" : `guia-${juego}`;
+const guiaDe = (juego: JuegoId, ronda: Ronda): SonidoId => ronda.tipo === "trazar" && !ronda.guia ? "guia-sola" : ronda.tipo === "elegir" && ronda.muestra.pregunta ? "guia-pregunta" : `guia-${juego}`;
 const sonidoDe = (opcion: Opcion) => "letra" in opcion ? sonidoDeLetra(opcion.letra) : sonidoDePalabra(opcion.palabra);
 const useSonando = () => useSyncExternalStore(alSonar, sonandoAhora);
 const pausa = (ms: number) => new Promise((seguir) => window.setTimeout(seguir, ms));
@@ -116,7 +115,9 @@ export function JuegoDeLetras({ libro, juego, muted, playSound, onAcabar, onSali
       <span className="letras-avance" role="img" aria-label={t("letras.partida.avance.oculto", { n: puesto + 1, total: rondas.length })}>{puntos(puesto + (bien ? 1 : 0), rondas.length)}</span>
       <BotonControl className="letras-oir" pictograma="sonido" etiqueta="letras.partida.oir.oculto" onClick={() => ronda.tipo === "frase" ? void decir(ronda.frase) : presentando ? void decir(presentacion(presentando)) : pregunta()} />
     </header>
-    <div className="letras-pregunta"><h2 className="texto-noa"><Texto clave={`letras.juegos.${juego}.rotulo`} /></h2><p className="juntos">{ronda.tipo === "trazar" && !ronda.guia ? t("letras.partida.sola.juntos") : tClave(`letras.juegos.${juego}.juntos`)}</p></div>
+    <div className="letras-pregunta">{guia === "guia-pregunta"
+      ? <><h2 className="texto-noa">{tClave(`letras.sonidos.${guia}.rotulo`)}</h2><p className="juntos">{tClave(`letras.sonidos.${guia}.voz`)}</p></>
+      : <><h2 className="texto-noa"><Texto clave={`letras.juegos.${juego}.rotulo`} /></h2><p className="juntos">{ronda.tipo === "trazar" && !ronda.guia ? t("letras.partida.sola.juntos") : tClave(`letras.juegos.${juego}.juntos`)}</p></>}</div>
     <div key={presentando ? `${puesto}-presenta` : puesto} className={`letras-ronda${bien ? " is-bien" : ""}`} inert={bien}>
       {presentando ? <Presenta {...presentando} muted={muted} onFin={() => setPresentada(puesto)} />
         : ronda.tipo === "trazar" ? <TrazarLetra letra={ronda.letra} palabra={deEjemplo(libro, ronda.letra)} guia={ronda.guia} playSound={playSound} onTrazo={alTrazo} frases={frasesDe(ronda.letra)} decirAlgo={decirAlgo} voz={ronda.voz} onBien={() => comun.onBien("guia-bien", ronda.voz, "guia-de", sonidoDePalabra(deEjemplo(libro, ronda.letra)))} />
@@ -157,16 +158,17 @@ function Elegir({ ronda, guia, bien, brilla, decirAlgo, playSound, onBien, onOir
     playSound("stomp");
     // Qué ha tocado y qué se busca; en «Lee y toca», sin decir la buena.
     const tocada = opciones[n];
-    const busca: readonly SonidoId[] = ronda.voz ? [Object.keys(muestra).length === 0 || ronda.presenta ? "guia-buscamos" : guia, ronda.voz] : ["guia-otra-vez"];
+    const busca: readonly SonidoId[] = muestra.pregunta ? ["guia-otra-vez", muestra.pregunta] : ronda.voz ? [Object.keys(muestra).length === 0 || ronda.presenta ? "guia-buscamos" : guia, ronda.voz] : ["guia-otra-vez"];
     decirAlgo("letra" in tocada ? "guia-esa" : "guia-eso", sonidoDe(tocada), ...(fallos.length + 1 >= FALLOS_CON_AYUDA ? ["guia-brilla"] as const : busca));
   };
   return <>
     <div className="letras-muestra texto-noa">
       {/* Sin nada que enseñar, lo que hay que mirar es el altavoz. */}
       {Object.keys(muestra).length === 0 && <BotonControl className="letras-altavoz" pictograma="sonido" etiqueta="letras.partida.oir.oculto" onClick={onOir} />}
+      {muestra.pregunta && <FraseEscrita frase={muestra.pregunta} />}
       {muestra.dibujo && <span className="letras-dibujo" role="img" aria-label={bien ? escrita(muestra.dibujo) : undefined} aria-hidden={!bien}><Dibujo nombre={dibujoDe(muestra.dibujo)} /></span>}
       {muestra.letra && <span className="letras-grande">{rotuloDeLetra(muestra.letra)}</span>}
-      {muestra.escrita && <span className="letras-palabra" style={{ "--largo": escrita(muestra.escrita).length } as CSSProperties}>{funciones.librosVivos && (bien || (muestra.dibujo && muestra.falta === undefined)) ? <Silabas palabra={muestra.escrita} /> : letrasDe(muestra.escrita).map((letra, n) => n === muestra.falta && !bien ? <i key={n} className="letras-hueco" /> : <span key={n} className={n === muestra.falta ? "is-hallada" : funciones.librosVivos && muestra.dibujo ? `letras-silaba${silabaDeCadaLetra(muestra.escrita!)[n] % 2 ? " es-par" : ""}` : undefined}><Escrito texto={letra} /></span>)}</span>}
+      {muestra.escrita && <span className="letras-palabra" style={{ "--largo": escrita(muestra.escrita).length } as CSSProperties}>{bien || (muestra.dibujo && muestra.falta === undefined) ? <Silabas palabra={muestra.escrita} /> : letrasDe(muestra.escrita).map((letra, n) => n === muestra.falta && !bien ? <i key={n} className="letras-hueco" /> : <span key={n} className={n === muestra.falta ? "is-hallada" : muestra.dibujo ? `letras-silaba${silabaDeCadaLetra(muestra.escrita!)[n] % 2 ? " es-par" : ""}` : undefined}><Escrito texto={letra} /></span>)}</span>}
     </div>
     <div className={`letras-opciones${ronda.ranas ? " is-charca" : ""}`}>
       {opciones.map((opcion, n) => <button key={n} type="button" disabled={fallos.includes(n)} data-gamepad-default={n === 0 || undefined}
@@ -203,7 +205,7 @@ function Juntar({ ronda, brilla, decirAlgo, playSound, onBien }: PropsRonda<"jun
   return <>
     <div className="letras-muestra texto-noa">
       <span className="letras-dibujo" aria-hidden="true"><Dibujo nombre={dibujoDe(ronda.palabra)} /></span>
-      <span className="letras-palabra" style={{ "--largo": enOrden.join("").length, "--casillas": enOrden.length } as CSSProperties}>{enOrden.map((trozo, n) => <span key={n} style={{ "--n": n } as CSSProperties} className={`letras-casilla${funciones.librosVivos ? `${ronda.de === "silabas" ? ` en-silabas${n % 2 ? " es-par" : ""}` : ""}${sonando === sonidoDePalabra(ronda.palabra) && puestas.length === enOrden.length ? " is-sonando" : n === puestas.length - 1 && sonando === sonidoDelTrozo(trozo) ? " is-encendida" : ""}` : ""}`}><span className={n < puestas.length ? undefined : "letras-casilla-vacia"}><Escrito texto={trozo} /></span></span>)}</span>
+      <span className="letras-palabra" style={{ "--largo": enOrden.join("").length, "--casillas": enOrden.length } as CSSProperties}>{enOrden.map((trozo, n) => <span key={n} style={{ "--n": n } as CSSProperties} className={`letras-casilla${ronda.de === "silabas" ? ` en-silabas${n % 2 ? " es-par" : ""}` : ""}${sonando === sonidoDePalabra(ronda.palabra) && puestas.length === enOrden.length ? " is-sonando" : n === puestas.length - 1 && sonando === sonidoDelTrozo(trozo) ? " is-encendida" : ""}`}><span className={n < puestas.length ? undefined : "letras-casilla-vacia"}><Escrito texto={trozo} /></span></span>)}</span>
     </div>
     <div className={`letras-opciones${trozos.length > 3 ? " son-muchas" : ""}`}>
       {trozos.map((trozo, n) => <button key={n} type="button" disabled={puestas.includes(n)} data-gamepad-default={n === 0 || undefined}
@@ -255,27 +257,27 @@ function Parejas({ ronda, decirAlgo, playSound, onBien }: PropsRonda<"parejas">)
   </div>;
 }
 
-/** Una frase de la historia: Noa la lee, toca la palabra que le cueste y, al decir que ya está, la oye entera para compararla. */
-function Frase({ ronda, libro, pagina, onBien }: PropsRonda<"frase"> & { libro: Libro; pagina: number }) {
-  const de = (hoja: "rotulo" | "voz") => tClave(`letras.sonidos.${ronda.frase}.${hoja}`).split(" ");
+/** Una frase escrita, palabra a palabra: al tocar una se oye, y se enciende la que suena. */
+function FraseEscrita({ frase }: { frase: SonidoId }) {
+  const de = (hoja: "rotulo" | "voz") => tClave(`letras.sonidos.${frase}.${hoja}`).split(" ");
   const voces = de("voz");
   const sonando = useSonando();
   const [tocada, setTocada] = useState(0);
   // La palabra que se oye: la tocada o, al decir la frase entera, por la que va.
-  const encendida = sonando?.que === ronda.frase ? sonando.palabra : sonando?.que === voces[tocada] ? tocada : -1;
-  if (funciones.librosVivos) return <>
+  const encendida = sonando?.que === frase ? sonando.palabra : sonando?.que === voces[tocada] ? tocada : -1;
+  return <p className="letras-frase texto-noa">{de("rotulo").map((palabra, n) => <button key={n} type="button" className={n === encendida ? "is-encendida" : undefined} onClick={() => { setTocada(n); void decirTexto(voces[n]); }}><Escrito texto={palabra} /></button>)}</p>;
+}
+
+/** Una frase de la historia: Noa la lee, toca la palabra que le cueste y, al decir que ya está, la oye entera para compararla. */
+function Frase({ ronda, libro, pagina, onBien }: PropsRonda<"frase"> & { libro: Libro; pagina: number }) {
+  return <>
     <div className="letras-hoja">
       <div className={`letras-lamina de-${libro.id}`} style={{ "--escena": cssAssetUrl(paisajeDe(libro.escena)) } as CSSProperties} aria-hidden="true">
         {ronda.escena.split(" ").map((dibujo, n) => <span key={n} className={`letras-personaje${enEscena(dibujo).alto ? " va-alto" : ""}`} style={{ "--talla": enEscena(dibujo).talla, "--n": n } as CSSProperties}><Dibujo nombre={dibujo} /></span>)}
       </div>
-      <p className="letras-frase texto-noa">{de("rotulo").map((palabra, n) => <button key={n} type="button" className={n === encendida ? "is-encendida" : undefined} onClick={() => { setTocada(n); void decirTexto(voces[n]); }}><Escrito texto={palabra} /></button>)}</p>
+      <FraseEscrita frase={ronda.frase} />
       <span className="letras-folio texto-noa" aria-hidden="true">{pagina}</span>
     </div>
-    <Boton tipo="seguir" clave="letras.partida.leida.rotulo" data-gamepad-default onClick={() => onBien(ronda.frase)} />
-  </>;
-  return <>
-    <div className="letras-muestra"><span className="letras-escena" aria-hidden="true">{ronda.escena.split(" ").map((dibujo, n) => <Dibujo key={n} nombre={dibujo} />)}</span></div>
-    <p className="letras-frase texto-noa">{de("rotulo").map((palabra, n) => <button key={n} type="button" onClick={() => void decirTexto(voces[n])}><Escrito texto={palabra} /></button>)}</p>
     <Boton tipo="seguir" clave="letras.partida.leida.rotulo" data-gamepad-default onClick={() => onBien(ronda.frase)} />
   </>;
 }

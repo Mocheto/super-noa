@@ -103,6 +103,27 @@ export const CUENTOS: Readonly<Record<Idioma, Readonly<Partial<Record<LibroId, r
   },
   en: {},
 };
+/** Lo que se pregunta al acabar cada historia (`cuento-<libro>-pregunta`): el dibujo bueno, otros dos del cuento y en qué frase se contaba. */
+type Pregunta = { buena: PalabraId; otras: readonly [PalabraId, PalabraId]; frase: number };
+export const PREGUNTAS: Readonly<Record<Idioma, Readonly<Partial<Record<LibroId, Pregunta>>>>> = {
+  es: {
+    bosque: { buena: "lobo", otras: ["oso", "noa"], frase: 3 },
+    mar: { buena: "pulpo", otras: ["lancha", "sol"], frase: 3 },
+    jardin: { buena: "noa", otras: ["rana", "tortuga"], frase: 3 },
+    cielo: { buena: "globo", otras: ["cohete", "luna"], frase: 4 },
+    piratas: { buena: "joya", otras: ["llave", "loro"], frase: 4 },
+    dinos: { buena: "chocolate", otras: ["hoja", "huevo"], frase: 4 },
+  },
+  ca: {
+    bosque: { buena: "llop", otras: ["os", "noa"], frase: 3 },
+    mar: { buena: "pop", otras: ["tortuga", "sol"], frase: 3 },
+    jardin: { buena: "gos", otras: ["gat", "granota"], frase: 3 },
+    cielo: { buena: "globus", otras: ["coet", "lluna"], frase: 4 },
+    piratas: { buena: "joia", otras: ["clau", "lloro"], frase: 4 },
+    dinos: { buena: "xocolata", otras: ["ou", "volca"], frase: 4 },
+  },
+  en: {},
+};
 /** Los juegos de un libro: la historia, solo si la tiene. */
 export const juegosDe = ({ id, idioma }: Libro): readonly JuegoId[] => JUEGOS.filter((juego) => juego !== "cuento" || CUENTOS[idioma][id]);
 

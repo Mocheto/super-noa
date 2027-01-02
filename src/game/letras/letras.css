@@ -17,15 +17,6 @@
 .letras-tapa.is-pronto { --libro: #8d7d96; cursor: default; }
 .letras-tapa.is-pronto .letras-tapa-dibujo { filter: grayscale(.9); opacity: .6; }
 
-.letras-pagina { display: grid; grid-template-columns: repeat(2, minmax(0, 340px)); gap: 20px; justify-content: center; width: 100%; margin-block: auto; }
-.letras-juego { position: relative; display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 12px; align-items: center; min-height: 150px; padding: 14px 40px 14px 14px; color: var(--ciruela); text-align: left; font-size: 17px; line-height: 1.5; background: var(--crema); border: 4px solid var(--ciruela); border-radius: 14px; box-shadow: 0 6px 0 var(--ciruela); cursor: pointer; }
-.letras-juego.is-comun { background: #ffe3f0; }
-/* La historia cierra el libro. */
-.letras-juego.is-cuento { background: #d9efff; }
-.letras-juego.is-siguiente { background: var(--dorado); }
-.letras-juego-dibujo { font-size: 60px; line-height: 1; text-align: center; }
-.letras-estrella { position: absolute; top: 8px; right: 6px; font-size: 26px; filter: grayscale(1); opacity: .3; }
-.letras-estrella.is-hecha { filter: none; opacity: 1; }
 
 .letras-partida { display: flex; flex: 1; flex-direction: column; gap: 20px; align-items: center; width: min(100%, 760px); }
 .letras-partida header { display: flex; align-items: center; justify-content: space-between; width: 100%; }
@@ -42,7 +33,6 @@
 .letras-ronda .letras-altavoz { --control: 190px; font-size: 90px; color: #fff; background: var(--verde-boton); }
 .letras-grande { padding: 34px 40px 28px; font-size: 120px; line-height: 1; background: var(--crema); border: 6px solid var(--ciruela); border-radius: 20px; }
 .letras-palabra { display: flex; gap: 8px; padding: 20px 24px; font-size: clamp(32px, 8vw, 60px); line-height: 1.2; background: var(--crema); border: 4px solid var(--ciruela); border-radius: 14px; }
-.letras-escena { display: flex; flex-wrap: wrap; gap: 24px; justify-content: center; font-size: 120px; line-height: 1.1; }
 .letras-frase { display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; max-width: 720px; margin: 0; padding: 24px 20px; background: var(--crema); border: 4px solid var(--ciruela); border-radius: 14px; }
 .letras-frase button { min-height: 72px; padding: 14px 10px 10px; color: inherit; font: inherit; font-size: 32px; line-height: 1.3; background: #fff; border: 3px solid #e9cfa0; border-radius: 10px; cursor: pointer; touch-action: manipulation; }
 .letras-frase button:active { background: var(--dorado); }
@@ -117,9 +107,6 @@
   .letras-tapa-letras { font-size: 11px; }
   .letras-ronda .letras-altavoz { --control: 130px; font-size: 60px; }
   .letras-tapa-dibujo { font-size: 56px; }
-  .letras-pagina { grid-template-columns: minmax(0, 1fr); gap: 14px; }
-  .letras-juego { min-height: 84px; font-size: 14px; }
-  .letras-juego-dibujo { font-size: 44px; }
   .letras-opciones { gap: 12px; }
   .letras-opcion { min-width: 98px; min-height: 98px; padding: 8px; font-size: 32px; }
   .letras-opcion .letras-dibujo { font-size: 60px; }
@@ -131,7 +118,6 @@
   .letras-cartas { gap: 12px; }
   .letras-carta .letras-dibujo { font-size: 48px; }
   .letras-grande { font-size: 80px; }
-  .letras-escena { gap: 12px; font-size: 72px; }
   .letras-frase { gap: 8px; padding: 14px 10px; }
   .letras-frase button { min-height: 56px; padding: 10px 8px 8px; font-size: 20px; }
 }
@@ -142,9 +128,6 @@
   .letras-tapa-letras { font-size: 9px; }
   .letras-tapa { min-height: 170px; padding-right: 4px; font-size: 10px; }
   .letras-tapa-dibujo { font-size: 44px; }
-  .letras-pagina { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
-  .letras-juego { grid-template-columns: 40px minmax(0, 1fr); min-height: 72px; padding: 8px 30px 8px 8px; font-size: 12px; }
-  .letras-juego-dibujo { font-size: 32px; }
   .letras-partida { gap: 6px; }
   .letras-partida header { position: absolute; inset: 8px 12px auto; width: auto; }
   .letras-partida header .boton-control { --control: 48px; font-size: 20px; }
@@ -167,7 +150,6 @@
   .letras-cartas { grid-template-columns: repeat(3, 100px); gap: 12px; }
   .letras-cartas.de-cuatro { grid-template-columns: repeat(4, 100px); }
   .letras-carta .letras-dibujo { font-size: 50px; }
-  .letras-escena { gap: 8px; font-size: 48px; }
   .letras-frase { gap: 8px; max-width: 330px; padding: 10px; }
   .letras-frase button { min-height: 48px; padding: 8px 6px 6px; font-size: 16px; }
   .letras-lienzo { max-width: 460px; max-height: 260px; }

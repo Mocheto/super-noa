@@ -1,7 +1,6 @@
 import "../../textos/zonas/letras";
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type PointerEvent } from "react";
 import { t } from "../../textos/index.ts";
-import { funciones } from "../comun/funciones";
 import { Dibujo } from "./Dibujo";
 import { Escrito } from "./Escrito";
 import { dibujoDe, letrasDe, type PalabraId } from "./libros";
@@ -137,7 +136,7 @@ export function TrazarLetra({ letra, palabra, guia, voz, frases, decirAlgo, onTr
       {ensena && !pintando && <circle className="letras-punto" cx={trazos[leToca][0][0]} cy={trazos[leToca][0][1]} r={6} />}
       <g className="letras-pintado">{tinta.map((puntos, n) => <polyline key={n} className="letras-tinta" points={linea(puntos)} />)}</g>
     </svg>
-    {funciones.librosVivos && juicio.como === "bien" && <p className="letras-viva texto-noa" aria-hidden="true"><Dibujo nombre={dibujoDe(palabra)} /><span><b><Escrito texto={primera} /></b><Escrito texto={resto.join("")} /></span></p>}
+    {juicio.como === "bien" && <p className="letras-viva texto-noa" aria-hidden="true"><Dibujo nombre={dibujoDe(palabra)} /><span><b><Escrito texto={primera} /></b><Escrito texto={resto.join("")} /></span></p>}
     <BotonControl className="letras-borrar" pictograma="otra-vez" etiqueta="letras.partida.borrar.oculto" disabled={tinta.length === 0} onClick={borrar} />
   </div>;
 }

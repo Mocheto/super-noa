@@ -121,6 +121,7 @@ export const letras = {
     "guia-animo": { rotulo: "YOU CAN DO IT!", voz: "You can do it! Turn over another card." },
     "guia-tocala": { rotulo: "TAP THE WORD", voz: "If a word is hard, tap it and you will hear it." },
     "guia-ahora": { rotulo: "NOW", voz: "Now…" },
+    "guia-pregunta": { rotulo: "A QUESTION", voz: "Now, a question about the story. Tap the picture." },
     "guia-juego-conoce": { rotulo: "MEET THE LETTERS", voz: "Meet the letters." },
     "guia-juego-trazar": { rotulo: "DRAW THE LETTER", voz: "Draw the letter." },
     "guia-juego-suena": { rotulo: "WHICH LETTER?", voz: "Which letter?" },

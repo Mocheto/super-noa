@@ -736,7 +736,6 @@
   border: 3px solid #ead4f4; background: rgba(37, 24, 63, .95); font-family: var(--letra-adultos);
 }
 .map-menu-adultos .album-button { font-family: var(--letra-adultos); font-size: 1rem; }
-.map-menu-adultos .reset-button { margin: 4px 0 0; }
 .map-screen .map-layout { max-width: none; margin: 0; }
 .map-screen .map-scroll { height: 100dvh; border: 0; box-shadow: none; }
 .map-screen .map-layout.is-lista { padding: 72px 12px 24px; }

@@ -290,8 +290,8 @@ export default function App() {
     beginLevel(nextIndex);
   };
 
+  /** Empezar de nuevo, desde Ajustes: la partida ya está apartada para poder recuperarla. */
   const resetProgress = () => {
-    if (!window.confirm(t("adultos.app.empezar-de-nuevo-se"))) return;
     acciones.borrar();
     mandar({ tipo: "de-cero" });
   };
@@ -341,7 +341,6 @@ export default function App() {
             {menuMapa && <div className="map-menu-adultos">
               <button className="album-button" type="button" onClick={() => abrir("ajustes")}>{t("mapa.ajustes")}</button>
               {tablon.activo && <button className="album-button" type="button" onClick={tablon.abrirTablon}>{t("adultos.app.tablon")}</button>}
-              <button className="text-button reset-button" type="button" onClick={resetProgress}>{t("mapa.borrarProgreso")}</button>
             </div>}
           </header>
           <Suspense fallback={<p className="lazy-loading" role="status"><Texto clave="partida.hud.cargando.rotulo" /></p>}>
@@ -436,7 +435,7 @@ export default function App() {
       {ventanas.ajustes && <Suspense fallback={null}><VentanaAjustes musicVolume={musicVolume} effectsVolume={effectsVolume} reduceMotion={reduceMotionAjuste} touchControls={touchControls}
         tablonActivo={tablon.activo} onTablonActivo={(activo) => { if (activo) cerrar("ajustes"); tablon.activar(activo); }}
         onMusicVolume={(volumen) => ajustarVolumen("musica", volumen)} onEffectsVolume={(volumen) => ajustarVolumen("efectos", volumen)}
-        onReduceMotion={setReduceMotion} onTouchControls={setTouchControls} progress={progress} onSustituirProgreso={sustituirProgreso} onClose={() => cerrar("ajustes")} /></Suspense>}
+        onReduceMotion={setReduceMotion} onTouchControls={setTouchControls} progress={progress} onSustituirProgreso={sustituirProgreso} onBorrarProgreso={resetProgress} onClose={() => cerrar("ajustes")} /></Suspense>}
 
       {ventanas.ayuda && <Suspense fallback={null}><VentanaAyuda onJugar={() => { cerrar("ayuda"); irA("map"); }} onClose={() => cerrar("ayuda")} /></Suspense>}
 

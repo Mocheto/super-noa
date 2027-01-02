@@ -1,3 +1,5 @@
+import type { SonidoId } from "./sonidos.ts";
+
 /** Cómo se traza cada letra, en un cuadro de 100 × 120: un trazo por cada vez que se levanta el dedo, en orden y con su dirección. */
 export type Punto = readonly [number, number];
 export type Trazo = readonly Punto[];
@@ -40,7 +42,7 @@ const FRASES: Readonly<Record<string, string>> = {
   l: "ele", t: "arriba bajamedio", s: "ese", n: "baja torcida", r: "baja barriga pata", f: "baja arriba medio",
   c: "curva", d: "baja barrigota", g: "ge", b: "baja barriga otrabarriga", j: "gancho", v: "uve", h: "baja bajaotra medio", z: "zeta", x: "lado otro",
 };
-export const frasesDe = (letra: string) => FRASES[letra].split(" ").map((frase) => `guia-trazo-${frase}` as const);
+export const frasesDe = (letra: string) => FRASES[letra].split(" ").map((frase) => `guia-trazo-${frase}` as SonidoId);
 
 export const tieneTrazo = (letra: string) => Object.hasOwn(TRAZOS, letra);
 

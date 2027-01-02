@@ -2,20 +2,20 @@ import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import test from "node:test";
 import { hojas } from "../../textos/index.ts";
-import { IDIOMAS, IDIOMAS_A_LA_VISTA, LETRAS_POR_IDIOMA, ponerIdiomaDeLetras, type Idioma } from "../../textos/zonas/letras.ts";
+import { IDIOMAS, IDIOMAS_A_LA_VISTA, LETRAS_POR_IDIOMA, type Idioma } from "../../textos/zonas/letras.ts";
 import { ARTE } from "./arte.ts";
 import { elegirVoz } from "./elegirVoz.ts";
-import { despacio, dibujoDe, empiezaPor, escrita, CUENTOS, JUEGOS, juegosDe, letrasDe, LIBROS, paisajeDe, PREGUNTAS, RIMAS, seLee, silabaDeCadaLetra, silabasDe, sonidoAlDeletrear, sonidoDeLetra, sonidoDePalabra, sonidoDeSilaba } from "./libros.ts";
+import { catalogoDe, sonidoDeLetra, sonidoDePalabra, type Catalogo } from "./catalogo.ts";
+import { CUENTOS, JUEGOS, juegosDe, LIBROS, paisajeDe, PREGUNTAS, RIMAS as RIMAS_DE } from "./libros.ts";
 import { rondasDe } from "./rondas.ts";
-import { GRABADOS, todosLosSonidos } from "./sonidos.ts";
+import { GRABADOS, todosLosSonidos, type PalabraId } from "./sonidos.ts";
 import { frasesDe, juzgarLetra, tieneTrazo, trazoHecho, trazosDe } from "./trazos.ts";
 import { emptyProgress, parseProgress, serializeProgress } from "../progreso/progress.ts";
 import { hacerJuegoDeLetras } from "../progreso/progressAcciones.ts";
 
-/** Con los textos de ese idioma puestos. */
-const enCada = (mirar: (idioma: Idioma, conocidos: ReadonlySet<string>) => void) => {
-  for (const idioma of IDIOMAS) { ponerIdiomaDeLetras(idioma); mirar(idioma, new Set(todosLosSonidos(idioma))); }
-  ponerIdiomaDeLetras("es");
+const RIMAS: Readonly<Record<Idioma, readonly (readonly PalabraId[])[]>> = RIMAS_DE;
+const enCada = (mirar: (idioma: Idioma, conocidos: ReadonlySet<string>, catalogo: Catalogo) => void) => {
+  for (const idioma of IDIOMAS) mirar(idioma, new Set(todosLosSonidos(idioma)), catalogoDe(idioma));
 };
 const conSemilla = (semilla: number) => { let estado = semilla * 7919; return () => (estado = (estado * 48271) % 2147483647) / 2147483647; };
 
@@ -23,7 +23,7 @@ test("cada sonido tiene su texto, sin repetir ni sobrar ninguno", () => {
   for (const idioma of IDIOMAS) {
     const todos = todosLosSonidos(idioma);
     assert.equal(new Set(todos).size, todos.length);
-    assert.deepEqual([...todos].sort(), Object.keys(LETRAS_POR_IDIOMA[idioma].sonidos).sort());
+    assert.deepEqual([...todos].sort(), [...Object.keys(LETRAS_POR_IDIOMA[idioma].sonidos), ...Object.keys(LETRAS_POR_IDIOMA[idioma].palabras).map((palabra) => `palabra-${palabra}`)].sort());
   }
 });
 
@@ -60,7 +60,7 @@ test("la voz: de España y sin conexión antes que otras, y nunca en otro idioma
 });
 
 test("cada libro tiene el trazo, los sonidos y una palabra para cada una de sus letras", () => {
-  enCada((idioma, conocidos) => {
+  enCada((idioma, conocidos, { dibujoDe, empiezaPor, escrita, silabasDe, sonidoDeSilaba }) => {
     for (const libro of LIBROS[idioma]) {
       for (const letra of libro.letras) {
         if (letra.length === 1) assert.ok(tieneTrazo(letra), `falta el trazo de ${letra}`);
@@ -80,7 +80,7 @@ test("cada libro tiene el trazo, los sonidos y una palabra para cada una de sus 
 });
 
 test("todos los juegos de todos los libros tienen rondas con una sola respuesta buena", () => {
-  enCada((idioma, conocidos) => {
+  enCada((idioma, conocidos, { empiezaPor, escrita, seLee, sonidoAlDeletrear }) => {
     for (let semilla = 1; semilla <= 40; semilla++) for (const libro of LIBROS[idioma]) for (const juego of juegosDe(libro)) {
       const rondas = rondasDe(libro, juego, conSemilla(semilla));
       const donde = `${idioma} ${libro.id} ${juego}`;
@@ -111,6 +111,7 @@ test("todos los juegos de todos los libros tienen rondas con una sola respuesta 
 });
 
 test("«Lee y toca» pone otra palabra que empieza igual, si la hay", () => {
+  const { empiezaPor, escrita } = catalogoDe("es");
   for (const ronda of rondasDe(LIBROS.es[1], "lee", conSemilla(3))) {
     if (ronda.tipo !== "elegir" || !["P", "S"].includes(escrita(ronda.muestra.escrita!)[0])) continue;
     const inicial = empiezaPor(ronda.muestra.escrita!);
@@ -129,7 +130,7 @@ test("la voz guía en cada libro y cada juego, y al acertar dice la letra y su p
 });
 
 test("cada trazo de cada letra tiene su frase, y cada frase, su voz", () => {
-  enCada((idioma, conocidos) => {
+  enCada((idioma, conocidos, { despacio }) => {
     for (const letra of "aeioumplstnrfcdgbjvhzx") {
       assert.equal(frasesDe(letra).length, trazosDe(letra).length, letra);
       for (const frase of frasesDe(letra)) assert.ok(conocidos.has(frase), `${idioma}: ${frase}`);
@@ -139,7 +140,7 @@ test("cada trazo de cada letra tiene su frase, y cada frase, su voz", () => {
 });
 
 test("«Conoce las letras» presenta cada letra del libro, en orden, con una palabra que empieza por ella", () => {
-  enCada((idioma) => {
+  enCada((idioma, _, { empiezaPor }) => {
     for (const libro of LIBROS[idioma]) {
       const rondas = rondasDe(libro, "conoce", conSemilla(5));
       assert.deepEqual(rondas.map((ronda) => ronda.tipo === "elegir" && ronda.presenta?.letra), libro.letras);
@@ -195,7 +196,7 @@ test("el progreso guarda los juegos acabados y tolera lo que no entiende", () =>
 });
 
 test("cada frase de las historias tiene su dibujo y nombra algo del libro, y cada palabra, su voz", () => {
-  enCada((idioma, conocidos) => {
+  enCada((idioma, conocidos, { escrita }) => {
     const textos: Readonly<Record<string, { rotulo: string; voz: string }>> = LETRAS_POR_IDIOMA[idioma].sonidos;
     const frases = Object.entries(CUENTOS[idioma]).flatMap(([libro, escenas]) => [...escenas.map((_, n) => `cuento-${libro}-${n + 1}`), `cuento-${libro}-pregunta`]);
     assert.deepEqual([...conocidos].filter((id) => id.startsWith("cuento-")).sort(), [...frases].sort());
@@ -209,7 +210,7 @@ test("cada frase de las historias tiene su dibujo y nombra algo del libro, y cad
 
 test("lo que se lee solo lleva letras ya vistas; lo demás se escucha", () => {
   const deOido: string[] = [];
-  enCada((idioma) => {
+  enCada((idioma, _, { seLee }) => {
     if (!IDIOMAS_A_LA_VISTA.includes(idioma)) return;
     const textos: Readonly<Record<string, { rotulo: string }>> = LETRAS_POR_IDIOMA[idioma].sonidos;
     for (const libro of LIBROS[idioma]) {
@@ -222,11 +223,11 @@ test("lo que se lee solo lleva letras ya vistas; lo demás se escucha", () => {
   // Solo con las vocales no hay palabras; en catalán, hasta el jardín no hay con qué escribir «el» ni «una».
   assert.deepEqual(deOido, ["es bosque lee", "es bosque cuento", "ca bosque lee", "ca bosque cuento", "ca mar cuento"]);
   const [, mar] = LIBROS.es;
-  assert.deepEqual(["SOL", "ISLA", "MAR", "PERRO"].map((palabra) => seLee(mar, palabra)), [true, true, false, false]);
+  assert.deepEqual(["SOL", "ISLA", "MAR", "PERRO"].map((palabra) => catalogoDe("es").seLee(mar, palabra)), [true, true, false, false]);
 });
 
 test("las letras dobles van juntas: al empezar una palabra y al quitarle una letra", () => {
-  ponerIdiomaDeLetras("es");
+  const { empiezaPor } = catalogoDe("es");
   assert.deepEqual([empiezaPor("llave"), empiezaPor("chocolate"), empiezaPor("loro")], ["ll", "ch", "l"]);
   const dinos = LIBROS.es.find(({ id }) => id === "dinos")!;
   for (let semilla = 1; semilla <= 20; semilla++) for (const ronda of rondasDe(dinos, "perdido", conSemilla(semilla))) {
@@ -235,7 +236,7 @@ test("las letras dobles van juntas: al empezar una palabra y al quitarle una let
 });
 
 test("la R suave no suena como la de ROSA al deletrear", () => {
-  enCada((idioma) => {
+  enCada((idioma, _, { letrasDe, sonidoAlDeletrear }) => {
     if (idioma === "en") return;
     const fuertes = new Set(["rana", "raton", "rosa", "rei", "jarra", "zorro"]);
     for (const palabra of new Set([...LIBROS[idioma].flatMap((libro) => libro.palabras), ...RIMAS[idioma].flat()])) {
@@ -248,11 +249,10 @@ test("la R suave no suena como la de ROSA al deletrear", () => {
 test("cada palabra y cada escena a la vista tiene su dibujo en la lámina", () => {
   assert.equal(new Set(ARTE).size, ARTE.length);
   for (const idioma of IDIOMAS_A_LA_VISTA) {
-    ponerIdiomaDeLetras(idioma);
+    const { dibujoDe } = catalogoDe(idioma);
     const pedidos = [...LIBROS[idioma].flatMap(({ palabras, tapa }) => [...palabras.map(dibujoDe), tapa]), ...RIMAS[idioma].flat().map(dibujoDe), ...Object.values(CUENTOS[idioma]).flat().flatMap((escena) => escena.split(" "))];
     for (const dibujo of pedidos) assert.ok(ARTE.includes(dibujo), `${idioma}: ${dibujo}`);
   }
-  ponerIdiomaDeLetras("es");
 });
 
 test("cada libro tiene su paisaje y su escena", () => {
@@ -260,7 +260,7 @@ test("cada libro tiene su paisaje y su escena", () => {
 });
 
 test("las sílabas de cada palabra forman la palabra, también en las rimas, y cada letra cae en la suya", () => {
-  enCada((idioma) => {
+  enCada((idioma, _, { escrita, letrasDe, silabaDeCadaLetra, silabasDe }) => {
     if (!IDIOMAS_A_LA_VISTA.includes(idioma)) return;
     for (const palabra of new Set([...LIBROS[idioma].flatMap((libro) => libro.palabras), ...RIMAS[idioma].flat()])) {
       assert.equal(silabasDe(palabra).join(""), escrita(palabra), `${idioma}: ${palabra}`);
@@ -268,7 +268,7 @@ test("las sílabas de cada palabra forman la palabra, también en las rimas, y c
       assert.ok(!silabaDeCadaLetra(palabra).includes(-1), palabra);
     }
   });
-  assert.deepEqual(silabaDeCadaLetra("ballena"), [0, 0, 1, 1, 2, 2]);
+  assert.deepEqual(catalogoDe("es").silabaDeCadaLetra("ballena"), [0, 0, 1, 1, 2, 2]);
 });
 
 test("cada trazo se da por hecho al pintarlo, y no al pintar los demás", () => {
@@ -282,7 +282,7 @@ test("cada trazo se da por hecho al pintarlo, y no al pintar los demás", () => 
 });
 
 test("cada historia acaba con una pregunta, y se responde con dibujos del cuento", () => {
-  enCada((idioma, conocidos) => {
+  enCada((idioma, conocidos, { dibujoDe }) => {
     for (const libro of LIBROS[idioma]) {
       const escenas = CUENTOS[idioma][libro.id];
       const pregunta = PREGUNTAS[idioma][libro.id];

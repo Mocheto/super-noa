@@ -2,16 +2,17 @@ import "../textos/zonas/adultos.sonidos";
 import "../textos/zonas/letras";
 import { useEffect, useRef, useState } from "react";
 import { gruposDeSonidos, sonidosDe, todosLosSonidos, type GrupoDeSonidos, type SonidoId } from "../game/letras/sonidos";
-import { IDIOMAS_A_LA_VISTA, ponerIdiomaDeLetras, type Idioma } from "../textos/zonas/letras";
+import { idiomaDeLetras, IDIOMAS_A_LA_VISTA, ponerIdiomaDeLetras, type Idioma } from "../textos/zonas/letras";
 import { alCambiarLasVoces, callar, decir, haySintesis, leerEnVozAlta, sonarAudio, vozDeLaTableta } from "../game/letras/voz";
-import { t, tClave, type ClaveTexto } from "../textos";
+import { catalogoDe } from "../game/letras/catalogo";
+import { t, type ClaveTexto } from "../textos";
 import { claveNotas, contarNotas, leerNotas, TAMANO_MAXIMO, type Nota, type Notas } from "./notas";
 
 // Sin `progreso/storage.ts` a propósito: compartirlo con el juego lo metería en el trozo de los textos, que va justo de tamaño.
 const guardadas = (idioma: Idioma) => { try { return window.localStorage.getItem(claveNotas(idioma)); } catch { return null; } };
 const guardar = (notas: Notas, idioma: Idioma) => { try { window.localStorage.setItem(claveNotas(idioma), JSON.stringify(notas)); return true; } catch { return false; } };
-const rotuloDe = (id: SonidoId) => tClave(`letras.sonidos.${id}.rotulo`);
-const vozDe = (id: SonidoId) => tClave(`letras.sonidos.${id}.voz`);
+const rotuloDe = (id: SonidoId) => catalogoDe(idiomaDeLetras()).textoDe(id).rotulo;
+const vozDe = (id: SonidoId) => catalogoDe(idiomaDeLetras()).textoDe(id).voz;
 const comoTexto = (audio: Blob) => new Promise<string>((resolver, fallar) => {
   const lector = new FileReader();
   lector.onload = () => resolver(String(lector.result));

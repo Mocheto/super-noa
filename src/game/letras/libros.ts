@@ -1,34 +1,11 @@
-import "../../textos/zonas/letras.ts";
-import { existeClave, tClave } from "../../textos/index.ts";
-import { idiomaDeLetras, type Idioma } from "../../textos/zonas/letras.ts";
-import type { SonidoId } from "./sonidos.ts";
+import type { Idioma } from "../../textos/zonas/letras.ts";
+import type { PalabraDe, PalabraId } from "./sonidos.ts";
 
 /**
  * Los libros de letras, por temáticas (las de los mundos) y por idioma: en cada uno, las letras y palabras que le van bien.
  * Para añadir uno: su entrada aquí con sus letras y palabras, el trazo de sus letras en `trazos.ts` y sus textos en la
- * zona `letras` de ese idioma (el nombre, las sílabas y los sonidos nuevos).
+ * zona `letras` de ese idioma (el nombre, la ficha de cada palabra y los sonidos nuevos).
  */
-/** El dibujo de cada palabra en la lámina (`arte.ts`), si no se llama igual. En inglés, los que no están en ella siguen en emoji. */
-const DIBUJOS: Readonly<Record<Idioma, Readonly<Record<string, string>>>> = {
-  es: {},
-  ca: {
-    abella: "abeja", arbre: "arbol", esquirol: "ardilla", os: "oso", ulleres: "gafas", bolet: "seta", llop: "lobo", peix: "pez",
-    pop: "pulpo", tauro: "tiburon", cargol: "caracol", lleo: "leon", camio: "camion", melo: "melon", ovella: "oveja", orella: "oreja",
-    granota: "rana", pilota: "pelota", sabata: "zapato", maduixa: "fresa", bruixa: "bruja", cavall: "caballo", gall: "gallo", nas: "nariz",
-    rei: "rey", formiga: "hormiga", fulla: "hoja", gat: "gato", gos: "perro", coet: "cohete", cor: "corazon", drac: "dragon",
-    dau: "dado", globus: "globo", nuvol: "nube", lluna: "luna", barca: "barco", balena: "ballena", joia: "joya", joguina: "peluche",
-    lloro: "loro", llum: "bombilla", illa: "isla", clau: "llave", volca: "volcan", helicopter: "helicoptero", hipopotam: "hipopotamo", zebra: "cebra",
-    xocolata: "chocolate", xai: "oveja", ou: "huevo", poma: "manzana",
-  },
-  en: {
-    ant: "hormiga", egg: "huevo", otter: "🦦", umbrella: "☂️", fox: "zorro", frog: "rana", nut: "🌰", map: "mapa",
-    mermaid: "sirena", penguin: "🐧", lobster: "🦞", sun: "sol", star: "⭐", crab: "🦀", fish: "pez", cat: "gato",
-    hat: "🎩", bat: "🦇", dog: "perro", box: "caja", bee: "abeja", tree: "arbol", key: "llave", moon: "luna",
-    spoon: "🥄", car: "🚗", snake: "🐍", cake: "🎂", bear: "oso", chair: "🪑", pear: "🍐",
-  },
-};
-export type PalabraId = string;
-
 /** Los del propio libro, con sus letras, y los comunes a todos, con sus palabras. Uno nuevo se añade aquí y en `rondas.ts`. */
 export const JUEGOS_DEL_LIBRO = ["conoce", "trazar", "suena", "empieza", "parejas", "juntar"] as const;
 export const JUEGOS_COMUNES = ["rimas", "lee", "inicial", "perdido", "corral"] as const;
@@ -48,12 +25,12 @@ const TAPAS: readonly Pick<Libro, "id" | "tapa" | "amigo" | "color" | "paisaje" 
   { id: "piratas", tapa: "bandera", amigo: "loro", color: "#a8643a", paisaje: "world-5-hd-v1", escena: "world-9" },
   { id: "dinos", tapa: "dino", amigo: "dino", color: "#3f9c86", paisaje: "world-9", escena: "lava-fondo-apaisado-v1" },
 ];
-type Contenido = Readonly<Partial<Record<LibroId, Pick<Libro, "letras" | "palabras">>>>;
-const libros = (idioma: Idioma, contenido: Contenido): readonly Libro[] => TAPAS.flatMap((tapa) => {
+type Contenido<I extends Idioma> = Readonly<Partial<Record<LibroId, { letras: readonly string[]; palabras: readonly PalabraDe<I>[] }>>>;
+const libros = <I extends Idioma>(idioma: I, contenido: Contenido<I>): readonly Libro[] => TAPAS.flatMap((tapa) => {
   const suyo = contenido[tapa.id];
-  return suyo ? [{ ...tapa, idioma, ...suyo }] : [];
+  return suyo ? [{ ...tapa, idioma, letras: suyo.letras, palabras: suyo.palabras as readonly PalabraId[] }] : [];
 });
-const VOCALES = ["a", "e", "i", "o", "u"];
+export const VOCALES = ["a", "e", "i", "o", "u"];
 /** En orden: cada libro puede usar también las letras y palabras de los anteriores. */
 export const LIBROS: Readonly<Record<Idioma, readonly Libro[]>> = {
   es: libros("es", {
@@ -104,8 +81,8 @@ export const CUENTOS: Readonly<Record<Idioma, Readonly<Partial<Record<LibroId, r
   en: {},
 };
 /** Lo que se pregunta al acabar cada historia (`cuento-<libro>-pregunta`): el dibujo bueno, otros dos del cuento y en qué frase se contaba. */
-type Pregunta = { buena: PalabraId; otras: readonly [PalabraId, PalabraId]; frase: number };
-export const PREGUNTAS: Readonly<Record<Idioma, Readonly<Partial<Record<LibroId, Pregunta>>>>> = {
+type Pregunta<I extends Idioma> = { buena: PalabraDe<I>; otras: readonly [PalabraDe<I>, PalabraDe<I>]; frase: 1 | 2 | 3 | 4 };
+export const PREGUNTAS: Readonly<{ [I in Idioma]: Readonly<Partial<Record<LibroId, Pregunta<I>>>> }> = {
   es: {
     bosque: { buena: "lobo", otras: ["oso", "noa"], frase: 3 },
     mar: { buena: "mapa", otras: ["sol", "isla"], frase: 2 },
@@ -128,7 +105,7 @@ export const PREGUNTAS: Readonly<Record<Idioma, Readonly<Partial<Record<LibroId,
 export const juegosDe = ({ id, idioma }: Libro): readonly JuegoId[] => JUEGOS.filter((juego) => juego !== "cuento" || CUENTOS[idioma][id]);
 
 /** Las palabras que acaban igual, para las ranas: de grupos distintos, ninguna rima. */
-export const RIMAS: Readonly<Record<Idioma, readonly (readonly PalabraId[])[]>> = {
+export const RIMAS: Readonly<{ [I in Idioma]: readonly (readonly PalabraDe<I>[])[] }> = {
   es: [["gato", "pato", "zapato"], ["rana", "campana", "manzana"], ["sol", "caracol", "girasol"], ["leon", "raton", "camion"], ["abeja", "oveja", "oreja"], ["fresa", "princesa"]],
   ca: [["sol", "cargol"], ["lleo", "camio", "melo"], ["abella", "ovella", "orella"], ["granota", "pilota"], ["sabata", "patata"], ["maduixa", "bruixa"], ["cavall", "gall"]],
   en: [["cat", "hat", "bat"], ["frog", "dog"], ["fox", "box"], ["bee", "tree", "key"], ["moon", "spoon"], ["star", "car"], ["snake", "cake"], ["bear", "chair", "pear"]],
@@ -140,66 +117,8 @@ export const LETRAS_JUNTAS: Readonly<Record<Idioma, RegExp>> = {
   en: /sh|ch|th|ph|ng|oo|ee|ea|ai|ar|er|gu|(.)\1/,
 };
 
-/** Sin la tilde, que en catalán se ve, para comparar letras: la Ñ y la Ç son letras propias. */
-export const sinTilde = (texto: string) => texto.toLowerCase().normalize("NFD").replace(/[\u0300\u0301\u0308]/g, "").normalize();
-
-// Lo de aquí abajo lee los textos del idioma puesto (`ponerIdiomaDeLetras`).
-export const dibujoDe = (palabra: PalabraId): string => DIBUJOS[idiomaDeLetras()][palabra] ?? palabra;
-export const silabasDe = (palabra: PalabraId) => tClave(`letras.palabras.${palabra}.silabas`).split(" ");
-export const escrita = (palabra: PalabraId) => tClave(`letras.sonidos.${sonidoDePalabra(palabra)}.rotulo`);
-/** En qué sílaba cae cada letra de `letrasDe`, para darle su color. */
-export function silabaDeCadaLetra(palabra: PalabraId): number[] {
-  const finales: number[] = [];
-  for (const silaba of silabasDe(palabra)) finales.push((finales.at(-1) ?? 0) + silaba.length);
-  let sitio = 0;
-  return letrasDe(palabra).map((letra) => {
-    const silaba = finales.findIndex((final) => sitio < final);
-    sitio += letra.length;
-    return silaba;
-  });
-}
-/** La palabra en letras, con las dobles juntas: «LL A V E». */
-export const letrasDe = (palabra: PalabraId): string[] => {
-  const juntas = new RegExp(`${LETRAS_JUNTAS[idiomaDeLetras()].source}|.`, "gi");
-  return escrita(palabra).match(juntas) ?? [];
-};
-export const empiezaPor = (palabra: PalabraId) => sinTilde(letrasDe(palabra)[0]);
-export const sonidoDePalabra = (palabra: PalabraId): SonidoId => `palabra-${palabra}`;
-const haySonido = (id: SonidoId) => existeClave(`letras.sonidos.${id}.voz`);
-/** La letra por cómo suena: la vocal o la consonante suelta. */
-export const sonidoDeLetra = (letra: string): SonidoId => `${VOCALES.includes(sinTilde(letra)) ? "vocal" : "sonido"}-${sinTilde(letra)}`;
-/** Si en esa palabra la R no es la de ROSA, sino la de LORO o FLOR: fuerte solo al empezar y tras N, L o S. */
-const tieneErreSuave = (palabra: PalabraId) => /[^nls]r/.test(escrita(palabra).toLowerCase().replaceAll("rr", ""));
-/**
- * La letra dentro de una palabra: por cómo suena y, si no tiene ese sonido o es en inglés («A, for ant»), por su nombre.
- * La R suave también: su grabación es la de la fuerte, y L-O-R-O sonaría «lorro».
- */
-export const sonidoAlDeletrear = (letra: string, palabra: PalabraId): SonidoId =>
-  idiomaDeLetras() !== "en" && !(sinTilde(letra) === "r" && tieneErreSuave(palabra)) && haySonido(sonidoDeLetra(letra)) ? sonidoDeLetra(letra) : `nombre-${sinTilde(letra) === "ñ" ? "enye" : sinTilde(letra)}`;
-/** Una sílaba de una letra suena como su vocal, si no tiene sonido propio. */
-export const sonidoDeSilaba = (silaba: string): SonidoId => {
-  const suya: SonidoId = `silaba-${sinTilde(silaba)}`;
-  return silaba.length > 1 || haySonido(suya) ? suya : sonidoDeLetra(silaba);
-};
-
-/** Si un texto se puede leer con las letras de ese libro y de los anteriores; las que van juntas (RR, QU) cuentan como otra letra. */
-export function seLee({ id, idioma }: Libro, texto: string) {
-  const hasta = LIBROS[idioma].findIndex((libro) => libro.id === id) + 1;
-  const sabidas = new Set(LIBROS[idioma].slice(0, hasta).flatMap(({ letras }) => letras));
-  const trozos = texto.toLowerCase().match(new RegExp(`${LETRAS_JUNTAS[idioma].source}|\\p{L}`, "gu")) ?? [];
-  return trozos.every((trozo) => sabidas.has(sinTilde(trozo)));
-}
-
-/** Una palabra despacio, por sílabas; si no se puede partir, letra a letra (`deletreada`) o entera. */
-export function despacio(palabra: PalabraId, deletreada = false): SonidoId[] {
-  const silabas = silabasDe(palabra).map(sonidoDeSilaba);
-  if (silabas.length > 1 && silabas.every(haySonido)) return silabas;
-  const letras = letrasDe(palabra).map((letra) => sonidoAlDeletrear(letra, palabra));
-  return deletreada && letras.every(haySonido) ? letras : [sonidoDePalabra(palabra)];
-}
-
-/** Despacio y luego entera. */
-export const despacioYEntera = (palabra: PalabraId): SonidoId[] => [...new Set([...despacio(palabra), sonidoDePalabra(palabra)])];
+/** Las letras de un libro y de los anteriores. */
+export const letrasHasta = ({ id, idioma }: Libro): readonly string[] => LIBROS[idioma].slice(0, LIBROS[idioma].findIndex((libro) => libro.id === id) + 1).flatMap(({ letras }) => letras);
 
 /** Lo guardado de cada juego acabado, en el campo opcional `letras` del progreso. En castellano, sin idioma delante. */
 export const marcaDe = ({ id, idioma }: Libro, juego: JuegoId) => `${idioma === "es" ? "" : `${idioma}-`}${id}:${juego}`;

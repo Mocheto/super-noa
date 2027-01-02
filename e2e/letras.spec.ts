@@ -109,9 +109,10 @@ test("los libros en catalán: juegos nuevos, su voz y sus estrellas aparte", asy
   await expect(boton(page, "Llibre BOSC: 3 de 10 jocs fets")).toBeVisible();
   await boton(page, "Castellano").click();
   await expect(boton(page, "Libro BOSQUE: 0 de 10 juegos hechos")).toBeVisible();
-  // El idioma elegido se recuerda.
-  await boton(page, "English").click();
-  await boton(page, "BACK").click();
+  // El inglés, hecho pero escondido. El idioma elegido se recuerda.
+  await expect(boton(page, "English")).toHaveCount(0);
+  await boton(page, "Català").click();
+  await boton(page, "TORNA").click();
   await boton(page, "LETRAS").click();
-  await expect(boton(page, "FOREST book: 0 of 10 games done")).toBeVisible();
+  await expect(boton(page, "Llibre BOSC: 3 de 10 jocs fets")).toBeVisible();
 });

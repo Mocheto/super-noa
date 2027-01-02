@@ -2,7 +2,7 @@ import "../textos/zonas/adultos.sonidos";
 import "../textos/zonas/letras";
 import { useEffect, useRef, useState } from "react";
 import { gruposDeSonidos, sonidosDe, todosLosSonidos, type GrupoDeSonidos, type SonidoId } from "../game/letras/sonidos";
-import { IDIOMAS, ponerIdiomaDeLetras, type Idioma } from "../textos/zonas/letras";
+import { IDIOMAS_A_LA_VISTA, ponerIdiomaDeLetras, type Idioma } from "../textos/zonas/letras";
 import { alCambiarLasVoces, callar, decir, haySintesis, leerEnVozAlta, sonarAudio, vozDeLaTableta } from "../game/letras/voz";
 import { t, tClave, type ClaveTexto } from "../textos";
 import { claveNotas, contarNotas, leerNotas, TAMANO_MAXIMO, type Nota, type Notas } from "./notas";
@@ -23,7 +23,7 @@ const comoTexto = (audio: Blob) => new Promise<string>((resolver, fallar) => {
 export function PaginaSonidos() {
   const [idioma, setIdioma] = useState<Idioma>(() => {
     const pedido = new URLSearchParams(window.location.search).get("idioma");
-    const inicial = IDIOMAS.find((uno) => uno === pedido) ?? "es";
+    const inicial = IDIOMAS_A_LA_VISTA.find((uno) => uno === pedido) ?? "es";
     ponerIdiomaDeLetras(inicial);
     return inicial;
   });
@@ -156,7 +156,7 @@ function SonidosEn({ idioma, onIdioma }: { idioma: Idioma; onIdioma: (nuevo: Idi
     <h1>{t("adultos.sonidos.titulo")}</h1>
     <p>{t("adultos.sonidos.explicacion")}</p>
     <div className="sonidos-idiomas" role="group" aria-label={t("adultos.sonidos.idioma")}>
-      {IDIOMAS.map((uno) => <button key={uno} type="button" disabled={grabando !== null} aria-pressed={uno === idioma} onClick={() => onIdioma(uno)}>{t(`adultos.sonidos.idiomas.${uno}`)}</button>)}
+      {IDIOMAS_A_LA_VISTA.map((uno) => <button key={uno} type="button" disabled={grabando !== null} aria-pressed={uno === idioma} onClick={() => onIdioma(uno)}>{t(`adultos.sonidos.idiomas.${uno}`)}</button>)}
     </div>
     <p className="sonidos-voz">{!haySintesis() ? t("adultos.sonidos.sinSintesis") : voz ? t("adultos.sonidos.voz", { nombre: voz.name, idioma: voz.lang }) : t("adultos.sonidos.sinVoz", { idioma: t(`adultos.sonidos.idiomas.${idioma}`) })}</p>
     <p className="sonidos-avance">{t("adultos.sonidos.avance", contarNotas(notas, idioma))}</p>

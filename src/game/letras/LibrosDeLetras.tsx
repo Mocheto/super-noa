@@ -2,7 +2,7 @@ import "../../textos/zonas/letras";
 import { useEffect, useState, useSyncExternalStore, type CSSProperties } from "react";
 import { t, tClave } from "../../textos/index.ts";
 import { Boton, Pictograma, Texto } from "../../textos/Texto";
-import { IDIOMAS, idiomaDeLetras, ponerIdiomaDeLetras, type Idioma } from "../../textos/zonas/letras";
+import { IDIOMAS_A_LA_VISTA, idiomaDeLetras, ponerIdiomaDeLetras, type Idioma } from "../../textos/zonas/letras";
 import { Ventana } from "../interfaz/Ventana";
 import type { SoundKind } from "../partida/GameCanvas";
 import { readStorage, writeStorage } from "../progreso/storage";
@@ -27,7 +27,7 @@ const CLAVE_IDIOMA = "super-noa-letras-idioma";
 export function LibrosDeLetras({ hechos, muted, playSound, onHecho, onVolver }: Props) {
   const [idioma, setIdioma] = useState<Idioma>(() => {
     const guardado = readStorage(CLAVE_IDIOMA);
-    ponerIdiomaDeLetras(IDIOMAS.find((uno) => uno === guardado) ?? "es");
+    ponerIdiomaDeLetras(IDIOMAS_A_LA_VISTA.find((uno) => uno === guardado) ?? "es");
     return idiomaDeLetras();
   });
   const sinVoz = useSyncExternalStore(alCambiarLasVoces, faltaVoz);
@@ -95,7 +95,7 @@ export function LibrosDeLetras({ hechos, muted, playSound, onHecho, onVolver }: 
   return <section lang={idioma} className="letras" aria-label={t("letras.libros.titulo.oculto")}>
     <h2 className="letras-cartel texto-noa titulo"><Texto clave="letras.libros.titulo.rotulo" /></h2>
     <div className="letras-idiomas" role="group" aria-label={t("letras.idiomas.elige.oculto")}>
-      {IDIOMAS.map((uno) => <button key={uno} type="button" lang={uno} className="letras-idioma texto-noa" aria-pressed={uno === idioma} onClick={() => cambiarIdioma(uno)}>{t(`letras.idiomas.${uno}`)}</button>)}
+      {IDIOMAS_A_LA_VISTA.map((uno) => <button key={uno} type="button" lang={uno} className="letras-idioma texto-noa" aria-pressed={uno === idioma} onClick={() => cambiarIdioma(uno)}>{t(`letras.idiomas.${uno}`)}</button>)}
     </div>
     {sinVoz && <p className="letras-sin-voz juntos">{t("letras.idiomas.sinVoz.juntos")}</p>}
     <div className="letras-balda">

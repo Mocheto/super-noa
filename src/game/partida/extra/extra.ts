@@ -6,6 +6,8 @@ import { crearBallena, type EstadoBallena } from "./ballena.ts";
 import { crearCaen, type EstadoCaen } from "./caen.ts";
 import { crearCrias, type EstadoCrias } from "./crias.ts";
 import { crearGato, type EstadoGato } from "./gato.ts";
+import { crearMiel, type EstadoMiel } from "./miel.ts";
+import { crearNoche, type EstadoNoche } from "./noche.ts";
 import { crearRatoneras, type EstadoRatoneras } from "./ratoneras.ts";
 import { crearTobogan, type EstadoTobogan } from "./tobogan.ts";
 
@@ -31,7 +33,7 @@ export type ReglasExtra<E> = {
   lanzada?: () => boolean;
   reaparece?: (player: Player) => void;
 };
-export type EstadoExtra = EstadoCaen | EstadoGato | EstadoRatoneras | EstadoTobogan | EstadoCrias | EstadoBallena;
+export type EstadoExtra = EstadoCaen | EstadoGato | EstadoRatoneras | EstadoTobogan | EstadoCrias | EstadoBallena | EstadoMiel | EstadoNoche;
 
 export function crearExtra(level: Level, config: ExtraDeIsla, quesos: Rect[], roer: EstadoRoer | null): ReglasExtra<EstadoExtra> {
   if (config.tipo === "caen") return crearCaen(config, quesos, roer!, level.platforms);
@@ -39,5 +41,7 @@ export function crearExtra(level: Level, config: ExtraDeIsla, quesos: Rect[], ro
   if (config.tipo === "ratoneras") return crearRatoneras(config);
   if (config.tipo === "tobogan") return crearTobogan(config);
   if (config.tipo === "crias") return crearCrias(config, level.isla?.mar?.y);
+  if (config.tipo === "miel") return crearMiel(config, level.start);
+  if (config.tipo === "noche") return crearNoche(config, level.start);
   return crearBallena(config, level.isla!.mar!.y);
 }

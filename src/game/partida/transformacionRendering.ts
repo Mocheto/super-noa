@@ -112,8 +112,17 @@ export function drawNoaTransformada(
     c.fillRect(x, player.y, player.width, player.height);
     return;
   }
-  c.translate(x + player.width / 2, Math.round(player.y + player.height));
-  c.scale(player.facing, 1);
+  if (player.trepa) {
+    // Con los pies en la miel: de lado en la pared y boca abajo en el techo.
+    const techo = player.trepa.cara === "techo";
+    c.translate(x + player.width / 2, Math.round(player.y + player.height / 2));
+    c.rotate(techo ? Math.PI : player.facing * -Math.PI / 2);
+    c.translate(0, techo ? player.height / 2 : player.width / 2);
+    c.scale(techo ? -player.facing : player.facing, 1);
+  } else {
+    c.translate(x + player.width / 2, Math.round(player.y + player.height));
+    c.scale(player.facing, 1);
+  }
   if (player.giro) c.rotate(player.giro);
   pintarForma(c, laminas.forma, player.forma, poseDe(player, paso, t, platforms));
   if (polen) { c.translate(32, -36); c.scale(.7, .7); pintarPieza(c, laminas.piezas, "polen", 0, 0); }
@@ -122,6 +131,7 @@ export function drawNoaTransformada(
 function poseDe(player: Player, paso: number, t: number, platforms: readonly Platform[]): number {
   const { quieta, correr, salto, propia } = POSES_FORMA;
   if (player.tumbada || (player.forma === "dragona" && player.shootFx > 0)) return propia;
+  if (player.trepa) return player.trepa.quieta ? quieta : correr[Math.floor(player.trepa.anda / 16) % correr.length];
   // En el aire, la abeja aletea.
   if (!player.grounded) return player.forma === "abeja" && Math.floor(t * 12) % 2 ? propia : salto;
   if (Math.abs(player.vx) > 25) return correr[Math.floor(paso * 9) % correr.length];

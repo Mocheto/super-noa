@@ -359,6 +359,18 @@ export const pantallas = {
     titulo: { rotulo: "LA PRADERA", juntos: "La pradera de la miel" },
     pista: { rotulo: "PIENSA EL CAMINO", juntos: "Piensa qué flor abre el camino y de dónde sacas su polen. Al final, alguien quiere robar la miel." },
   },
+  "B-4": {
+    titulo: { rotulo: "MIEL QUE PEGA", juntos: "La miel que pega" },
+    pista: { rotulo: "TREPA POR LA MIEL", juntos: "En la miel te quedas pegada. Empuja hacia la pared para subir y salta para soltarte. También se puede ir por el techo." },
+  },
+  "B-5": {
+    titulo: { rotulo: "MEZCLA COLORES", juntos: "Mezclar colores" },
+    pista: { rotulo: "JUNTA DOS POLENES", juntos: "Lleva dos pólenes distintos al cuenco morado y saldrá un color nuevo. Cada capullo enseña encima los dos que necesita." },
+  },
+  "B-6": {
+    titulo: { rotulo: "JARDIN DE NOCHE", juntos: "El jardín de noche" },
+    pista: { rotulo: "BUSCA LUCIERNAGAS", juntos: "Las luciérnagas te siguen y te dan luz. Con bastantes, las flores de luz se encienden y sacan escalones." },
+  },
   "H-1": {
     titulo: { rotulo: "LOS AGUJEROS", juntos: "Los agujeros del hielo" },
     pista: { rotulo: "BAJA Y SAL DISPARADA", juntos: "Húndete y mantén saltar: cuanto más hondo cojas impulso, más alto sales." },

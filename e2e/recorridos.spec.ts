@@ -206,3 +206,33 @@ test("los carteles del mapa caben en su marco y el menú para adultos, en la pan
     await boton(page, nombre).click({ trial: true });
   }
 });
+
+test("el álbum se lee (letra y contraste) y sus páginas se pasan", async ({ page }, info) => {
+  await irAlMapa(page);
+  await boton(page, "Abrir álbum de pegatinas").click();
+  const ventana = page.locator(".ventana-coleccion");
+  for (const pestana of ["PEGATINAS", "JEFES", "POSTALES"]) {
+    await boton(page, pestana).click();
+    const contraste = await ventana.locator(".pestana.is-active").evaluate((nodo) => {
+      const luz = (color: string) => {
+        const [r, g, b] = (color.match(/[\d.]+/g) ?? []).slice(0, 3).map((valor) => Number(valor) / 255).map((canal) => canal <= .03928 ? canal / 12.92 : ((canal + .055) / 1.055) ** 2.4);
+        return .2126 * r + .7152 * g + .0722 * b;
+      };
+      const { color, backgroundColor } = getComputedStyle(nodo);
+      const [clara, oscura] = [luz(color), luz(backgroundColor)].sort((a, b) => b - a);
+      return (clara + .05) / (oscura + .05);
+    });
+    expect(contraste, pestana).toBeGreaterThan(4.5);
+    if (info.project.name !== "tableta") continue;
+    const pequenas = await ventana.evaluate((raiz) => [...raiz.querySelectorAll<HTMLElement>("*")]
+      .filter((nodo) => nodo.getClientRects().length > 0 && [...nodo.childNodes].some((hijo) => hijo.nodeType === 3 && hijo.textContent?.trim()) && parseFloat(getComputedStyle(nodo).fontSize) < 14)
+      .map((nodo) => `${nodo.className || nodo.tagName}: ${nodo.textContent}`));
+    expect(pequenas, pestana).toEqual([]);
+  }
+  await boton(page, "PEGATINAS").click();
+  const visible = page.locator(".album-pagina:not([inert])");
+  const primera = await visible.getAttribute("aria-label");
+  await boton(page, "Página siguiente").click();
+  await expect(visible).not.toHaveAttribute("aria-label", primera ?? "");
+  await expect(visible.locator(".sticker-card")).not.toHaveCount(0);
+});

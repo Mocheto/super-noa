@@ -505,10 +505,12 @@
 .ventana-coleccion .collection-tabs button { flex: 0 1 auto; padding-inline: 2px; white-space: nowrap; }
 .ventana-coleccion .pestana { display: inline-flex; align-items: center; gap: 8px; min-height: 56px; padding: 0 10px; border: 4px solid var(--ciruela); border-radius: 8px 8px 0 0; color: var(--ciruela); background: #e8dccb; font-size: var(--rotulo); cursor: pointer; }
 .ventana-coleccion .pestana .pictograma { margin: 0; }
-.ventana-coleccion .pestana.is-active { background: var(--dorado); }
+.ventana-coleccion .pestana.is-active { color: var(--ciruela); background: var(--dorado); }
 .ventana-coleccion > .juntos { color: #6b4a7a; text-align: center; }
 .ventana-coleccion .sticker-card, .ventana-coleccion .boss-friend-card { border: 4px solid var(--ciruela); border-radius: 8px; background: #fff; color: var(--ciruela); }
 .ventana-coleccion .album-progress { text-align: center; }
+/* Ninguna letra del álbum baja de 14 px (issue 843). */
+.ventana-coleccion .juntos, .ventana-coleccion small, .ventana-coleccion .boss-friend-world, .ventana-coleccion .memory-content > span, .ventana-coleccion .memory-content em, .ventana-coleccion .boton-pequeno { font-size: 14px; }
 .boton-pequeno { --boton-alto: 44px; font-size: var(--rotulo-pequeno); padding: 0 12px; }
 .coleccion-seguir { display: flex; margin: 16px auto 0; }
 @media (orientation: landscape) and (max-height: 540px), (max-width: 700px) {
@@ -685,15 +687,17 @@
   display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin: 0; max-width: none; pointer-events: none;
 }
 .map-screen .map-actions { display: flex; flex-wrap: wrap; gap: 6px; width: auto; pointer-events: auto; }
+.map-screen .map-actions:last-child { flex: none; flex-wrap: nowrap; }
 .map-screen .apple-total, .map-screen .album-button { padding: 8px 10px; font-family: var(--letra-noa); font-size: var(--rotulo-pequeno); background: rgba(37, 24, 63, .85); }
 .map-screen .icon-button { min-width: 48px; min-height: 48px; }
-.map-screen .map-actions:last-child { flex: none; flex-wrap: nowrap; }
 .map-screen .map-layout { max-width: none; margin: 0; }
 .map-screen .map-scroll { height: 100dvh; border: 0; box-shadow: none; }
 .map-screen .map-layout.is-lista { padding: 72px 12px 24px; }
+/* El menú para adultos: un solo cuadro bajo su botón, por encima de los de Noa y con desplazamiento propio si no cabe. */
 .map-adultos {
-  position: absolute; z-index: 9; top: calc(max(8px, env(safe-area-inset-top, 0px)) + 230px); right: 8px; display: grid; gap: 8px; max-width: min(320px, calc(100vw - 16px));
-  padding: 12px; border: 3px solid #ead4f4; background: rgba(37, 24, 63, .95);
+  position: absolute; z-index: 11; top: calc(max(8px, env(safe-area-inset-top, 0px)) + 58px); right: max(8px, env(safe-area-inset-right, 0px));
+  display: grid; gap: 10px; width: min(340px, calc(100vw - 16px)); max-height: calc(100dvh - 74px - env(safe-area-inset-bottom, 0px)); overflow-y: auto; overscroll-behavior: contain;
+  padding: 12px; border: 3px solid #ead4f4; background: rgba(37, 24, 63, .97);
 }
 .map-layout.is-lista .map-adultos { position: static; width: auto; max-height: none; margin-bottom: 12px; }
 .map-adultos .map-intro { margin: 0; color: #efdcf8; font-family: var(--letra-adultos); font-size: .9rem; }
@@ -742,14 +746,14 @@
 .map-node.is-locked { opacity: .7; filter: saturate(.4); }
 .map-node.is-locked .map-node-name { display: none; }
 .map-node { font-family: var(--letra-noa); font-size: 12px; }
-/* Noa, encima de su marcador sin taparle el nombre. */
-.map-noa { transform: translate(-50%, calc(-100% - clamp(30px, 3vw, 44px))); }
-@media (prefers-reduced-motion: reduce) { .map-node.is-next { animation: none; } }
-.reduce-motion .map-node.is-next { animation: none; }
 /* El avance, en puntos debajo del nombre (como en las islas): así el cartel crece con lo que lleva dentro. */
 .map-node-badge { font-size: 12px; }
 .map-node-texto { display: grid; gap: 5px; justify-items: center; }
 .map-node-count { color: #ffe89b; font-size: 12px; line-height: 1; letter-spacing: 1px; }
+/* Noa, encima de su marcador sin taparle el nombre. */
+.map-noa { transform: translate(-50%, calc(-100% - clamp(30px, 3vw, 44px))); }
+@media (prefers-reduced-motion: reduce) { .map-node.is-next { animation: none; } }
+.reduce-motion .map-node.is-next { animation: none; }
 
 /* Minijuegos y duelos con la misma ventana, letra y paleta (issue 334; guía de estilo visual). */
 /* Duelos de guardián: Press Start 2P para Noa (la del sistema solo en lo de adultos), y tarjetas y botones crema con

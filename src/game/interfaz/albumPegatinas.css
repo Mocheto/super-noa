@@ -1,0 +1,77 @@
+/* El álbum de pegatinas (issue 844): la ventana llena la pantalla y cada mundo es una página que se pasa con el dedo. */
+.ventana-coleccion.con-paginas { display: flex; flex-direction: column; height: calc(100dvh - 40px); max-height: none; overflow: hidden; }
+.album-paginas { position: relative; flex: 1; min-height: 0; }
+.album-tira { display: flex; height: 100%; overflow: auto hidden; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior: contain; }
+.album-tira::-webkit-scrollbar { display: none; }
+.album-pagina { flex: 0 0 100%; display: grid; align-content: start; gap: 18px; padding: 4px 4px 12px; overflow: hidden auto; scroll-snap-align: center; scroll-snap-stop: always; }
+.album-pagina header { position: relative; height: clamp(120px, 26vh, 330px); overflow: hidden; border: 4px solid var(--ciruela); border-radius: 10px; background: linear-gradient(#8fd8ff, #1487b8); }
+.album-pagina header img { display: block; width: 100%; height: 100%; object-fit: cover; image-rendering: pixelated; }
+.album-isla { display: block; height: 100%; aspect-ratio: 1; margin: auto; background-size: 400% 100%; background-repeat: no-repeat; }
+.album-pagina h3 { position: absolute; left: 50%; bottom: 12px; display: flex; gap: 16px; margin: 0; padding: 10px 16px; translate: -50% 0; white-space: nowrap; font-size: var(--rotulo); font-weight: 400; color: var(--ciruela); background: var(--crema); border: 4px solid var(--ciruela); border-radius: 10px; }
+.album-pagina.is-cerrada header > :first-child { filter: brightness(.35) grayscale(.6); }
+.con-paginas .sticker-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin: 0; }
+.con-paginas .sticker-card { align-content: start; justify-items: center; gap: 12px; min-height: 0; padding: 16px 8px; }
+.con-paginas .sticker-card.is-locked { filter: none; background: #efe6dc; }
+.con-paginas .sticker-sprite { width: min(100%, 180px); height: auto; aspect-ratio: 1; }
+/* La que falta, en silueta: se ve qué se busca sin enseñarla. */
+.con-paginas .is-locked .sticker-sprite { filter: brightness(0); opacity: .38; }
+.con-paginas .sticker-card strong { font-size: 16px; line-height: 1.3; text-align: center; }
+.con-paginas .level-hint-toggle { justify-self: center; min-height: 56px; padding: 6px 12px; border: 4px solid var(--ciruela); border-radius: 8px; color: var(--ciruela); background: var(--crema); font-family: var(--letra-noa); font-size: 16px; }
+.con-paginas .album-sticker-hint { color: var(--ciruela); font-size: 16px; line-height: 1.4; text-align: center; }
+.album-cerrada { font-size: 24px; }
+.album-pasa { --control: 72px; position: absolute; z-index: 2; top: clamp(60px, 13vh, 165px); translate: 0 -50%; }
+.album-pasa:active { transform: none; }
+.album-pasa.es-antes { left: 10px; }
+.album-pasa.es-antes > * { scale: -1 1; }
+.album-pasa.es-despues { right: 10px; }
+.album-pasa:disabled { visibility: hidden; }
+.album-indice { display: grid; grid-template-columns: repeat(11, minmax(0, 1fr)); gap: 6px; padding-top: 10px; }
+.album-indice button { min-height: 52px; padding: 0; border: 3px solid var(--ciruela); border-radius: 8px; color: var(--ciruela); background: #e8dccb; font-size: 14px; cursor: pointer; }
+.album-indice button.is-llena { background: #cfe9c5; }
+.album-indice button[aria-current] { background: var(--dorado); outline: 3px solid var(--ciruela); }
+.con-paginas .album-progress { display: flex; justify-content: center; gap: 28px; margin: 12px 0 0; font-family: var(--letra-noa); font-size: 16px; }
+.con-paginas .coleccion-seguir { flex: none; }
+@media (max-width: 700px) {
+  .album-pagina header { height: 130px; }
+  .album-pasa { top: 69px; }
+  .con-paginas .sticker-grid { gap: 6px; }
+  .con-paginas .sticker-card { padding: 10px 3px; }
+  .con-paginas .sticker-card strong, .con-paginas .level-hint-toggle { font-size: 14px; }
+  .con-paginas .sticker-card > span { width: 100%; height: auto; font-size: 24px; }
+  .con-paginas .level-hint-toggle { min-height: 48px; padding: 4px; border-width: 3px; }
+  .con-paginas .album-sticker-hint { font-size: 14px; }
+  .album-pasa { --control: 52px; }
+  .album-indice { grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 4px; }
+  .album-indice button { min-height: 32px; border-width: 2px; }
+  .con-paginas .album-progress { font-size: 14px; }
+}
+/* Apaisada: el mundo a la izquierda y sus pegatinas a la derecha; el índice, en una fila. */
+@media (orientation: landscape) {
+  .con-paginas .coleccion-seguir { display: none; }
+  .album-pagina { grid-template-columns: 30% minmax(0, 1fr); padding-inline: 84px; }
+  .album-pagina header { height: min(36vh, 330px); }
+  .album-pagina h3 { flex-direction: column; align-items: center; gap: 8px; }
+  .album-pasa { top: min(18vh, 165px); }
+  .album-pasa.es-antes { left: 0; }
+  .album-pasa.es-despues { right: 0; }
+  .album-indice { grid-template-columns: repeat(22, minmax(0, 1fr)); gap: 4px; }
+}
+/* Móvil apaisado: sin índice ni cinta (las pestañas ya dicen dónde se está). */
+@media (orientation: landscape) and (max-height: 540px) {
+  .ventana-coleccion.con-paginas { height: calc(100dvh - 40px); max-height: none; }
+  .con-paginas .ventana-cinta { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .ventana-coleccion.con-paginas .collection-tabs { margin: 8px 0 6px; }
+  .con-paginas .pestana { min-height: 48px; }
+  .con-paginas > .juntos, .album-indice { display: none; }
+  .album-pagina { gap: 10px; padding: 0 64px 4px; }
+  .album-pagina header { height: 150px; }
+  .album-pagina h3 { bottom: 6px; gap: 4px; padding: 6px 8px; font-size: 14px; border-width: 3px; }
+  .con-paginas .sticker-grid { gap: 8px; }
+  .con-paginas .sticker-card { gap: 6px; padding: 6px; }
+  .con-paginas .sticker-sprite { width: 76px; }
+  .con-paginas .sticker-card strong, .con-paginas .level-hint-toggle { font-size: 14px; }
+  .con-paginas .level-hint-toggle { min-height: 48px; padding: 4px 8px; }
+  .con-paginas .level-hint-toggle .pictograma { display: none; }
+  .album-pasa { --control: 52px; top: 75px; }
+  .con-paginas .album-progress { margin: 4px 0 6px; font-size: 14px; }
+}

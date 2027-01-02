@@ -11,7 +11,8 @@ import { CaminoDelLibro } from "./CaminoDelLibro";
 import { sonidoDeLetra } from "./catalogo";
 import { Dibujo } from "./Dibujo";
 import { JuegoDeLetras } from "./JuegoDeLetras";
-import { juegosDe, letrasHasta, LIBROS, librosPronto, marcaDe, paisajeDe, type JuegoId, type Libro } from "./libros";
+import { juegosDe, letrasHasta, LIBROS, librosPronto, marcaDe, paisajeDe, propinasDe, type JuegoId, type Libro } from "./libros";
+import { hayRepaso, partidaDe, partidaDeRepaso, type CuentasDeLetras, type Turno } from "./rondas";
 import { alCambiarLasVoces, callar, decir, faltaVoz, preparar } from "./voz";
 import "./letras.css";
 import "./libroPorDentro.css";
@@ -22,27 +23,35 @@ type Props = {
   muted: boolean;
   playSound: (kind: SoundKind) => void;
   onHecho: (marca: string) => void;
+  /** Cómo va cada letra, para el repaso. */
+  sabidas?: CuentasDeLetras;
+  onLetra: (clave: string, aLaPrimera: boolean) => void;
   onVolver: () => void;
 };
 
-/** «¿Por cuál empieza?» lleva una letra. */
-const DIBUJO_DE_JUEGO: Readonly<Record<Exclude<JuegoId, "inicial">, string>> = { conoce: "gafas", trazar: "lapiz", suena: "oreja", empieza: "lupa", juntar: "puzle", lee: "libro", perdido: "fantasma", rimas: "rana", parejas: "cartas", corral: "bloques", cuento: "pergamino" };
+/** Los que no están aquí llevan unas letras, que están en sus textos. */
+const DIBUJO_DE_JUEGO: Readonly<Partial<Record<JuegoId, string>>> = { conoce: "gafas", trazar: "lapiz", suena: "oreja", empieza: "lupa", juntar: "puzle", lee: "libro", perdido: "fantasma", rimas: "rana", parejas: "cartas", corral: "bloques", cuento: "pergamino" };
+const conLetras = (juego: JuegoId) => juego === "inicial" || juego === "silabas" || juego === "escribe" || juego === "minusculas" || juego === "cuentito" ? t(`letras.juegos.${juego}.dibujo`) : "";
 
 /** El color del libro y su paisaje detrás. */
 const ambiente = (libro: Libro) => ({ className: "letras con-paisaje", style: { "--libro": libro.color, "--paisaje": cssAssetUrl(paisajeDe(libro.paisaje)) } as CSSProperties });
 
+const SIN_LETRAS: CuentasDeLetras = {};
+
 /** La balda de los libros de letras; dentro de cada uno, sus juegos, en el orden que Noa quiera. */
-export function LibrosDeLetras({ hechos, muted, playSound, onHecho, onVolver }: Props) {
+export function LibrosDeLetras({ hechos, sabidas = SIN_LETRAS, muted, playSound, onHecho, onLetra, onVolver }: Props) {
   const idioma = useIdioma();
   const sinVoz = useSyncExternalStore(alCambiarLasVoces, faltaVoz);
   const [libro, setLibro] = useState<Libro | null>(null);
   const [juego, setJuego] = useState<JuegoId | null>(null);
-  /** Cada partida nueva baraja otra vez. */
+  /** Las rondas de lo que se está jugando. */
+  const [partida, setPartida] = useState<readonly Turno[] | null>(null);
+  /** Cada partida, desde el principio. */
   const [vuelta, setVuelta] = useState(0);
-  const [acabado, setAcabado] = useState<"juego" | "libro" | null>(null);
+  const [acabado, setAcabado] = useState<"juego" | "libro" | "repaso" | null>(null);
   useEffect(() => callar, []);
   // En silencio no guía la voz; dentro de un juego queda el altavoz.
-  const enLaBalda = !libro;
+  const enLaBalda = !libro && !partida;
   useEffect(() => {
     if (muted || !enLaBalda) return;
     const espera = window.setTimeout(() => void decir("guia-balda"), 350);
@@ -54,8 +63,11 @@ export function LibrosDeLetras({ hechos, muted, playSound, onHecho, onVolver }: 
     preparar(letrasHasta(este).map(sonidoDeLetra));
   };
   const hecho = (en: Libro, cual: JuegoId) => hechos.includes(marcaDe(en, cual));
+  const estaEntero = (en: Libro) => juegosDe(en).every((cual) => hecho(en, cual));
+  /** Los juegos que se ven: los de propina, con el libro entero. */
+  const losDe = (en: Libro) => [...juegosDe(en), ...(estaEntero(en) ? propinasDe(en) : [])];
   /** El primero sin su estrella. */
-  const leToca = libro ? juegosDe(libro).find((cual) => !hecho(libro, cual)) : undefined;
+  const leToca = libro ? losDe(libro).find((cual) => !hecho(libro, cual)) : undefined;
   // En la página del libro, la voz dice cuál es y qué juego toca ahora.
   const recienAbierto = useRef(false);
   const enElLibro = libro && !juego ? libro.id : null;
@@ -66,27 +78,37 @@ export function LibrosDeLetras({ hechos, muted, playSound, onHecho, onVolver }: 
     if (!muted) void decir([...abierto, ...(leToca ? ["guia-ahora", `guia-juego-${leToca}`] as const : ["guia-libro"] as const)]);
   }, [enElLibro, leToca, muted]);
 
-  const jugar = (cual: JuegoId) => { setJuego(cual); setAcabado(null); setVuelta((antes) => antes + 1); };
-  const alLibro = () => { callar(); setJuego(null); setAcabado(null); };
+  const jugar = (cual: JuegoId) => { if (!libro) return; setJuego(cual); setAcabado(null); setPartida(partidaDe(libro, cual)); setVuelta((antes) => antes + 1); };
+  const repasar = () => { callar(); setAcabado(null); setPartida(partidaDeRepaso(idioma, sabidas)); setVuelta((antes) => antes + 1); };
+  const alLibro = () => { callar(); setJuego(null); setPartida(null); setAcabado(null); };
   const aLaBalda = () => { alLibro(); setLibro(null); };
   const acabar = () => {
-    if (!libro || !juego) return;
     playSound("goal");
+    if (!libro || !juego) {
+      setAcabado("repaso");
+      if (!muted) void decir("guia-repasado", 500);
+      return;
+    }
     // Con su última estrella, el libro entero.
-    const entero = !hecho(libro, juego) && juegosDe(libro).every((cual) => cual === juego || hecho(libro, cual));
+    const entero = !hecho(libro, juego) && !estaEntero(libro) && juegosDe(libro).every((cual) => cual === juego || hecho(libro, cual));
     onHecho(marcaDe(libro, juego));
     setAcabado(entero ? "libro" : "juego");
     if (!muted) void decir(entero ? "guia-entero" : "guia-premio", 500);
   };
 
-  if (libro && juego) return <section lang={idioma} {...ambiente(libro)}>
-    <JuegoDeLetras key={vuelta} libro={libro} juego={juego} muted={muted} playSound={playSound} onAcabar={acabar} onSalir={alLibro} />
+  if (partida) return <section lang={idioma} {...ambiente(libro ?? partida[0].libro)}>
+    <JuegoDeLetras key={vuelta} partida={partida} muted={muted} playSound={playSound} onLetra={onLetra} onAcabar={acabar} onSalir={alLibro} />
+    {acabado === "repaso" && <Ventana id="letras-repasado" titulo="letras.partida.repasado.rotulo" celebracion esperaMs={500} onClose={alLibro}
+      botones={<><Boton clave="letras.partida.repite.rotulo" onClick={repasar} /><Boton tipo="seguir" clave="letras.partida.sigue.rotulo" data-gamepad-default onClick={alLibro} /></>}>
+      <p className="letras-premio" aria-hidden="true"><span><Dibujo nombre="gato" /></span><span><Dibujo nombre="noa" /></span></p>
+      <p className="juntos">{t("letras.partida.repasado.juntos")}</p>
+    </Ventana>}
     {acabado === "juego" && <Ventana id="letras-bien" titulo="letras.partida.bien.rotulo" celebracion esperaMs={500} onClose={alLibro}
-      botones={<><Boton clave="letras.partida.repite.rotulo" onClick={() => jugar(juego)} /><Boton tipo="seguir" clave="letras.partida.sigue.rotulo" data-gamepad-default onClick={alLibro} /></>}>
+      botones={<><Boton clave="letras.partida.repite.rotulo" onClick={() => juego && jugar(juego)} /><Boton tipo="seguir" clave="letras.partida.sigue.rotulo" data-gamepad-default onClick={alLibro} /></>}>
       <p className="letras-premio" aria-hidden="true"><span><Dibujo nombre="gato" /></span><span><Pictograma nombre="estrella" /></span><span><Dibujo nombre="gato" /></span></p>
       <p className="juntos">{t("letras.partida.bien.juntos")}</p>
     </Ventana>}
-    {acabado === "libro" && <Ventana id="letras-entero" titulo="letras.partida.entero.rotulo" celebracion esperaMs={500} onClose={aLaBalda}
+    {acabado === "libro" && libro && <Ventana id="letras-entero" titulo="letras.partida.entero.rotulo" celebracion esperaMs={500} onClose={aLaBalda}
       botones={<Boton tipo="seguir" clave="letras.partida.sigue.rotulo" data-gamepad-default onClick={aLaBalda} />}>
       <p className="letras-premio es-entero" aria-hidden="true"><span><Dibujo nombre={libro.amigo} /></span><span><Dibujo nombre="noa" /></span></p>
       <p className="juntos">{t("letras.partida.entero.juntos")}</p>
@@ -94,11 +116,11 @@ export function LibrosDeLetras({ hechos, muted, playSound, onHecho, onVolver }: 
   </section>;
 
   if (libro) {
-    const juegos = juegosDe(libro);
+    const juegos = losDe(libro);
     const siguiente = leToca ?? juegos[0];
     return <section lang={idioma} {...ambiente(libro)}>
       <h2 className="letras-cartel texto-noa titulo"><span aria-hidden="true"><Dibujo nombre={libro.tapa} /></span><Texto clave={`letras.libros.${libro.id}.rotulo`} /></h2>
-      <CaminoDelLibro libro={libro} siguiente={siguiente} hecho={(cual) => hecho(libro, cual)} dibujoDe={(cual) => cual === "inicial" ? "" : DIBUJO_DE_JUEGO[cual]} onJugar={jugar} />
+      <CaminoDelLibro juegos={juegos} siguiente={siguiente} hecho={(cual) => hecho(libro, cual)} dibujoDe={(cual) => DIBUJO_DE_JUEGO[cual] ?? conLetras(cual)} onJugar={jugar} />
       <Boton className="letras-vuelve" clave="letras.libros.vuelve.rotulo" data-gamepad-back onClick={() => { callar(); setLibro(null); }} />
     </section>;
   }
@@ -129,6 +151,9 @@ export function LibrosDeLetras({ hechos, muted, playSound, onHecho, onVolver }: 
         <span className="letras-tapa-dibujo" aria-hidden="true"><Dibujo nombre={tapa} /></span><Texto clave={`letras.libros.${id}.rotulo`} /><Pictograma nombre="cerrado" />
       </div>)}
     </div>
-    <Boton className="letras-vuelve" clave="letras.libros.vuelve.rotulo" data-gamepad-back onClick={onVolver} />
+    <div className="letras-pie">
+      <Boton className="letras-vuelve" clave="letras.libros.vuelve.rotulo" data-gamepad-back onClick={onVolver} />
+      {hayRepaso(idioma, sabidas) && <Boton className="letras-vuelve" clave="letras.libros.repasa.rotulo" onClick={repasar} />}
+    </div>
   </section>;
 }

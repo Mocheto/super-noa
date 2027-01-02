@@ -12,7 +12,7 @@ import { alSonar, sonandoAhora } from "./voz";
 type Props = {
   letra: string;
   /** La que sale al acabarla bien. */
-  palabra: PalabraId;
+  palabra?: PalabraId;
   /** Con la letra debajo; sin ella, de memoria. */
   guia: boolean;
   /** La letra por cómo suena, y lo que dice la voz en cada trazo. */
@@ -23,6 +23,7 @@ type Props = {
   onTrazo: (frase: SonidoId | null) => void;
   playSound: (kind: SoundKind) => void;
   onBien: () => void;
+  onFallo?: () => void;
 };
 
 /** Lo que se espera con el dedo levantado antes de decir que falta algo: puede ir a por el trazo siguiente. */
@@ -33,7 +34,7 @@ const linea = (puntos: readonly Punto[]) => puntos.map(([x, y]) => `${x.toFixed(
 
 /** Dibujar una letra, trazo a trazo: la voz dice el que toca y se enseña encima. El orden ayuda, no obliga.
  *  Se hace con el dedo a mano alzada, encima de la clara o de memoria, y saber si ha quedado bien. */
-export function TrazarLetra({ letra, palabra, guia, voz, frases, decirAlgo, onTrazo, playSound, onBien }: Props) {
+export function TrazarLetra({ letra, palabra, guia, voz, frases, decirAlgo, onTrazo, playSound, onBien, onFallo }: Props) {
   const { dibujoDe, letrasDe } = useCatalogo();
   const [trazos] = useState(() => trazosDe(letra));
   const [tinta, setTinta] = useState<readonly Punto[][]>([]);
@@ -111,6 +112,7 @@ export function TrazarLetra({ letra, palabra, guia, voz, frases, decirAlgo, onTr
         return;
       }
       setFallos((antes) => antes + 1);
+      onFallo?.();
       // Si el fallo es solo el último trazo, lo demás no se repite.
       const sin = tintaRef.current.slice(0, -1);
       vale.current = seVe && juzgarLetra(trazos, sin).como === "falta" ? sin : [];
@@ -121,7 +123,7 @@ export function TrazarLetra({ letra, palabra, guia, voz, frases, decirAlgo, onTr
   };
 
   const ensena = seVe && juicio.como !== "bien" && leToca >= 0;
-  const [primera, ...resto] = letrasDe(palabra);
+  const [primera, ...resto] = palabra ? letrasDe(palabra) : [];
 
   return <div className={`letras-lienzo${guia ? "" : " de-memoria"}`}>
     {/* De memoria, en pequeño y aparte: qué letra es, sin poder repasarla. */}
@@ -136,7 +138,7 @@ export function TrazarLetra({ letra, palabra, guia, voz, frases, decirAlgo, onTr
       {ensena && !pintando && <circle className="letras-punto" cx={trazos[leToca][0][0]} cy={trazos[leToca][0][1]} r={6} />}
       <g className="letras-pintado">{tinta.map((puntos, n) => <polyline key={n} className="letras-tinta" points={linea(puntos)} />)}</g>
     </svg>
-    {juicio.como === "bien" && <p className="letras-viva texto-noa" aria-hidden="true"><Dibujo nombre={dibujoDe(palabra)} /><span><b>{primera}</b>{resto.join("")}</span></p>}
+    {juicio.como === "bien" && palabra && <p className="letras-viva texto-noa" aria-hidden="true"><Dibujo nombre={dibujoDe(palabra)} /><span><b>{primera}</b>{resto.join("")}</span></p>}
     <BotonControl className="letras-borrar" pictograma="otra-vez" etiqueta="letras.partida.borrar.oculto" disabled={tinta.length === 0} onClick={borrar} />
   </div>;
 }

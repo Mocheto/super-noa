@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { IDIOMAS } from "../../textos/zonas/letras.ts";
 import { catalogoDe } from "./catalogo.ts";
-import { juegosDe, LIBROS } from "./libros.ts";
+import { juegosDe, LIBROS, propinasDe } from "./libros.ts";
 import { ayudaDe, ayudasDe, girarCarta, guiaDe, loQueSuena, MESA_TAPADA, seDiceLaGuia, SIN_PONER, tocarOpcion, tocarTrozo, trozoQueToca } from "./reglas.ts";
 import { rondasDe, type Ronda } from "./rondas.ts";
 import { todosLosSonidos } from "./sonidos.ts";
@@ -35,6 +35,8 @@ test("la ayuda repite, da una pista y, a la tercera, brilla la buena", () => {
   assert.ok(!ayudaDe(suena, "guia-suena", 2, null, es).brilla);
   assert.deepEqual(ayudaDe(suena, "guia-suena", 3, null, es), { dice: ["guia-brilla"], brilla: true });
   assert.deepEqual(ayudaDe({ tipo: "trazar", letra: "l", guia: true, voz: "sonido-l" }, "guia-trazar", 1, "guia-trazo-baja", es), { dice: ["guia-punto", "guia-trazo-baja"] });
+  const silaba: Elegir = { tipo: "elegir", muestra: {}, opciones: [{ silaba: "ma" }, { silaba: "me" }], buena: 0, voz: "silaba-ma", alAcertar: ["silaba-ma"] };
+  assert.deepEqual(ayudaDe(silaba, "guia-silabas", 2, null, es).dice, ["sonido-m", "vocal-a", "silaba-ma"]);
 });
 
 test("juntar: solo entra el trozo que toca, también si hay dos iguales, y al último se acaba", () => {
@@ -66,12 +68,17 @@ test("parejas: las que no van se tapan, las que van se quedan y con la última s
   assert.deepEqual(girarCarta(ronda, { giradas: [1], halladas: [2, 0] }, 3, es)!.bien, ["vocal-u", "palabra-uva"]);
 });
 
+test("parejas de grande y pequeña: la letra se dice una vez", () => {
+  const ronda: Extract<Ronda, { tipo: "parejas" }> = { tipo: "parejas", cartas: [{ letra: "a", minuscula: true }, { letra: "e" }, { letra: "a" }, { letra: "e", minuscula: true }] };
+  assert.deepEqual(girarCarta(ronda, { giradas: [0], halladas: [] }, 2, es)!.dice, ["vocal-a"]);
+});
+
 test("todo lo que se dice en cualquier ronda tiene su sonido en ese idioma", () => {
   for (const idioma of IDIOMAS) {
     const conocidos = new Set(todosLosSonidos(idioma)), catalogo = catalogoDe(idioma);
-    for (const libro of LIBROS[idioma]) for (const juego of juegosDe(libro)) {
+    for (const libro of LIBROS[idioma]) for (const juego of [...juegosDe(libro), ...propinasDe(libro)]) {
       const rondas = rondasDe(libro, juego);
-      assert.ok(seDiceLaGuia(juego, rondas, 0));
+      assert.ok(seDiceLaGuia([{ libro, juego, ronda: rondas[0] }], 0));
       for (const ronda of rondas) {
         const guia = guiaDe(juego, ronda);
         const dicho = [...loQueSuena(ronda, guia, null), ...Array.from({ length: ayudasDe(ronda).cuantas }, (_, n) => ayudaDe(ronda, guia, n + 1, null, catalogo).dice).flat()];

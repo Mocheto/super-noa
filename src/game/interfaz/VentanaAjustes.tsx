@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Dialog } from "./Dialog";
 import { BorrarProgreso } from "../progreso/BorrarProgreso";
 import { CopiaDelProgreso } from "../progreso/CopiaDelProgreso";
+import { LetrasQueSabe } from "../progreso/LetrasQueSabe";
 import type { Progress } from "../progreso/progress";
 import { UltimosErrores } from "./UltimosErrores";
 import { PuertaParaAdultos } from "./PuertaParaAdultos";
@@ -56,6 +57,7 @@ export function VentanaAjustes({ musicVolume, effectsVolume, reduceMotion, touch
         onChange={(event) => { if (!event.target.checked) { setPuerta(false); onTablonActivo(false); } else setPuerta(true); }} />
         <label htmlFor="tablon-activo"><strong>{t("adultos.tablon.ajuste")}</strong><small>{t("adultos.tablon.ajuste-ayuda")}</small></label></div>
       {puerta && <PuertaParaAdultos onPasa={() => { setPuerta(false); onTablonActivo(true); }} onCancelar={() => setPuerta(false)} />}
+      <LetrasQueSabe sabidas={progress.letrasSabidas} />
       <CopiaDelProgreso progress={progress} onSustituir={onSustituirProgreso} />
       <BorrarProgreso progress={progress} onBorrar={onBorrarProgreso} onRecuperar={onSustituirProgreso} />
       <UltimosErrores />

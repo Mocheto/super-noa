@@ -13,7 +13,7 @@ export function Frase({ ronda, libro, pagina, onJugada }: PropsRonda<"frase"> & 
       <div className={`letras-lamina de-${libro.id}`} style={{ "--escena": cssAssetUrl(paisajeDe(libro.escena)) } as CSSProperties} aria-hidden="true">
         {ronda.escena.split(" ").map((dibujo, n) => <span key={n} className={`letras-personaje${enEscena(dibujo).alto ? " va-alto" : ""}`} style={{ "--talla": enEscena(dibujo).talla, "--n": n } as CSSProperties}><Dibujo nombre={dibujo} /></span>)}
       </div>
-      <FraseEscrita frase={ronda.frase} />
+      <FraseEscrita frase={ronda.frase} minuscula={ronda.minuscula} />
       <span className="letras-folio texto-noa" aria-hidden="true">{pagina}</span>
     </div>
     <Boton tipo="seguir" clave="letras.partida.leida.rotulo" data-gamepad-default onClick={() => onJugada({ bien: ronda.voz ? [] : [ronda.frase] })} />

@@ -1,11 +1,11 @@
 import { useState, type CSSProperties } from "react";
-import { sonidoDePalabra } from "./catalogo";
+import { BotonControl } from "../../textos/Texto";
 import { Dibujo } from "./Dibujo";
 import { useCatalogo, useSonando, type PropsRonda } from "./piezas";
 import { FALLOS_CON_AYUDA, SIN_PONER, sonidoDelTrozo, tocarTrozo, trozoQueToca } from "./reglas";
 
 /** Poner en orden las sílabas o las letras de una palabra. */
-export function Juntar({ ronda, brilla, onJugada }: PropsRonda<"juntar">) {
+export function Juntar({ ronda, brilla, onJugada, onOir }: PropsRonda<"juntar"> & { onOir: () => void }) {
   const catalogo = useCatalogo();
   const { enOrden, trozos } = ronda;
   const sonando = useSonando()?.que;
@@ -19,8 +19,9 @@ export function Juntar({ ronda, brilla, onJugada }: PropsRonda<"juntar">) {
   };
   return <>
     <div className="letras-muestra texto-noa">
-      <span className="letras-dibujo" aria-hidden="true"><Dibujo nombre={catalogo.dibujoDe(ronda.palabra)} /></span>
-      <span className="letras-palabra" style={{ "--largo": enOrden.join("").length, "--casillas": enOrden.length } as CSSProperties}>{enOrden.map((trozo, n) => <span key={n} style={{ "--n": n } as CSSProperties} className={`letras-casilla${ronda.de === "silabas" ? ` en-silabas${n % 2 ? " es-par" : ""}` : ""}${sonando === sonidoDePalabra(ronda.palabra) && puestas.length === enOrden.length ? " is-sonando" : n === puestas.length - 1 && sonando === sonidoDelTrozo(ronda, trozo, catalogo) ? " is-encendida" : ""}`}><span className={n < puestas.length ? undefined : "letras-casilla-vacia"}>{trozo}</span></span>)}</span>
+      {ronda.palabra ? <span className="letras-dibujo" aria-hidden="true"><Dibujo nombre={catalogo.dibujoDe(ronda.palabra)} /></span>
+        : <BotonControl className="letras-altavoz" pictograma="sonido" etiqueta="letras.partida.oir.oculto" onClick={onOir} />}
+      <span className="letras-palabra" style={{ "--largo": enOrden.join("").length, "--casillas": enOrden.length } as CSSProperties}>{enOrden.map((trozo, n) => <span key={n} style={{ "--n": n } as CSSProperties} className={`letras-casilla${ronda.de === "silabas" ? ` en-silabas${n % 2 ? " es-par" : ""}` : ""}${sonando === ronda.voz && puestas.length === enOrden.length ? " is-sonando" : n === puestas.length - 1 && sonando === sonidoDelTrozo(ronda, trozo, catalogo) ? " is-encendida" : ""}`}><span className={n < puestas.length ? undefined : "letras-casilla-vacia"}>{trozo}</span></span>)}</span>
     </div>
     <div className={`letras-opciones${trozos.length > 3 ? " son-muchas" : ""}`}>
       {trozos.map((trozo, n) => <button key={n} type="button" disabled={puestas.includes(n)} data-gamepad-default={n === 0 || undefined}

@@ -20,7 +20,7 @@ export type PropsRonda<T extends Ronda["tipo"]> = {
 
 export function useNombreDe() {
   const { escrita, rotuloDeLetra } = useCatalogo();
-  return (opcion: Opcion) => "letra" in opcion ? rotuloDeLetra(opcion.letra) : escrita(opcion.palabra);
+  return (opcion: Opcion) => "palabra" in opcion ? escrita(opcion.palabra) : "silaba" in opcion ? opcion.silaba.toUpperCase() : opcion.minuscula ? opcion.letra : rotuloDeLetra(opcion.letra);
 }
 
 /** Una palabra con sus sílabas en dos colores, que se encienden una tras otra mientras la voz la dice. */
@@ -31,7 +31,7 @@ export function Silabas({ palabra }: { palabra: PalabraId }) {
 }
 
 /** Una frase escrita, palabra a palabra: al tocar una se oye, y se enciende la que suena. */
-export function FraseEscrita({ frase }: { frase: SonidoId }) {
+export function FraseEscrita({ frase, minuscula }: { frase: SonidoId; /** Como en un libro de papel, con sus tildes. */ minuscula?: boolean }) {
   const { textoDe } = useCatalogo();
   const de = (hoja: "rotulo" | "voz") => textoDe(frase)[hoja].split(" ");
   const voces = de("voz");
@@ -39,5 +39,5 @@ export function FraseEscrita({ frase }: { frase: SonidoId }) {
   const [tocada, setTocada] = useState(0);
   // La palabra que se oye: la tocada o, al decir la frase entera, por la que va.
   const encendida = sonando?.que === frase ? sonando.palabra : sonando?.que === voces[tocada] ? tocada : -1;
-  return <p className="letras-frase texto-noa">{de("rotulo").map((palabra, n) => <button key={n} type="button" className={n === encendida ? "is-encendida" : undefined} onClick={() => { setTocada(n); void decirTexto(voces[n]); }}>{palabra}</button>)}</p>;
+  return <p className="letras-frase texto-noa">{de(minuscula ? "voz" : "rotulo").map((palabra, n) => <button key={n} type="button" className={n === encendida ? "is-encendida" : undefined} onClick={() => { setTocada(n); void decirTexto(voces[n]); }}>{palabra}</button>)}</p>;
 }

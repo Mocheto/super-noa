@@ -1,3 +1,4 @@
+import { apuntar } from "./letrasSabidas.ts";
 /**
  * Todo lo que el juego escribe en el progreso, como funciones puras `(progreso, …) => progreso`. `useProgreso.ts` las
  * envuelve en `setProgress`; aquí se prueban sin React.
@@ -104,6 +105,8 @@ export function devolverEncargo(current: Progress, ahora: Date): Progress {
 /** Un juego acabado de un libro de letras (`marcaDe`). */
 export const hacerJuegoDeLetras = (current: Progress, marca: string): Progress =>
   current.letras?.includes(marca) ? current : { ...current, letras: [...current.letras ?? [], marca] };
+/** Cómo ha salido una letra («es:r») en una ronda. */
+export const apuntarLetra = (current: Progress, clave: string, aLaPrimera: boolean): Progress => ({ ...current, letrasSabidas: apuntar(current.letrasSabidas, clave, aLaPrimera) });
 
 export const ponerTraje = (current: Progress, traje: TrajeId): Progress =>
   current.traje === traje || !tieneTraje(current.puesto, traje) ? current : { ...current, traje };
@@ -136,6 +139,7 @@ export const accionesProgreso = {
   devolverEncargo,
   ponerTraje,
   hacerJuegoDeLetras,
+  apuntarLetra,
   comprarTraje,
   borrar: resetCampaignProgress,
   /** Cargar una copia (o deshacerlo): el progreso entero es otro. */

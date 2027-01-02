@@ -18,6 +18,15 @@ updates:
         patterns: ["*"]
         update-types: [minor, patch]
     ignore:
+      # React 19.3 añade 9 kB al arranque y el juego no usa nada nuevo suyo: solo parches de la 19.2.
+      - dependency-name: react
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+      - dependency-name: react-dom
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+      - dependency-name: "@types/react"
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+      - dependency-name: "@types/react-dom"
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
       # eslint-plugin-react y eslint-plugin-jsx-a11y solo admiten ESLint hasta la 9.
       - dependency-name: eslint
         update-types: ["version-update:semver-major"]

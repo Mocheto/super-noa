@@ -11,6 +11,7 @@
 
 Dependabot (`.github/dependabot.yml`) abre cada lunes una PR con las versiones menores juntas, otra con React y una por cada versión mayor; las acciones de GitHub van en la suya. Pasan la misma CI que cualquier cambio. Estas se quedan atrás a propósito, y al quitar el motivo se quita su `ignore`:
 
+- `react` y `react-dom` 19.3, con sus tipos: añade 9 kB al arranque (el trozo `vendor` se pasa de su límite) y el juego no usa nada nuevo suyo. De la 19.2 sí entran los parches.
 - `eslint` y `@eslint/js` 10: `eslint-plugin-react` y `eslint-plugin-jsx-a11y` solo admiten ESLint hasta la 9.
 - `typescript` 7: `typescript-eslint` pide una versión menor que la 6.1.
 - `@types/node`: sigue a la versión de Node de la CI (22).

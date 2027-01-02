@@ -6,11 +6,15 @@ import { IDIOMAS_A_LA_VISTA, idiomaDeLetras, ponerIdiomaDeLetras, type Idioma } 
 import { Ventana } from "../interfaz/Ventana";
 import type { SoundKind } from "../partida/GameCanvas";
 import { readStorage, writeStorage } from "../progreso/storage";
+import { cssAssetUrl } from "../comun/assets";
+import { funciones } from "../comun/funciones";
+import { CaminoDelLibro } from "./CaminoDelLibro";
 import { Dibujo } from "./Dibujo";
 import { JuegoDeLetras } from "./JuegoDeLetras";
-import { JUEGOS_COMUNES, juegosDe, LIBROS, librosPronto, marcaDe, type JuegoId, type Libro } from "./libros";
+import { JUEGOS_COMUNES, juegosDe, LIBROS, librosPronto, marcaDe, paisajeDe, type JuegoId, type Libro } from "./libros";
 import { alCambiarLasVoces, callar, decir, faltaVoz } from "./voz";
 import "./letras.css";
+import "./librosVivos.css";
 
 type Props = {
   /** Los juegos ya acabados (`marcaDe`). */
@@ -24,6 +28,9 @@ type Props = {
 /** «¿Por cuál empieza?» lleva una letra. */
 const DIBUJO_DE_JUEGO: Readonly<Record<Exclude<JuegoId, "inicial">, string>> = { trazar: "lapiz", suena: "oreja", empieza: "lupa", juntar: "puzle", lee: "libro", perdido: "fantasma", rimas: "rana", parejas: "cartas", corral: "bloques", cuento: "pergamino" };
 const CLAVE_IDIOMA = "super-noa-letras-idioma";
+
+/** El color del libro y, con `librosVivos`, su paisaje detrás. */
+const ambiente = (libro: Libro) => ({ className: `letras${funciones.librosVivos ? " con-paisaje" : ""}`, style: { "--libro": libro.color, "--paisaje": cssAssetUrl(paisajeDe(libro.paisaje)) } as CSSProperties });
 
 /** La balda de los libros de letras; dentro de cada uno, sus juegos, en el orden que Noa quiera. */
 export function LibrosDeLetras({ hechos, muted, playSound, onHecho, onVolver }: Props) {
@@ -67,7 +74,7 @@ export function LibrosDeLetras({ hechos, muted, playSound, onHecho, onVolver }: 
     if (!muted) void decir("guia-premio", 500);
   };
 
-  if (libro && juego) return <section lang={idioma} className="letras" style={{ "--libro": libro.color } as CSSProperties}>
+  if (libro && juego) return <section lang={idioma} {...ambiente(libro)}>
     <JuegoDeLetras key={vuelta} libro={libro} juego={juego} muted={muted} playSound={playSound} onAcabar={acabar} onSalir={alLibro} />
     {acabado && <Ventana id="letras-bien" titulo="letras.partida.bien.rotulo" celebracion esperaMs={500} onClose={alLibro}
       botones={<><Boton clave="letras.partida.repite.rotulo" onClick={() => jugar(juego)} /><Boton tipo="seguir" clave="letras.partida.sigue.rotulo" data-gamepad-default onClick={alLibro} /></>}>
@@ -80,9 +87,9 @@ export function LibrosDeLetras({ hechos, muted, playSound, onHecho, onVolver }: 
   if (libro) {
     const juegos = juegosDe(libro);
     const siguiente = juegos.find((cual) => !hecho(libro, cual)) ?? juegos[0];
-    return <section lang={idioma} className="letras" style={{ "--libro": libro.color } as CSSProperties}>
+    return <section lang={idioma} {...ambiente(libro)}>
       <h2 className="letras-cartel texto-noa titulo"><span aria-hidden="true"><Dibujo nombre={libro.tapa} /></span><Texto clave={`letras.libros.${libro.id}.rotulo`} /></h2>
-      <div className="letras-pagina">
+      {funciones.librosVivos ? <CaminoDelLibro libro={libro} siguiente={siguiente} hecho={(cual) => hecho(libro, cual)} dibujoDe={(cual) => cual === "inicial" ? "" : DIBUJO_DE_JUEGO[cual]} onJugar={jugar} /> : <div className="letras-pagina">
         {juegos.map((cual) => <button key={cual} type="button" data-gamepad-default={cual === siguiente || undefined}
           className={`letras-juego texto-noa${(JUEGOS_COMUNES as readonly JuegoId[]).includes(cual) ? " is-comun" : ""}${cual === "cuento" ? " is-cuento" : ""}${cual === siguiente ? " is-siguiente" : ""}`}
           aria-label={tClave(`letras.juegos.${hecho(libro, cual) ? "hecho" : "jugar"}.oculto`, { juego: tClave(`letras.juegos.${cual}.rotulo`) })} onClick={() => jugar(cual)}>
@@ -90,7 +97,7 @@ export function LibrosDeLetras({ hechos, muted, playSound, onHecho, onVolver }: 
           <Texto clave={`letras.juegos.${cual}.rotulo`} />
           <span className={`letras-estrella${hecho(libro, cual) ? " is-hecha" : ""}`}><Pictograma nombre="estrella" /></span>
         </button>)}
-      </div>
+      </div>}
       <Boton className="letras-vuelve" clave="letras.libros.vuelve.rotulo" data-gamepad-back onClick={() => { callar(); setLibro(null); }} />
     </section>;
   }

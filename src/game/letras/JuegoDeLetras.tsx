@@ -1,15 +1,18 @@
 import "../../textos/zonas/letras";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
 import { puntos, t, tClave } from "../../textos/index.ts";
+import { funciones } from "../comun/funciones";
+import { cssAssetUrl } from "../comun/assets";
 import { Boton, BotonControl, Pictograma, Texto } from "../../textos/Texto";
 import type { SoundKind } from "../partida/GameCanvas";
 import { Dibujo } from "./Dibujo";
+import { enEscena } from "./escena";
 import { Escrito } from "./Escrito";
-import { dibujoDe, empiezaPor, escrita, letrasDe, sonidoAlDeletrear, sonidoDeLetra, sonidoDePalabra, sonidoDeSilaba, type JuegoId, type Libro } from "./libros";
+import { dibujoDe, empiezaPor, escrita, letrasDe, paisajeDe, silabaDeCadaLetra, silabasDe, sonidoAlDeletrear, sonidoDeLetra, sonidoDePalabra, sonidoDeSilaba, type JuegoId, type Libro, type PalabraId } from "./libros";
 import { rondasDe, type Opcion, type Ronda } from "./rondas";
 import type { SonidoId } from "./sonidos";
 import { TrazarLetra } from "./TrazarLetra";
-import { callar, decir, decirTexto } from "./voz";
+import { alSonar, callar, decir, decirTexto, sonandoAhora } from "./voz";
 
 type Props = { libro: Libro; juego: JuegoId; muted: boolean; playSound: (kind: SoundKind) => void; onAcabar: () => void; onSalir: () => void };
 type PropsRonda<T extends Ronda["tipo"]> = { ronda: Extract<Ronda, { tipo: T }>; decirAlgo: (...ids: SonidoId[]) => void; playSound: (kind: SoundKind) => void; /** Con lo que se dice al acertar. */ onBien: (...ids: readonly SonidoId[]) => void };
@@ -25,8 +28,17 @@ const FALLOS_CON_AYUDA = 2;
 const rotuloDeLetra = (letra: string) => tClave(`letras.sonidos.${sonidoDeLetra(letra)}.rotulo`);
 const guiaDe = (juego: JuegoId, ronda: Ronda): SonidoId => ronda.tipo === "trazar" && !ronda.guia ? "guia-sola" : `guia-${juego}`;
 const sonidoDe = (opcion: Opcion) => "letra" in opcion ? sonidoDeLetra(opcion.letra) : sonidoDePalabra(opcion.palabra);
+const useSonando = () => useSyncExternalStore(alSonar, sonandoAhora);
 const pausa = (ms: number) => new Promise((seguir) => window.setTimeout(seguir, ms));
 const nombreDe = (opcion: Opcion) => "letra" in opcion ? rotuloDeLetra(opcion.letra) : escrita(opcion.palabra);
+
+const deEjemplo = (libro: Libro, letra: string) => libro.palabras.find((palabra) => empiezaPor(palabra) === letra)!;
+
+/** Una palabra con sus sílabas en dos colores, que se encienden una tras otra mientras la voz la dice. */
+function Silabas({ palabra }: { palabra: PalabraId }) {
+  const suena = useSonando()?.que === sonidoDePalabra(palabra);
+  return <>{silabasDe(palabra).map((silaba, n) => <span key={n} className={`letras-silaba${n % 2 ? " es-par" : ""}${suena ? " is-sonando" : ""}`} style={{ "--n": n } as CSSProperties}><Escrito texto={silaba} /></span>)}</>;
+}
 
 /** Un juego de un libro, ronda a ronda: sin reloj ni vidas; fallar solo quita de en medio lo que no era. */
 export function JuegoDeLetras({ libro, juego, muted, playSound, onAcabar, onSalir }: Props) {
@@ -67,10 +79,10 @@ export function JuegoDeLetras({ libro, juego, muted, playSound, onAcabar, onSali
     </header>
     <div className="letras-pregunta"><h2 className="texto-noa"><Texto clave={`letras.juegos.${juego}.rotulo`} /></h2><p className="juntos">{tClave(`letras.juegos.${juego}.juntos`)}</p></div>
     <div key={puesto} className={`letras-ronda${bien ? " is-bien" : ""}`} inert={bien}>
-      {ronda.tipo === "trazar" ? <TrazarLetra letra={ronda.letra} guia={ronda.guia} playSound={playSound} onFalta={() => decirAlgo("guia-falta")} onFuera={() => decirAlgo("guia-fuera", ronda.voz)} onBien={() => comun.onBien(ronda.voz)} />
+      {ronda.tipo === "trazar" ? <TrazarLetra letra={ronda.letra} palabra={deEjemplo(libro, ronda.letra)} guia={ronda.guia} playSound={playSound} onFalta={() => decirAlgo("guia-falta")} onFuera={() => decirAlgo("guia-fuera", ronda.voz)} onBien={() => comun.onBien(ronda.voz, ...(funciones.librosVivos ? [sonidoDePalabra(deEjemplo(libro, ronda.letra))] : []))} />
         : ronda.tipo === "juntar" ? <Juntar ronda={ronda} {...comun} />
           : ronda.tipo === "parejas" ? <Parejas ronda={ronda} {...comun} />
-          : ronda.tipo === "frase" ? <Frase ronda={ronda} {...comun} />
+          : ronda.tipo === "frase" ? <Frase ronda={ronda} libro={libro} pagina={puesto + 1} {...comun} />
           : <Elegir ronda={ronda} bien={bien} onOir={() => void decir(ronda.voz!)} {...comun} />}
     </div>
   </div>;
@@ -92,7 +104,7 @@ function Elegir({ ronda, bien, decirAlgo, playSound, onBien, onOir }: PropsRonda
       {Object.keys(muestra).length === 0 && <BotonControl className="letras-altavoz" pictograma="sonido" etiqueta="letras.partida.oir.oculto" onClick={onOir} />}
       {muestra.dibujo && <span className="letras-dibujo" role="img" aria-label={bien ? escrita(muestra.dibujo) : undefined} aria-hidden={!bien}><Dibujo nombre={dibujoDe(muestra.dibujo)} /></span>}
       {muestra.letra && <span className="letras-grande">{rotuloDeLetra(muestra.letra)}</span>}
-      {muestra.escrita && <span className="letras-palabra">{letrasDe(muestra.escrita).map((letra, n) => n === muestra.falta && !bien ? <i key={n} className="letras-hueco" /> : <span key={n} className={n === muestra.falta ? "is-hallada" : undefined}><Escrito texto={letra} /></span>)}</span>}
+      {muestra.escrita && <span className="letras-palabra" style={{ "--largo": escrita(muestra.escrita).length } as CSSProperties}>{funciones.librosVivos && (bien || (muestra.dibujo && muestra.falta === undefined)) ? <Silabas palabra={muestra.escrita} /> : letrasDe(muestra.escrita).map((letra, n) => n === muestra.falta && !bien ? <i key={n} className="letras-hueco" /> : <span key={n} className={n === muestra.falta ? "is-hallada" : funciones.librosVivos && muestra.dibujo ? `letras-silaba${silabaDeCadaLetra(muestra.escrita!)[n] % 2 ? " es-par" : ""}` : undefined}><Escrito texto={letra} /></span>)}</span>}
     </div>
     <div className={`letras-opciones${ronda.ranas ? " is-charca" : ""}`}>
       {opciones.map((opcion, n) => <button key={n} type="button" disabled={fallos.includes(n)} data-gamepad-default={n === 0 || undefined}
@@ -104,6 +116,7 @@ function Elegir({ ronda, bien, decirAlgo, playSound, onBien, onOir }: PropsRonda
 
 function Juntar({ ronda, decirAlgo, playSound, onBien }: PropsRonda<"juntar">) {
   const { enOrden, trozos } = ronda;
+  const sonando = useSonando()?.que;
   const sonidoDelTrozo = ronda.de === "letras" ? sonidoAlDeletrear : sonidoDeSilaba;
   const [puestas, setPuestas] = useState<readonly number[]>([]);
   const [mal, setMal] = useState<number | null>(null);
@@ -128,7 +141,7 @@ function Juntar({ ronda, decirAlgo, playSound, onBien }: PropsRonda<"juntar">) {
   return <>
     <div className="letras-muestra texto-noa">
       <span className="letras-dibujo" aria-hidden="true"><Dibujo nombre={dibujoDe(ronda.palabra)} /></span>
-      <span className="letras-palabra">{enOrden.map((trozo, n) => <span key={n} className="letras-casilla"><span className={n < puestas.length ? undefined : "letras-casilla-vacia"}><Escrito texto={trozo} /></span></span>)}</span>
+      <span className="letras-palabra" style={{ "--largo": enOrden.join("").length, "--casillas": enOrden.length } as CSSProperties}>{enOrden.map((trozo, n) => <span key={n} style={{ "--n": n } as CSSProperties} className={`letras-casilla${funciones.librosVivos ? `${ronda.de === "silabas" ? ` en-silabas${n % 2 ? " es-par" : ""}` : ""}${sonando === sonidoDePalabra(ronda.palabra) && puestas.length === enOrden.length ? " is-sonando" : n === puestas.length - 1 && sonando === sonidoDelTrozo(trozo) ? " is-encendida" : ""}` : ""}`}><span className={n < puestas.length ? undefined : "letras-casilla-vacia"}><Escrito texto={trozo} /></span></span>)}</span>
     </div>
     <div className={`letras-opciones${trozos.length > 3 ? " son-muchas" : ""}`}>
       {trozos.map((trozo, n) => <button key={n} type="button" disabled={puestas.includes(n)} data-gamepad-default={n === 0 || undefined}
@@ -181,9 +194,23 @@ function Parejas({ ronda, decirAlgo, playSound, onBien }: PropsRonda<"parejas">)
 }
 
 /** Una frase de la historia: Noa la lee, toca la palabra que le cueste y, al decir que ya está, la oye entera para compararla. */
-function Frase({ ronda, onBien }: PropsRonda<"frase">) {
+function Frase({ ronda, libro, pagina, onBien }: PropsRonda<"frase"> & { libro: Libro; pagina: number }) {
   const de = (hoja: "rotulo" | "voz") => tClave(`letras.sonidos.${ronda.frase}.${hoja}`).split(" ");
   const voces = de("voz");
+  const sonando = useSonando();
+  const [tocada, setTocada] = useState(0);
+  // La palabra que se oye: la tocada o, al decir la frase entera, por la que va.
+  const encendida = sonando?.que === ronda.frase ? sonando.palabra : sonando?.que === voces[tocada] ? tocada : -1;
+  if (funciones.librosVivos) return <>
+    <div className="letras-hoja">
+      <div className={`letras-lamina de-${libro.id}`} style={{ "--escena": cssAssetUrl(paisajeDe(libro.escena)) } as CSSProperties} aria-hidden="true">
+        {ronda.escena.split(" ").map((dibujo, n) => <span key={n} className={`letras-personaje${enEscena(dibujo).alto ? " va-alto" : ""}`} style={{ "--talla": enEscena(dibujo).talla, "--n": n } as CSSProperties}><Dibujo nombre={dibujo} /></span>)}
+      </div>
+      <p className="letras-frase texto-noa">{de("rotulo").map((palabra, n) => <button key={n} type="button" className={n === encendida ? "is-encendida" : undefined} onClick={() => { setTocada(n); void decirTexto(voces[n]); }}><Escrito texto={palabra} /></button>)}</p>
+      <span className="letras-folio texto-noa" aria-hidden="true">{pagina}</span>
+    </div>
+    <Boton tipo="seguir" clave="letras.partida.leida.rotulo" data-gamepad-default onClick={() => onBien(ronda.frase)} />
+  </>;
   return <>
     <div className="letras-muestra"><span className="letras-escena" aria-hidden="true">{ronda.escena.split(" ").map((dibujo, n) => <Dibujo key={n} nombre={dibujo} />)}</span></div>
     <p className="letras-frase texto-noa">{de("rotulo").map((palabra, n) => <button key={n} type="button" onClick={() => void decirTexto(voces[n])}><Escrito texto={palabra} /></button>)}</p>

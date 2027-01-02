@@ -79,14 +79,63 @@ export const leerEnVozAlta = (texto: string) => esperando((fin) => {
   frase.lang = voz?.lang ?? ACENTO[idiomaDeLetras()];
   frase.rate = VELOCIDAD;
   // Lo corto, antes: en los juegos se espera a la voz para seguir.
-  const limite = window.setTimeout(() => fin(true), Math.min(ESPERA_MAXIMA_MS, 2000 + texto.length * 120));
-  frase.onend = () => { window.clearTimeout(limite); fin(true); };
-  frase.onerror = (fallo) => { window.clearTimeout(limite); fin(fallo.error === "canceled" || fallo.error === "interrupted"); };
+  const parar = seguirPalabras(frase);
+  const limite = window.setTimeout(() => acabada(true), Math.min(ESPERA_MAXIMA_MS, 2000 + texto.length * 120));
+  const acabada = (bien: boolean) => { window.clearTimeout(limite); parar(); fin(bien); };
+  frase.onend = () => acabada(true);
+  frase.onerror = (fallo) => { acabada(fallo.error === "canceled" || fallo.error === "interrupted"); };
   const falta = cortado + TRAS_CORTAR_MS - performance.now();
   if (falta <= 0) { window.speechSynthesis.speak(frase); return; }
   const mio = turno;
   window.setTimeout(() => { if (mio === turno) window.speechSynthesis.speak(frase); }, falta);
 });
+
+/** Lo que se oye ahora y, en una frase, por qué palabra va: para encenderlo en la pantalla. */
+export type Sonando = { que: string; palabra: number; /** Distingue lo mismo dicho dos veces. */ serie: number };
+let ahora: Sonando | null = null;
+let ultima = 0;
+const mirones = new Set<() => void>();
+const avisar = (nuevo: Sonando | null) => { ahora = nuevo; for (const mirar of mirones) mirar(); };
+export const sonandoAhora = () => ahora;
+export function alSonar(mirar: () => void) { mirones.add(mirar); return () => { mirones.delete(mirar); }; }
+
+/** Enciende `que` mientras dura `decirlo`. */
+async function encendido(que: string, decirlo: () => Promise<boolean>) {
+  const serie = (ultima += 1);
+  avisar({ que, palabra: 0, serie });
+  const bien = await decirlo();
+  if (ahora?.serie === serie) avisar(null);
+  return bien;
+}
+const irPor = (palabra: number, serie?: number) => { if (ahora && ahora.serie === serie && ahora.palabra !== palabra) avisar({ ...ahora, palabra }); };
+
+/** Lo que tarda la voz en cada letra, a ojo, si no avisa de por qué palabra va. */
+const MS_POR_LETRA = 95;
+/** Lo que se espera a que la voz avise antes de ir a ojo. */
+const ESPERA_AVISO_MS = 250;
+/** Sigue la frase palabra a palabra: con los avisos de la voz, si los da (no todas las de Android), o a ojo. */
+function seguirPalabras(frase: SpeechSynthesisUtterance): () => void {
+  const palabras = frase.text.split(" ");
+  // Lo que llegue tarde de una frase cortada no mueve la siguiente.
+  const serie = ahora?.serie;
+  let relojes: number[] = [];
+  const parar = () => { for (const reloj of relojes) window.clearTimeout(reloj); relojes = []; };
+  if (palabras.length < 2) return parar;
+  frase.onstart = () => {
+    let va = 0;
+    relojes = palabras.map((palabra, n) => {
+      const cuando = va;
+      va += (palabra.length + 1) * MS_POR_LETRA;
+      return window.setTimeout(() => irPor(n, serie), Math.max(cuando, n ? ESPERA_AVISO_MS : 0));
+    });
+  };
+  frase.onboundary = (aviso) => {
+    if (aviso.name !== "word") return;
+    parar();
+    irPor(frase.text.slice(0, aviso.charIndex).split(" ").length - 1, serie);
+  };
+  return parar;
+}
 
 const esperar = (ms: number) => new Promise((seguir) => window.setTimeout(seguir, ms));
 
@@ -107,7 +156,7 @@ export async function decir(ids: SonidoId | readonly SonidoId[], antesMs = 0): P
   for (const [n, id] of (typeof ids === "string" ? [ids] : ids).entries()) {
     if (n > 0) await esperar(PAUSA_MS);
     if (mio !== turno) return true;
-    bien = await decirUno(id) && bien;
+    bien = await encendido(id, () => decirUno(id)) && bien;
   }
   return bien;
 }
@@ -115,5 +164,5 @@ export async function decir(ids: SonidoId | readonly SonidoId[], antesMs = 0): P
 /** Dice un texto suelto, como una palabra de una frase. */
 export function decirTexto(texto: string) {
   callar();
-  return leerEnVozAlta(texto);
+  return encendido(texto, () => leerEnVozAlta(texto));
 }

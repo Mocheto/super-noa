@@ -5,10 +5,10 @@ import { hojas } from "../../textos/index.ts";
 import { IDIOMAS, IDIOMAS_A_LA_VISTA, LETRAS_POR_IDIOMA, ponerIdiomaDeLetras, type Idioma } from "../../textos/zonas/letras.ts";
 import { ARTE } from "./arte.ts";
 import { elegirVoz } from "./elegirVoz.ts";
-import { dibujoDe, empiezaPor, escrita, CUENTOS, JUEGOS, juegosDe, LIBROS, RIMAS, silabasDe, sonidoAlDeletrear, sonidoDeLetra, sonidoDePalabra, sonidoDeSilaba } from "./libros.ts";
+import { dibujoDe, empiezaPor, escrita, CUENTOS, JUEGOS, juegosDe, letrasDe, LIBROS, paisajeDe, RIMAS, silabaDeCadaLetra, silabasDe, sonidoAlDeletrear, sonidoDeLetra, sonidoDePalabra, sonidoDeSilaba } from "./libros.ts";
 import { rondasDe } from "./rondas.ts";
 import { GRABADOS, todosLosSonidos } from "./sonidos.ts";
-import { juzgarLetra, tieneTrazo, trazosDe } from "./trazos.ts";
+import { juzgarLetra, salidasDe, tieneTrazo, trazoHecho, trazosDe } from "./trazos.ts";
 import { emptyProgress, parseProgress, serializeProgress } from "../progreso/progress.ts";
 import { hacerJuegoDeLetras } from "../progreso/progressAcciones.ts";
 
@@ -203,4 +203,32 @@ test("cada palabra y cada escena a la vista tiene su dibujo en la lámina", () =
     for (const dibujo of pedidos) assert.ok(ARTE.includes(dibujo), `${idioma}: ${dibujo}`);
   }
   ponerIdiomaDeLetras("es");
+});
+
+test("cada libro tiene su paisaje y su escena", () => {
+  for (const libro of LIBROS.es) for (const nombre of [libro.paisaje, libro.escena]) assert.ok(existsSync(new URL(`../../../public/${paisajeDe(nombre)}`, import.meta.url)), nombre);
+});
+
+test("las sílabas de cada palabra forman la palabra, también en las rimas, y cada letra cae en la suya", () => {
+  enCada((idioma) => {
+    if (!IDIOMAS_A_LA_VISTA.includes(idioma)) return;
+    for (const palabra of new Set([...LIBROS[idioma].flatMap((libro) => libro.palabras), ...RIMAS[idioma].flat()])) {
+      assert.equal(silabasDe(palabra).join(""), escrita(palabra), `${idioma}: ${palabra}`);
+      assert.equal(silabaDeCadaLetra(palabra).length, letrasDe(palabra).length);
+      assert.ok(!silabaDeCadaLetra(palabra).includes(-1), palabra);
+    }
+  });
+  assert.deepEqual(silabaDeCadaLetra("ballena"), [0, 0, 1, 1, 2, 2]);
+});
+
+test("el número de cada trazo no tapa a otro y se quita al pintarlo", () => {
+  for (const letra of "aeioumplstnrfcdgbjvhzx") {
+    const trazos = trazosDe(letra);
+    const salidas = salidasDe(trazos);
+    salidas.forEach(([x, y], n) => salidas.slice(n + 1).forEach(([a, b]) => assert.ok(Math.hypot(x - a, y - b) >= 15, letra)));
+    trazos.forEach((trazo, n) => {
+      assert.ok(trazoHecho(trazo, [trazo]), letra);
+      assert.ok(!trazoHecho(trazo, trazos.filter((_, otro) => otro !== n)), `${letra} ${n + 1}`);
+    });
+  }
 });

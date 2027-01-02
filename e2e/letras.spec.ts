@@ -144,3 +144,29 @@ test("un libro nuevo: la historia se lee frase a frase, con la voz de cada palab
   await boton(page, "¿POR CUAL EMPIEZA").click();
   await expect(page.locator(".letras-opcion", { hasText: "LL" })).toBeVisible();
 });
+
+test("los libros vivos: el camino, la página del cuento y la letra que trae su dibujo", async ({ page }) => {
+  await irAlMapa(page, "?funciones=librosVivos");
+  await boton(page, "LETRAS").click();
+  await boton(page, "Libro BOSQUE").click();
+  await expect(page.locator(".letras-parada")).toHaveCount(11);
+  await expect(page.locator(".is-siguiente .letras-parada-noa")).toBeVisible();
+  // Se puede ir al último sin pasar por los demás.
+  await boton(page, "LEE EL CUENTO").click();
+  await expect(page.locator(".letras-hoja .letras-personaje")).toHaveCount(2);
+  await boton(page, "Volver al libro").click();
+  await boton(page, "DIBUJA LA LETRA").click();
+  await expect(page.locator(".letras-salida")).toHaveCount(3);
+  const trazos = await page.locator(".letras-guia").evaluateAll((lineas: SVGPolylineElement[]) => lineas.map((linea) => [...linea.points].map((punto) => {
+    const sitio = punto.matrixTransform(linea.getScreenCTM()!);
+    return [sitio.x, sitio.y] as const;
+  })));
+  for (const [n, trazo] of trazos.entries()) {
+    await page.mouse.move(...trazo[0]);
+    await page.mouse.down();
+    for (const sitio of trazo) await page.mouse.move(...sitio);
+    await page.mouse.up();
+    if (n < 2) await expect(page.locator(".letras-salida")).toHaveCount(2 - n);
+  }
+  await expect(page.locator(".letras-viva")).toHaveText("ABEJA");
+});

@@ -111,3 +111,9 @@ export async function decir(ids: SonidoId | readonly SonidoId[], antesMs = 0): P
   }
   return bien;
 }
+
+/** Dice un texto suelto, como una palabra de una frase. */
+export function decirTexto(texto: string) {
+  callar();
+  return leerEnVozAlta(texto);
+}

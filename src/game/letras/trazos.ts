@@ -20,6 +20,18 @@ const TRAZOS: Readonly<Record<string, readonly Trazo[]>> = {
   l: [[[26, 12], [26, 108], [78, 108]]],
   t: [[[12, 12], [88, 12]], [[50, 12], [50, 108]]],
   s: [[...arco(50, 36, 28, 24, -35, -270), ...arco(50, 84, 28, 24, -90, 145)]],
+  n: [[[18, 12], [18, 108]], [[18, 12], [82, 108], [82, 12]]],
+  r: [[[26, 12], [26, 108]], [[26, 12], ...arco(50, 36, 28, 24, -90, 90), [26, 60]], [[46, 60], [80, 108]]],
+  f: [[[26, 12], [26, 108]], [[26, 12], [80, 12]], [[26, 58], [70, 58]]],
+  c: [arco(56, 60, 40, 48, -45, -315)],
+  d: [[[20, 12], [20, 108]], [[20, 12], ...arco(40, 60, 42, 48, -90, 90), [20, 108]]],
+  g: [[...arco(54, 60, 40, 48, -45, -335), [90, 66], [58, 66]]],
+  b: [[[24, 12], [24, 108]], [[24, 12], ...arco(48, 35, 26, 23, -90, 90), [24, 58]], [[24, 58], ...arco(50, 83, 30, 25, -90, 90), [24, 108]]],
+  j: [[[66, 12], ...arco(42, 80, 24, 28, 0, 170)]],
+  v: [[[14, 12], [50, 108], [86, 12]]],
+  h: [[[18, 12], [18, 108]], [[82, 12], [82, 108]], [[18, 60], [82, 60]]],
+  z: [[[18, 12], [82, 12], [18, 108], [82, 108]]],
+  x: [[[16, 12], [84, 108]], [[84, 12], [16, 108]]],
 };
 
 export const tieneTrazo = (letra: string) => Object.hasOwn(TRAZOS, letra);
@@ -101,12 +113,29 @@ function mayorGrupo(puntos: readonly Punto[]): number {
   return mayor;
 }
 
+/** Cuánto se separan de media dos dibujos, mirados desde los dos lados. */
+function separacion(unos: readonly Punto[], otros: readonly Punto[]) {
+  const media = (de: readonly Punto[], a: readonly Punto[]) => de.reduce((suma, [x, y]) => suma + Math.min(...a.map(([ax, ay]) => Math.hypot(ax - x, ay - y))), 0) / de.length;
+  return media(unos, otros) + media(otros, unos);
+}
+/** Otra letra tiene que parecerse así de más (en veces) para decir que es esa: en la duda, vale la que se pedía. */
+const MAS_PARECIDA = 0.84;
+/** Un zigzag cubre las letras llenas, como la R o la B, sin seguirlas: se separa más que esto. Las sencillas no lo necesitan. */
+const MUY_SEPARADA = 13.9;
+const LETRA_LLENA = 60;
+/** Dentro de lo que se perdona caben letras casi iguales (O y D, H y N): gana la que más se parece. */
+function noEsEsa(tinta: readonly Punto[][], letra: readonly Punto[], deMemoria: boolean) {
+  const comparar = (modelo: readonly Punto[]) => separacion((deMemoria ? encajar(tinta, modelo) : tinta).flatMap(seguido), modelo);
+  const suya = comparar(letra);
+  return (letra.length >= LETRA_LLENA && suya > MUY_SEPARADA) || Object.keys(TRAZOS).some((otra) => comparar(trazosDe(otra).flat()) < suya * MAS_PARECIDA);
+}
+
 export type Juicio =
   | { como: "nada" }
   | { como: "bien" }
   /** Va bien, pero quedan trozos por hacer. */
   | { como: "falta"; trozos: Punto[][] }
-  /** Se ha salido o es un garabato. */
+  /** Se ha salido, es un garabato o es otra letra. */
   | { como: "fuera" };
 
 /** Cómo ha quedado una letra dibujada a mano alzada: da igual el orden, la dirección y cuántas veces se levante el dedo. */
@@ -136,5 +165,6 @@ export function juzgarLetra(letra: readonly Trazo[], dibujo: readonly Trazo[], d
       hueco = [];
     }
   }
-  return trozos.length ? { como: "falta", trozos } : { como: "bien" };
+  if (trozos.length) return { como: "falta", trozos };
+  return { como: noEsEsa(tinta, modelo, deMemoria) ? "fuera" : "bien" };
 }

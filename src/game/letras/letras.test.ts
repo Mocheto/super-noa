@@ -5,7 +5,7 @@ import { hojas } from "../../textos/index.ts";
 import { IDIOMAS, IDIOMAS_A_LA_VISTA, LETRAS_POR_IDIOMA, ponerIdiomaDeLetras, type Idioma } from "../../textos/zonas/letras.ts";
 import { ARTE } from "./arte.ts";
 import { elegirVoz } from "./elegirVoz.ts";
-import { despacio, dibujoDe, empiezaPor, escrita, CUENTOS, JUEGOS, juegosDe, letrasDe, LIBROS, paisajeDe, PREGUNTAS, RIMAS, silabaDeCadaLetra, silabasDe, sonidoAlDeletrear, sonidoDeLetra, sonidoDePalabra, sonidoDeSilaba } from "./libros.ts";
+import { despacio, dibujoDe, empiezaPor, escrita, CUENTOS, JUEGOS, juegosDe, letrasDe, LIBROS, paisajeDe, PREGUNTAS, RIMAS, seLee, silabaDeCadaLetra, silabasDe, sonidoAlDeletrear, sonidoDeLetra, sonidoDePalabra, sonidoDeSilaba } from "./libros.ts";
 import { rondasDe } from "./rondas.ts";
 import { GRABADOS, todosLosSonidos } from "./sonidos.ts";
 import { frasesDe, juzgarLetra, tieneTrazo, trazoHecho, trazosDe } from "./trazos.ts";
@@ -99,7 +99,7 @@ test("todos los juegos de todos los libros tienen rondas con una sola respuesta 
         if (ronda.tipo !== "elegir") continue;
         assert.equal(new Set(ronda.opciones.map((opcion) => JSON.stringify(opcion))).size, juego === "conoce" ? 2 : 3, donde);
         assert.ok(ronda.buena >= 0);
-        if (juego === "lee") assert.equal(ronda.voz, undefined, "leer no da la respuesta de oído");
+        if (juego === "lee" && !ronda.voz) assert.ok(seLee(libro, escrita(ronda.muestra.escrita!)), `${donde}: ${ronda.muestra.escrita}`);
         if (juego === "empieza") assert.equal(ronda.opciones.filter((opcion) => "palabra" in opcion && empiezaPor(opcion.palabra) === ronda.muestra.letra).length, 1);
         if (juego === "rimas") {
           const grupo = RIMAS[idioma].find((suyo) => suyo.includes(ronda.muestra.dibujo!))!;
@@ -205,6 +205,24 @@ test("cada frase de las historias tiene su dibujo y nombra algo del libro, y cad
       assert.ok(libro.palabras.filter((palabra) => dicho.includes(escrita(palabra))).length >= 3, `${idioma} ${libro.id}`);
     }
   });
+});
+
+test("lo que se lee solo lleva letras ya vistas; lo demás se escucha", () => {
+  const deOido: string[] = [];
+  enCada((idioma) => {
+    if (!IDIOMAS_A_LA_VISTA.includes(idioma)) return;
+    const textos: Readonly<Record<string, { rotulo: string }>> = LETRAS_POR_IDIOMA[idioma].sonidos;
+    for (const libro of LIBROS[idioma]) {
+      const [lee] = rondasDe(libro, "lee", conSemilla(2)), frases = rondasDe(libro, "cuento", conSemilla(2)).filter((ronda) => ronda.tipo === "frase");
+      if (lee.voz) deOido.push(`${idioma} ${libro.id} lee`);
+      if (frases[0].voz) deOido.push(`${idioma} ${libro.id} cuento`);
+      else for (const { frase } of frases) assert.ok(seLee(libro, textos[frase].rotulo), textos[frase].rotulo);
+    }
+  });
+  // Solo con las vocales no hay palabras; en catalán, hasta el jardín no hay con qué escribir «el» ni «una».
+  assert.deepEqual(deOido, ["es bosque lee", "es bosque cuento", "ca bosque lee", "ca bosque cuento", "ca mar cuento"]);
+  const [, mar] = LIBROS.es;
+  assert.deepEqual(["SOL", "ISLA", "MAR", "PERRO"].map((palabra) => seLee(mar, palabra)), [true, true, false, false]);
 });
 
 test("las letras dobles van juntas: al empezar una palabra y al quitarle una letra", () => {

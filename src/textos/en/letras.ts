@@ -115,6 +115,8 @@ export const letras = {
     "guia-bien": { rotulo: "WELL DONE! LETTER", voz: "Well done!" },
     "guia-punto": { rotulo: "THE BEATING DOT", voz: "Put your finger on the beating dot." },
     "guia-esa": { rotulo: "THAT IS", voz: "That is…" },
+    "guia-oye-palabra": { rotulo: "LISTEN AND TAP", voz: "Listen to the word, look at how it is written and tap its picture." },
+    "guia-oye-cuento": { rotulo: "LISTEN TO THE STORY", voz: "Listen to the story and look at its words. Then, tap the green button." },
     "guia-eso": { rotulo: "THAT IS A", voz: "That is…" },
     "guia-buscamos": { rotulo: "WE WANT", voz: "We are looking for…" },
     "guia-va": { rotulo: "NEXT IS", voz: "Next is…" },

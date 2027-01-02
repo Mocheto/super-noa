@@ -119,7 +119,7 @@ Antes de dar por buena una pantalla o una mejora:
 - [ ] Se ha comprobado en los cinco tamaños, empezando por la tableta vertical.
 - [ ] En vertical: HUD encima, escenario en 4:3 y controles de unos 2 cm abajo.
 - [ ] Lo tocable mide lo indicado y no hay nada que salga, pause o rinda en las esquinas inferiores.
-- [ ] Toda la letra de Noa es Press Start 2P y mide 14 px reales o más.
+- [ ] Toda la letra de Noa es Press Start 2P (menos lo que se lee dentro de los libros de letras, en Quicksand) y mide 14 px reales o más.
 - [ ] Solo se usan colores de la paleta; el del mundo, solo en el marco.
 - [ ] Usa `<Ventana>`, los botones comunes y el marco caramelo.
 - [ ] En escala de grises se distinguen el suelo, los peligros y los objetos.

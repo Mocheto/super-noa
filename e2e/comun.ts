@@ -75,3 +75,39 @@ export async function cerrarLlegada(page: Page) {
   if (await sigue.waitFor({ state: "visible", timeout: 3_000 }).then(() => true, () => false)) await sigue.click();
   await expect(sigue).toBeHidden();
 }
+
+/** Con sonido y con una voz de mentira, que el navegador de las pruebas no tiene. Devuelve cómo leer lo que ha dicho (con `conIdioma`, «ca-ES hola»). */
+export async function vozDeMentira(page: Page, conIdioma = false) {
+  await page.addInitScript((idioma) => {
+    localStorage.setItem("super-noa-muted", "false");
+    const dicho: string[] = [];
+    Object.assign(window, { dicho });
+    Object.defineProperty(window, "speechSynthesis", { value: Object.assign(new EventTarget(), {
+      getVoices: () => [], cancel: () => {}, speak: (frase: SpeechSynthesisUtterance) => { dicho.push(idioma ? `${frase.lang} ${frase.text}` : frase.text); setTimeout(() => frase.onend?.(new Event("end") as SpeechSynthesisEvent), 10); },
+    }) });
+  }, conIdioma);
+  return () => page.evaluate(() => (window as unknown as { dicho: string[] }).dicho);
+}
+
+/** Qué botones de `zona` se pisan, qué se sale de la pantalla y qué texto no cabe en su sitio. */
+export const sePisanOSeSalen = (page: Page, zona: string) => page.locator(zona).evaluate(async (raiz) => {
+  // A medio entrar, una página girada no está donde estará.
+  await Promise.all(document.getAnimations().filter((una) => una.effect?.getComputedTiming().endTime !== Infinity).map((una) => una.finished.catch(() => {})));
+  const mal: string[] = [], margen = 1;
+  const nombre = (nodo: Element) => (nodo.getAttribute("aria-label") ?? nodo.textContent ?? "").trim() || nodo.className;
+  // Las paradas del camino llevan su tramo, que sale hasta la siguiente.
+  const botones = [...raiz.querySelectorAll("button")].filter((nodo) => nodo.checkVisibility({ visibilityProperty: true })).map((nodo) => ({ nodo, caja: nodo.getBoundingClientRect() }));
+  botones.forEach(({ nodo, caja }, n) => {
+    if (caja.left < -margen || caja.right > innerWidth + margen || caja.top < -margen || caja.bottom > innerHeight + margen) mal.push(`${nombre(nodo)} se sale`);
+    if (!nodo.querySelector(".letras-tramo") && nodo.scrollWidth > nodo.clientWidth + margen) mal.push(`${nombre(nodo)} no cabe`);
+    for (const otro of botones.slice(n + 1)) {
+      const ancho = Math.min(caja.right, otro.caja.right) - Math.max(caja.left, otro.caja.left), alto = Math.min(caja.bottom, otro.caja.bottom) - Math.max(caja.top, otro.caja.top);
+      if (ancho > margen && alto > margen) mal.push(`${nombre(nodo)} pisa ${nombre(otro.nodo)}`);
+    }
+  });
+  for (const nodo of raiz.querySelectorAll(".letras-palabra, .letras-frase, .letras-hoja")) {
+    const caja = nodo.getBoundingClientRect();
+    if (caja.left < -margen || caja.right > innerWidth + margen || nodo.scrollWidth > nodo.clientWidth + margen) mal.push(`${nombre(nodo)} no cabe`);
+  }
+  return mal;
+});

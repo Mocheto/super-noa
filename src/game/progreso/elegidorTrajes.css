@@ -53,39 +53,48 @@
 .trajes-manzanas .pictograma { margin: 0; font-size: 18px; }
 .trajes-manzanas .es-falta { filter: brightness(0); opacity: .25; }
 .con-venta .trajes-espejo { padding-bottom: 30px; }
-.con-venta .trajes-espejo .traje-noa { height: min(28dvh, 50vw); }
+/* Todo cabe sin desplazar en cualquier ventana o zoom: `--carta` es el ancho de cada traje (el rótulo va en proporción)
+   y Noa se queda con lo que sobra. Lo que se resta es lo que ocupan la cinta, los botones y los márgenes. */
+.ventana-trajes.con-venta { --carta: min(142px, (100vw - 90px) / 4, 14dvh); }
+.con-venta .traje-opcion { width: var(--carta); }
+.ventana-trajes.con-venta .traje-opcion .texto-noa { font-size: calc((var(--carta) - 14px) / 11); }
+.ventana-trajes.con-venta .traje-opcion .traje-precio { font-size: min(14px, var(--carta) * .14); }
+.con-venta .trajes-espejo .traje-noa { height: min(28dvh, 50vw, 100dvh - 490px - 1.86 * var(--carta)); }
+@media (orientation: portrait) and (max-height: 720px) {
+  .con-venta .trajes-cuenta { display: none; }
+  .con-venta .trajes-espejo .traje-noa { height: min(28dvh, 50vw, 100dvh - 382px - 1.86 * var(--carta)); }
+}
 @media (orientation: landscape) and (min-height: 541px) {
-  .ventana-trajes.con-venta { width: min(1060px, calc(100vw - 32px)); }
+  .ventana-trajes.con-venta { --carta: min(136px, 12vw, 54dvh - 230px); width: min(1060px, calc(100vw - 32px)); }
   .con-venta .trajes-cuerpo { flex-direction: row; gap: 28px; }
-  .con-venta .trajes-espejo .traje-noa { height: min(44dvh, 26vw); }
-  .con-venta .traje-opcion { width: min(136px, 12vw); }
-  .ventana-trajes.con-venta .traje-opcion .texto-noa { font-size: min(11px, .9vw); }
+  .con-venta .trajes-espejo .traje-noa { height: min(44dvh, 24vw, 380px); }
+}
+@media (orientation: landscape) and (min-height: 541px) and (max-height: 660px) {
+  .ventana-trajes.con-venta { --carta: min(136px, 12vw, 54dvh - 172px); }
+  .con-venta .trajes-cuenta { display: none; }
 }
 @media (orientation: landscape) and (max-height: 540px) {
-  .ventana-trajes.con-venta { width: min(710px, calc(100vw - 30px)); }
+  .ventana-trajes.con-venta { --carta: min(100px, 15vw - 29px); width: min(860px, calc(100vw - 30px)); }
   .con-venta .ventana-cuerpo { gap: 10px; padding-inline: 10px; }
-  .con-venta .ventana-botones .boton { padding-inline: 12px; font-size: 14px; }
+  .con-venta .ventana-botones .boton { padding-inline: 12px; font-size: min(14px, 1.9vw); }
   .trajes-saldo { top: 6px; font-size: 14px; }
   .con-venta .trajes-espejo { padding-bottom: 20px; }
-  .con-venta .trajes-espejo .traje-noa { height: 38dvh; }
+  .con-venta .trajes-espejo .traje-noa { height: min(38dvh, 25vw - 58px); }
   .con-venta .trajes-fila { display: flex; gap: 6px; }
-  .con-venta .traje-opcion { width: 82px; border-width: 3px; }
-  .ventana-trajes.con-venta .traje-opcion .texto-noa { font-size: 6.5px; }
-  .ventana-trajes.con-venta .traje-opcion .traje-precio { font-size: 11px; }
+  .con-venta .traje-opcion { border-width: 3px; }
+  .con-venta .traje-opcion .traje-noa { height: min(19dvh, var(--carta) * .95); }
   .trajes-cartel { bottom: -12px; padding: 4px 6px; border-width: 3px; }
   .trajes-cuenta { display: none; }
 }
 @media (max-width: 480px) {
+  .ventana-trajes.con-venta { --carta: min(80px, (100vw - 64px) / 4); }
   .ventana-trajes.con-venta .ventana-cuerpo { padding-inline: 4px; }
   .con-venta .ventana-botones { flex-wrap: nowrap; gap: 8px; }
   .con-venta .ventana-botones .boton { padding-inline: 10px; font-size: 13px; }
   .trajes-saldo { font-size: 15px; }
-  .con-venta .trajes-espejo .traje-noa { height: min(23dvh, 48vw); }
   .con-venta .trajes-opciones, .con-venta .trajes-fila { gap: 5px; }
   .con-venta .trajes-fila { display: flex; }
-  .con-venta .traje-opcion { width: min(80px, calc((100vw - 62px) / 4)); border-width: 3px; }
-  .ventana-trajes.con-venta .traje-opcion .texto-noa { font-size: 6.5px; }
-  .ventana-trajes.con-venta .traje-opcion .traje-precio { font-size: 11px; }
+  .con-venta .traje-opcion { border-width: 3px; }
   .trajes-manzanas { grid-template-columns: repeat(10, 15px); }
   .trajes-manzanas .pictograma { font-size: 14px; }
 }

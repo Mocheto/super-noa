@@ -36,6 +36,18 @@ test("probar un traje de pago, salir sin comprarlo y comprarlo", async ({ page }
   await expect(astronauta).toBeChecked();
 });
 
+test("la ventana TRAJES cabe sin desplazar en cualquier tamaño", async ({ page }) => {
+  await irAlMapa(page);
+  await boton(page, "TRAJES").click();
+  const ventana = page.locator(".ventana-trajes");
+  // Con un traje en venta a la vista salen también las manzanas y los dos botones: es cuando más ocupa.
+  await page.getByRole("radio", { name: /^BOMBERA/ }).click();
+  for (const [width, height] of [[1823, 1289], [2560, 1440], [1366, 650], [1024, 768], [1920, 545], [800, 1280], [600, 900], [390, 844], [360, 640], [844, 390], [600, 400]]) {
+    await page.setViewportSize({ width, height });
+    await expect.poll(() => ventana.evaluate((nodo) => [nodo.scrollWidth - nodo.clientWidth, nodo.scrollHeight - nodo.clientHeight]), `${width} × ${height}`).toEqual([0, 0]);
+  }
+});
+
 test("jugar un rato la pantalla 1-1, pausar y volver al mapa", async ({ page }) => {
   await irAlMapa(page);
   // El mapa sigue a Noa con su cámara: el mundo se enfoca y se abre con el teclado, como con el mando.

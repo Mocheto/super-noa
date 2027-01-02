@@ -1,6 +1,7 @@
 import "../../textos/zonas/letras";
 import { tClave } from "../../textos/index.ts";
-import { elegirVoz } from "./elegirVoz.ts";
+import { idiomaDeLetras } from "../../textos/zonas/letras.ts";
+import { ACENTO, elegirVoz } from "./elegirVoz.ts";
 import { GRABADOS, type SonidoId } from "./sonidos.ts";
 
 /** Algo despacio, para que se distinga cada sonido. */
@@ -9,7 +10,15 @@ const VELOCIDAD = 0.8;
 const ESPERA_MAXIMA_MS = 6000;
 
 export const haySintesis = () => typeof window !== "undefined" && "speechSynthesis" in window;
-export const vozDeLaTableta = () => haySintesis() ? elegirVoz(window.speechSynthesis.getVoices()) : undefined;
+export const vozDeLaTableta = () => haySintesis() ? elegirVoz(window.speechSynthesis.getVoices(), idiomaDeLetras()) : undefined;
+/** Hay voces, pero ninguna del idioma puesto. Mientras no haya llegado ninguna, no se sabe. */
+export const faltaVoz = () => haySintesis() && window.speechSynthesis.getVoices().length > 0 && !vozDeLaTableta();
+/** Las voces llegan un poco después de abrir la página. Devuelve cómo dejar de mirar. */
+export function alCambiarLasVoces(mirar: () => void) {
+  if (!haySintesis()) return () => {};
+  window.speechSynthesis.addEventListener("voiceschanged", mirar);
+  return () => window.speechSynthesis.removeEventListener("voiceschanged", mirar);
+}
 
 /** Lo que separa dos sonidos seguidos. */
 const PAUSA_MS = 250;
@@ -67,7 +76,7 @@ export const leerEnVozAlta = (texto: string) => esperando((fin) => {
   const frase = new SpeechSynthesisUtterance(texto);
   const voz = vozDeLaTableta();
   if (voz) frase.voice = voz;
-  frase.lang = voz?.lang ?? "es-ES";
+  frase.lang = voz?.lang ?? ACENTO[idiomaDeLetras()];
   frase.rate = VELOCIDAD;
   // Lo corto, antes: en los juegos se espera a la voz para seguir.
   const limite = window.setTimeout(() => fin(true), Math.min(ESPERA_MAXIMA_MS, 2000 + texto.length * 120));
@@ -83,7 +92,7 @@ const esperar = (ms: number) => new Promise((seguir) => window.setTimeout(seguir
 
 /** Su grabación, si la tiene, o la voz de la tableta. */
 async function decirUno(id: SonidoId): Promise<boolean> {
-  const grabado = GRABADOS[id];
+  const grabado = GRABADOS[idiomaDeLetras()][id];
   // Sin conexión y sin haberla bajado antes, la grabación falla: mejor la voz que nada.
   if (grabado && await sonarAudio(grabado)) return true;
   return leerEnVozAlta(tClave(`letras.sonidos.${id}.voz`));

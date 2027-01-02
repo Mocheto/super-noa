@@ -1,14 +1,15 @@
 import "../textos/zonas/adultos.sonidos";
 import "../textos/zonas/letras";
 import { useEffect, useRef, useState } from "react";
-import { GRUPOS_DE_SONIDOS, gruposDeSonidos, todosLosSonidos, type GrupoDeSonidos, type SonidoId } from "../game/letras/sonidos";
-import { callar, decir, haySintesis, leerEnVozAlta, sonarAudio, vozDeLaTableta } from "../game/letras/voz";
+import { gruposDeSonidos, sonidosDe, todosLosSonidos, type GrupoDeSonidos, type SonidoId } from "../game/letras/sonidos";
+import { IDIOMAS, ponerIdiomaDeLetras, type Idioma } from "../textos/zonas/letras";
+import { alCambiarLasVoces, callar, decir, haySintesis, leerEnVozAlta, sonarAudio, vozDeLaTableta } from "../game/letras/voz";
 import { t, tClave, type ClaveTexto } from "../textos";
-import { CLAVE_NOTAS, contarNotas, leerNotas, TAMANO_MAXIMO, type Nota, type Notas } from "./notas";
+import { claveNotas, contarNotas, leerNotas, TAMANO_MAXIMO, type Nota, type Notas } from "./notas";
 
 // Sin `progreso/storage.ts` a propósito: compartirlo con el juego lo metería en el trozo de los textos, que va justo de tamaño.
-const guardadas = () => { try { return window.localStorage.getItem(CLAVE_NOTAS); } catch { return null; } };
-const guardar = (notas: Notas) => { try { window.localStorage.setItem(CLAVE_NOTAS, JSON.stringify(notas)); return true; } catch { return false; } };
+const guardadas = (idioma: Idioma) => { try { return window.localStorage.getItem(claveNotas(idioma)); } catch { return null; } };
+const guardar = (notas: Notas, idioma: Idioma) => { try { window.localStorage.setItem(claveNotas(idioma), JSON.stringify(notas)); return true; } catch { return false; } };
 const rotuloDe = (id: SonidoId) => tClave(`letras.sonidos.${id}.rotulo`);
 const vozDe = (id: SonidoId) => tClave(`letras.sonidos.${id}.voz`);
 const comoTexto = (audio: Blob) => new Promise<string>((resolver, fallar) => {
@@ -18,8 +19,19 @@ const comoTexto = (audio: Blob) => new Promise<string>((resolver, fallar) => {
   lector.readAsDataURL(audio);
 });
 
+/** La página en un idioma; `?idioma=ca` la abre en el suyo. */
 export function PaginaSonidos() {
-  const [notas, setNotas] = useState(() => leerNotas(guardadas()));
+  const [idioma, setIdioma] = useState<Idioma>(() => {
+    const pedido = new URLSearchParams(window.location.search).get("idioma");
+    const inicial = IDIOMAS.find((uno) => uno === pedido) ?? "es";
+    ponerIdiomaDeLetras(inicial);
+    return inicial;
+  });
+  return <SonidosEn key={idioma} idioma={idioma} onIdioma={(nuevo) => { callar(); ponerIdiomaDeLetras(nuevo); setIdioma(nuevo); }} />;
+}
+
+function SonidosEn({ idioma, onIdioma }: { idioma: Idioma; onIdioma: (nuevo: Idioma) => void }) {
+  const [notas, setNotas] = useState(() => leerNotas(guardadas(idioma), idioma));
   const notasRef = useRef(notas);
   const [voz, setVoz] = useState(vozDeLaTableta);
   const [suena, setSuena] = useState<SonidoId | null>(null);
@@ -29,19 +41,13 @@ export function PaginaSonidos() {
   const turno = useRef(0);
   const grabadora = useRef<MediaRecorder | null>(null);
 
-  useEffect(() => {
-    // Las voces llegan un poco después de abrir la página.
-    if (!haySintesis()) return;
-    const mirar = () => setVoz(vozDeLaTableta());
-    window.speechSynthesis.addEventListener("voiceschanged", mirar);
-    return () => window.speechSynthesis.removeEventListener("voiceschanged", mirar);
-  }, []);
+  useEffect(() => alCambiarLasVoces(() => setVoz(vozDeLaTableta())), []);
 
   const anotar = (id: SonidoId, cambio: Nota) => {
     const nuevas: Notas = { ...notasRef.current, [id]: { ...notasRef.current[id], ...cambio } };
     notasRef.current = nuevas;
     setNotas(nuevas);
-    if (!guardar(nuevas)) setAviso("adultos.sonidos.errores.guardar");
+    if (!guardar(nuevas, idioma)) setAviso("adultos.sonidos.errores.guardar");
   };
 
   const sonar = (id: SonidoId) => {
@@ -101,12 +107,12 @@ export function PaginaSonidos() {
   const descargar = () => {
     const enlace = document.createElement("a");
     enlace.href = URL.createObjectURL(new Blob([JSON.stringify(notas, null, 1)], { type: "application/json" }));
-    enlace.download = "sonidos-noa.json";
+    enlace.download = `sonidos-noa${idioma === "es" ? "" : `-${idioma}`}.json`;
     enlace.click();
     window.setTimeout(() => URL.revokeObjectURL(enlace.href), 10_000);
   };
   const copiar = async () => {
-    const lineas = todosLosSonidos.filter((id) => notas[id]?.estado).map((id) => {
+    const lineas = todosLosSonidos(idioma).filter((id) => notas[id]?.estado).map((id) => {
       const nota = notas[id]!;
       const sonido = `${rotuloDe(id)} (${id})`;
       if (nota.estado === "bien") return t("adultos.sonidos.lista.bien", { sonido });
@@ -149,16 +155,19 @@ export function PaginaSonidos() {
   return <main className="sonidos">
     <h1>{t("adultos.sonidos.titulo")}</h1>
     <p>{t("adultos.sonidos.explicacion")}</p>
-    <p className="sonidos-voz">{!haySintesis() ? t("adultos.sonidos.sinSintesis") : voz ? t("adultos.sonidos.voz", { nombre: voz.name, idioma: voz.lang }) : t("adultos.sonidos.sinVoz")}</p>
-    <p className="sonidos-avance">{t("adultos.sonidos.avance", contarNotas(notas))}</p>
+    <div className="sonidos-idiomas" role="group" aria-label={t("adultos.sonidos.idioma")}>
+      {IDIOMAS.map((uno) => <button key={uno} type="button" disabled={grabando !== null} aria-pressed={uno === idioma} onClick={() => onIdioma(uno)}>{t(`adultos.sonidos.idiomas.${uno}`)}</button>)}
+    </div>
+    <p className="sonidos-voz">{!haySintesis() ? t("adultos.sonidos.sinSintesis") : voz ? t("adultos.sonidos.voz", { nombre: voz.name, idioma: voz.lang }) : t("adultos.sonidos.sinVoz", { idioma: t(`adultos.sonidos.idiomas.${idioma}`) })}</p>
+    <p className="sonidos-avance">{t("adultos.sonidos.avance", contarNotas(notas, idioma))}</p>
     {gruposDeSonidos.map((grupo) => <section key={grupo}>
       <header>
         <h2>{t(`adultos.sonidos.grupos.${grupo}`)}</h2>
         {seguidas === grupo
           ? <button type="button" onClick={pararDeOir}>{t("adultos.sonidos.parar")}</button>
-          : <button type="button" disabled={grabando !== null} onClick={() => void oir(GRUPOS_DE_SONIDOS[grupo], grupo)}>{t("adultos.sonidos.oirTodas")}</button>}
+          : <button type="button" disabled={grabando !== null} onClick={() => void oir(sonidosDe(idioma, grupo), grupo)}>{t("adultos.sonidos.oirTodas")}</button>}
       </header>
-      <ul>{GRUPOS_DE_SONIDOS[grupo].map(ficha)}</ul>
+      <ul>{sonidosDe(idioma, grupo).map(ficha)}</ul>
     </section>)}
     <section className="sonidos-enviar">
       <h2>{t("adultos.sonidos.enviar.titulo")}</h2>

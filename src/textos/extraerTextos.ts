@@ -7,7 +7,7 @@ export type TextoSuelto = { archivo: string; linea: number; texto: string };
 /** Atributos JSX y propiedades de objeto cuyo valor es técnico (clases, rutas, identificadores), no texto visible. */
 const atributosTecnicos = /^(className|key|id|type|role|href|src|rel|htmlFor|labelledBy|kind|data-.*|aria-labelledby|aria-describedby|aria-controls|viewBox|d|fill|stroke|style|name|loading|decoding|inputMode|autoComplete|lang|method|target|value)$/;
 const propiedadesTecnicas = /^(id|kind|theme|world|type|src|path|key|className|track|music|asset|image|sprite|atlas|color|fill|stroke|font|mode|power|orientation|shape|variant|pose|easing|direction|face|mood|tone|cue|sound|instrument|sfx|from|to|next|route|Authorization|backgroundPosition|backgroundSize|backgroundImage|transform|left|top|width|height|method|--.*)$/;
-const llamadasTecnicas = /^(console\.|new Error|Error|querySelector|document\.|classList|addEventListener|localStorage|setAttribute|fetch|require)|(querySelector|getItem|setItem|addEventListener|startsWith|endsWith|includes|split|replace|match|test|classList\.\w+)$/;
+const llamadasTecnicas = /^(console\.|new Error|Error|querySelector|document\.|classList|addEventListener|localStorage|setAttribute|fetch|require)|(querySelector|getItem|setItem|addEventListener|startsWith|endsWith|includes|split|replace|normalize|match|test|classList\.\w+)$/;
 
 /**
  * Excepciones fijas: archivos cuyas cadenas no son texto para la niña ni para la persona adulta.

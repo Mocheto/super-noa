@@ -1,5 +1,7 @@
+import { LETRAS_POR_IDIOMA, type Idioma } from "../../textos/zonas/letras.ts";
+
 /**
- * Los sonidos de los cuentos para aprender a leer: cada letra, sílaba y palabra con su identificador estable. Lo que se
+ * Los sonidos de los cuentos para aprender a leer: cada letra, sílaba y palabra con su identificador estable, en castellano. Lo que se
  * ve y lo que lee la voz de la tableta está en la zona de textos `letras`.
  */
 export const GRUPOS_DE_SONIDOS = {
@@ -31,23 +33,32 @@ export const GRUPOS_DE_SONIDOS = {
     "palabra-sala", "palabra-pala", "palabra-sopa", "palabra-paloma",
     "palabra-abeja", "palabra-erizo", "palabra-iguana", "palabra-uva", "palabra-seta", "palabra-lobo",
     "palabra-mar", "palabra-pez", "palabra-pulpo", "palabra-lancha", "palabra-sirena",
+    "palabra-gato", "palabra-pato", "palabra-zapato", "palabra-rana", "palabra-campana", "palabra-manzana",
+    "palabra-caracol", "palabra-girasol", "palabra-leon", "palabra-raton", "palabra-camion", "palabra-oveja",
+    "palabra-oreja", "palabra-fresa", "palabra-princesa",
   ],
   /** Lo que guía a quien aún no lee: qué hay que hacer en cada sitio (`guia-<juego>`) y qué ha pasado. */
   guia: [
     "guia-balda", "guia-bosque", "guia-mar", "guia-libro",
-    "guia-trazar", "guia-suena", "guia-empieza", "guia-juntar", "guia-lee", "guia-inicial", "guia-perdido",
+    "guia-trazar", "guia-suena", "guia-empieza", "guia-juntar", "guia-lee", "guia-inicial", "guia-perdido", "guia-rimas", "guia-parejas", "guia-corral",
     "guia-falta", "guia-fuera", "guia-sola", "guia-otra-vez", "guia-brilla", "guia-premio",
   ],
 } as const;
 
 export type GrupoDeSonidos = keyof typeof GRUPOS_DE_SONIDOS;
-export type SonidoId = (typeof GRUPOS_DE_SONIDOS)[GrupoDeSonidos][number];
+const PREFIJOS = { vocales: "vocal", sonidos: "sonido", nombres: "nombre", silabas: "silaba", palabras: "palabra", guia: "guia" } as const satisfies Record<GrupoDeSonidos, string>;
+export type SonidoId = `${(typeof PREFIJOS)[GrupoDeSonidos]}-${string}`;
 
 export const gruposDeSonidos = Object.keys(GRUPOS_DE_SONIDOS) as GrupoDeSonidos[];
-export const todosLosSonidos: readonly SonidoId[] = gruposDeSonidos.flatMap((grupo) => [...GRUPOS_DE_SONIDOS[grupo]]);
+/** Los sonidos de un grupo en un idioma. Los del catalán y el inglés salen de sus textos, en su orden. */
+export const sonidosDe = (idioma: Idioma, grupo: GrupoDeSonidos): readonly SonidoId[] => idioma === "es"
+  ? GRUPOS_DE_SONIDOS[grupo]
+  : (Object.keys(LETRAS_POR_IDIOMA[idioma].sonidos) as SonidoId[]).filter((id) => id.startsWith(`${PREFIJOS[grupo]}-`));
+export const todosLosSonidos = (idioma: Idioma = "es"): readonly SonidoId[] => gruposDeSonidos.flatMap((grupo) => sonidosDe(idioma, grupo));
 
-/** Sonidos con una grabación propia en `public/assets/audio/letras/`: suena ella y no la voz de la tableta. */
-export const GRABADOS: Partial<Record<SonidoId, `./assets/audio/letras/${string}.${"mp3" | "wav"}`>> = {
+type Grabaciones = Partial<Record<SonidoId, `./assets/audio/letras/${string}.${"mp3" | "wav"}`>>;
+/** Las consonantes que suenan igual en castellano y en catalán, con la voz de Moche. */
+const COMUNES: Grabaciones = {
   "sonido-m": "./assets/audio/letras/sonido-m.mp3",
   "sonido-l": "./assets/audio/letras/sonido-l.mp3",
   "sonido-s": "./assets/audio/letras/sonido-s.mp3",
@@ -55,10 +66,19 @@ export const GRABADOS: Partial<Record<SonidoId, `./assets/audio/letras/${string}
   "sonido-t": "./assets/audio/letras/sonido-t.mp3",
   "sonido-f": "./assets/audio/letras/sonido-f.mp3",
   "sonido-r": "./assets/audio/letras/sonido-r.mp3",
-  "sonido-c": "./assets/audio/letras/sonido-c.mp3",
-  "sonido-j": "./assets/audio/letras/sonido-j.mp3",
-  "sonido-z": "./assets/audio/letras/sonido-z.mp3",
-  "sonido-enye": "./assets/audio/letras/sonido-enye.mp3",
-  "sonido-ch": "./assets/audio/letras/sonido-ch.mp3",
-  "sonido-ll": "./assets/audio/letras/sonido-ll.mp3",
+};
+
+/** Sonidos con una grabación propia en `public/assets/audio/letras/` (los de otro idioma, en su carpeta): suena ella y no la voz de la tableta. */
+export const GRABADOS: Readonly<Record<Idioma, Grabaciones>> = {
+  es: {
+    ...COMUNES,
+    "sonido-c": "./assets/audio/letras/sonido-c.mp3",
+    "sonido-j": "./assets/audio/letras/sonido-j.mp3",
+    "sonido-z": "./assets/audio/letras/sonido-z.mp3",
+    "sonido-enye": "./assets/audio/letras/sonido-enye.mp3",
+    "sonido-ch": "./assets/audio/letras/sonido-ch.mp3",
+    "sonido-ll": "./assets/audio/letras/sonido-ll.mp3",
+  },
+  ca: COMUNES,
+  en: {},
 };

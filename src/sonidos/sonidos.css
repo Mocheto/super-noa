@@ -14,6 +14,9 @@ body { margin: 0; }
 .sonidos button:disabled { opacity: 0.5; cursor: default; }
 .sonidos :focus-visible { outline: 3px solid #2466c9; outline-offset: 2px; }
 .sonidos .is-principal { margin-right: 0.5rem; background: #6b2a86; color: #fff; }
+.sonidos-idiomas { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.sonidos .sonidos-idiomas button { text-transform: capitalize; }
+.sonidos .sonidos-idiomas button[aria-pressed="true"] { background: #6b2a86; color: #fff; }
 
 .sonido { display: grid; gap: 0.5rem; padding: 0.6rem; border-radius: 14px; background: #ffe3a3; }
 .sonido.is-sonando { background: #ffc23d; }

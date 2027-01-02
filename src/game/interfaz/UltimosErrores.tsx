@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { leerErrores, olvidarErrores, textoDeErrores } from "./registroErrores";
-import { t } from "../../textos";
+import { localeActivo, t } from "../../textos";
 
 /** El apartado «Últimos errores» de Ajustes: solo sale si hay alguno. Nada se envía: la persona adulta los copia. */
 export function UltimosErrores() {
@@ -15,7 +15,7 @@ export function UltimosErrores() {
     <fieldset className="settings-controls copia-progreso"><legend>{t("adultos.errores.titulo")}</legend>
       <p>{t("adultos.errores.ayuda")}</p>
       <ul className="errores-lista">{errores.map((error) => <li key={error.cuando}>
-        <strong>{new Date(error.cuando).toLocaleString("es-ES")} · {error.pantalla}{error.veces > 1 ? ` · ${t("adultos.errores.veces", { veces: error.veces })}` : ""}</strong>
+        <strong>{new Date(error.cuando).toLocaleString(localeActivo())} · {error.pantalla}{error.veces > 1 ? ` · ${t("adultos.errores.veces", { veces: error.veces })}` : ""}</strong>
         <span>{error.que}</span>
       </li>)}</ul>
       <div className="copia-botones">

@@ -1,7 +1,10 @@
 import { letras as ca } from "../ca/letras.ts";
 import { letras as en } from "../en/letras.ts";
 import { letras } from "../es/letras.ts";
-import { registrarZona, type Catalogo } from "../index.ts";
+import { alCambiarIdioma, idiomaActivo, registrarZona, type Catalogo, type Idioma } from "../index.ts";
+
+export { IDIOMAS_A_LA_VISTA } from "../idioma.ts";
+export type { Idioma };
 
 /** La forma de la zona en cualquier idioma. Los sonidos y las palabras son los propios de cada uno. */
 export type TextosDeLetras = Omit<Catalogo["letras"], "sonidos" | "palabras"> & {
@@ -9,11 +12,8 @@ export type TextosDeLetras = Omit<Catalogo["letras"], "sonidos" | "palabras"> & 
   readonly palabras: Readonly<Record<string, { readonly silabas: string }>>;
 };
 
-export const LETRAS_POR_IDIOMA = { es: letras, ca, en } as const satisfies Record<string, TextosDeLetras>;
-export type Idioma = keyof typeof LETRAS_POR_IDIOMA;
+export const LETRAS_POR_IDIOMA = { es: letras, ca, en } as const satisfies Record<Idioma, TextosDeLetras>;
 export const IDIOMAS = Object.keys(LETRAS_POR_IDIOMA) as Idioma[];
-/** Los que se pueden elegir. El inglés está hecho, pero Moche lo deja para más adelante: para enseñarlo, añádelo aquí. */
-export const IDIOMAS_A_LA_VISTA: readonly Idioma[] = ["es", "ca"];
 
 let idioma: Idioma = "es";
 export const idiomaDeLetras = () => idioma;
@@ -21,8 +21,12 @@ export const idiomaDeLetras = () => idioma;
 /** Zona diferida `letras`: los sonidos de los cuentos para aprender a leer. */
 registrarZona("letras", letras);
 
-/** Cambia el idioma de los libros (solo esta zona). Quien los muestre tiene que volver a pintarse. */
+/** Cambia solo el idioma de esta zona: lo usan la página de los sonidos y las pruebas. En el juego, los libros siguen al idioma general. */
 export function ponerIdiomaDeLetras(nuevo: Idioma) {
   idioma = nuevo;
   registrarZona("letras", LETRAS_POR_IDIOMA[nuevo]);
 }
+
+const seguirAlJuego = () => ponerIdiomaDeLetras(idiomaActivo());
+seguirAlJuego();
+alCambiarIdioma(seguirAlJuego);

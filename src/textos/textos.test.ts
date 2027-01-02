@@ -1,8 +1,11 @@
 import "./todo.ts";
 import assert from "node:assert/strict";
 import test from "node:test";
-import { hojas, partes, t, textoLienzo, type Plural } from "./index.ts";
+import { ca } from "./ca/index.ts";
+import { hojas as hojasDe, partes, t, textoLienzo, type Plural } from "./index.ts";
 
+/** Las del castellano y las del catalán: las reglas son las mismas. */
+const hojas = () => [...hojasDe(), ...hojasDe(ca).map(([clave, hoja]): [string, string | Plural] => [clave, hoja])];
 const formas = (hoja: string | Plural) => typeof hoja === "string" ? [hoja] : Object.values(hoja).filter((valor): valor is string => typeof valor === "string");
 const sinMarcas = (texto: string) => texto.replace(/\{pictograma:[\w-]+\}/g, " ").replace(/\{\w+\}/g, "X");
 
@@ -12,7 +15,7 @@ test("cada rótulo cumple la guía de escritura del texto para Noa", () => {
     for (const texto of formas(hoja)) {
       const limpio = sinMarcas(texto).trim();
       assert.equal(limpio, limpio.toUpperCase(), `${clave} debe ir en MAYÚSCULAS: ${texto}`);
-      assert.doesNotMatch(limpio, /[ÁÉÍÓÚÜ]/, `${clave} no lleva tildes ni diéresis: ${texto}`);
+      assert.doesNotMatch(limpio, /[ÁÉÍÓÚÜÀÈÒÏ]/, `${clave} no lleva tildes ni diéresis: ${texto}`);
       assert.doesNotMatch(limpio, /[:·…]|\.\.\./, `${clave} no lleva dos puntos, puntos medios ni suspensivos: ${texto}`);
       const palabras = limpio.split(/\s+/).filter((palabra) => /[A-ZÑ0-9]/.test(palabra));
       // Las historias de los libros de letras son para leer: frases cortas, no rótulos.
@@ -46,8 +49,8 @@ test("los pictogramas del catálogo existen y las hojas no están vacías", () =
 });
 
 test("el catálogo se exporta a JSON sin perder nada", () => {
-  const { es } = { es: JSON.parse(JSON.stringify(Object.fromEntries(hojas()))) as Record<string, unknown> };
-  assert.equal(Object.keys(es).length, hojas().length);
+  const { es } = { es: JSON.parse(JSON.stringify(Object.fromEntries(hojasDe()))) as Record<string, unknown> };
+  assert.equal(Object.keys(es).length, hojasDe().length);
 });
 
 test("t pone variables y elige el plural", () => {

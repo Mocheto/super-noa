@@ -1,0 +1,27 @@
+import type { Catalogo } from "../index.ts";
+import { comun } from "./minijuegos/comun.ts";
+import { abeja } from "./minijuegos/abeja.ts";
+import { tambor } from "./minijuegos/tambor.ts";
+import { merienda } from "./minijuegos/merienda.ts";
+import { gatitos } from "./minijuegos/gatitos.ts";
+import { avioneta } from "./minijuegos/avioneta.ts";
+import { tienda } from "./minijuegos/tienda.ts";
+import { vuelo } from "./minijuegos/vuelo.ts";
+import { nido } from "./minijuegos/nido.ts";
+import { fruta } from "./minijuegos/fruta.ts";
+import { cofres } from "./minijuegos/cofres.ts";
+import { tiovivo } from "./minijuegos/tiovivo.ts";
+import { puente } from "./minijuegos/puente.ts";
+import { mago } from "./minijuegos/mago.ts";
+import { dragon } from "./minijuegos/dragon.ts";
+import { foca } from "./minijuegos/foca.ts";
+import { tortuga } from "./minijuegos/tortuga.ts";
+import { oso } from "./minijuegos/oso.ts";
+import { suelo } from "./minijuegos/suelo.ts";
+import { rata } from "./minijuegos/rata.ts";
+import { nieve } from "./minijuegos/nieve.ts";
+import { rueda } from "./minijuegos/rueda.ts";
+import { lava } from "./minijuegos/lava.ts";
+import { ruta } from "./minijuegos/ruta.ts";
+
+export const minijuegos = { comun, abeja, tambor, merienda, vuelo, nido, fruta, cofres, tiovivo, puente, nieve, rueda, lava, ruta, mago, dragon, foca, tortuga, oso, suelo, rata, gatitos, avioneta, tienda } as const satisfies Catalogo["minijuegos"];

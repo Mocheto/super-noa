@@ -24,8 +24,35 @@ type Nodo = { [clave: string]: Nodo | Hoja };
  * `registrarZona` cuando se evalúa el bloque de la pantalla que las usa (`src/textos/zonas/<ruta>.ts`).
  */
 const actual: Nodo = { ...(base as unknown as Nodo), minijuegos: { ...(base.minijuegos as unknown as Nodo) } };
-const reglas = new Intl.PluralRules("es");
 const registradas = new Set<string>();
+
+/** Los idiomas con algún texto. Cuáles se pueden elegir y de dónde se carga cada uno: `idioma.ts`. */
+export type Idioma = "es" | "ca" | "en";
+const LOCALES: Readonly<Record<Idioma, string>> = { es: "es-ES", ca: "ca-ES", en: "en-GB" };
+
+/** El catálogo del idioma puesto. Lo que le falte se busca en el castellano, que siempre está cargado. */
+let traducido: Nodo | null = null;
+let idioma: Idioma = "es";
+let reglas = new Intl.PluralRules(idioma);
+const oyentes = new Set<() => void>();
+
+export const idiomaActivo = () => idioma;
+/** Para las fechas y los números (`toLocaleDateString(localeActivo())`). */
+export const localeActivo = () => LOCALES[idioma];
+
+/** Pone un idioma con sus textos ya cargados (`null` en castellano) y avisa a quien esté mirando. El juego usa `cambiarIdioma` (`idioma.ts`), que los carga. */
+export function ponerIdioma(nuevo: Idioma, textos: object | null) {
+  idioma = nuevo;
+  traducido = textos as Nodo | null;
+  reglas = new Intl.PluralRules(nuevo);
+  for (const oyente of oyentes) oyente();
+}
+
+/** Avisa después de cada cambio de idioma. Devuelve cómo dejar de escuchar. */
+export function alCambiarIdioma(oyente: () => void) {
+  oyentes.add(oyente);
+  return () => { oyentes.delete(oyente); };
+}
 
 /**
  * Añade al catálogo activo una zona diferida (`duelos`) o una parte de una zona (`minijuegos.abeja`). La llaman solo los
@@ -51,8 +78,10 @@ export function clavesSinHojaEnSilencio() {
   enSilencio = true;
 }
 
-function buscar(clave: string): Hoja | undefined {
-  let nodo: unknown = actual;
+const buscar = (clave: string) => (traducido ? buscarEn(traducido, clave) : undefined) ?? buscarEn(actual, clave);
+
+function buscarEn(catalogo: Nodo, clave: string): Hoja | undefined {
+  let nodo: unknown = catalogo;
   for (const parte of clave.split(".")) nodo = (nodo as Record<string, unknown> | undefined)?.[parte];
   if (typeof nodo === "string" || (nodo && typeof nodo === "object" && "other" in nodo)) return nodo as Hoja;
   return undefined;

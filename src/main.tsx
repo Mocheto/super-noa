@@ -4,6 +4,7 @@ import App from "./App";
 import { Recuperacion } from "./game/interfaz/Recuperacion";
 import { apuntarError, vigilarErrores } from "./game/interfaz/registroErrores";
 import { clavesSinHojaEnSilencio } from "./textos";
+import { arrancarIdioma } from "./textos/idioma";
 import "./styles.css";
 import "./interfaz.css";
 
@@ -18,8 +19,9 @@ if (import.meta.env.PROD) clavesSinHojaEnSilencio();
 vigilarErrores();
 // Lo que recoge `Recuperacion` no llega a la ventana: se apunta aquí, y se sigue viendo en la consola.
 const alRecogerlo = (error: unknown) => { apuntarError(error); console.error(error); };
-createRoot(document.getElementById("root")!, { onCaughtError: alRecogerlo }).render(
+// Los textos del idioma elegido llegan antes de pintar nada, para que no se vea primero en otro.
+void arrancarIdioma().then(() => createRoot(document.getElementById("root")!, { onCaughtError: alRecogerlo }).render(
   <StrictMode>
     {MuestraInterfaz ? <Suspense><MuestraInterfaz /></Suspense> : <Recuperacion><App /></Recuperacion>}
   </StrictMode>,
-);
+));

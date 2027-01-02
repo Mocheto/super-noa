@@ -113,7 +113,8 @@ test("los libros en catalán: juegos nuevos, su voz y sus estrellas aparte", asy
   await expect(boton(page, "English")).toHaveCount(0);
   await boton(page, "Català").click();
   await boton(page, "TORNA").click();
-  await boton(page, "LETRAS").click();
+  // El idioma es el de todo el juego: el mapa también ha cambiado.
+  await boton(page, "LLETRES").click();
   await expect(boton(page, "Llibre BOSC: 3 de 11 jocs fets")).toBeVisible();
 });
 

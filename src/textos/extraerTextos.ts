@@ -56,6 +56,16 @@ function atributoDe(nodo: ts.Node): ts.JsxAttribute | undefined {
   return actual.parent && ts.isJsxAttribute(actual.parent) ? actual.parent : undefined;
 }
 
+/** Atributos que se leen en voz alta: ahí, cualquier palabra escrita es texto, también suelta o dentro de una plantilla. */
+const atributosLeidos = /^(aria-label|aria-description|aria-valuetext|alt|title|placeholder)$/;
+
+/** El primer trozo con una palabra dentro del valor de un atributo leído, sin contar las claves que se pasan a `t()` ni lo que se compara. */
+function palabraEscrita(nodo: ts.Node): boolean {
+  if (ts.isCallExpression(nodo) || ts.isElementAccessExpression(nodo) || (ts.isBinaryExpression(nodo) && /[=!]==?/.test(nodo.operatorToken.getText()))) return false;
+  if ((ts.isStringLiteralLike(nodo) || ts.isTemplateHead(nodo) || ts.isTemplateMiddleOrTemplateTail(nodo)) && /\p{L}{2,}/u.test(nodo.text)) return true;
+  return ts.forEachChild(nodo, palabraEscrita) ?? false;
+}
+
 /** Busca los textos visibles de un archivo recorriendo su árbol sintáctico. */
 export function textosSueltos(archivo: string, codigo: string): TextoSuelto[] {
   const fuente = ts.createSourceFile(archivo, codigo, ts.ScriptTarget.Latest, true, archivo.endsWith("x") ? ts.ScriptKind.TSX : ts.ScriptKind.TS);
@@ -64,6 +74,10 @@ export function textosSueltos(archivo: string, codigo: string): TextoSuelto[] {
     if (ts.isImportDeclaration(nodo) || ts.isExportDeclaration(nodo)) return;
     if (ts.isCallExpression(nodo) && llamadasTecnicas.test(nodo.expression.getText(fuente))) return;
     if (ts.isNewExpression(nodo) && /Error/.test(nodo.expression.getText(fuente))) return;
+    if (ts.isJsxAttribute(nodo) && nodo.initializer && atributosLeidos.test(nodo.name.getText(fuente)) && palabraEscrita(nodo.initializer)) {
+      encontrados.push({ archivo, linea: fuente.getLineAndCharacterOfPosition(nodo.getStart(fuente)).line + 1, texto: nodo.initializer.getText(fuente) });
+      return;
+    }
     let texto: string | undefined;
     if (ts.isJsxText(nodo)) texto = nodo.getText(fuente).replace(/\s+/g, " ").trim();
     else if (ts.isStringLiteral(nodo) || ts.isNoSubstitutionTemplateLiteral(nodo)) texto = nodo.text;

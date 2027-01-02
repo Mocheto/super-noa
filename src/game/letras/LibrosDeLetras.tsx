@@ -2,10 +2,10 @@ import "../../textos/zonas/letras";
 import { useEffect, useState, useSyncExternalStore, type CSSProperties } from "react";
 import { t, tClave } from "../../textos/index.ts";
 import { Boton, Pictograma, Texto } from "../../textos/Texto";
-import { IDIOMAS_A_LA_VISTA, idiomaDeLetras, ponerIdiomaDeLetras, type Idioma } from "../../textos/zonas/letras";
+import { Bandera } from "../../textos/Bandera";
+import { cambiarIdioma, IDIOMAS_A_LA_VISTA, useIdioma } from "../../textos/idioma";
 import { Ventana } from "../interfaz/Ventana";
 import type { SoundKind } from "../partida/GameCanvas";
-import { readStorage, writeStorage } from "../progreso/storage";
 import { Dibujo } from "./Dibujo";
 import { JuegoDeLetras } from "./JuegoDeLetras";
 import { JUEGOS_COMUNES, juegosDe, LIBROS, librosPronto, marcaDe, type JuegoId, type Libro } from "./libros";
@@ -23,15 +23,10 @@ type Props = {
 
 /** «¿Por cuál empieza?» lleva una letra. */
 const DIBUJO_DE_JUEGO: Readonly<Record<Exclude<JuegoId, "inicial">, string>> = { trazar: "lapiz", suena: "oreja", empieza: "lupa", juntar: "puzle", lee: "libro", perdido: "fantasma", rimas: "rana", parejas: "cartas", corral: "bloques", cuento: "pergamino" };
-const CLAVE_IDIOMA = "super-noa-letras-idioma";
 
 /** La balda de los libros de letras; dentro de cada uno, sus juegos, en el orden que Noa quiera. */
 export function LibrosDeLetras({ hechos, muted, playSound, onHecho, onVolver }: Props) {
-  const [idioma, setIdioma] = useState<Idioma>(() => {
-    const guardado = readStorage(CLAVE_IDIOMA);
-    ponerIdiomaDeLetras(IDIOMAS_A_LA_VISTA.find((uno) => uno === guardado) ?? "es");
-    return idiomaDeLetras();
-  });
+  const idioma = useIdioma();
   const sinVoz = useSyncExternalStore(alCambiarLasVoces, faltaVoz);
   const [libro, setLibro] = useState<Libro | null>(null);
   const [juego, setJuego] = useState<JuegoId | null>(null);
@@ -46,12 +41,6 @@ export function LibrosDeLetras({ hechos, muted, playSound, onHecho, onVolver }: 
     const espera = window.setTimeout(() => void decir("guia-balda"), 350);
     return () => window.clearTimeout(espera);
   }, [enLaBalda, idioma, muted]);
-  const cambiarIdioma = (nuevo: Idioma) => {
-    callar();
-    ponerIdiomaDeLetras(nuevo);
-    writeStorage(CLAVE_IDIOMA, nuevo);
-    setIdioma(nuevo);
-  };
   const abrir = (este: Libro) => {
     setLibro(este);
     if (!muted) void decir([`guia-${este.id}`, "guia-libro"]);
@@ -98,7 +87,7 @@ export function LibrosDeLetras({ hechos, muted, playSound, onHecho, onVolver }: 
   return <section lang={idioma} className="letras" aria-label={t("letras.libros.titulo.oculto")}>
     <h2 className="letras-cartel texto-noa titulo"><Texto clave="letras.libros.titulo.rotulo" /></h2>
     <div className="letras-idiomas" role="group" aria-label={t("letras.idiomas.elige.oculto")}>
-      {IDIOMAS_A_LA_VISTA.map((uno) => <button key={uno} type="button" lang={uno} className="letras-idioma texto-noa" aria-pressed={uno === idioma} onClick={() => cambiarIdioma(uno)}>{t(`letras.idiomas.${uno}`)}</button>)}
+      {IDIOMAS_A_LA_VISTA.map((uno) => <button key={uno} type="button" lang={uno} className="letras-idioma texto-noa" aria-pressed={uno === idioma} onClick={() => { callar(); void cambiarIdioma(uno); }}><Bandera idioma={uno} />{t(`letras.idiomas.${uno}`)}</button>)}
     </div>
     {sinVoz && <p className="letras-sin-voz juntos">{t("letras.idiomas.sinVoz.juntos")}</p>}
     <div className="letras-balda">

@@ -8,7 +8,7 @@ import type { VentanaId } from "../interfaz/useVentanas";
 
 export function rankingErrorMessage(error: unknown, fallback: string) {
   return error instanceof TypeError || (error instanceof DOMException && error.name === "TimeoutError")
-    ? rankingConnectionMessage
+    ? rankingConnectionMessage()
     : error instanceof Error ? error.message : fallback;
 }
 

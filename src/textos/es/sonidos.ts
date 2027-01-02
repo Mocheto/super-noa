@@ -18,6 +18,7 @@ export const sonidos = {
     silabas: "Sílabas",
     palabras: "Palabras",
     guia: "Lo que guía a Noa en los juegos",
+    cuentos: "Las historias, frase a frase",
   },
   oirTodas: "Oír seguidas",
   parar: "Parar",

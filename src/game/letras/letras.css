@@ -19,6 +19,8 @@
 .letras-pagina { display: grid; grid-template-columns: repeat(2, minmax(0, 340px)); gap: 20px; justify-content: center; width: 100%; margin-block: auto; }
 .letras-juego { position: relative; display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 12px; align-items: center; min-height: 150px; padding: 14px 40px 14px 14px; color: var(--ciruela); text-align: left; font-size: 17px; line-height: 1.5; background: var(--crema); border: 4px solid var(--ciruela); border-radius: 14px; box-shadow: 0 6px 0 var(--ciruela); cursor: pointer; }
 .letras-juego.is-comun { background: #ffe3f0; }
+/* La historia cierra el libro, a lo ancho. */
+.letras-juego.is-cuento { grid-column: 1 / -1; background: #d9efff; }
 .letras-juego.is-siguiente { background: var(--dorado); }
 .letras-juego-dibujo { font-size: 60px; line-height: 1; text-align: center; }
 .letras-estrella { position: absolute; top: 8px; right: 6px; font-size: 26px; filter: grayscale(1); opacity: .3; }
@@ -39,6 +41,10 @@
 .letras-ronda .letras-altavoz { --control: 190px; font-size: 90px; color: #fff; background: var(--verde-boton); }
 .letras-grande { padding: 34px 40px 28px; font-size: 120px; line-height: 1; background: var(--crema); border: 6px solid var(--ciruela); border-radius: 20px; }
 .letras-palabra { display: flex; gap: 8px; padding: 20px 24px; font-size: clamp(32px, 8vw, 60px); line-height: 1.2; background: var(--crema); border: 4px solid var(--ciruela); border-radius: 14px; }
+.letras-escena { display: flex; flex-wrap: wrap; gap: 24px; justify-content: center; font-size: 120px; line-height: 1.1; }
+.letras-frase { display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; max-width: 720px; margin: 0; padding: 24px 20px; background: var(--crema); border: 4px solid var(--ciruela); border-radius: 14px; }
+.letras-frase button { min-height: 72px; padding: 14px 10px 10px; color: inherit; font: inherit; font-size: 32px; line-height: 1.3; background: #fff; border: 3px solid #e9cfa0; border-radius: 10px; cursor: pointer; touch-action: manipulation; }
+.letras-frase button:active { background: var(--dorado); }
 .letras-hueco { width: 1.1em; border: 4px dashed #b0457c; border-radius: 10px; }
 .letras-palabra .is-hallada { color: #b0457c; }
 /* El trazo de la tilde, encima de la mayúscula. */
@@ -114,6 +120,9 @@
   .letras-cartas { gap: 12px; }
   .letras-carta .letras-dibujo { font-size: 48px; }
   .letras-grande { font-size: 80px; }
+  .letras-escena { gap: 12px; font-size: 72px; }
+  .letras-frase { gap: 8px; padding: 14px 10px; }
+  .letras-frase button { min-height: 56px; padding: 10px 8px 8px; font-size: 20px; }
 }
 /* Móvil apaisado: la pregunta a un lado y las respuestas al otro. */
 @media (max-height: 500px) {
@@ -146,5 +155,8 @@
   .letras-cartas { grid-template-columns: repeat(3, 100px); gap: 12px; }
   .letras-cartas.de-cuatro { grid-template-columns: repeat(4, 100px); }
   .letras-carta .letras-dibujo { font-size: 50px; }
+  .letras-escena { gap: 8px; font-size: 48px; }
+  .letras-frase { gap: 8px; max-width: 330px; padding: 10px; }
+  .letras-frase button { min-height: 48px; padding: 8px 6px 6px; font-size: 16px; }
   .letras-lienzo { max-width: 460px; max-height: 260px; }
 }

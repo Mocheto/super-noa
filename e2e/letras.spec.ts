@@ -44,7 +44,7 @@ test("los libros de letras: elegir, juntar y trazar, y conservar las estrellas",
     }) });
   });
   const dicho = () => page.evaluate(() => (window as unknown as { dicho: string[] }).dicho);
-  await irAlMapa(page, "?funciones=letras");
+  await irAlMapa(page, "");
   await boton(page, "LETRAS").click();
   await boton(page, "Libro BOSQUE").click();
   await expect.poll(dicho).toContain("¿A qué jugamos?");
@@ -81,7 +81,7 @@ test("los libros de letras: elegir, juntar y trazar, y conservar las estrellas",
   await expect.poll(async () => (await dicho()).slice(antes)).toEqual(["a", "e"]);
   await boton(page, "Volver al libro").click();
   await boton(page, "VUELVE").click();
-  await expect(boton(page, "Libro BOSQUE: 2 de 10 juegos hechos")).toBeVisible();
+  await expect(boton(page, "Libro BOSQUE: 2 de 11 juegos hechos")).toBeVisible();
 });
 
 test("los libros en catalán: juegos nuevos, su voz y sus estrellas aparte", async ({ page }) => {
@@ -94,7 +94,7 @@ test("los libros en catalán: juegos nuevos, su voz y sus estrellas aparte", asy
     }) });
   });
   const dicho = () => page.evaluate(() => (window as unknown as { dicho: string[] }).dicho);
-  await irAlMapa(page, "?funciones=letras");
+  await irAlMapa(page, "");
   await boton(page, "LETRAS").click();
   await boton(page, "Català").click();
   await expect.poll(dicho).toContain("ca-ES Tria un llibre.");
@@ -106,13 +106,41 @@ test("los libros en catalán: juegos nuevos, su voz y sus estrellas aparte", asy
   await boton(page, "SEGUEIX").click();
   for (const juego of ["GRANOTES QUE RIMEN", "LLETRA A LLETRA"]) await acabarJuego(page, juego, { bien: "MOLT BE!", sigue: "SEGUEIX", hecho: "fet" });
   await boton(page, "TORNA").click();
-  await expect(boton(page, "Llibre BOSC: 3 de 10 jocs fets")).toBeVisible();
+  await expect(boton(page, "Llibre BOSC: 3 de 11 jocs fets")).toBeVisible();
   await boton(page, "Castellano").click();
-  await expect(boton(page, "Libro BOSQUE: 0 de 10 juegos hechos")).toBeVisible();
+  await expect(boton(page, "Libro BOSQUE: 0 de 11 juegos hechos")).toBeVisible();
   // El inglés, hecho pero escondido. El idioma elegido se recuerda.
   await expect(boton(page, "English")).toHaveCount(0);
   await boton(page, "Català").click();
   await boton(page, "TORNA").click();
   await boton(page, "LETRAS").click();
-  await expect(boton(page, "Llibre BOSC: 3 de 10 jocs fets")).toBeVisible();
+  await expect(boton(page, "Llibre BOSC: 3 de 11 jocs fets")).toBeVisible();
+});
+
+test("un libro nuevo: la historia se lee frase a frase, con la voz de cada palabra, y las letras dobles van juntas", async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem("super-noa-muted", "false");
+    const dicho: string[] = [];
+    Object.assign(window, { dicho });
+    Object.defineProperty(window, "speechSynthesis", { value: Object.assign(new EventTarget(), {
+      getVoices: () => [], cancel: () => {}, speak: (frase: SpeechSynthesisUtterance) => { dicho.push(frase.text); setTimeout(() => frase.onend?.(new Event("end") as SpeechSynthesisEvent), 10); },
+    }) });
+  });
+  const dicho = () => page.evaluate(() => (window as unknown as { dicho: string[] }).dicho);
+  await irAlMapa(page);
+  await boton(page, "LETRAS").click();
+  await boton(page, "Libro PIRATAS").click();
+  await boton(page, "LEE EL CUENTO").click();
+  await expect.poll(async () => (await dicho()).at(-1)).toBe("Lee el cuento. Si una palabra te cuesta, tócala y la oirás. Al acabar, toca el botón verde.");
+  await boton(page, "BARCO").click();
+  await expect.poll(async () => (await dicho()).at(-1)).toBe("barco");
+  for (const frase of ["El barco llega a la isla.", "El loro tiene una llave.", "La llave abre una caja.", "¡Hay una joya!"]) {
+    await page.locator(".letras-ronda:not([inert])").getByRole("button", { name: "LEIDO" }).click();
+    await expect.poll(dicho).toContain(frase);
+  }
+  await expect(page.getByRole("heading", { name: "¡MUY BIEN!" })).toBeVisible({ timeout: 10_000 });
+  await page.waitForTimeout(600);
+  await boton(page, "SIGUE").click();
+  await boton(page, "¿POR CUAL EMPIEZA").click();
+  await expect(page.locator(".letras-opcion", { hasText: "LL" })).toBeVisible();
 });

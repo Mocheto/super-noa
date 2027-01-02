@@ -26,7 +26,7 @@ export const letras = {
     "sonido-h": { rotulo: "H", voz: "hac" },
     "sonido-z": { rotulo: "Z", voz: "zeta" },
     "sonido-x": { rotulo: "X", voz: "xeix" },
-    "nombre-b": { rotulo: "B", voz: "be" },
+    "nombre-b": { rotulo: "B", voz: "b" },
     "nombre-c": { rotulo: "C", voz: "ce" },
     "nombre-d": { rotulo: "D", voz: "dé" },
     "nombre-f": { rotulo: "F", voz: "efa" },

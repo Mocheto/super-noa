@@ -1,20 +1,24 @@
 /**
  * Las islas de transformaciones: qué forma toma Noa en cada una, qué pantalla de la campaña la abre (la primera en la que Noa
- * ya usa esa forma) y sus pantallas. Están en su propio mapa (`mapa/MapaIslas.tsx`), fuera de la campaña y de sus mundos.
+ * ya usa esa forma) y sus pantallas. La isla final no tiene forma propia: la abren los guardianes de las otras cuatro. Están en su propio mapa (`mapa/MapaIslas.tsx`), fuera de la campaña y de sus mundos.
  */
 import type { IslaId } from "../comun/types";
 import type { LevelStats } from "../progreso/progress.ts";
 import type { FormaCaldero } from "../taller/taller.ts";
 import { nivelesIslas } from "./nivelesIndice.ts";
 
-export type Isla = { id: IslaId; forma: FormaCaldero; abre: string; mundo: 6 | 10 | 11 | 12 };
+export type IslaDeForma = { id: Exclude<IslaId, "final">; forma: FormaCaldero; abre: string; mundo: 6 | 10 | 11 | 12 };
+export type IslaDeTodas = { id: "final"; forma?: undefined; abre: readonly string[]; mundo?: undefined };
+export type Isla = IslaDeForma | IslaDeTodas;
 
-export const islaCatalog: readonly Isla[] = [
+export const islasDeForma: readonly IslaDeForma[] = [
   { id: "ratoncita", forma: "raton", abre: "6-1", mundo: 6 },
   { id: "dragoncita", forma: "dragona", abre: "10-1", mundo: 10 },
   { id: "abeja", forma: "abeja", abre: "11-1", mundo: 11 },
   { id: "pinguina", forma: "pinguina", abre: "12-1", mundo: 12 },
 ];
+export const islaCatalog: readonly Isla[] = [...islasDeForma, { id: "final", abre: ["R-3", "D-3", "B-3", "H-3"] }];
+const llega = ({ abre }: Isla, stats: LevelStats) => (typeof abre === "string" ? [abre] : abre).every((id) => stats[id]?.completed);
 
 export const pantallasDeIsla = (id: IslaId) => nivelesIslas.filter(({ isla }) => isla?.id === id);
 
@@ -22,14 +26,14 @@ export const pantallasDeIsla = (id: IslaId) => nivelesIslas.filter(({ isla }) =>
 export function estadoDeIsla(isla: Isla, stats: LevelStats): "pronto" | "cerrada" | "abierta" | "hecha" {
   const suyas = pantallasDeIsla(isla.id);
   if (!suyas.length) return "pronto";
-  if (!stats[isla.abre]?.completed) return "cerrada";
+  if (!llega(isla, stats)) return "cerrada";
   return suyas.every(({ id }) => stats[id]?.completed) ? "hecha" : "abierta";
 }
 
 /** Una pantalla se abre con su isla y tras superar la anterior. */
 export function pantallaDeIslaAbierta(id: string, stats: LevelStats): boolean {
   const isla = islaCatalog.find((otra) => pantallasDeIsla(otra.id).some((nivel) => nivel.id === id));
-  if (!isla || !stats[isla.abre]?.completed) return false;
+  if (!isla || !llega(isla, stats)) return false;
   const suyas = pantallasDeIsla(isla.id), puesto = suyas.findIndex((nivel) => nivel.id === id);
   return puesto === 0 || Boolean(stats[suyas[puesto - 1].id]?.completed);
 }

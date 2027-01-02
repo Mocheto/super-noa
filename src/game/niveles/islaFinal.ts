@@ -1,4 +1,5 @@
-/** BOCETO (#825), sin publicar: cinco pantallas de la isla final, con los cuatro animales a la vez, cada una más larga y difícil: uno por reto, una torre, un animal ayuda a otro, cambiar en el aire y cadenas de tres. */
+/** Las cinco pantallas de la isla final, con los cuatro animales a la vez (`partida/islas/final.ts`), cada una más larga y difícil: uno por reto, una torre, un animal ayuda a otro, cambiar en el aire y cadenas de tres. */
+import { conTextos } from "../../textos/index.ts";
 import type { ColorPolen, Enemy, FlorIsla, Level, Rect } from "../comun/types";
 
 const MAR = 560, S = 540, ABAJO = 1140;
@@ -13,14 +14,14 @@ const foso = (x: number, hasta: number): Rect => ({ x, y: S, width: hasta - x, h
 const piso = (x: number, hasta: number) => de(x - 2, hasta + 2, S + 100);
 const SITIOS = [[240, 470], [430, 470], [775, 490], [1000, 470], [1528, 380], [1528, 270], [1760, 190], [1960, 190], [2160, 420], [2460, 700], [2620, 900], [2790, 700], [3180, 470], [3420, 470], [4000, 470], [4208, 380], [4208, 240], [4480, 90], [4680, 150], [4980, 220], [5148, 480], [5148, 900], [5290, 960], [5450, 760], [5450, 330], [5700, 210], [6060, 470]];
 
-export const islaFinal: Level = {
-  id: "Z-1", title: "", subtitle: "", world: 11, screen: 1, theme: "giant-valley", width: 6600, height: 1100, start: { x: 90, y: S - 60 }, goalX: 6340,
+const losCuatro: Omit<Level, "title" | "subtitle"> = {
+  id: "Z-1", world: 11, screen: 1, theme: "giant-valley", width: 6600, height: 1100, start: { x: 90, y: S - 60 }, goalX: 6340,
   beats: { development: 1300, twist: 3850, finale: 4900, twistKind: "combine" },
   platforms: [], rewardBlocks: [], enemies: [hormiga(1, 2110, 2240), hormiga(2, 3760, 3920)],
   items: SITIOS.map(([x, y], i) => ({ id: `z1a${i + 1}`, kind: "apple", x: x - 20, y })),
   checkpoints: [1150, 2100, 3030, 3960, 5960],
   isla: {
-    id: "abeja", letreros: [],
+    id: "final", letreros: [],
     // El tapón de la pared y, arriba de la torre, el del pozo.
     quesos: [...queso(700, 396, 3, 3), ...queso(5100, 290, 2, 2)],
     globos: [{ x: 1480, y: 532, hasta: { x: 1480, y: 262 } }, { x: 4160, y: 532, hasta: { x: 4160, y: 130 } }],
@@ -58,14 +59,14 @@ export const islaFinal: Level = {
 /** Los pisos de la torre, de abajo arriba. */
 const P = [2200, 1770, 1340, 910, 480] as const;
 /** La torre: globo; tanque y repisa; polen encerrado tras el queso; y una antorcha al otro lado de una rendija, que abre la trampilla. */
-const laTorre: Level = {
-  id: "Z-2", title: "", subtitle: "", world: 11, screen: 2, theme: "giant-valley", orientation: "vertical", width: 960, height: 2340, start: { x: 310, y: P[0] - 60 }, goalX: 300, goalY: P[4],
+const laTorre: Omit<Level, "title" | "subtitle"> = {
+  id: "Z-2", world: 11, screen: 2, theme: "giant-valley", orientation: "vertical", width: 960, height: 2340, start: { x: 310, y: P[0] - 60 }, goalX: 300, goalY: P[4],
   beats: { development: P[1], twist: P[2], finale: P[3], twistKind: "combine" },
   platforms: [], rewardBlocks: [], enemies: [hormiga(1, 540, 660, 2, P[0]), hormiga(3, 270, 360, 2, P[3])],
   items: manzanas(2, [[330, 2130], [700, 2130], [838, 1980], [838, 1830], [600, 1700], [420, 1700], [165, 1900], [165, 2060], [165, 1620], [365, 1450], [500, 1270], [700, 1270], [880, 1270], [120, 1150], [120, 1000], [330, 840], [640, 840], [838, 700], [838, 560], [560, 410]]),
   checkpoints: [], verticalCheckpoints: [{ x: 640, y: P[1] }, { x: 840, y: P[2] }, { x: 260, y: P[3] }],
   isla: {
-    id: "abeja", letreros: [],
+    id: "final", letreros: [],
     quesos: [...queso(700, P[2] - 144, 2, 3)],
     globos: [{ x: 790, y: P[0] - 8, hasta: { x: 790, y: P[1] - 8 } }, { x: 790, y: P[3] - 8, hasta: { x: 790, y: P[4] - 8 } }],
     braseros: [{ x: 660, y: P[3] - 36, pie: P[3], reja: { x: 770, y: P[4], width: 136, height: 30 } }],
@@ -95,15 +96,15 @@ const laTorre: Level = {
 };
 
 /** Un animal ayuda a otro: el polen cruza una rendija y una poza; el queso da a un foso que se planea, y detrás espera una antorcha. */
-const elRelevo: Level = {
-  id: "Z-3", title: "", subtitle: "", world: 11, screen: 3, theme: "giant-valley", width: 6500, height: 1100, start: { x: 90, y: S - 60 }, goalX: 6240,
+const elRelevo: Omit<Level, "title" | "subtitle"> = {
+  id: "Z-3", world: 11, screen: 3, theme: "giant-valley", width: 6500, height: 1100, start: { x: 90, y: S - 60 }, goalX: 6240,
   beats: { development: 1500, twist: 3000, finale: 4700, twistKind: "combine" },
   platforms: [], rewardBlocks: [], spikePits: [foso(3340, 3860)],
   enemies: [hormiga(1, 1040, 1180, 3), pinchon(1, 3, 2080, 900, 2440, 60), hormiga(2, 2660, 2700, 3), hormiga(3, 4400, 4560, 3), pinchon(2, 3, 4940, 780)],
   items: manzanas(3, [[240, 470], [450, 400], [680, 470], [900, 505], [1160, 470], [1600, 470], [1780, 400], [2020, 700], [2180, 940], [2360, 940], [2500, 700], [2720, 470], [3050, 470], [3216, 505], [3440, 300], [3600, 250], [3760, 320], [3980, 470], [4480, 470], [4860, 900], [5020, 900], [4940, 400], [4940, 250], [5250, 210], [5420, 210], [5800, 470], [6020, 470]]),
   checkpoints: [1480, 2920, 3900, 4260, 5640],
   isla: {
-    id: "abeja", letreros: [], quesos: queso(3130, 396, 3, 3),
+    id: "final", letreros: [], quesos: queso(3130, 396, 3, 3),
     globos: [], braseros: [{ x: 4080, y: 500, pie: S, reja: { x: 4180, y: -300, width: 44, height: 300 + S } }],
     jardin: { panales: [], polenes: [{ x: 460, y: S, color: "amarillo" }, { x: 1740, y: S, color: "rosa" }], flores: [seto(1290, "amarillo"), seto(2760, "rosa")] },
     mar: {
@@ -129,15 +130,15 @@ const elRelevo: Level = {
 };
 
 /** Cambiar en el aire o en el agua: del chapuzón al planeo, de la cesta al queso y del fondo al tapón. */
-const enElAire: Level = {
-  id: "Z-4", title: "", subtitle: "", world: 11, screen: 4, theme: "giant-valley", width: 7000, height: 1100, start: { x: 90, y: S - 60 }, goalX: 6740,
+const enElAire: Omit<Level, "title" | "subtitle"> = {
+  id: "Z-4", world: 11, screen: 4, theme: "giant-valley", width: 7000, height: 1100, start: { x: 90, y: S - 60 }, goalX: 6740,
   beats: { development: 2100, twist: 3200, finale: 4700, twistKind: "combine" },
   platforms: [], rewardBlocks: [], spikePits: [foso(1180, 1520), foso(5220, 5560)],
   enemies: [hormiga(1, 2200, 2340, 4), hormiga(2, 2960, 3100, 4), pinchon(1, 4, 3560, 800, 3760, 70), hormiga(3, 4380, 4540, 4), pinchon(2, 4, 5060, 760)],
   items: manzanas(4, [[300, 470], [560, 470], [1020, 700], [1020, 950], [1020, 380], [1090, 240], [1230, 170], [1350, 210], [1460, 260], [1700, 350], [1900, 350], [2260, 470], [2538, 420], [2538, 300], [2680, 260], [3000, 470], [3460, 700], [3600, 960], [3800, 960], [3948, 800], [3948, 480], [4300, 470], [5060, 940], [5060, 380], [5130, 240], [5270, 170], [5390, 210], [5500, 260], [5900, 350], [6480, 470]]),
   checkpoints: [720, 2080, 2860, 4140, 4700, 6300],
   isla: {
-    id: "abeja", letreros: [],
+    id: "final", letreros: [],
     quesos: [...queso(2600, 152, 3, 3), ...queso(3900, S, 2, 2)],
     globos: [{ x: 2490, y: 532, hasta: { x: 2490, y: 290 }, baja: 36 }], braseros: [],
     jardin: { panales: [], polenes: [], flores: [] },
@@ -165,15 +166,15 @@ const enElAire: Level = {
 };
 
 /** Cadenas: globo, planeo, pozo de queso y buceo de un tirón; el polen viaja por el agua y la rendija; sube en globo hasta su flor; y la cima. */
-const laGranVuelta: Level = {
-  id: "Z-5", title: "", subtitle: "", world: 11, screen: 5, theme: "giant-valley", width: 9700, height: 1100, start: { x: 90, y: S - 60 }, goalX: 9440,
+const laGranVuelta: Omit<Level, "title" | "subtitle"> = {
+  id: "Z-5", world: 11, screen: 5, boss: "island-turtle", theme: "giant-valley", width: 9700, height: 1100, start: { x: 90, y: S - 60 }, goalX: 9440,
   beats: { development: 3300, twist: 5400, finale: 7700, twistKind: "combine" },
   platforms: [], rewardBlocks: [], spikePits: [foso(700, 1240), foso(2160, 2480), foso(8500, 9000)],
   enemies: [hormiga(1, 300, 440, 5), pinchon(1, 5, 1820, 760), hormiga(2, 3060, 3240, 5), pinchon(2, 5, 3820, 900, 4160, 80), pinchon(3, 5, 4240, 680), hormiga(3, 4480, 4560, 5), hormiga(4, 5900, 6080, 5), hormiga(5, 7560, 7740, 5), hormiga(6, 9180, 9300, 5)],
   items: manzanas(5, [[260, 470], [528, 380], [528, 200], [700, 60], [880, 110], [1060, 170], [1300, 220], [1448, 480], [1448, 900], [1600, 970], [1760, 900], [1880, 380], [2080, 470], [2200, 330], [2320, 290], [2430, 330], [2700, 350], [3150, 470], [3460, 400], [3760, 700], [3930, 950], [4090, 950], [4330, 700], [4760, 505], [4980, 470], [5500, 470], [5760, 470], [6060, 470], [6500, 400], [6698, 380], [6698, 240], [6900, 190], [7300, 470], [7650, 470], [8168, 380], [8168, 250], [8320, 180], [8560, 90], [8780, 140], [9000, 210], [9280, 470]]),
   checkpoints: [2030, 3040, 4420, 5400, 6180, 7460, 7900, 9140],
   isla: {
-    id: "abeja", letreros: [],
+    id: "final", letreros: [],
     quesos: [...queso(1400, 290, 2, 2), ...queso(8230, 128, 3, 3)],
     globos: [
       { x: 480, y: 532, hasta: { x: 480, y: 130 } }, { x: 6650, y: 532, hasta: { x: 6650, y: 250 } }, { x: 8120, y: 532, hasta: { x: 8120, y: 266 }, baja: 36 },
@@ -215,4 +216,4 @@ const laGranVuelta: Level = {
   },
 };
 
-export const islaFinalLevels: Level[] = [islaFinal, laTorre, elRelevo, enElAire, laGranVuelta];
+export const islaFinalLevels: Level[] = [losCuatro, laTorre, elRelevo, enElAire, laGranVuelta].map((nivel) => conTextos(nivel, { title: `pantallas.${nivel.id}.titulo.rotulo`, subtitle: `pantallas.${nivel.id}.pista.rotulo` }) as unknown as Level);

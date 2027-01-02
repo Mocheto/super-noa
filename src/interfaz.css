@@ -436,50 +436,6 @@
   .ventana-pausa .ventana-botones { display: flex; flex-wrap: wrap; justify-content: center; }
 }
 
-/* Inicio (issue 144): ¡A JUGAR! grande, ¿COMO SE JUEGA?, baldosas de ALBUM y JEFES, sonido como control redondo
-   y una línea discreta para adultos. En móvil apaisado la ilustración pasa a ser el fondo. */
-.home-screen { grid-template-columns: minmax(320px, 1fr) minmax(0, 1fr); }
-.inicio-titulo { display: grid; gap: 12px; margin: 0 0 22px; font-family: var(--letra-noa); font-size: clamp(44px, 6.5vw, 84px); font-weight: 400; line-height: 1; letter-spacing: 0; color: #fff; text-shadow: 6px 6px 0 var(--rojo-boton), 12px 12px 0 var(--ciruela); }
-.inicio-titulo span { display: block; margin: 0; color: var(--dorado); font-size: .26em; letter-spacing: 0; text-shadow: 3px 3px 0 var(--ciruela); }
-.inicio-lema, .inicio-novedades { justify-items: start; text-align: left; margin: 0 0 16px; }
-.inicio-lema p, .inicio-novedades p { margin: 0; }
-.home-screen .juntos { max-width: 46ch; color: #e9dcf0; }
-.inicio-novedades .texto-noa { color: var(--dorado); }
-.home-actions { display: grid; justify-items: start; gap: 16px; margin-top: 8px; }
-.home-play { --boton-alto: 68px; min-width: 300px; }
-.inicio-arte { display: grid; gap: 18px; justify-items: center; }
-.inicio-baldosas { display: flex; gap: 14px; justify-content: center; }
-.baldosa { display: grid; justify-items: center; gap: 6px; min-width: 168px; padding: 10px 14px; border: 4px solid var(--ciruela); border-radius: 8px; color: var(--ciruela); background: var(--crema); box-shadow: 0 6px 0 var(--ciruela); cursor: pointer; }
-.baldosa .texto-noa { display: grid; justify-items: center; gap: 6px; }
-.baldosa .pictograma { margin: 0; }
-.baldosa:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--ciruela); }
-.baldosa-cuenta { font-family: var(--letra-noa); font-size: 14px; color: #6b4a7a; }
-.inicio-sonido { position: absolute; top: calc(16px + env(safe-area-inset-top, 0px)); right: calc(16px + env(safe-area-inset-right, 0px)); z-index: 6; }
-.inicio-adultos { position: absolute; right: calc(18px + env(safe-area-inset-right, 0px)); bottom: calc(22px + env(safe-area-inset-bottom, 0px)); z-index: 6; display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; font-family: var(--letra-adultos); font-size: 13px; color: #a995b6; }
-.inicio-adultos button { padding: 6px 2px; border: 0; background: none; color: #d6c5e2; font: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
-@media (max-width: 760px) and (orientation: portrait) {
-  .home-screen { grid-template-columns: 1fr; padding-bottom: 80px; }
-  .home-play { min-width: 0; width: 100%; }
-  .home-actions { justify-items: stretch; }
-}
-@media (orientation: landscape) and (max-height: 540px) {
-  .home-screen { min-height: 100dvh; grid-template-columns: 1.4fr .6fr; padding: 16px max(22px, env(safe-area-inset-right)) 40px max(22px, env(safe-area-inset-left)); row-gap: 0; }
-  .home-screen::after { opacity: .08; }
-  .hero-scene { position: absolute; inset: 0; z-index: -1; max-width: none; aspect-ratio: auto; border: 0; box-shadow: none; }
-  .hero-scene .hero-backdrop { object-fit: cover; }
-  .hero-scene::before { content: ""; position: absolute; inset: 0; z-index: 2; background: linear-gradient(90deg, rgba(37, 24, 63, .94) 0 52%, rgba(37, 24, 63, .45)); }
-  .inicio-titulo { justify-items: start; font-size: 28px; margin-bottom: 8px; text-align: left; text-shadow: 3px 3px 0 var(--rojo-boton), 6px 6px 0 var(--ciruela); }
-  .inicio-arte { padding-top: 52px; align-self: start; }
-  .home-actions .boton:not(.home-play) { --boton-alto: 48px; }
-  .inicio-novedades { display: none; }
-  .inicio-lema { margin-bottom: 8px; }
-  .home-play { --boton-alto: 48px; min-width: 260px; }
-  .home-actions { gap: 10px; }
-  .inicio-baldosas { flex-direction: column; }
-  .baldosa { min-width: 150px; padding: 6px 10px; gap: 2px; }
-  .baldosa .texto-noa { gap: 2px; }
-  .inicio-adultos { bottom: calc(8px + env(safe-area-inset-bottom, 0px)); }
-}
 
 /* Ayuda (issue 144): tarjetas con dibujo a ×2, rótulo y frase; teclado y mando como texto para adultos. */
 .ventana-ayuda { width: min(940px, calc(100vw - 32px)); }
@@ -532,7 +488,6 @@
 .map-world-panel .level-card-row .level-card { display: grid; place-items: center; width: 68px; height: 60px; min-height: 0; padding: 0; flex: none; grid-template-columns: none; border-right: 4px solid var(--ciruela); font-size: 40px; }
 .map-world-panel .level-card-row .level-card .pictograma { margin: 0; }
 .map-world-panel .level-card-row .level-card:disabled { color: var(--ciruela); background: transparent; border-color: transparent; box-shadow: none; opacity: .8; filter: none; }
-.map-world-panel .world-rest-stop { margin: 0 18px 16px; }
 @media (orientation: landscape) and (max-height: 540px), (max-width: 560px) {
   .map-world-panel .map-world-heading .juntos { font-size: 13px; }
   .map-world-panel .tarjeta-largo { display: none; }
@@ -550,10 +505,12 @@
 .ventana-coleccion .collection-tabs button { flex: 0 1 auto; padding-inline: 2px; white-space: nowrap; }
 .ventana-coleccion .pestana { display: inline-flex; align-items: center; gap: 8px; min-height: 56px; padding: 0 10px; border: 4px solid var(--ciruela); border-radius: 8px 8px 0 0; color: var(--ciruela); background: #e8dccb; font-size: var(--rotulo); cursor: pointer; }
 .ventana-coleccion .pestana .pictograma { margin: 0; }
-.ventana-coleccion .pestana.is-active { background: var(--dorado); }
+.ventana-coleccion .pestana.is-active { color: var(--ciruela); background: var(--dorado); }
 .ventana-coleccion > .juntos { color: #6b4a7a; text-align: center; }
 .ventana-coleccion .sticker-card, .ventana-coleccion .boss-friend-card { border: 4px solid var(--ciruela); border-radius: 8px; background: #fff; color: var(--ciruela); }
 .ventana-coleccion .album-progress { text-align: center; }
+/* Ninguna letra del álbum baja de 14 px (issue 843). */
+.ventana-coleccion .juntos, .ventana-coleccion small, .ventana-coleccion .boss-friend-world, .ventana-coleccion .memory-content > span, .ventana-coleccion .memory-content em, .ventana-coleccion .boton-pequeno { font-size: 14px; }
 .boton-pequeno { --boton-alto: 44px; font-size: var(--rotulo-pequeno); padding: 0 12px; }
 .coleccion-seguir { display: flex; margin: 16px auto 0; }
 @media (orientation: landscape) and (max-height: 540px), (max-width: 700px) {
@@ -730,24 +687,24 @@
   display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin: 0; max-width: none; pointer-events: none;
 }
 .map-screen .map-actions { display: flex; flex-wrap: wrap; gap: 6px; width: auto; pointer-events: auto; }
+.map-screen .map-actions:last-child { flex: none; flex-wrap: nowrap; }
 .map-screen .apple-total, .map-screen .album-button { padding: 8px 10px; font-family: var(--letra-noa); font-size: var(--rotulo-pequeno); background: rgba(37, 24, 63, .85); }
 .map-screen .icon-button { min-width: 48px; min-height: 48px; }
-.map-menu-adultos {
-  position: absolute; top: 58px; right: 0; display: grid; gap: 8px; min-width: 200px; padding: 12px; pointer-events: auto;
-  border: 3px solid #ead4f4; background: rgba(37, 24, 63, .95); font-family: var(--letra-adultos);
-}
-.map-menu-adultos .album-button { font-family: var(--letra-adultos); font-size: 1rem; }
-.map-menu-adultos .reset-button { margin: 4px 0 0; }
 .map-screen .map-layout { max-width: none; margin: 0; }
 .map-screen .map-scroll { height: 100dvh; border: 0; box-shadow: none; }
 .map-screen .map-layout.is-lista { padding: 72px 12px 24px; }
+/* El menú para adultos: un solo cuadro bajo su botón, por encima de los de Noa y con desplazamiento propio si no cabe. */
 .map-adultos {
-  position: absolute; z-index: 9; top: calc(max(8px, env(safe-area-inset-top, 0px)) + 230px); right: 8px; display: grid; gap: 8px; max-width: min(320px, calc(100vw - 16px));
-  padding: 12px; border: 3px solid #ead4f4; background: rgba(37, 24, 63, .95);
+  position: absolute; z-index: 11; top: calc(max(8px, env(safe-area-inset-top, 0px)) + 58px); right: max(8px, env(safe-area-inset-right, 0px));
+  display: grid; gap: 10px; width: min(340px, calc(100vw - 16px)); max-height: calc(100dvh - 74px - env(safe-area-inset-bottom, 0px)); overflow-y: auto; overscroll-behavior: contain;
+  padding: 12px; border: 3px solid #ead4f4; background: rgba(37, 24, 63, .97);
 }
-.map-layout.is-lista .map-adultos { position: static; max-width: none; margin-bottom: 12px; }
+.map-layout.is-lista .map-adultos { position: static; width: auto; max-height: none; margin-bottom: 12px; }
 .map-adultos .map-intro { margin: 0; color: #efdcf8; font-family: var(--letra-adultos); font-size: .9rem; }
-.map-adultos button { font-family: var(--letra-noa); font-size: var(--rotulo-pequeno); }
+.map-adultos button { flex: 1; min-height: 48px; font-family: var(--letra-noa); font-size: 14px; }
+.map-adultos-ventanas { display: flex; gap: 6px; }
+.map-adultos .map-adultos-ventanas button { font-family: var(--letra-adultos); font-size: 1rem; }
+@media (orientation: landscape) and (max-height: 540px) { .map-adultos { width: min(460px, calc(100vw - 16px)); } }
 .map-noa-botones {
   position: absolute; z-index: 9; right: max(12px, env(safe-area-inset-right, 0px)); bottom: max(16px, env(safe-area-inset-bottom, 0px));
   display: flex; gap: 10px; align-items: flex-end;
@@ -757,8 +714,22 @@
 .map-trajes-noa { flex: none; width: 38px; aspect-ratio: 295 / 342; background-position: 0 0; background-repeat: no-repeat; background-size: 400% auto; image-rendering: pixelated; }
 /* En móvil vertical, con tres botones, el dibujo cede su sitio. */
 @media (max-width: 480px) { .map-trajes-noa { display: none; } .map-noa-botones { gap: 8px; } .map-noa-botones .boton { padding-inline: 7px; } }
+/* Con ISLAS son cuatro y no caben en una fila: dos y dos, con sitio para el dibujo de TRAJES. */
+@media (max-width: 480px) {
+  .map-noa-botones:has(.map-islas) { display: grid; grid-template-columns: 1fr 1fr; }
+  .map-noa-botones:has(.map-islas) .map-trajes { justify-content: center; }
+  .map-noa-botones:has(.map-islas) .map-trajes-noa { display: block; width: 32px; }
+  .map-screen .map-layout:has(.map-islas):not(.is-lista) ~ .map-camino-nuevo { bottom: calc(max(16px, env(safe-area-inset-bottom, 0px)) + 166px); }
+}
 /* Tableta, en vertical y apaisada (y escritorio): botones de unos 2 cm. */
 @media (min-width: 600px) and (min-height: 600px) { .map-noa-botones .boton { min-height: 96px; padding-inline: 26px; } }
+/* Con LETRAS son cinco: más juntos para que quepan en una fila. En móvil vertical, CASA llena la suya. */
+.map-noa-botones:has(.map-letras) { gap: 8px; }
+.map-noa-botones:has(.map-letras) .boton { gap: 8px; padding-inline: 10px; font-size: min(var(--rotulo), 2.3vw); }
+@media (max-width: 480px) {
+  .map-noa-botones:has(.map-letras) .boton { font-size: var(--rotulo); }
+  .map-noa-botones:has(.map-letras) .map-casa { grid-column: 1 / -1; }
+}
 /* Sobre el mapa nada alarga la pantalla (issue 377): dónde está Noa queda solo para lectores de pantalla y el aviso de
    camino nuevo flota encima de NOA y CASA. Con la lista abierta, los dos siguen debajo de ella. */
 .map-screen .map-layout:not(.is-lista) ~ .map-location { position: absolute; top: 0; left: 0; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
@@ -775,6 +746,10 @@
 .map-node.is-locked { opacity: .7; filter: saturate(.4); }
 .map-node.is-locked .map-node-name { display: none; }
 .map-node { font-family: var(--letra-noa); font-size: 12px; }
+/* El avance, en puntos debajo del nombre (como en las islas): así el cartel crece con lo que lleva dentro. */
+.map-node-badge { font-size: 12px; }
+.map-node-texto { display: grid; gap: 5px; justify-items: center; }
+.map-node-count { color: #ffe89b; font-size: 12px; line-height: 1; letter-spacing: 1px; }
 /* Noa, encima de su marcador sin taparle el nombre. */
 .map-noa { transform: translate(-50%, calc(-100% - clamp(30px, 3vw, 44px))); }
 @media (prefers-reduced-motion: reduce) { .map-node.is-next { animation: none; } }

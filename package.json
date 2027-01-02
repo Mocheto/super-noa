@@ -12,11 +12,12 @@
     "preview:pages": "vite preview --config vite.github.config.ts --outDir dist-pages",
     "test": "npm run lint && npm run test:logic && npm run build:pages && npm run tamanos:trozos && npm run test:navegador",
     "typecheck": "tsc --noEmit",
-    "test:logic": "node --experimental-strip-types --test \"src/game/**/*.test.ts\" src/textos/*.test.ts src/revision/*.test.ts server/*.test.mjs",
+    "test:logic": "node --experimental-strip-types --test \"src/game/**/*.test.ts\" src/textos/*.test.ts src/revision/*.test.ts src/sonidos/*.test.ts server/*.test.mjs",
     "textos:json": "node --experimental-strip-types scripts/textos-json.ts",
     "recursos:webp": "node scripts/webp.mjs",
     "niveles:indice": "node --experimental-strip-types scripts/niveles-indice.ts",
     "huella:partida": "ACTUALIZAR_HUELLA=1 node --experimental-strip-types --test src/game/partida/partidaHuella.test.ts",
+    "partidas:ganadas": "node --experimental-strip-types prototypes/tools/pantallas-ganadas.ts",
     "lint": "eslint .",
     "test:navegador": "playwright test",
     "tamanos:trozos": "node scripts/tamanos-trozos.mjs"
@@ -24,8 +25,8 @@
   "dependencies": {
     "@fontsource/press-start-2p": "5.3.0",
     "pg": "^8.23.1",
-    "react": "19.2.6",
-    "react-dom": "19.2.6"
+    "react": "19.2.9",
+    "react-dom": "19.2.9"
   },
   "devDependencies": {
     "@eslint/js": "9.39.4",
@@ -39,9 +40,9 @@
     "eslint-plugin-react": "7.37.5",
     "eslint-plugin-react-hooks": "7.1.1",
     "globals": "16.4.0",
-    "typescript": "5.9.3",
+    "typescript": "6.0.3",
     "typescript-eslint": "8.79.0",
-    "vite": "8.1.7"
+    "vite": "8.4.6"
   },
   "type": "module"
 }

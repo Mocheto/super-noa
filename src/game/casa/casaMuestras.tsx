@@ -6,9 +6,13 @@ import { ARTE_JAULA, casitaDe } from "./casaHamstersArte";
 import { CELDA_PARTE, FLECHA_BAJAR, FLECHA_SUBIR, HOJA_ZANAHORIA } from "./casaMadrigueraArte";
 import { PECERA } from "./casaPecera";
 import type { NecesidadId } from "./casa";
+import type { ComidaConejo } from "./casaMadrigueraMejoras";
 import type { Herramienta } from "./casaInteraccion";
 import type { ParteCueva } from "./casaProgreso";
 import { useDibujoDeColor } from "./useDibujoDeColor";
+
+/** Cada comida y su dibujo: la zanahoria es la de siempre; las otras, de la hoja nueva. */
+export const COMIDA_ICONO: Readonly<Record<ComidaConejo, string>> = { zanahoria: "is-zanahoria", lechuga: "is-lechuga", diente: "is-diente", trebol: "is-trebol" };
 
 /** La cara de un conejo para el botón de la bandeja que lleva a la madriguera. */
 export const CaraConejo = () => <i className="casa-cara-conejo" aria-hidden="true" style={{ backgroundImage: cssAssetUrl(HOJA_ZANAHORIA) }} />;

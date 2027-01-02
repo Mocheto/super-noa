@@ -13,18 +13,19 @@ Super Noa es un juego React/Vite de plataformas dibujado sobre Canvas 2D. `src/A
 | --- | --- | --- |
 | Textos, interfaz común, `App.tsx` y recursos | `src/`, `public/` | [general](docs/arquitectura/general.md) |
 | Motor de la partida: física, cámara, dibujo en lienzo, peligros y estado de la partida | `src/game/partida/` | [partida](docs/arquitectura/partida.md) |
-| Datos de pantallas, tramos, rutas, desvíos y paseos | `src/game/niveles/` | [niveles](docs/arquitectura/niveles.md) |
+| Datos de pantallas, tramos, rutas y desvíos | `src/game/niveles/` | [niveles](docs/arquitectura/niveles.md) |
 | Mapa de mundos y tarjeta de cada pantalla | `src/game/mapa/` | [mapa](docs/arquitectura/mapa.md) |
 | Guardianes y su juego, la base común de los duelos y la batalla de Papá Noel | `src/game/duelos/` | [duelos](docs/arquitectura/duelos.md) |
 | Taller de las Pociones (mundo 18): salas con transformaciones y el duelo del Mago Puf | `src/game/taller/` | [taller](docs/arquitectura/taller.md) |
 | Avioneta, fiesta de los gatitos, tienda secreta, juegos de ritmo y salas-rompecabezas | `src/game/minijuegos/` | [minijuegos](docs/arquitectura/minijuegos.md) |
 | Habitación, cuidados, decoración, vestidor, fotos, jardín, madriguera, pecera y jaula | `src/game/casa/` | [casa](docs/arquitectura/casa.md) |
 | Claro, animales, copas y estanque | `src/game/bosque/` | [bosque](docs/arquitectura/bosque.md) |
-| Guardado y copia, regalos, trajes, pegatinas, amigos y tablón con su servidor | `src/game/progreso/` | [progreso](docs/arquitectura/progreso.md) |
+| Guardado y copia, regalos, trajes, pegatinas, amigos y tablón con su servidor | `src/game/progreso/`, `server/` | [progreso](docs/arquitectura/progreso.md) y [tablón](docs/arquitectura/tablon.md) |
 | Ventanas, HUD, ajustes, pausa e iconos | `src/game/interfaz/` | [interfaz](docs/arquitectura/interfaz.md) |
+| Cuentos para aprender a leer: sonidos de las letras y su voz | `src/game/letras/`, `src/sonidos/` | [letras](docs/arquitectura/letras.md) |
 | Carga de recursos, audio, música, entrada, mando, temporizadores y tipos | `src/game/comun/` | [comun](docs/arquitectura/comun.md) |
 
-Un módulo nuevo va a la carpeta de su zona y se explica en su documento, en una o dos frases: qué decide y lo que no se ve leyendo el código. Las especificaciones de la casa están en `docs/casa/`, el arte en `docs/art/` y el vocabulario en `GLOSSARY.md`.
+Un módulo nuevo va a la carpeta de su zona y se explica en su documento, en una o dos frases: qué decide y lo que no se ve leyendo el código. El `README.md` es solo la portada: no lleva cifras del juego (mundos, pantallas, pegatinas) ni cómo funciona una zona; eso va en su documento, y las cifras, en los datos. Las especificaciones de la casa están en `docs/casa/`, el arte en `docs/art/` y el vocabulario en `GLOSSARY.md`.
 
 ## Reglas
 
@@ -63,8 +64,8 @@ Ejecuta también `npm run test:logic` cuando cambien reglas, niveles, recursos, 
 Las pruebas en navegador solo ven que todo abre y responde sin errores. Antes de publicar, prueba a mano **solo las zonas que hayas tocado**, y en ellas lo que una prueba no sabe: el sonido, el tacto, el mando y el teclado, las animaciones y cómo se ve en la tableta de Noa (800 × 1280).
 
 - **Partida:** salto y doble salto, natación, las mecánicas y peligros del mundo tocado, cajas, checkpoints, vidas y reaparición, recompensas, rescate del gatito y pausa automática al ocultar la pestaña.
-- **Formatos de pantalla:** salas-rompecabezas (activadores, cajón, plataformas de color y «empezar la sala»), exploración (maullido, flecha y puerta de los gatitos), persecución (paradas, rastro y rincón) y paseos.
+- **Formatos de pantalla:** salas-rompecabezas (activadores, cajón, plataformas de color y «empezar la sala»), exploración (maullido, flecha y puerta de los gatitos) y persecución (paradas, rastro y rincón).
 - **Duelos y minijuegos:** una partida entera: ritmo y dificultad, práctica, pausa con cuenta, revancha, rendirse, y el reintento con y sin manzanas.
-- **Mapa, álbum y ajustes:** caminos y desbloqueos, pegatinas, Amigos, trajes (en la partida, el mapa y los duelos), sonido y progreso.
+- **Mapa, álbum y ajustes:** caminos y desbloqueos, pegatinas, trajes (en la partida, el mapa y los duelos), sonido y progreso.
 - **Casa de los gatitos:** lo tocado entre cuidados y bandeja, coger y arrastrar, decorar, quién está en casa, hora de dormir, fotos, vestidor, baño, regalos, escondite, pecera y jaula; noche y clima.
 - **Jardín, madriguera y bosque:** visitas, maceteros, cuevas, comidas, escenas entre animales, escondites, tesoros, copas y estanque (sus especificaciones están en `docs/casa/`).

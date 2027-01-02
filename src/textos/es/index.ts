@@ -7,7 +7,6 @@ import { pegatinas } from "./pegatinas.ts";
 import { caminos } from "./caminos.ts";
 import { mundos } from "./mundos.ts";
 import { pantallas } from "./pantallas.ts";
-import { paseos } from "./paseos.ts";
 import { temas } from "./temas.ts";
 import { coleccion } from "./coleccion.ts";
 import { inicio } from "./inicio.ts";
@@ -18,7 +17,9 @@ import { casa } from "./casa.ts";
 import { encargos } from "./encargos.ts";
 import { islas } from "./islas.ts";
 import { trajes } from "./trajes.ts";
+import { letras } from "./letras.ts";
 import { revision } from "./revision.ts";
+import { sonidos } from "./sonidos.ts";
 
 /** Catálogo en español: una zona por archivo, unidas aquí. Es el idioma de referencia del que sale el tipo del catálogo. */
 export const es = {
@@ -26,7 +27,7 @@ export const es = {
   inicio,
   mapa,
   partida,
-  adultos: { ...adultos, revision },
+  adultos: { ...adultos, revision, sonidos },
   minijuegos,
   duelos,
   guardianes,
@@ -35,11 +36,11 @@ export const es = {
   caminos,
   mundos,
   pantallas,
-  paseos,
   temas,
   ventanas,
   casa,
   encargos,
   trajes,
   islas,
+  letras,
 } as const;

@@ -7,7 +7,7 @@ export type TextoSuelto = { archivo: string; linea: number; texto: string };
 /** Atributos JSX y propiedades de objeto cuyo valor es técnico (clases, rutas, identificadores), no texto visible. */
 const atributosTecnicos = /^(className|key|id|type|role|href|src|rel|htmlFor|labelledBy|kind|data-.*|aria-labelledby|aria-describedby|aria-controls|viewBox|d|fill|stroke|style|name|loading|decoding|inputMode|autoComplete|lang|method|target|value)$/;
 const propiedadesTecnicas = /^(id|kind|theme|world|type|src|path|key|className|track|music|asset|image|sprite|atlas|color|fill|stroke|font|mode|power|orientation|shape|variant|pose|easing|direction|face|mood|tone|cue|sound|instrument|sfx|from|to|next|route|Authorization|backgroundPosition|backgroundSize|backgroundImage|transform|left|top|width|height|method|--.*)$/;
-const llamadasTecnicas = /^(console\.|new Error|Error|querySelector|document\.|classList|addEventListener|localStorage|setAttribute|fetch|require)|(querySelector|getItem|setItem|addEventListener|startsWith|endsWith|includes|split|replace|match|test|classList\.\w+)$/;
+const llamadasTecnicas = /^(console\.|new Error|Error|querySelector|document\.|classList|addEventListener|localStorage|setAttribute|fetch|require)|(querySelector|getItem|setItem|addEventListener|startsWith|endsWith|includes|split|replace|normalize|match|test|classList\.\w+)$/;
 
 /**
  * Excepciones fijas: archivos cuyas cadenas no son texto para la niña ni para la persona adulta.
@@ -15,10 +15,10 @@ const llamadasTecnicas = /^(console\.|new Error|Error|querySelector|document\.|c
  * - `levelBeats.ts`: mensajes de validación para quien programa.
  * - `input.ts`: códigos de tecla («ArrowLeft», «KeyA»).
  * - `testScreens.ts`: pantallas de prueba de los motores, que solo se abren en desarrollo.
- * - `islaRatoncita.ts`: planos dibujados con letras (Q queso, G galleta); sus textos van por clave. `rataReina.ts`, igual.
+ * - `islaRatoncita.ts` e `islaRatoncitaMas.ts`: planos dibujados con letras (Q queso, G galleta); sus textos van por clave. `rataReina.ts`, igual.
  * - `jugadorAutomatico.ts`: solo para las pruebas.
  */
-export const excepcionesFijas = ["imagenTestUtils.ts", "levelBeats.ts", "input.ts", "testScreens.ts", "islaRatoncita.ts", "rataReina.ts", "jugadorAutomatico.ts"] as const;
+export const excepcionesFijas = ["imagenTestUtils.ts", "levelBeats.ts", "input.ts", "testScreens.ts", "islaRatoncita.ts", "islaRatoncitaMas.ts", "rataReina.ts", "jugadorAutomatico.ts"] as const;
 
 /** Archivos de partituras: sus cadenas sin propiedad son mensajes de validación, no texto visible. */
 const archivosDePartitura = /(beeNinja|catParty|armoniaDrum|meriendaJabatos)\.ts$/;
@@ -98,10 +98,10 @@ export function textosSueltos(archivo: string, codigo: string): TextoSuelto[] {
   return encontrados;
 }
 
-/** Recorre `src/App.tsx` y los archivos de `src/game/` y `src/revision/` que no son pruebas, y agrupa los textos sueltos por archivo. */
+/** Recorre `src/App.tsx` y los archivos de `src/game/`, `src/revision/` y `src/sonidos/` que no son pruebas, y agrupa los textos sueltos por archivo. */
 export function textosSueltosPorArchivo(raiz: URL): Map<string, TextoSuelto[]> {
   const de = (carpeta: string) => readdirSync(new URL(`${carpeta}/`, raiz), { recursive: true, encoding: "utf8" }).filter((nombre) => /\.tsx?$/.test(nombre) && !/\.test\./.test(nombre)).map((nombre) => `${carpeta}/${nombre}`);
-  const archivos = ["App.tsx", ...de("game"), ...de("revision")];
+  const archivos = ["App.tsx", ...de("game"), ...de("revision"), ...de("sonidos")];
   const resultado = new Map<string, TextoSuelto[]>();
   for (const archivo of archivos) {
     const nombre = archivo.split("/").pop() ?? archivo;

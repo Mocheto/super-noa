@@ -22,6 +22,7 @@ const DUELOS: Partial<Record<BossId, ComponentType<PropsDueloConTraje>>> = {
   "mago-puf": lazy(() => import("../taller/MagoPufGame").then((module) => ({ default: module.MagoPufGame }))),
   "mago-puf-2": lazy(() => import("../taller/MagoPufGame").then((module) => ({ default: module.MagoPufOtraVez }))),
   "mago-puf-3": lazy(() => import("../taller/MagoPufGame").then((module) => ({ default: module.MagoPufTorreAlta }))),
+  "island-turtle": lazy(() => import("./TortugaGame").then((module) => ({ default: module.TortugaGame }))),
   "ball-seal": lazy(() => import("./FocaPelotaGame").then((module) => ({ default: module.FocaPelotaGame }))),
   "honey-bear": lazy(() => import("./OsoGolosoGame").then((module) => ({ default: module.OsoGolosoGame }))),
   "cold-dragon": lazy(() => import("./DragonResfriadoGame").then((module) => ({ default: module.DragonResfriadoGame }))),

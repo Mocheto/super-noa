@@ -1,10 +1,9 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { recorrer, type Paso } from "../partida/jugadorAutomatico.ts";
-import type { Level } from "../comun/types.ts";
 import { avanzarTortuga, crearTortuga, despierta, DESPIERTA, molestiasDe, playaDeLaTortuga, PRACTICA, RONDAS, type EstadoTortuga, type Molestia, type SucesoTortuga } from "./tortuga.ts";
 
-const nivel = { ...playaDeLaTortuga, title: "", subtitle: "" } as Level;
+const nivel = playaDeLaTortuga;
 const quitada = (e: EstadoTortuga, { tipo, sitio }: Molestia) => () => e.cosas.some((c) => c.tipo === tipo && c.sitio === sitio && c.hecha >= 0);
 const izquierda: Paso = { a: 110, salta: true }, derecha: Paso = { a: 1470, salta: true };
 /** Cómo se quita cada cosa, desde cualquier sitio. */

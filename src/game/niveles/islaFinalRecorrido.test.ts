@@ -2,7 +2,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { recorrer, type Paso } from "../partida/jugadorAutomatico.ts";
-import { islaFinal, islaFinalLevels } from "./islaFinal.ts";
+import { islaFinalLevels } from "./islaFinal.ts";
+import type { Level } from "../comun/types.ts";
 
 const baja = (x: number, hondo: number): Paso => ({ a: x, nada: "baja", hasta: ({ x: a, pies }) => Math.abs(a - x) < 16 && pies >= hondo });
 const QUESO: Paso[] = [{ a: 660 }, { forma: "raton" }, { a: 1000, roe: true }];
@@ -15,10 +16,10 @@ const POZO: Paso[] = [{ a: 5124 }, { forma: "raton" }, { a: 5124, cava: 386, has
 const TODO = [QUESO, GLOBO, POZA, FLOR, VUELO, POZO];
 
 test("se acaba cambiando de animal, sin perder vidas", () => {
-  const r = recorrer(islaFinal, TODO.flat(), { limite: 900 });
+  const r = recorrer(islaFinalLevels[0], TODO.flat(), { limite: 900 });
   assert.ok(r.acabada); assert.equal(r.vidas, 0);
 });
-const llega = (pasos: Paso[]) => { try { recorrer(islaFinal, pasos, { limite: 420 }); return true; } catch { return false; } };
+const llega = (pasos: Paso[]) => { try { recorrer(islaFinalLevels[0], pasos, { limite: 420 }); return true; } catch { return false; } };
 test("cada reto pide su animal", () => {
   for (const forma of ["dragona", "abeja", "pinguina"] as const) assert.equal(llega([{ a: 660 }, { forma }, { a: 1000, roe: true }]), false, `queso ${forma}`);
   for (const forma of ["raton", "abeja", "pinguina"] as const) {
@@ -35,8 +36,8 @@ const sube = (x: number, alto: number): Paso => ({ a: x, nada: "sube", hasta: ({
 const posa = (x: number, y: number): Paso => ({ a: x, nada: "baja", hasta: ({ pies }) => Math.abs(pies - y) < 3 });
 const calienta = (x: number, alto: number): Paso => ({ a: x, roe: true, hasta: ({ pies }) => pies < alto });
 const planea = (a: number, y: number): Paso => ({ a, vuela: true, hasta: ({ pies }) => Math.abs(pies - y) < 3 });
-const acaba = (nivel: typeof islaFinal, pasos: Paso[]) => { const r = recorrer(nivel, pasos, { limite: 900 }); assert.ok(r.acabada); assert.equal(r.vidas, 0); };
-const no = (nivel: typeof islaFinal, pasos: Paso[], que: string) => { let vidas = 1; try { vidas = recorrer(nivel, pasos, { limite: 420 }).vidas; } catch { /* Se queda atascada: es lo que se espera. */ } assert.ok(vidas > 0, que); };
+const acaba = (nivel: Level, pasos: Paso[]) => { const r = recorrer(nivel, pasos, { limite: 900 }); assert.ok(r.acabada); assert.equal(r.vidas, 0); };
+const no = (nivel: Level, pasos: Paso[], que: string) => { let vidas = 1; try { vidas = recorrer(nivel, pasos, { limite: 420 }).vidas; } catch { /* Se queda atascada: es lo que se espera. */ } assert.ok(vidas > 0, que); };
 
 export const TORRE: Paso[] = [
   { a: 700 }, { forma: "dragona" }, { a: 838, salta: true }, calienta(838, 1768), { a: 650, salta: true }, { a: 340 },

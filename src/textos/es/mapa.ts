@@ -7,10 +7,10 @@ export const mapa = {
   cabecera: { rotulo: "{pictograma:mapa} MAPA" },
   abrirAlbum: { oculto: "Abrir álbum de pegatinas" },
   abrirJefes: { oculto: "Abrir jefes amigos" },
+  manzanas: { oculto: "{n} manzanas para gastar" },
   menuAdultos: { oculto: "Menú para adultos: ajustes, tablón, lista y zoom" },
   ajustes: "Ajustes",
   volverInicio: { oculto: "Volver al inicio" },
-  borrarProgreso: "Borrar progreso",
   intro: { juntos: "Arrastra el mapa con un dedo. Junta o separa dos dedos para alejar o acercar. Toca un mundo para ver sus pantallas." },
   controles: { oculto: "Explorar el mapa" },
   vistaMapa: { rotulo: "{pictograma:mapa} MAPA" },
@@ -25,14 +25,9 @@ export const mapa = {
   explorarSendero: { oculto: "Explorar {titulo}" },
   noaEsta: { oculto: "Noa está en {lugar}" },
   avioneta: { oculto: "La avioneta de las nubes: mejor marca {n} de {total} estrellas" },
-  /** Título y pista de la pantalla del paseo: los enseñan la tarjeta del mapa y la partida. */
-  pantallaPaseo: {
-    titulo: { rotulo: "PASEO", juntos: "El paseo de los amigos." },
-    pista: { rotulo: "{pictograma:no-muerde} ¡NO MUERDE!", juntos: "Saluda a los amigos del mundo: aquí nadie muerde." },
-  },
   casa: { rotulo: "{pictograma:inicio} CASA" },
-  islas: { rotulo: "ISLAS" },
-  paseo: { rotulo: "{pictograma:amigos} PASEO", oculto: "Paseo de los amigos de {mundo}", visitado: "Paseo de los amigos de {mundo}: visitado, volver a pasear" },
+  islas: { rotulo: "{pictograma:isla} ISLAS", oculto: "Las islas de los animales" },
+  letras: { rotulo: "{pictograma:album} LETRAS" },
   caldero: {
     nuevo: { oculto: "Aquí Noa se transforma" },
     hecho: { oculto: "Aquí Noa ya se ha transformado" },

@@ -48,7 +48,7 @@ export function MuestraInterfaz() {
       <p className="texto-noa pictograma-doble"><Texto clave="ventanas.completada.insignia.rotulo" /></p>
       <p className="texto-noa pequeno"><Texto clave="ventanas.completada.sinCaer.rotulo" /></p>
       <div className="muestra-fila">
-        <Boton tipo="jugar" clave="inicio.jugar.rotulo" />
+        <Boton tipo="jugar" clave="inicio.mapa.rotulo" />
         <Boton tipo="seguir" clave="ventanas.completada.siguiente.rotulo" />
         <Boton clave="partida.pausa.otraVez.rotulo" />
         <Boton clave="partida.pausa.mapa.rotulo" />

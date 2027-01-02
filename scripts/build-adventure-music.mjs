@@ -355,6 +355,40 @@ const songs = [
       "C#6:.5 A5:.5 E5:.5 C#5:.5 A5:1 R:1",
     ],
   },
+  {
+    file: "isla-final",
+    title: "Los cuatro y la isla dormida",
+    bpm: 116,
+    meter: 4,
+    key: "Re mayor / Si menor",
+    style: "Marcha de aventura sobre el lomo de una tortuga; bajo que respira, y un animal por frase: pasitos, ascuas, zumbido y burbujas",
+    lead: "music-box",
+    roots: [38, 45, 43, 45, 47, 43, 40, 45, 47, 42, 43, 38, 40, 45, 43, 38],
+    chords: [
+      [57, 62, 66, 69], [57, 61, 64, 69], [59, 62, 67, 71], [57, 61, 64, 67],
+      [59, 62, 66, 71], [59, 62, 67, 71], [59, 64, 67, 71], [57, 61, 64, 69],
+      [59, 62, 66, 71], [57, 61, 66, 69], [59, 62, 67, 71], [57, 62, 66, 69],
+      [59, 64, 67, 71], [57, 61, 64, 67], [59, 62, 67, 71], [57, 62, 66, 69],
+    ],
+    melody: [
+      "D5:.5 F#5:.5 A5:1 F#5:.5 A5:.5 D6:1",
+      "C#6:.5 B5:.5 A5:1 E5:1 R:1",
+      "G5:.5 B5:.5 D6:1 B5:.5 G5:.5 B5:1",
+      "A5:.5 G5:.5 E5:1 C#5:1 R:1",
+      "D5:.5 F#5:.5 B5:1 A5:.5 F#5:.5 D5:1",
+      "G5:.5 A5:.5 B5:.5 D6:.5 B5:1 G5:1",
+      "E5:.5 G5:.5 B5:1 E6:1 D6:1",
+      "C#6:.5 E6:.5 C#6:.5 A5:.5 E5:1 R:1",
+      "F#5:2 B5:1 D6:1",
+      "C#6:2 A5:1 F#5:1",
+      "G5:1 B5:1 D6:1 G6:1",
+      "F#6:3 R:1",
+      "E6:.5 D6:.5 B5:1 G5:.5 B5:.5 E6:1",
+      "C#6:.5 D6:.5 E6:1 A5:1 G5:1",
+      "B5:.5 D6:.5 G6:1 F#6:.5 D6:.5 B5:1",
+      "A5:.5 F#5:.5 E5:.5 F#5:.5 D5:1 R:1",
+    ],
+  },
 ];
 
 // Cada mundo que antes compartía pista tiene ahora su propia partitura. Las
@@ -619,6 +653,25 @@ function render(song) {
       // Y el chapuzón al salir de cada frase: sube de golpe.
       if (phrase % 8 === 7 || phrase === 11) [0, 1, 2, 3].forEach((tone) => note(start + 3 + tone * .2, .5, chord[tone] + 24, .03, "bell", .2 * tone - .3, true));
       if (bar >= 16) note(start, 3.6, chord[bar % 2 ? 2 : 1], .03, "reed", .45);
+    } else if (song.file === "isla-final") {
+      // La tortuga respira en el bajo; en la parte tranquila se la oye dormir. Por encima, un animal distinto en cada grupo de cuatro compases.
+      const duerme = phrase >= 8 && phrase < 12, animal = Math.floor(phrase / 4 + (bar >= 16 ? 1 : 0)) % 4;
+      note(start, duerme ? 3.7 : 1.4, root, .12, "bass");
+      if (!duerme) {
+        note(start + 1.5, .5, root + 12, .07, "bass");
+        note(start + 2, 1.3, root + 7, .09, "bass");
+        for (const offset of [1, 3]) chord.slice(0, 3).forEach((pitch) => note(start + offset, .35, pitch, .036, "wood", offset === 1 ? -.3 : .3));
+        for (const [offset, pitch, volume] of [[0, 40, .06], [1.5, 45, .028], [2, 40, .045], [3.5, 47, .03]]) note(start + offset, .2, pitch, volume, "tom", offset % 1 ? .2 : -.1);
+      } else {
+        chord.forEach((pitch, index) => note(start + index * .5, 2.6, pitch + 12, .034, "bell", index * .3 - .45, true));
+        note(start + 2, 1.9, root + 7, .05, "reed", -.2);
+      }
+      if (animal === 0) for (let step = 0; step < 8; step += 1) note(start + step * .5, .12, step % 2 ? 79 : 74, .018, "seed", step % 2 ? -.35 : .35);
+      if (animal === 1) for (let step = 0; step < 8; step += 1) if ((step * 5 + bar * 3) % 3 === 0) note(start + step * .5 + .25, .1, 81 + (step * 7 + bar) % 9, .02, "seed", step % 2 ? -.5 : .5);
+      if (animal === 2 && phrase % 2) for (let step = 0; step < 6; step += 1) note(start + 2 + step / 6, .16, step % 2 ? 74 : 73, .016, "reed", step * .25 - .6);
+      if (animal === 3) [0, 1, 2].forEach((tone) => note(start + 2.75 + tone * .25, .16, chord[tone + 1] + 24, .022, "wood", tone * .35 - .35, true));
+      if (phrase % 4 === 3) [0, 1, 2, 3].forEach((tone) => note(start + 3 + tone * .2, .5, chord[tone] + 24, .03, "bell", .2 * tone - .3, true));
+      if (bar >= 16) note(start, 3.6, chord[bar % 2 ? 2 : 1], .032, "reed", .45);
     } else if (song.file === "isla-dragoncita") {
       // El globo se mece: bajo en vaivén y acordes que suben flotando; en la parte tranquila el fuego se apaga y solo queda el aire.
       const planea = phrase >= 8 && phrase < 12;

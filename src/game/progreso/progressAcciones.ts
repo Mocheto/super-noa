@@ -10,11 +10,9 @@ import { comprar, comprarTraje as cobrarTraje, puestoDe, sacarEspecial, tieneTra
 import { devolver, encontrar, MANZANAS_ENCARGO } from "./encargos.ts";
 import { completeSecretShop, visitSecretShop } from "../minijuegos/secretShopProgress.ts";
 import { visitDetour } from "../niveles/detourProgress.ts";
-import { addHeart } from "./friendProgress.ts";
 import type { NivelResumen } from "../niveles/nivelesIndice.ts";
 import { collectLifetimeApples, lifetimeApples, progressMilestone, resetCampaignProgress, type Progress } from "./progress.ts";
 import { funciones } from "../comun/funciones.ts";
-import { greetFriend, visitRestStop } from "../niveles/restStopProgress.ts";
 import { campaignUnlockIndex } from "../niveles/routes.ts";
 import type { TrajeId } from "./trajes.ts";
 import type { BossId, DetourId } from "../comun/types.ts";
@@ -103,6 +101,10 @@ export function devolverEncargo(current: Progress, ahora: Date): Progress {
 }
 
 /** El traje elegido en el mapa; elegir el que ya lleva, o uno de pago sin comprar, no cambia nada. */
+/** Un juego acabado de un libro de letras (`marcaDe`). */
+export const hacerJuegoDeLetras = (current: Progress, marca: string): Progress =>
+  current.letras?.includes(marca) ? current : { ...current, letras: [...current.letras ?? [], marca] };
+
 export const ponerTraje = (current: Progress, traje: TrajeId): Progress =>
   current.traje === traje || !tieneTraje(current.puesto, traje) ? current : { ...current, traje };
 /** Comprar un traje con manzanas: queda puesto. Si no llegan, el mismo objeto. */
@@ -120,8 +122,6 @@ export const accionesProgreso = {
   visitarDesvio: (current: Progress, id: DetourId) => visitDetour(current, id),
   completarDesvio: (current: Progress, id: DetourId) => visitDetour(current, id, true),
   revelarDesvios,
-  saludar: (current: Progress, world: number, kind: string) => greetFriend(current, world, kind),
-  visitarPaseo: (current: Progress, world: number) => visitRestStop(current, world),
   completarPantalla,
   ganarRegaloDePantalla,
   desbloquearAgua,
@@ -135,8 +135,8 @@ export const accionesProgreso = {
   encontrarEncargo,
   devolverEncargo,
   ponerTraje,
+  hacerJuegoDeLetras,
   comprarTraje,
-  amistad: (current: Progress, kind: string) => addHeart(current, kind),
   borrar: resetCampaignProgress,
   /** Cargar una copia (o deshacerlo): el progreso entero es otro. */
   sustituir: (_current: Progress, nuevo: Progress) => nuevo,

@@ -1,7 +1,7 @@
 /** Las piezas de la pantalla del bosque que solo enseñan algo: el tablero, los bocadillos, los carteles y la llegada. */
 import "../../textos/zonas/casa";
 import type { CSSProperties, PointerEvent as ReactPointerEvent } from "react";
-import { ANIMALES, animalesDe, bocadilloBosque, esMejorAmigoBosque, type BosqueProgress, type IdAnimalBosque, type NecesidadBosque } from "./casaBosque.ts";
+import { ANIMALES, animalesDe, bocadilloBosque, esMejorAmigoBosque, sitiosPorConocer, type BosqueProgress, type IdAnimalBosque, type NecesidadBosque, type Vista } from "./casaBosque.ts";
 import { ARTE_BOSQUE, type AnimalDibujo } from "./casaBosqueArte.ts";
 import { IconoAnimalito, IconoAro, IconoComida, IconoMiel, IconoPalo, IconoPluma, IconoTronco, RetratoAnimal } from "./casaBosqueDibujos.tsx";
 import { reaccionDe } from "./casaBosqueElenco.ts";
@@ -41,9 +41,14 @@ function IconoNecesidad({ bosque, id, necesidad }: { bosque: BosqueProgress; id:
   return favorita === "miel" ? <IconoMiel lado={44} /> : <IconoComida comida={favorita} lado={44} />;
 }
 
-/** Las fichas de todos los amigos del bosque, bajo la escena en la tableta vertical. */
-export function TableroBosque({ bosque, presentes, acostando, onVer }: { bosque: BosqueProgress; presentes: readonly IdAnimalBosque[]; acostando: boolean; onVer: (id: IdAnimalBosque) => void }) {
-  return <nav className={`casa-tablero bosque-tablero${presentes.length > 6 ? " is-lleno" : ""}`} aria-label={t("casa.bosque.tablero.oculto")} style={ICONOS}>
+type PropsTablero = {
+  bosque: BosqueProgress; presentes: readonly IdAnimalBosque[]; levelStats: Parameters<typeof sitiosPorConocer>[1]; acostando: boolean;
+  onVer: (id: IdAnimalBosque) => void; onVista: (vista: Vista) => void;
+};
+/** Encima de la escena, en la tableta vertical: una ficha por amigo del bosque y, por los que faltan, otra con su silueta que lleva a su sitio. */
+export function TableroBosque({ bosque, presentes, levelStats, acostando, onVer, onVista }: PropsTablero) {
+  const faltan = sitiosPorConocer(bosque, levelStats);
+  return <nav className={`casa-tablero bosque-tablero${presentes.length + faltan.length > 6 ? " is-lleno" : ""}`} aria-label={t("casa.bosque.tablero.oculto")} style={ICONOS}>
     {presentes.map((id) => {
       const animal = animalesDe(bosque)[id]!;
       const pide = acostando ? null : bocadilloBosque(animal);
@@ -57,6 +62,12 @@ export function TableroBosque({ bosque, presentes, acostando, onVer }: { bosque:
         </span>
       </button>;
     })}
+    {faltan.map(({ vista, cara, abierta }) => <button key={vista} type="button" className="casa-tablero-ficha is-por-conocer" disabled={!abierta} onClick={() => onVista(vista)}
+      aria-label={vista === "copas" ? t("casa.bosque.subir.oculto") : t(`casa.bosque.salida.${vista}.${abierta ? "ir" : "tapada"}.oculto`)}>
+      <span className="casa-tablero-cara bosque-cara" aria-hidden="true"><RetratoAnimal id={cara} lado={80} /></span>
+      {!abierta && <span className="casa-tablero-puerta" aria-hidden="true"><Pictograma nombre="cerrado" /></span>}
+      <span className="texto-noa pequeno casa-tablero-nombre" aria-hidden="true"><Texto clave={`casa.bosque.salida.${vista}.rotulo`} /></span>
+    </button>)}
   </nav>;
 }
 

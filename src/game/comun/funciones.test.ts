@@ -2,14 +2,15 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { FUNCIONES_POR_DEFECTO, leerFunciones } from "./funciones.ts";
 
-test("los paseos y la pestaña Amigos están apagados por defecto, y la casa encendida", () => {
-  assert.deepEqual(FUNCIONES_POR_DEFECTO, { amigos: false, paseos: false, casa: true, regalos: true, trajes: true, taller: true, puesto: true, encargos: true, transformaciones: true, islas: true });
-  assert.deepEqual(leerFunciones(null), { amigos: false, paseos: false, casa: true, regalos: true, trajes: true, taller: true, puesto: true, encargos: true, transformaciones: true, islas: true });
+const TODAS = { casa: true, regalos: true, trajes: true, taller: true, puesto: true, encargos: true, transformaciones: true, islas: true, letras: true };
+
+test("todo está encendido por defecto", () => {
+  assert.deepEqual(FUNCIONES_POR_DEFECTO, TODAS);
+  assert.deepEqual(leerFunciones(null), TODAS);
 });
 
-test("?funciones= enciende solo las funciones conocidas", () => {
-  assert.deepEqual(leerFunciones("?funciones=amigos"), { amigos: true, paseos: false, casa: true, regalos: true, trajes: true, taller: true, puesto: true, encargos: true, transformaciones: true, islas: true });
-  assert.deepEqual(leerFunciones("?prueba=1-1&funciones=paseos, amigos,cohetes"), { amigos: true, paseos: true, casa: true, regalos: true, trajes: true, taller: true, puesto: true, encargos: true, transformaciones: true, islas: true });
-  assert.equal(leerFunciones("?funciones=casa").casa, true);
-  assert.deepEqual(leerFunciones("?funciones="), { amigos: false, paseos: false, casa: true, regalos: true, trajes: true, taller: true, puesto: true, encargos: true, transformaciones: true, islas: true });
+test("?funciones= ignora lo que no conoce, también las funciones que ya no existen", () => {
+  assert.deepEqual(leerFunciones("?prueba=1-1&funciones=paseos, amigos,cohetes"), TODAS);
+  assert.equal(leerFunciones("?funciones=letras", { ...TODAS, letras: false }).letras, true);
+  assert.deepEqual(leerFunciones("?funciones="), TODAS);
 });

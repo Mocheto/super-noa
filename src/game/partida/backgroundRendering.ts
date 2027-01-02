@@ -107,6 +107,13 @@ function drawCaveBackground(context: CanvasRenderingContext2D, cameraX: number, 
   }
 }
 
+/** Cielo de respaldo y velo del desierto, el tren y la música: el resto lo pone su lámina. */
+const FONDO_DE_AVENTURA: Partial<Record<Level["world"], { cielo: string; velo: string }>> = {
+  14: { cielo: "#e7b45e", velo: "rgba(122,65,25,.08)" },
+  15: { cielo: "#7dc5e8", velo: "rgba(20,48,78,.08)" },
+  16: { cielo: "#6a4fa3", velo: "rgba(45,22,76,.08)" },
+};
+
 export function drawBackground(context: CanvasRenderingContext2D, level: Level, cameraX: number, frame: number, raster: RasterAssets, cameraY = 0) {
   if (level.theme === "water-lagoon") {
     context.fillStyle = "#157b9d";
@@ -288,8 +295,9 @@ export function drawBackground(context: CanvasRenderingContext2D, level: Level, 
     }
     return;
   }
-  if (level.world === 14 || level.world === 15 || level.world === 16) {
-    context.fillStyle = level.world === 14 ? "#e7b45e" : level.world === 15 ? "#7dc5e8" : "#6a4fa3";
+  const aventura = FONDO_DE_AVENTURA[level.world];
+  if (aventura) {
+    context.fillStyle = aventura.cielo;
     context.fillRect(0, 0, VIEW_WIDTH, VIEW_HEIGHT);
     const image = raster.adventureBackground;
     if (image?.complete && image.naturalWidth) {
@@ -303,7 +311,7 @@ export function drawBackground(context: CanvasRenderingContext2D, level: Level, 
         context.drawImage(image, 0, 0, image.naturalWidth, image.naturalHeight, 0, 0, panelWidth, VIEW_HEIGHT);
         context.restore();
       }
-      context.fillStyle = level.world === 14 ? "rgba(122,65,25,.08)" : level.world === 15 ? "rgba(20,48,78,.08)" : "rgba(45,22,76,.08)";
+      context.fillStyle = aventura.velo;
       context.fillRect(0, 0, VIEW_WIDTH, VIEW_HEIGHT);
     }
     return;

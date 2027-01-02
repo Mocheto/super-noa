@@ -8,7 +8,7 @@ const CELDA = 96;
 
 test("los atlas de pictogramas miden lo previsto, son transparentes y cada pictograma dibujado tiene su celda llena", () => {
   const atlas = { color: readRgbaImage(ATLAS_PICTOGRAMAS.color), controles: readRgbaImage(ATLAS_PICTOGRAMAS.controles) };
-  assert.deepEqual([atlas.color.width, atlas.color.height], [576, 576]);
+  assert.deepEqual([atlas.color.width, atlas.color.height], [576, 672]);
   assert.deepEqual([atlas.controles.width, atlas.controles.height], [480, 288]);
   for (const nombre of pictogramasDibujados) {
     assert.ok(nombre in pictogramas, `${nombre} no es un pictograma`);

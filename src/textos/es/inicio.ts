@@ -5,9 +5,9 @@
  */
 export const inicio = {
   titulo: { super: { rotulo: "SUPER" }, noa: { rotulo: "NOA" } },
-  corre: { rotulo: "¡CORRE Y SALTA!", juntos: "Explora castillos, volcanes, trenes y un cielo lleno de nubes. ¡Los gatitos te esperan!" },
-  mundosNuevos: { rotulo: "{pictograma:pegatina} MUNDOS NUEVOS", juntos: "El Tren de las Estaciones, el Reino de la Música y el Reino Celeste." },
-  jugar: { rotulo: "{pictograma:jugar} ¡A JUGAR!" },
+  mundosNuevos: { rotulo: "{pictograma:pegatina} MUNDOS NUEVOS", juntos: "El Taller de las Pociones y las cuatro islas de los animales." },
+  continuar: { rotulo: "{pictograma:jugar} CONTINUAR", oculto: "Continuar: {mundo}, pantalla {pantalla}" },
+  mapa: { rotulo: "{pictograma:mapa} MAPA" },
   comoSeJuega: { rotulo: "{pictograma:ayuda} ¿COMO SE JUEGA?" },
   partidaGuardada: "Partida guardada · {hechas}/{total}",
   partidaGuardadaConSecreto: "Partida guardada · {hechas}/{total} + secreto",

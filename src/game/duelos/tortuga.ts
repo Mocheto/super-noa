@@ -1,5 +1,5 @@
 /**
- * «La tortuga que es la isla», la guardiana de la isla final (issue 825, boceto). La isla se mueve: es una tortuga gigante dormida. Noa le quita lo que le molesta
+ * «La tortuga que es la isla», la guardiana de la isla final. La isla se mueve: es una tortuga gigante dormida. Noa le quita lo que le molesta
  * cambiando de animal: roe el queso pegado al caparazón, derrite el hielo de la nariz, abre sus flores con polen y le saca los erizos de las patas de un cabezazo.
  * Cuando hay varias cosas, ella elige por dónde empezar. No se pierde. Reglas puras.
  */
@@ -39,17 +39,19 @@ export const PRACTICA = RONDAS.slice(0, 4);
 export const DESPIERTA = 4;
 export const molestiasDe = (rondas: EstadoTortuga["rondas"]) => rondas.reduce((n, ronda) => n + ronda.length, 0);
 const ENTRE = 1.8, FIESTA = 4, PACIENCIA = 9, GOLPE = 430;
+/** Con más empujones se gana igual, pero sin el marco. */
+export const EMPUJONES_RETO = 2;
 
 export type EstadoTortuga = {
   rondas: readonly (readonly Molestia[])[]; ronda: number; /** Cuándo apareció cada una, o -1 si aún no; `hecha`, hace cuánto se quitó, o -1. */ cosas: (Molestia & { sale: number; hecha: number })[];
-  hechas: number; fase: "entra" | "juega" | "calma" | "fiesta" | "fin"; reloj: number; tiempo: number; cabezaY: number; /** Segundos desde la última que le quitó. */ espera: number; /** Una llama le ha dado en la nuca: por detrás no se derrite. */ nuca: number; empezada: boolean;
+  hechas: number; fase: "entra" | "juega" | "calma" | "fiesta" | "fin"; reloj: number; tiempo: number; cabezaY: number; /** Segundos desde la última que le quitó. */ espera: number; /** Una llama le ha dado en la nuca: por detrás no se derrite. */ nuca: number; empezada: boolean; /** Veces que la ha tocado un bicho, para el reto. */ empujones: number;
 };
 export type SucesoTortuga = "sale" | "quita" | "despierta" | "nuca" | "gana";
 
 const sacar = (ronda: readonly Molestia[]) => ronda.map((una) => ({ ...una, sale: -1, hecha: -1 }));
 export const crearTortuga = (practica: boolean): EstadoTortuga => {
   const rondas = practica ? PRACTICA : RONDAS;
-  return { rondas, ronda: 0, cosas: sacar(rondas[0]), hechas: 0, fase: "entra", reloj: 0, tiempo: 0, cabezaY: CABEZA_BAJA, espera: 0, nuca: 0, empezada: false };
+  return { rondas, ronda: 0, cosas: sacar(rondas[0]), hechas: 0, fase: "entra", reloj: 0, tiempo: 0, cabezaY: CABEZA_BAJA, espera: 0, nuca: 0, empezada: false, empujones: 0 };
 };
 export const despierta = ({ ronda }: EstadoTortuga) => ronda >= DESPIERTA;
 /** El hielo está en la punta de la nariz: se derrite de frente, desde la orilla derecha. */
@@ -68,6 +70,8 @@ export function guia(estado: EstadoTortuga): (Molestia & { sale: number }) | nul
   const quedan = estado.cosas.filter(({ sale, hecha }) => sale >= 0 && hecha < 0);
   return quedan.length && (!despierta(estado) || estado.espera > PACIENCIA) ? quedan[0] : null;
 }
+/** El animal cuyo botón late: con varias cosas a la vez, solo si tarda. */
+export const animalQuePide = (estado: EstadoTortuga): FormaIsla | null => { const toca = guia(estado); return toca && FORMA_DE[toca.tipo]; };
 
 type Mundo = { player: Player; enemies: LiveEnemy[]; roer: EstadoRoer; volcan?: EstadoGlobos; polen?: EstadoPolen; delta: number };
 
@@ -128,8 +132,8 @@ export function avanzarTortuga(estado: EstadoTortuga, { player, enemies, roer, v
 }
 
 /** Su charca: la orilla del polen rosa, la tortuga y la orilla del polen azul, desde donde se le sopla a la nariz. */
-export const playaDeLaTortuga: Omit<Level, "title" | "subtitle"> = {
-  id: "Z-6", world: 11, screen: 6, theme: "giant-valley", width: 1620, height: 1040, start: { x: 90, y: S - 60 }, goalX: 99999,
+export const playaDeLaTortuga: Level = {
+  id: "Z-6", title: "", subtitle: "", world: 11, screen: 6, theme: "giant-valley", width: 1620, height: 1040, start: { x: 90, y: S - 60 }, goalX: 99999,
   beats: { development: 500, twist: 900, finale: 1200, twistKind: "combine" },
   platforms: [], rewardBlocks: [], items: [], checkpoints: [],
   enemies: [
@@ -137,11 +141,11 @@ export const playaDeLaTortuga: Omit<Level, "title" | "subtitle"> = {
     { id: "z6u1", kind: "urchin", x: 300, y: 860, width: 54, height: 54, minX: 220, maxX: 1260, speed: 75 },
   ],
   isla: {
-    id: "abeja", letreros: [], quesos: celdas.flat(), globos: [], braseros: [],
+    id: "final", letreros: [], quesos: celdas.flat(), globos: [], braseros: [],
     jardin: {
       panales: [], polenes: [{ x: 60, y: S, color: "rosa" }, { x: 1510, y: S, color: "azul" }],
-      // No ponen nada: el puente es una astilla dentro del caparazón.
-      flores: FLORES.map((flor) => ({ ...flor, da: "puente" as const, caja: { x: flor.x - 1, y: flor.y + 30, width: 2, height: 8 } })),
+      // No ponen nada: el puente queda lejos, fuera de la vista.
+      flores: FLORES.map((flor) => ({ ...flor, da: "puente" as const, caja: { x: flor.x, y: 3000, width: 2, height: 2 } })),
     },
     mar: { y: 560, finos: [], hielos: CAPARAZON.map((r) => ({ ...r })), fondo: [de(-40, 190, S, 1100), de(188, 1402, FONDO_MAR, 1100), de(1400, 1660, S, 1100)] },
     formas: { primera: "raton", pistas: [], tortuga: true },

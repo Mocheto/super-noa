@@ -3,6 +3,7 @@
  * tierra (dibujo provisional, por código, hasta que llegue su arte) y atiende lo que la casa le pide: tocar y dar la
  * zanahoria. Los botones son para el teclado; con el dedo los toques llegan por la escena.
  */
+import { COMIDA_ICONO } from "./casaMuestras";
 import "../../textos/zonas/casa";
 import { memo, useCallback, useEffect, useImperativeHandle, useRef, useState, type CSSProperties, type Ref } from "react";
 import {
@@ -62,8 +63,6 @@ const enLosPies = (p: Punto): Punto => ({ x: p.x, y: p.y + A_LOS_PIES });
 export const CAJA_CUEVA = { ancho: 216, alto: 136 } as const;
 const cuevaEn = (p: Punto, cavados: readonly CuevaNueva[]): CuevaId | undefined => cuevasDe(cavados).find((cueva) =>
   ((p.x - NODOS_TUNEL[cueva].x) / (CAJA_CUEVA.ancho / 2)) ** 2 + ((p.y - NODOS_TUNEL[cueva].y) / (CAJA_CUEVA.alto / 2)) ** 2 <= 1);
-/** Cada comida y su dibujo: la zanahoria es la de siempre; las otras, de la hoja nueva. */
-export const COMIDA_ICONO: Readonly<Record<ComidaConejo, string>> = { zanahoria: "is-zanahoria", lechuga: "is-lechuga", diente: "is-diente", trebol: "is-trebol" };
 
 /** El dedo coge el agujero o un escondite a esta distancia: los niños no apuntan fino. */
 const RADIO_SITIO = 55;

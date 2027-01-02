@@ -20,8 +20,19 @@ export type Platform = Rect & {
 };
 
 /** Las islas de transformaciones (`niveles/islas.ts`). */
-export type IslaId = "ratoncita" | "dragoncita" | "abeja" | "pinguina";
-export type LetreroIsla = "escondete" | "roe" | "roeYEscondete" | "sube" | "salta" | "sopla" | "enciende" | "espera" | "llama" | "polen" | "lleva" | "vuela" | "vuelve" | "tirate" | "pulsa" | "hondo" | "rompe" | "cae" | "debajo";
+export type IslaId = "ratoncita" | "dragoncita" | "abeja" | "pinguina" | "final";
+export type LetreroIsla = "escondete" | "roe" | "roeYEscondete" | "sube" | "salta" | "sopla" | "enciende" | "espera" | "llama" | "polen" | "lleva" | "vuela" | "vuelve" | "tirate" | "pulsa" | "hondo" | "rompe" | "cae" | "debajo" | "cuerda" | "campana" | "duerme" | "entra" | "llaves" | "tripa" | "nido" | "ballena" | "chorro";
+/** Un tobogán de hielo, de arriba abajo: lomas suaves entre punto y punto. Con `rampa`, el último trozo la lanza hacia arriba a esa velocidad. */
+export type Tobogan = { puntos: [number, number][]; rampa?: number };
+/** Lo que estrena una pantalla nueva de las islas (`partida/extra/`). */
+export type ExtraDeIsla =
+  /** `nudo` y `sujeta` son puestos en `quesos`. La campana rehace los quesos que hay de ella a la siguiente. */
+  | { tipo: "caen"; cuerdas: { nudo: number; sujeta: number[] }[]; campanas: { x: number; y: number }[] }
+  | { tipo: "gato"; /** De dónde a dónde vigila. */ desde: number; hasta: number; cascabeles: { x: number; y: number }[] }
+  | { tipo: "ratoneras"; puertas: { x: number; y: number; par: number }[]; llaves: { x: number; y: number }[] }
+  | { tipo: "tobogan"; toboganes: Tobogan[]; munecos: { x: number; y: number }[] }
+  | { tipo: "crias"; crias: { x: number; y: number }[]; nido: { x: number; y: number } }
+  | { tipo: "ballena"; x: number; /** Los trozos de mar por los que nada, separados por muros. */ tramos: [number, number][] };
 /** Globo de la isla de la dragoncita: la cesta fría está en `x`, `y`; con calor va a `hasta` y vuelve a `baja` píxeles por segundo. */
 export type GloboIsla = { x: number; y: number; hasta: { x: number; y: number }; baja?: number; /** Se calienta también de lejos: lleva un aro dorado, como los braseros. */ lejos?: boolean };
 /** Brasero de esa isla: una llama lo enciende y su reja se abre para siempre. */
@@ -177,7 +188,7 @@ export type ChainGuardian = {
   delay: number;
 };
 
-export type BossId = "bramble-king" | "mist-countess" | "great-wolf" | "great-boar" | "sky-captain" | "vampire-count" | "rainbow-queen" | "shark-captain" | "triceratops-queen" | "ruby-dragon" | "queen-bee" | "polar-bear" | "santa-claus" | "siroco" | "don-silbato" | "maestra-armonia" | "aurora-celeste" | "mago-puf" | "mago-puf-2" | "mago-puf-3" | "rat-queen" | "cold-dragon" | "honey-bear" | "ball-seal";
+export type BossId = "bramble-king" | "mist-countess" | "great-wolf" | "great-boar" | "sky-captain" | "vampire-count" | "rainbow-queen" | "shark-captain" | "triceratops-queen" | "ruby-dragon" | "queen-bee" | "polar-bear" | "santa-claus" | "siroco" | "don-silbato" | "maestra-armonia" | "aurora-celeste" | "mago-puf" | "mago-puf-2" | "mago-puf-3" | "rat-queen" | "cold-dragon" | "honey-bear" | "ball-seal" | "island-turtle";
 
 export type ShopMatchCount = 0 | 1 | 2 | 3;
 export type SecretShop = Rect & { id: string };
@@ -289,11 +300,9 @@ export type Level = {
   /** Tramo que solo se pasa transformada (`partida/transformacion.ts`). */
   transformacion?: TramoTransformacion;
   /** Pantalla de una isla: Noa juega transformada de principio a fin. Los bloques que se roen y los letreros (`islas.letrero.<letrero>`). */
-  isla?: { id: IslaId; quesos: Rect[]; globos?: GloboIsla[]; braseros?: BraseroIsla[]; jardin?: JardinIsla; mar?: MarIsla; letreros: { x: number; y: number; letrero: LetreroIsla }[]; /** La isla final: todo a la vez, y Noa cambia de animal con sus botones. */ formas?: { primera: FormaIsla; pistas: PistaForma[]; /** Los `hielos` son el caparazón de la tortuga, que los dibuja ella. */ tortuga?: boolean } };
+  isla?: { id: IslaId; quesos: Rect[]; globos?: GloboIsla[]; braseros?: BraseroIsla[]; jardin?: JardinIsla; mar?: MarIsla; extra?: ExtraDeIsla; /** La cámara sigue a Noa hacia los cuatro lados. */ libre?: boolean; /** La isla final: todo a la vez, y Noa cambia de animal con sus botones. */ formas?: { primera: FormaIsla; pistas: PistaForma[]; /** Los `hielos` son el caparazón de la tortuga, que los dibuja ella. */ tortuga?: boolean }; letreros: { x: number; y: number; letrero: LetreroIsla }[] };
   /** Pantalla de persecución amable. */
   chase?: Chase;
-  /** Paseo de los amigos de este mundo: pantalla de descanso sin peligros, fuera de la campaña. */
-  restStop?: number;
   /** Exploración: puerta de los gatitos (la meta), los tres gatitos perdidos y el atajo del remate, que se abre
    * al tenerlos a todos. */
   exploreGate?: Rect;

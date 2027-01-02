@@ -1,4 +1,5 @@
 import type { Level } from "./types";
+import { arteDeMundo, arteDeNivel, MUNDOS_CON_LOSETAS } from "./arteDeMundo.ts";
 import { cargarImagen, esperaTrasFallo } from "./cargaImagenes.ts";
 import { mechanicSpriteSheets, type MechanicSprite } from "../partida/mechanicSprites.ts";
 import { dibujoDeNoa, TRAJE_DE_SIEMPRE, type TrajeId } from "../progreso/trajes.ts";
@@ -161,31 +162,18 @@ export function precargarPantalla(assets: RasterAssets, extra: string[] = [], tr
 const when = (needed: boolean, src: string) => needed ? getImage(src) : (unloaded ??= new Image());
 
 /** Ilustración de fondo de la pantalla; también rellena, difuminada, lo que sobra en vertical (issue 323). */
-export function fondoDeNivel(level: Pick<Level, "world" | "theme" | "isla">): string {
-  if (level.isla?.id === "ratoncita") return "./assets/worlds/isla-despensa-fondo-v1.webp";
-  const world = level.world;
-  if (world === 8) return "./assets/worlds/world-8.webp";
-  if (world === 18) return "./assets/worlds/taller-fondo-apaisado-v1.webp";
-  if (world === 13) return `./assets/worlds/${level.theme === "winter-snow" ? "winter-village-background-v1" : level.theme === "toy-factory" ? "toy-factory-background-v2" : "gift-warehouse-background-v2"}.webp`;
-  if (world >= 14) return `./assets/worlds/${world === 14 ? "desert" : world === 15 ? "train" : world === 16 ? "music" : "sky-kingdom"}-background-v1.webp`;
-  if (level.theme === "crystal-cave") return "./assets/worlds/crystal-cave-background-v1.webp";
-  if (level.theme === "haunted-castle") return "./assets/worlds/castle-interior-background-v1.webp";
-  return `./assets/worlds/world-${world}${world <= 5 ? "-hd-v1" : ""}.webp`;
-}
+export const fondoDeNivel = (level: Pick<Level, "world" | "theme" | "isla">): string => arteDeNivel(level).fondo;
 
 export function getLevelAssets(level: Level, traje: TrajeId = TRAJE_DE_SIEMPRE): RasterAssets {
   const world = level.world;
-  const tileImages = {
-    1: "world-1-tiles-v1.webp", 2: "world-2-tiles-v1.webp", 3: "world-3-tiles-v1.webp",
-    4: "world-4-tiles-v1.webp", 5: "world-5-tiles-v1.webp", 6: "castle-v1.webp",
-    7: "secret-sky-v1.webp", 8: "water-terrain-v1.webp", 9: "dinosaur-island-v1.webp",
-    10: "platform-tiles-v1.webp", 11: "platform-tiles-v1.webp", 12: "platform-tiles-v1.webp", 13: "platform-tiles-v1.webp",
-    14: "platform-tiles-v1.webp", 15: "platform-tiles-v1.webp", 16: "platform-tiles-v1.webp", 17: "sky-kingdom-terrain-v1.webp",
-  } as const;
+  const arte = arteDeNivel(level);
+  /** Un recurso de la ficha del mundo, o ninguno si esta pantalla no lo lleva. */
+  const delMundo = (src: string | undefined) => when(Boolean(src), src ?? "");
+  const fondoSi = (papel: typeof arte.papelDelFondo) => when(arte.papelDelFondo === papel, arte.fondo);
   const tiles = {} as RasterAssets["tiles"];
   const stickerSheets = {} as RasterAssets["stickerSheets"];
-  for (const id of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17] as const) {
-    Object.defineProperty(tiles, id, { enumerable: true, get: () => when(id === world, `./assets/atlases/${tileImages[id]}`) });
+  for (const id of MUNDOS_CON_LOSETAS) {
+    Object.defineProperty(tiles, id, { enumerable: true, get: () => when(id === world, arteDeMundo(id).losetas ?? "") });
     Object.defineProperty(stickerSheets, id, { enumerable: true, get: () => when(id === world, `./assets/stickers/world-${id}-v1.webp`) });
   }
   return {
@@ -208,31 +196,31 @@ export function getLevelAssets(level: Level, traje: TrajeId = TRAJE_DE_SIEMPRE):
     get airPlank() { return when(level.platforms.some((platform) => platform.kind === "air-plank"), mechanicSpriteSheets.airPlank.source); },
     get giftSpring() { return when(level.platforms.some((platform) => platform.kind === "gift-spring"), mechanicSpriteSheets.giftSpring.source); },
     get mistPlatform() { return when(level.platforms.some((platform) => platform.kind === "mist"), mechanicSpriteSheets.mistPlatform.source); },
-    get worldBackground() { return when(world <= 12 && world !== 8, fondoDeNivel(level)); },
-    get waterBackground() { return when(world === 8, fondoDeNivel(level)); },
-    get waterTerrain() { return when(world === 8, "./assets/atlases/water-terrain-v1.webp"); },
-    get seaWall() { return when(world === 8, "./assets/sprites/sea-reef-wall-v2.webp"); },
+    get worldBackground() { return fondoSi("worldBackground"); },
+    get waterBackground() { return fondoSi("waterBackground"); },
+    get waterTerrain() { return delMundo(arte.propios?.waterTerrain); },
+    get seaWall() { return delMundo(arte.propios?.seaWall); },
     get seaRock() { return when(world === 8 && level.platforms.some((platform) => platform.asoma), "./assets/sprites/roca-asoma-v1.webp"); },
-    get waterEnemies() { return when(world === 8, "./assets/atlases/water-enemies-v1.webp"); },
+    get waterEnemies() { return delMundo(arte.propios?.waterEnemies); },
     get swim() { return when(world === 8, dibujoDeNoa(traje, "nadar").src); },
-    get waterCat() { return when(world === 8, "./assets/sprites/world-cat-8-v1.webp"); },
+    get waterCat() { return delMundo(arte.propios?.waterCat); },
     get enemies() { return getImage("./assets/atlases/enemies-v1.webp"); },
-    get castleEnemies() { return when(world === 6, "./assets/atlases/castle-enemies-v1.webp"); },
-    get dinosaurEnemies() { return when(world === 9, "./assets/atlases/dinosaur-enemies-v1.webp"); },
-    get dinosaurTerrain() { return when(world === 9, "./assets/atlases/dinosaur-island-v1.webp"); },
-    get holidayBackground() { return when(world === 13, fondoDeNivel(level)); },
-    get adventureBackground() { return when(world >= 14, fondoDeNivel(level)); },
-    get adventurePrecipices() { return when(world >= 14 && world <= 16, "./assets/atlases/adventure-precipices-v1.webp"); },
+    get castleEnemies() { return delMundo(arte.propios?.castleEnemies); },
+    get dinosaurEnemies() { return delMundo(arte.propios?.dinosaurEnemies); },
+    get dinosaurTerrain() { return delMundo(arte.propios?.dinosaurTerrain); },
+    get holidayBackground() { return fondoSi("holidayBackground"); },
+    get adventureBackground() { return fondoSi("adventureBackground"); },
+    get adventurePrecipices() { return delMundo(arte.propios?.adventurePrecipices); },
     get skyLift() { return when(Boolean(level.skyLifts?.length), "./assets/atlases/sky-lift-v1.webp"); },
-    get worldCharacters() { return when(world >= 10, `./assets/atlases/${world === 14 ? "desert-enemies-v2" : world === 15 ? "train-enemies-v2" : world === 16 ? "music-characters-v1" : world === 17 ? "sky-kingdom-characters-v1" : level.theme === "winter-snow" ? "winter-village-enemies-v2" : level.theme === "toy-factory" ? "toy-factory-enemies-v2" : level.theme === "gift-warehouse" ? "gift-warehouse-enemies-v2" : world === 10 ? "volcano-characters-v1" : world === 11 ? "giant-valley-characters-v1" : "ice-mountain-characters-v1"}.webp`); },
-    get worldTerrain() { return when(world >= 10, `./assets/atlases/${world === 14 ? "desert" : world === 15 ? "train" : world === 16 ? "music" : world === 17 ? "sky-kingdom" : level.theme === "winter-snow" ? "winter-village" : level.theme === "toy-factory" ? "toy-factory" : level.theme === "gift-warehouse" ? "gift-warehouse" : world === 10 ? "volcano" : world === 11 ? "giant-valley" : "ice-mountain"}-terrain-v1.webp`); },
-    get dewTrampoline() { return when(world === 11, "./assets/sprites/dew-trampoline-v1.webp"); },
+    get worldCharacters() { return delMundo(arte.personajes); },
+    get worldTerrain() { return delMundo(arte.terreno); },
+    get dewTrampoline() { return delMundo(arte.propios?.dewTrampoline); },
     get jumpingFish() { return when(Boolean(level.waterJumpers?.length), "./assets/sprites/enemy-jumping-fish-v1.webp"); },
-    get boar() { return when(world === 4, "./assets/sprites/enemy-boar-v2.webp"); },
+    get boar() { return delMundo(arte.propios?.boar); },
     get bird() { return when(level.enemies.some((enemy) => enemy.kind === "bird"), "./assets/sprites/enemy-bird-v2.webp"); },
     get collectibles() { return getImage("./assets/atlases/collectibles-v1.webp"); },
     get cave() { return when(level.theme === "crystal-cave" || level.id === "2-1", "./assets/atlases/cave-v1.webp"); },
-    get castle() { return when(world === 6, "./assets/atlases/castle-v1.webp"); },
+    get castle() { return delMundo(arte.propios?.castle); },
     get secret() { return when(world === 7 || level.rewardBlocks.some((block) => block.reward === "secret-vine"), "./assets/atlases/secret-sky-v1.webp"); },
     get cannon() { return when(Boolean(level.cannons?.length), "./assets/sprites/cannon-v1.webp"); },
     get cannonball() { return when(Boolean(level.cannons?.length), "./assets/sprites/cannonball-v1.webp"); },

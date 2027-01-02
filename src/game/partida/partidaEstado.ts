@@ -6,7 +6,7 @@
 import type { DetourId, GameSnapshot } from "../comun/types";
 import type { WorldId } from "../mapa/worldMapData";
 
-export type Pantalla = "home" | "map" | "game" | "boss" | "complete" | "gameover" | "finished" | "secret-transition" | "cat-party" | "avioneta" | "casa" | "islas";
+export type Pantalla = "home" | "map" | "game" | "boss" | "complete" | "gameover" | "finished" | "secret-transition" | "cat-party" | "avioneta" | "casa" | "islas" | "letras";
 /** Las pantallas con reloj: se pueden pausar. */
 export const conReloj = (pantalla: Pantalla) => pantalla === "game" || pantalla === "boss" || pantalla === "secret-transition" || pantalla === "cat-party" || pantalla === "avioneta";
 
@@ -15,7 +15,7 @@ export const MARCADOR_VACIO: GameSnapshot = { apples: 0, stickers: [], power: "n
 
 export type Partida = {
   pantalla: Pantalla;
-  /** Puesto del nivel en la lista de la campaña, los desvíos, los paseos y las islas. */
+  /** Puesto del nivel en la lista de la campaña, los desvíos y las islas. */
   nivel: number;
   /** Cambia en cada intento: vuelve a montar la partida y el duelo. */
   intento: number;

@@ -182,3 +182,93 @@ test("un encargo encontrado: darlo en el mapa y ver el recuerdo en la casa", asy
   await recuerdos.getByRole("button", { name: "VUELVE" }).click();
   await expect(boton(page, "Estantería de recuerdos de los amigos: 1 de 10")).toBeAttached();
 });
+
+test("desde el inicio, CONTINUAR abre de un toque la pantalla que toca", async ({ page }) => {
+  await page.goto("");
+  await boton(page, "Continuar:").click();
+  await expect(page.locator("canvas").first()).toBeVisible();
+});
+
+test("los carteles del mapa caben en su marco y el menú para adultos, en la pantalla", async ({ page }) => {
+  await irAlMapa(page);
+  const seSalen = await page.locator(".map-node").evaluateAll((carteles) => carteles.filter((cartel) => {
+    const marco = cartel.getBoundingClientRect();
+    return [...cartel.querySelectorAll(".map-node-badge, .map-node-name, .map-node-count")].some((dentro) => {
+      const caja = dentro.getBoundingClientRect();
+      return caja.left < marco.left || caja.right > marco.right || caja.top < marco.top || caja.bottom > marco.bottom;
+    });
+  }).map((cartel) => cartel.textContent));
+  expect(seSalen).toEqual([]);
+  await boton(page, "Menú para adultos").click();
+  for (const nombre of ["Ajustes", "LISTA", "Alejar mapa", "Acercar mapa", "TODO"]) {
+    await expect(boton(page, nombre)).toBeInViewport({ ratio: 1 });
+    // Un clic de verdad: falla si otro botón lo tapa.
+    await boton(page, nombre).click({ trial: true });
+  }
+});
+
+test("el álbum se lee (letra y contraste) y sus páginas se pasan", async ({ page }, info) => {
+  await page.addInitScript(() => {
+    const progreso = JSON.parse(localStorage.getItem("super-noa-progress-v1")!) as Record<string, unknown>;
+    localStorage.setItem("super-noa-progress-v1", JSON.stringify({ ...progreso, stickers: ["sticker-1-1", "sticker-1-2", "sticker-1-3"] }));
+  });
+  await irAlMapa(page);
+  await boton(page, "Abrir álbum de pegatinas").click();
+  const ventana = page.locator(".ventana-coleccion");
+  // Con el mundo 1 completo, se abre por el 2.
+  const visible = page.locator(".album-pagina:not([inert])");
+  await expect(visible).toHaveAttribute("aria-label", "GATITOS");
+  await expect(visible).toBeInViewport({ ratio: .5 });
+  for (const pestana of ["PEGATINAS", "JEFES", "POSTALES"]) {
+    await boton(page, pestana).click();
+    const contraste = await ventana.locator(".pestana.is-active").evaluate((nodo) => {
+      const luz = (color: string) => {
+        const [r, g, b] = (color.match(/[\d.]+/g) ?? []).slice(0, 3).map((valor) => Number(valor) / 255).map((canal) => canal <= .03928 ? canal / 12.92 : ((canal + .055) / 1.055) ** 2.4);
+        return .2126 * r + .7152 * g + .0722 * b;
+      };
+      const { color, backgroundColor } = getComputedStyle(nodo);
+      const [clara, oscura] = [luz(color), luz(backgroundColor)].sort((a, b) => b - a);
+      return (clara + .05) / (oscura + .05);
+    });
+    expect(contraste, pestana).toBeGreaterThan(4.5);
+    if (info.project.name !== "tableta") continue;
+    const pequenas = await ventana.evaluate((raiz) => [...raiz.querySelectorAll<HTMLElement>("*")]
+      .filter((nodo) => nodo.getClientRects().length > 0 && [...nodo.childNodes].some((hijo) => hijo.nodeType === 3 && hijo.textContent?.trim()) && parseFloat(getComputedStyle(nodo).fontSize) < 14)
+      .map((nodo) => `${nodo.className || nodo.tagName}: ${nodo.textContent}`));
+    expect(pequenas, pestana).toEqual([]);
+  }
+  await boton(page, "PEGATINAS").click();
+  const primera = await visible.getAttribute("aria-label");
+  await boton(page, "Página siguiente").click();
+  await expect(visible).not.toHaveAttribute("aria-label", primera ?? "");
+  await expect(visible.locator(".sticker-card")).not.toHaveCount(0);
+});
+
+test("con mando se entra en la casa, se mueve el foco y B devuelve al mapa", async ({ page }) => {
+  await page.addInitScript(() => {
+    const mando = { index: 0, connected: true, mapping: "standard", axes: [0, 0, 0, 0], buttons: Array.from({ length: 17 }, () => ({ pressed: false, touched: false, value: 0 })) };
+    Object.defineProperty(navigator, "getGamepads", { value: () => [mando] });
+    Object.assign(window, { mando });
+  });
+  const pulsar = async (numero: number) => {
+    for (const pressed of [true, false]) {
+      await page.evaluate(({ numero, pressed }) => { (window as unknown as { mando: { buttons: { pressed: boolean }[] } }).mando.buttons[numero].pressed = pressed; }, { numero, pressed });
+      await page.waitForTimeout(80);
+    }
+  };
+  const A = 0, B = 1, ABAJO = 13;
+  await irALaCasa(page);
+  await cerrarLlegada(page);
+  await pulsar(ABAJO);
+  await expect(page.locator(".casa-gatitos .gamepad-focus")).toHaveCount(1);
+  await pulsarEnEscena(page, "Puerta: sal al jardín");
+  await pulsarEnEscena(page, "Portillo del bosque");
+  await cerrarLlegada(page);
+  await expect(page.locator(".bosque-escena")).toBeVisible();
+  for (let veces = 0; veces < 6 && !await boton(page, "TRAJES").isVisible(); veces++) await pulsar(B);
+  await expect(boton(page, "TRAJES")).toBeVisible();
+  // Y en el mapa, A sigue eligiendo.
+  await boton(page, "CASA").focus();
+  await pulsar(A);
+  await expect(page.locator(".casa-gatitos")).toBeVisible();
+});

@@ -1,8 +1,9 @@
 /** Las pantallas de la isla de la pingüina, en el mar helado: Noa es pingüina de principio a fin y sale disparada de los agujeros (`partida/bucear.ts`). */
 import type { Enemy, Level, Rect } from "../comun/types";
 import { conTextos } from "../../textos/index.ts";
+import { elTobogan, laBallena, pinguinitos } from "./islaPinguinaMas.ts";
 
-// Van con la H de hielo: la P es de los paseos.
+// Van con la H de hielo.
 /** El agua y lo alto del hielo por el que se anda. */
 const MAR = 560, HIELO = 540, ALTO = 1100;
 const de = (x: number, hasta: number, y: number, abajo: number): Rect => ({ x, y, width: hasta - x, height: abajo - y });
@@ -119,4 +120,4 @@ const lasCorrientes: Omit<Level, "title" | "subtitle"> = {
   },
 };
 
-export const pinguinaLevels: Level[] = [losAgujeros, laTorre, lasCorrientes].map((nivel) => conTextos(nivel, { title: `pantallas.${nivel.id}.titulo.rotulo`, subtitle: `pantallas.${nivel.id}.pista.rotulo` }) as unknown as Level);
+export const pinguinaLevels: Level[] = [losAgujeros, laTorre, lasCorrientes, elTobogan, pinguinitos, laBallena].map((nivel) => conTextos(nivel, { title: `pantallas.${nivel.id}.titulo.rotulo`, subtitle: `pantallas.${nivel.id}.pista.rotulo` }) as unknown as Level);

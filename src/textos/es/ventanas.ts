@@ -22,7 +22,6 @@ export const ventanas = {
     },
     fiesta: { rotulo: "{pictograma:fiesta} FIESTA", juntos: "Bruma te invita a preparar la leña para la fiesta." },
     siguiente: { rotulo: "{pictograma:jugar} SIGUE" },
-    paseo: { rotulo: "{pictograma:amigos} PASEO" },
     mapa: { rotulo: "{pictograma:mapa} MAPA" },
     trofeo: { oculto: "Trofeo dorado con una huella de gato" },
     gatito: { oculto: "Gatito feliz rescatado" },

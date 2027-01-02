@@ -56,6 +56,7 @@ Lista cerrada. Una palabra nueva entra solo si llega con su pictograma, y entonc
 | Pequeñas | SI, NO, MAS, OTRO, OTRA, TODO, NUEVO, NUEVA, CERRADO, LISTA, AQUI, YA, DE, Y, EN, AL, LA, EL, LOS, LAS, UN, UNA, TU, SU, CON, SIN, POR |
 | Encargos de los amigos (su dibujo es el del objeto, encima) | MI GORRO, MI CATALEJO, MI HUEVO, MI MANTA, MI PARAGUAS, MI MARACA, MI CANCION, MI CASCABEL, MI CANTIMPLORA, MI SILBATO, DARSELO, RECUERDOS |
 | Puesto de manzanas (su dibujo es el del propio artículo, encima) | PUESTO, COMPRA, TARTA, HELADO, GALLETA, CASTILLO, ESTRELLAS, TREN |
+| Libros de letras (su dibujo es el del juego o el de la tapa) | LETRAS, LETRA, LEE, JUNTA, PALABRA, DIBUJO, SUENA, EMPIEZA, PERDIDO, BOSQUE, MAR, JARDIN, CIELO, PIRATAS, DINOS, CUENTO, LEIDO; las palabras que se leen en los juegos van aparte, en cada libro |
 | Animales del juego | ABEJA, LOBO, JABALI, PERRITO, PEZ, ERIZO, LORO, DINO, DRAGON, PINGUINO |
 
 ## Reescritura de la interfaz

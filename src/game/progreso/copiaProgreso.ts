@@ -10,6 +10,8 @@ const MARCA = "super-noa-copia";
 const VERSION_COPIA = 1;
 /** El progreso apartado al cargar una copia, para deshacerlo; vacío si no hay nada que deshacer. */
 export const CLAVE_ANTERIOR = "super-noa-copia-anterior";
+/** La última partida borrada, con el formato de una copia, para recuperarla una vez; vacío si no hay. */
+export const CLAVE_BORRADA = "super-noa-progress-borrado";
 /** Cuándo se guardó la última copia (fecha ISO). */
 export const CLAVE_ULTIMA = "super-noa-copia-ultima";
 
@@ -56,6 +58,16 @@ export function leerAnterior(): Progress | null {
   return texto ? parseProgress(texto) : null;
 }
 export const olvidarAnterior = () => { writeStorage(CLAVE_ANTERIOR, ""); };
+
+/** Aparta la partida antes de borrarla; `false` si el navegador no deja, y entonces no hay que borrar nada. Va aparte de la de las copias: cargar una no impide recuperar lo borrado. */
+export const apartarBorrada = (progress: Progress, ahora: Date) => writeStorage(CLAVE_BORRADA, crearCopia(progress, ahora).texto);
+export function leerBorrada(): { fecha: string; progress: Progress } | null {
+  const lectura = leerCopia(readStorage(CLAVE_BORRADA) ?? "");
+  return lectura.ok ? lectura : null;
+}
+export const olvidarBorrada = () => { writeStorage(CLAVE_BORRADA, ""); };
+/** Si hay algo jugado que borrar: sin nada, un segundo borrado pisaría la partida apartada con una vacía. */
+export const hayPartida = (progress: Progress) => Object.keys(progress.levelStats).length > 0 || progress.stickers.length > 0 || progress.casa !== undefined;
 
 export const apuntarUltimaCopia = (ahora: Date) => { writeStorage(CLAVE_ULTIMA, ahora.toISOString()); };
 export function ultimaCopia(): Date | null {

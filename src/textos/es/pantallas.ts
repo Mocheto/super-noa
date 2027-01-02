@@ -315,6 +315,18 @@ export const pantallas = {
     titulo: { rotulo: "LA MESA", juntos: "La mesa del gran banquete" },
     pista: { rotulo: "{pictograma:erizo} DOS ERIZOS", juntos: "No te comas las balsas de queso de la fondue. Después, escóndete de los dos erizos y busca la salida del queso laberinto." },
   },
+  "R-4": {
+    titulo: { rotulo: "QUESOS QUE CAEN", juntos: "Los quesos que caen" },
+    pista: { rotulo: "ROE EL DE ABAJO", juntos: "Roe el queso de abajo y el montón baja. Así haces escalones, puentes y hasta una cena para el erizo." },
+  },
+  "R-5": {
+    titulo: { rotulo: "EL GATO DORMILON", juntos: "El gato dormilón" },
+    pista: { rotulo: "ESCONDETE SI SE MUEVE", juntos: "El gato duerme. Cuando se despereza va a mirar: corre a esconderte debajo de una mesita hasta que se duerma otra vez." },
+  },
+  "R-6": {
+    titulo: { rotulo: "LAS RATONERAS", juntos: "Las ratoneras de la pared" },
+    pista: { rotulo: "BUSCA TRES LLAVES", juntos: "Párate delante de una ratonera y toca ENTRA: sales por la del mismo color. Hay tres llaves, y hacen falta todas para abrir la salida." },
+  },
   "D-1": {
     titulo: { rotulo: "LOS GLOBOS", juntos: "Los globos del volcán" },
     pista: { rotulo: "{pictograma:aire} SOPLA Y SUBE", juntos: "Sube a un globo y mantén el botón del fuego: avanza mientras soplas y, al soltar, se enfría y vuelve." },
@@ -347,6 +359,26 @@ export const pantallas = {
     titulo: { rotulo: "LA PRADERA", juntos: "La pradera de la miel" },
     pista: { rotulo: "PIENSA EL CAMINO", juntos: "Piensa qué flor abre el camino y de dónde sacas su polen. Al final, alguien quiere robar la miel." },
   },
+  "Z-1": {
+    titulo: { rotulo: "LOS CUATRO", juntos: "Los cuatro animales juntos" },
+    pista: { rotulo: "TOCA UNA CARA", juntos: "Toca una cara y Noa cambia de animal cuando quieras. Cada reto necesita el suyo." },
+  },
+  "Z-2": {
+    titulo: { rotulo: "LA TORRE", juntos: "La torre de los cuatro" },
+    pista: { rotulo: "SUBE PISO A PISO", juntos: "En cada piso hace falta un animal distinto. Mira bien antes de cambiar." },
+  },
+  "Z-3": {
+    titulo: { rotulo: "EL RELEVO", juntos: "El relevo de los animales" },
+    pista: { rotulo: "UNO AYUDA A OTRO", juntos: "La abeja coge el polen, pero quizá no quepa por el agujero. El polen no se pierde al cambiar de animal." },
+  },
+  "Z-4": {
+    titulo: { rotulo: "EN EL AIRE", juntos: "Cambiar en el aire" },
+    pista: { rotulo: "CAMBIA SALTANDO", juntos: "También se puede cambiar en pleno salto: sal del agua como pingüina y planea como abeja." },
+  },
+  "Z-5": {
+    titulo: { rotulo: "LA GRAN VUELTA", juntos: "La gran vuelta a la isla" },
+    pista: { rotulo: "TODO SEGUIDO", juntos: "Ahora los cambios van en cadena. Al final, la isla tiene una sorpresa." },
+  },
   "H-1": {
     titulo: { rotulo: "LOS AGUJEROS", juntos: "Los agujeros del hielo" },
     pista: { rotulo: "BAJA Y SAL DISPARADA", juntos: "Húndete y mantén saltar: cuanto más hondo cojas impulso, más alto sales." },
@@ -358,6 +390,18 @@ export const pantallas = {
   "H-3": {
     titulo: { rotulo: "LAS CORRIENTES", juntos: "Las corrientes del mar helado" },
     pista: { rotulo: "MIRA LAS FLECHAS", juntos: "Las flechas del agua dicen hacia dónde empuja. Si te empuja para atrás, busca otro camino. Al final, alguien quiere jugar a la pelota." },
+  },
+  "H-4": {
+    titulo: { rotulo: "EL TOBOGAN", juntos: "El tobogán de hielo" },
+    pista: { rotulo: "DESLIZATE Y SALTA", juntos: "La pingüina se tira de barriga por el hielo. Salta en las cuestas para coger los pescaditos." },
+  },
+  "H-5": {
+    titulo: { rotulo: "PINGUINITOS", juntos: "Los pingüinitos perdidos" },
+    pista: { rotulo: "LLEVALOS AL NIDO", juntos: "Seis pingüinitos se han perdido. Tócalos y te siguen en fila. Llévalos todos al nido para abrir la salida." },
+  },
+  "H-6": {
+    titulo: { rotulo: "LA BALLENA", juntos: "La ballena amiga" },
+    pista: { rotulo: "SUBE A SU LOMO", juntos: "Súbete a la ballena y te lleva por el mar. Salta en su lomo y su chorro te sube muy alto." },
   },
   "S-1": {
     titulo: { rotulo: "NUBES", juntos: "El reino secreto de las nubes" },

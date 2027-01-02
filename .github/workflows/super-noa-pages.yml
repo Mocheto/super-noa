@@ -105,6 +105,23 @@ jobs:
           path: test-results/
           retention-days: 14
 
+  # Solo las salas del Taller que cambian en la PR: ninguna puede dejar a Noa sin salida.
+  encierros:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v6
+      - name: Preparar Node
+        uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Traer la rama con la que se compara
+        run: git fetch --quiet --depth=1 origin "${{ github.base_ref }}"
+      - name: Buscar encierros en las salas que cambian
+        run: node --experimental-strip-types prototypes/tools/taller-encierros.ts FETCH_HEAD
+
   publicar:
     if: github.event_name != 'pull_request'
     needs: [comprobar, navegador]

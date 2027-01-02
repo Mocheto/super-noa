@@ -14,7 +14,6 @@ import { getWorldSecretShopBadge } from "../minijuegos/secretShopProgress";
 import { findMapJourney, MAP_HEIGHT, MAP_WIDTH, mapLandscape, mapRoutes, mapRouteState, shortcutRoutes, TORRE_DEL_MAPA, worldArtwork, worldAvailable, worldCatalog, type WorldId } from "./worldMapData";
 import { Emblema } from "../interfaz/Emblema";
 import { detourArtwork, detourCatalog, detourLevels } from "../niveles/detours";
-import { restStopCatalog, restStopUnlocked } from "../niveles/restStops";
 import { funciones } from "../comun/funciones";
 import { TOTAL_STARS } from "../minijuegos/avioneta";
 import type { DetourId } from "../comun/types";
@@ -50,6 +49,8 @@ type WorldMapProps = {
   onOpenCasa?: () => void;
   /** Abre el mapa de las islas; sin él, no hay botón ISLAS. */
   onOpenIslas?: () => void;
+  /** Abre los libros de letras; sin él, no hay botón LETRAS. */
+  onOpenLetras?: () => void;
   /** Guarda el traje elegido; sin él, no hay botón TRAJES. */
   onPonerTraje?: (traje: TrajeId) => void;
   /** Compra un traje con manzanas; sin él, no se ofrecen los de pago. */
@@ -62,9 +63,12 @@ type WorldMapProps = {
   regaloEnCasa?: boolean;
   /** Menú para adultos abierto (issue 333): vista de lista, zoom, ver todo y la ayuda. Para Noa quedan NOA y CASA. */
   menuAdultos?: boolean;
+  /** Los otros botones de ese menú; sin `onTablon`, el tablón está apagado. */
+  onAjustes?: () => void;
+  onTablon?: () => void;
 };
 
-export function WorldMap({ progress, startingWorld, summaries, isLevelUnlocked, onBeginLevel, onOpenCatParty, reduceMotion, onDetourReveal, onOpenAvioneta, onOpenCasa, regaloEnCasa = false, menuAdultos = false, onPonerTraje, onComprarTraje, onDevolverEncargo, onVerRecuerdos, onOpenIslas }: WorldMapProps) {
+export function WorldMap({ progress, startingWorld, summaries, isLevelUnlocked, onBeginLevel, onOpenCatParty, reduceMotion, onDetourReveal, onOpenAvioneta, onOpenCasa, regaloEnCasa = false, menuAdultos = false, onAjustes, onTablon, onPonerTraje, onComprarTraje, onDevolverEncargo, onVerRecuerdos, onOpenIslas, onOpenLetras }: WorldMapProps) {
   const [eligiendoTraje, setEligiendoTraje] = useState(false);
   const traje = trajePuesto(progress.traje, funciones.trajes);
   const [view, setView] = useState<"map" | "list">("map");
@@ -225,6 +229,10 @@ export function WorldMap({ progress, startingWorld, summaries, isLevelUnlocked, 
       {/* Para adultos, en su menú (issue 333): la ayuda, la vista de lista, el zoom y ver todo. Con la lista abierta, el
           cambio de vista se queda a la vista para poder volver al mapa. */}
       {(menuAdultos || view === "list") && <div className="map-controls map-adultos" inert={selectedWorld !== null} aria-label={t("mapa.controles.oculto")}>
+        {menuAdultos && <div className="map-adultos-ventanas">
+          {onAjustes && <button type="button" onClick={onAjustes}>{t("mapa.ajustes")}</button>}
+          {onTablon && <button type="button" onClick={onTablon}>{t("adultos.app.tablon")}</button>}
+        </div>}
         {menuAdultos && <p className="map-intro">{t("mapa.intro.juntos")}</p>}
         <div className="map-mode">
           <button type="button" aria-pressed={view === "map"} onClick={() => setView("map")}><Texto clave="mapa.vistaMapa.rotulo" /></button>
@@ -243,6 +251,7 @@ export function WorldMap({ progress, startingWorld, summaries, isLevelUnlocked, 
           <Texto clave="mapa.trajes.rotulo" />
         </button>}
         {onOpenIslas && <Boton className="map-islas" clave="mapa.islas.rotulo" onClick={onOpenIslas} />}
+        {onOpenLetras && <Boton className="map-letras" clave="mapa.letras.rotulo" onClick={onOpenLetras} />}
         <Boton className="map-volver-noa" clave="mapa.volverANoa.rotulo" onClick={() => camera.showNear(noaPosition)} />
         {onOpenCasa && <Boton tipo="seguir" className={`map-casa${regaloEnCasa ? " con-regalo" : ""}`} clave="mapa.casa.rotulo" onClick={onOpenCasa} />}
       </div>}
@@ -293,8 +302,11 @@ export function WorldMap({ progress, startingWorld, summaries, isLevelUnlocked, 
               key={world.id}
             >
               <span className="map-node-badge" aria-hidden="true">{available ? <Emblema world={world.id} /> : <PixelIcon kind="lock" />}</span>
-              <span className="map-node-name">{world.shortName}</span>
-              {available && <span className="map-node-count">{summary.complete}/{summary.total}</span>}
+              <span className="map-node-texto">
+                <span className="map-node-name">{world.shortName}</span>
+                {/* Puntos, como en las islas; donde hay muchas pantallas (el taller) no cabrían y van en número. */}
+                {available && <span className="map-node-count">{summary.total > 6 ? `${summary.complete}/${summary.total}` : puntos(summary.complete, summary.total)}</span>}
+              </span>
               {shop && <span className={`shop-visit-badge map-shop-badge is-${shop.state}`} style={{ backgroundImage: "url('./assets/sprites/secret-shop-door-v1.webp')" }} role="img" aria-label={shop.label} title={shop.label} />}
               {caldero && <CalderoMapa caldero={caldero} className="map-caldero" />}
             </button>;
@@ -383,13 +395,6 @@ export function WorldMap({ progress, startingWorld, summaries, isLevelUnlocked, 
                 onCloseDetails={() => setOpenObjectives((current) => current?.levelId === level.id ? null : current)}
               />)}
             </div>
-            {funciones.paseos && restStopUnlocked(selected.id, progress.levelStats) && (() => {
-              // El paseo de los amigos se ofrece dentro del mundo, no como un botón más sobre el mapa.
-              const index = restStopCatalog.findIndex((stop) => stop.world === selected.id);
-              const visited = progress.restStops?.[selected.id]?.visited;
-              return <Boton className="world-rest-stop" clave="mapa.paseo.rotulo" onClick={() => onBeginLevel(levels.length + detourLevels.length + index)}
-                aria-label={t(visited ? "mapa.paseo.visitado" : "mapa.paseo.oculto", { mundo: selected.name })} />;
-            })()}
             {selected.id === 2 && progress.levelStats[CAT_PARTY_LEVEL_ID]?.completed && <Boton clave="mapa.mundo.fiesta.rotulo" onClick={onOpenCatParty} />}
             <div className="detour-list" aria-label={t("mapa.mundo.desvios.oculto")}>
               {discoveredDetours.filter((entry) => entry.world === selected.id).map((entry) => <button key={entry.id} type="button" onClick={() => beginDetour(entry.id)}>

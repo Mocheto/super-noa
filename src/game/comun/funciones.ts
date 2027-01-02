@@ -1,9 +1,7 @@
 /**
  * Interruptores de funciones del juego. Una función apagada desaparece de la interfaz, pero su progreso
- * guardado (`friends`, `restStops`) se conserva tal cual para cuando vuelva.
+ * guardado se conserva tal cual para cuando vuelva. Las apagadas se pueden probar con `?funciones=<nombre>` en la dirección.
  *
- * - `amigos`: pestaña Amigos de la colección.
- * - `paseos`: paseo de los amigos tras cada guardián (botón PASEO del mundo y de la ventana del guardián).
  * - `casa`: la casa de los gatitos (botón CASA del mapa y A CASA de la ventana de mundo completado). Encendida desde
  *   que la v1 está entera.
  * - `regalos`: las versiones de lo que se decora se ganan con regalos (mapa «Ganar decoraciones de la casa»).
@@ -13,13 +11,11 @@
  * - `encargos`: un amigo pide en el mapa algo que ha perdido, y sus recuerdos en la casa. Encendido desde que tiene su arte.
  * - `transformaciones`: los tramos con caldero en pantallas de los demás mundos (`niveles/transformaciones.ts`). Encendidos.
  * - `islas`: el mapa de las islas de transformaciones (botón ISLAS del mapa) y sus pantallas. Encendido: la ratoncita, la dragoncita, la abeja y la pingüina.
- *
- * Los amigos y los paseos están apagados mientras se rehace la parte de amigos. Para probarlos, también en la web
- * publicada, se encienden a petición con `?funciones=amigos,paseos` en la dirección.
+ * - `letras`: los libros para aprender a leer (botón LETRAS del mapa). Encendidos desde que hay seis, con dibujos provisionales.
  */
-export type Funcion = "amigos" | "paseos" | "casa" | "regalos" | "trajes" | "taller" | "puesto" | "encargos" | "transformaciones" | "islas";
+export type Funcion = "casa" | "regalos" | "trajes" | "taller" | "puesto" | "encargos" | "transformaciones" | "islas" | "letras";
 
-export const FUNCIONES_POR_DEFECTO: Readonly<Record<Funcion, boolean>> = { amigos: false, paseos: false, casa: true, regalos: true, trajes: true, taller: true, puesto: true, encargos: true, transformaciones: true, islas: true };
+export const FUNCIONES_POR_DEFECTO: Readonly<Record<Funcion, boolean>> = { casa: true, regalos: true, trajes: true, taller: true, puesto: true, encargos: true, transformaciones: true, islas: true, letras: true };
 
 /** Funciones activas: las de por defecto más las que pide `?funciones=`. */
 export function leerFunciones(busqueda: string | null, base: Readonly<Record<Funcion, boolean>> = FUNCIONES_POR_DEFECTO): Record<Funcion, boolean> {

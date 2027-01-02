@@ -113,6 +113,11 @@ export const guardianes = {
     presentacion: { juntos: "La guardiana del mar helado quiere que alguien le devuelva la pelota. Solo se llega saliendo disparada del agua." },
     reto: { juntos: "Deja que la pelota se caiga dos veces como mucho para conseguir su marco de hielo." },
   },
+  "island-turtle": {
+    nombre: { rotulo: "TORTUGA ISLA", juntos: "Tortuga Isla" },
+    presentacion: { juntos: "La isla se mueve: ¡era una tortuga gigante dormida! Le pican muchas cosas y solo la pueden ayudar los cuatro animales." },
+    reto: { juntos: "Deja que los bichos te empujen dos veces como mucho para conseguir su marco de caparazón." },
+  },
   "honey-bear": {
     nombre: { rotulo: "OSO GOLOSO", juntos: "Oso Goloso" },
     presentacion: { juntos: "El guardián del jardín quiere llevarse toda la miel. Solo lo para un buen ataque de cosquillas." },

@@ -1,0 +1,37 @@
+/* Página de los sonidos: para la persona adulta, con letra del sistema y botones de 44 px o más. */
+:root { color-scheme: light; font: 1rem/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: #fff4d6; color: #3d1430; }
+body { margin: 0; }
+.sonidos { box-sizing: border-box; max-width: 60rem; margin: 0 auto; padding: max(1rem, env(safe-area-inset-top)) 1rem 5rem; }
+.sonidos h1 { margin: 0.5rem 0; font-size: 1.8rem; line-height: 1.1; }
+.sonidos h2 { margin: 0; font-size: 1.25rem; }
+.sonidos p { max-width: 42rem; margin: 0.5rem 0; }
+.sonidos-voz { font-weight: 600; }
+.sonidos section { margin-top: 2rem; }
+.sonidos header { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; }
+.sonidos ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(10.5rem, 1fr)); align-items: start; gap: 0.75rem; margin: 0.75rem 0 0; padding: 0; list-style: none; }
+
+.sonidos button, .sonido-archivo { box-sizing: border-box; min-height: 44px; padding: 0.5rem 0.9rem; border: 2px solid #3d1430; border-radius: 10px; background: #fff; color: inherit; font: inherit; font-weight: 600; text-align: center; cursor: pointer; }
+.sonidos button:disabled { opacity: 0.5; cursor: default; }
+.sonidos :focus-visible { outline: 3px solid #2466c9; outline-offset: 2px; }
+.sonidos .is-principal { margin-right: 0.5rem; background: #6b2a86; color: #fff; }
+.sonidos-idiomas { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.sonidos .sonidos-idiomas button { text-transform: capitalize; }
+.sonidos .sonidos-idiomas button[aria-pressed="true"] { background: #6b2a86; color: #fff; }
+
+.sonido { display: grid; gap: 0.5rem; padding: 0.6rem; border-radius: 14px; background: #ffe3a3; }
+.sonido.is-sonando { background: #ffc23d; }
+.sonidos .sonido-letra { min-height: 88px; padding: 0 0.25rem; font-size: 2rem; }
+.sonidos .sonido-letra.is-frase { font-size: 1.15rem; }
+.sonido-marcas { display: grid; grid-template-columns: 1fr 1fr; gap: 0.4rem; }
+.sonidos .sonido-marcas button { padding: 0.5rem 0.2rem; }
+.sonidos .sonido-bien[aria-pressed="true"] { background: #2f6b2b; color: #fff; }
+.sonidos .sonido-cambiar[aria-pressed="true"], .sonidos .sonido-grabando { background: #a2301f; color: #fff; }
+.sonido-cambio { display: grid; gap: 0.5rem; }
+.sonido-cambio p { margin: 0; font-weight: 600; }
+.sonido-cambio label { font-size: 0.9rem; }
+.sonido-cambio input[type="text"] { box-sizing: border-box; width: 100%; min-height: 44px; padding: 0 0.6rem; border: 2px solid #3d1430; border-radius: 10px; background: #fff; color: inherit; font: inherit; font-size: 1rem; }
+.sonidos .sonido-archivo { position: relative; font-size: 1rem; }
+.sonido-archivo input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.sonido-archivo:focus-within { outline: 3px solid #2466c9; outline-offset: 2px; }
+
+.sonidos-aviso:not(:empty) { position: fixed; inset: auto 1rem 1rem; max-width: 42rem; margin: 0 auto; padding: 0.8rem 1rem; border-radius: 12px; background: #3d1430; color: #fff; font-weight: 600; }

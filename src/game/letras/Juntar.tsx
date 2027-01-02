@@ -13,6 +13,8 @@ export function Juntar({ ronda, brilla, onJugada, onOir }: PropsRonda<"juntar"> 
   const { puestas, mal, fallos } = estado;
   const toca = trozoQueToca(ronda, estado);
   const tocar = (n: number) => {
+    // Ya entera, lo que sobra no hace nada.
+    if (toca < 0) return;
     const jugada = tocarTrozo(ronda, estado, n, catalogo);
     setEstado(jugada.estado);
     onJugada(jugada);

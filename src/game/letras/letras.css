@@ -143,6 +143,12 @@
   .es-balda .letras-tapa-dibujo { font-size: 62px; }
   .letras-tapa-noa { font-size: 76px; }
 }
+/* Tumbada y con poco alto: los seis, en fila. */
+@media (orientation: landscape) and (min-height: 501px) and (max-height: 779px) {
+  .letras.es-balda { flex-flow: row wrap; align-content: space-between; justify-content: center; }
+  .es-balda .letras-balda { grid-template-columns: repeat(6, minmax(0, 150px)); gap: 20px; width: 100%; box-sizing: border-box; }
+  .es-balda .letras-tapa { min-height: 230px; }
+}
 /* Móvil apaisado: la pregunta a un lado y las respuestas al otro. */
 @media (max-height: 500px) {
   .letras { gap: 12px; padding-top: 8px; padding-bottom: 12px; }

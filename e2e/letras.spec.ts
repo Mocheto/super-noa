@@ -112,30 +112,63 @@ const JUEGOS = ["CONOCE LAS LETRAS", "DIBUJA LA LETRA", "¿QUE LETRA SUENA", "BU
 /** No están en Bosque. */
 const CON_CONSONANTES = ["¿QUE SILABA SUENA"];
 
-/** Abre la balda, el camino y todos los juegos de un libro, mirando que nada se pise ni se salga. */
-async function mirarLibro(page: Page, libro: string) {
+/** Acierta la ronda a la vista, tocándolo todo desde dentro. `false` si es de dibujar. */
+const acertarRonda = (page: Page) => page.evaluate(async () => {
+  const ronda = document.querySelector(".letras-ronda")!;
+  const tocar = async (nodo: HTMLElement) => { nodo.click(); await new Promise((seguir) => setTimeout(seguir, 5)); };
+  const quedan = (que: string) => ronda.hasAttribute("inert") ? [] : [...ronda.querySelectorAll<HTMLElement>(que)];
+  if (ronda.querySelector(".letras-trazar")) return false;
+  for (let vez = 0; vez < 12 && !ronda.hasAttribute("inert"); vez++) {
+    const cartas = quedan(".letras-carta");
+    for (const una of cartas) for (const otra of cartas) if (una !== otra) for (const carta of [una, otra]) if (!carta.matches(".is-hallada")) await tocar(carta);
+    for (const nodo of quedan(".letras-opcion:not(.letras-carta):enabled")) await tocar(nodo);
+    if (quedan(".letras-hoja").length) await tocar(quedan("button").at(-1)!);
+  }
+  return true;
+});
+
+/** Los de una tableta, de pie y tumbada, también con la barra del navegador a la vista, y los de una pequeña. */
+const TABLETAS = [[800, 1280], [800, 1160], [600, 880], [1280, 800], [1280, 690], [1024, 640], [960, 540]] as const;
+
+/** Abre la balda, el camino y todos los juegos de un libro, ronda a ronda y en todos los tamaños, mirando que nada se pise ni se salga. */
+async function mirarLibro(page: Page, libro: string, tamanos: readonly (readonly [number, number])[]) {
   await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.clock.install();
   // Siempre las mismas palabras.
   await page.addInitScript(() => { let semilla = 7919; Math.random = () => (semilla = (semilla * 48271) % 2147483647) / 2147483647; });
+  const mal: string[] = [];
+  const mirar = async (donde: string) => {
+    for (const [width, height] of tamanos) {
+      await page.setViewportSize({ width, height });
+      mal.push(...(await sePisanOSeSalen(page, ".letras")).map((que) => `${width}x${height} ${donde}: ${que}`));
+    }
+  };
   await irAlMapa(page, "");
   await boton(page, "LETRAS").click();
-  const mal = await sePisanOSeSalen(page, ".letras");
+  await mirar("balda");
   await boton(page, `Libro ${libro}`).click();
   await expect(page.locator(".letras-parada").first()).toBeVisible();
-  mal.push(...await sePisanOSeSalen(page, ".letras"));
+  await mirar("camino");
   for (const juego of libro === "BOSQUE" ? JUEGOS : [...JUEGOS, ...CON_CONSONANTES]) {
     await boton(page, juego.replace("?", "\\?")).click();
-    await expect(page.locator(".letras-partida :is(.letras-opcion, .letras-trazar, .letras-hoja)").first()).toBeVisible();
-    mal.push(...(await sePisanOSeSalen(page, ".letras")).map((que) => `${juego}: ${que}`));
-    await boton(page, "Volver al libro").click();
+    for (let n = 1; ; n++) {
+      if (juego === "CONOCE LAS LETRAS") { await mirar(`${juego} ${n}, al presentarla`); await page.clock.fastForward(2000); }
+      await expect(page.locator(".letras-ronda:not([inert]) :is(.letras-opcion, .letras-trazar, .letras-hoja)").first()).toBeVisible();
+      await mirar(`${juego} ${n}`);
+      if (!await acertarRonda(page)) break;
+      await page.clock.fastForward(2000);
+      if (await page.getByRole("img", { name: new RegExp(`^${n} de ${n}$`) }).count()) break;
+      await expect(page.getByRole("img", { name: new RegExp(`^${n + 1} de `) })).toBeVisible();
+    }
+    const sigue = boton(page, "SIGUE");
+    if (await sigue.count()) { await page.clock.fastForward(1000); await sigue.click(); } else await boton(page, "Volver al libro").click();
   }
   expect(mal).toEqual([]);
 }
-// El de las palabras más cortas y el de las más largas.
-for (const libro of ["BOSQUE", "DINOS"]) test(`nada se pisa ni se sale en el libro ${libro}`, ({ page }) => mirarLibro(page, libro));
-test.describe("con la tableta tumbada", () => {
-  test.use({ viewport: { width: 1280, height: 800 } });
-  test("nada se pisa ni se sale", ({ page }, info) => { test.skip(info.project.name !== "tableta", "el tamaño es el mismo"); return mirarLibro(page, "DINOS"); });
+// El de las palabras más cortas, el de las más largas y uno de en medio.
+for (const libro of ["BOSQUE", "MAR", "DINOS"]) test(`nada se pisa ni se sale en el libro ${libro}`, ({ page }, info) => {
+  test.slow();
+  return mirarLibro(page, libro, info.project.name === "tableta" ? TABLETAS : [[740, 340]]);
 });
 
 test("con la última estrella, el libro es de oro", async ({ page }) => {

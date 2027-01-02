@@ -1,0 +1,42 @@
+# Qué revisa Dependabot y qué no: docs/arquitectura/general.md, «Dependencias».
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    # Una versión recién publicada espera unos días, por si sale con fallos o la retiran.
+    cooldown:
+      default-days: 7
+      semver-major-days: 21
+    groups:
+      # react y react-dom tienen que llevar la misma versión exacta.
+      react:
+        patterns: ["react", "react-dom", "@types/react", "@types/react-dom"]
+      resto-menores:
+        patterns: ["*"]
+        update-types: [minor, patch]
+    ignore:
+      # eslint-plugin-react y eslint-plugin-jsx-a11y solo admiten ESLint hasta la 9.
+      - dependency-name: eslint
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@eslint/js"
+        update-types: ["version-update:semver-major"]
+      # typescript-eslint admite TypeScript por debajo de la 6.1.
+      - dependency-name: typescript
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+      # Los tipos de Node van con la versión de Node que se usa (22), no con la última.
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    cooldown:
+      default-days: 7
+    groups:
+      acciones:
+        patterns: ["*"]
